@@ -181,8 +181,10 @@ duplicate the implementation.
 
 The public firmware version is SemVer; the single source is `versions.properties`. After a change:
 `python tools/build/version.py --generate`, then `--check`; `src/core/Version.h` is generated and committed. Details —
-`docs/releases.md`. The firmware reports `version`, `revision` (Git SHA + `-dirty` locally), `build_sha256`; packages
-and the site include the revision and hashes. Do not treat an identical SemVer as proof of an identical image.
+`docs/releases.md`. The firmware reports `version`, `build` (the commit count), `revision` (Git SHA + `-dirty`
+locally), `build_sha256`; packages and the site include the build, revision and hashes. The site's changelog comes
+from `feat`/`fix`/`perf` commit subjects (`tools/site/changelog.py`; reword or hide a line in
+`tools/site/changelog_edits.json`), so write those summaries for users. Do not treat an identical SemVer as proof of an identical image.
 A push to `main` runs `.github/workflows/pages.yml`: version and translation checks (screens, page, chess), all boards
 and language packages, screenshots, tests, the site, then Pages. Any required failure blocks publishing. After
 pushing, check that Actions finished and check the public `release.json`. The build/deploy does not flash boards.

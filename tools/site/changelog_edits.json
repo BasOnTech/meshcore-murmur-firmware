@@ -1,0 +1,7 @@
+{
+ "_": "tools/site/changelog.py: short commit SHA -> the changelog text for it, or null to leave the commit out. Commit history stays as it is.",
+ "f5acc54": null,
+ "1391936": "Call the firmware Murmur on the screens",
+ "86fa312": "The screens are in English only; other languages fall back to English",
+ "3f6a363": "A new colour theme for the M9 screen"
+}

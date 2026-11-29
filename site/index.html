@@ -148,6 +148,24 @@ esp-web-install-button{display:inline-block}
 .fwlang label{color:var(--ink);font-weight:600;font-size:15px}
 .fwlang select{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;font:500 15px Inter,system-ui,sans-serif;padding:8px 10px}
 .fwlang small{color:var(--faint);font-size:13px;flex-basis:100%}
+/* changelog: changelog.json from tools/site/changelog.py */
+.changes{border-top:1px solid #141c25}
+.releases{display:grid;gap:16px;margin-top:36px;max-width:880px}
+.rel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px}
+.rh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.rh b{font-size:19px}
+.rh small,.rel li small{color:var(--faint);font:500 12.5px "JetBrains Mono",monospace;white-space:nowrap}
+.rel ul{list-style:none;margin:0;padding:0}
+.rel li{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);color:var(--dim);font-size:15px}
+.rel li:first-child{border-top:0}
+.rel li>span:nth-child(2){flex:1}
+.kind{flex:none;min-width:54px;text-align:center;font:600 11px Inter,sans-serif;padding:3px 8px;border-radius:6px}
+.kind.feat{background:rgba(31,194,174,.12);color:var(--accent)}
+.kind.fix{background:rgba(79,157,247,.12);color:var(--info)}
+.kind.perf{background:rgba(233,177,59,.12);color:var(--warn)}
+.rel .brk{color:var(--warn);font-weight:600}
+.rel .more{margin-top:10px;background:none;border:0;padding:0;color:var(--accent);font:inherit;font-size:15px;cursor:pointer}
+.chosen .ver{display:block;color:var(--ink);font:500 13px "JetBrains Mono",monospace;margin-top:2px}
 /* docs */
 .docs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px}
 .doc{display:block;padding:20px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--ink);transition:border-color .15s,transform .15s}
@@ -203,6 +221,9 @@ footer a{color:var(--dim)}
  .board{padding:12px;gap:10px}
  .board b{font-size:14px}
  .board .radio{display:none}
+ .rel{padding:18px 16px}
+ .rel li{flex-wrap:wrap;gap:6px 10px}
+ .rel li small{flex-basis:100%;padding-inline-start:64px}
 }
 </style>
 </head>
@@ -213,6 +234,7 @@ footer a{color:var(--dim)}
   <nav>
    <a href="#how"><span data-i18n="nav.how"></span></a>
    <a href="#install"><span data-i18n="nav.install"></span></a>
+   <a href="#changes"><span data-i18n="nav.changes"></span></a>
    <a href="#features"><span data-i18n="nav.features"></span></a>
    <a href="#docs"><span data-i18n="nav.docs"></span></a>
   </nav>
@@ -232,7 +254,7 @@ footer a{color:var(--dim)}
     <a class="btn primary cta-install" href="#install"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg><span data-i18n="cta.install"></span></a>
     <a class="btn cta-more" href="#features"><span data-i18n="cta.more"></span></a>
    </div>
-   <a class="news" href="#features"><b class="t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg></b><span data-i18n="news.emoji"></span><i>→</i></a>
+   <a class="news" href="#changes" id="news" hidden><b class="t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg></b><span id="newsText"></span><i>→</i></a>
    <div class="facts">
     <div><b>14</b><span data-i18n="facts.boards"></span></div>
     <div><b>MeshCore</b><span data-i18n="facts.radio"></span></div>
@@ -345,7 +367,7 @@ footer a{color:var(--dim)}
   <div class="flash">
    <div class="panel">
     <h3 data-i18n="install.panel"></h3>
-    <div class="chosen" id="chosen"><div><b id="chosenName">—</b><small id="chosenInfo"></small></div><span class="tag" id="chosenTag"></span></div>
+    <div class="chosen" id="chosen"><div><b id="chosenName">—</b><small class="ver" id="chosenVer" hidden></small><small id="chosenInfo"></small></div><span class="tag" id="chosenTag"></span></div>
     <div class="fwlang"><label for="fwLang" data-i18n="lang.device"></label><select id="fwLang"></select><small data-i18n="lang.deviceNote"></small></div>
     <ol id="espSteps">
      <li><span data-i18n="esp.step1"></span></li>
@@ -376,6 +398,15 @@ footer a{color:var(--dim)}
     </div>
    </div>
   </div>
+ </div>
+</section>
+
+<section class="changes" id="changes">
+ <div class="wrap">
+  <div class="kicker"><span data-i18n="changes.kicker"></span></div>
+  <h2 data-i18n="changes.title"></h2>
+  <p class="lead" data-i18n="changes.lead"></p>
+  <div class="releases" id="releases"></div>
  </div>
 </section>
 
@@ -477,6 +508,9 @@ function docPath(path){
 }
 let lang='en',T={},EN={};
 const L=k=>T[k]??EN[k]??k;
+const fmt=(k,o)=>L(k).replace(/\{(\w+)\}/g,(m,x)=>o[x]??m);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fdate=d=>{try{return new Date(d+'T12:00:00Z').toLocaleDateString(lang,{day:'numeric',month:'short',year:'numeric'})}catch(e){return d}};
 // Screenshots: generated for each language (tools/site/site_shots.py); English when one is missing.
 // The device page in the site's language (tools/site/web_shots.py); the chess page's companion shots are one set.
 const shotSrc=n=>n.startsWith('web-chess-')?`img/${n}.webp`:n.startsWith('web-')?`img/${n}-${lang}.webp`:`img/${n}-${lang}.png`;
@@ -502,6 +536,7 @@ function render(){
  for(const e of document.querySelectorAll('[data-i18n-content]'))e.content=L(e.dataset.i18nContent);
  for(const e of document.querySelectorAll('[data-i18n-aria]'))e.setAttribute('aria-label',L(e.dataset.i18nAria));
  for(const e of document.querySelectorAll('[data-i18n-placeholder]'))e.placeholder=L(e.dataset.i18nPlaceholder);
+ renderVersion();if(CHANGES)renderChanges();
  document.querySelectorAll('[data-shot]').forEach(i=>{i.dataset.f='';i.src=shotSrc(i.dataset.shot)});
  document.getElementById('features-grid').innerHTML=FEATURES.map((f,i)=>{
   const s=f.shots[0];
@@ -579,19 +614,21 @@ function renderBoards(){
  const chosen=document.getElementById('chosen');chosen.classList.toggle('pick',!b);
  document.getElementById('installRow').hidden=!b;
  if(!b){
-  for(const id of ['espSteps','communityNote','chosenTag'])document.getElementById(id).hidden=true;
+  for(const id of ['espSteps','communityNote','chosenTag','chosenVer'])document.getElementById(id).hidden=true;
   for(const e of document.querySelectorAll('.esp-only'))e.style.display='none';
   document.getElementById('chosenName').textContent=L('board.pick');
   document.getElementById('chosenInfo').textContent=L('board.pickNote');
   return;
  }
  document.getElementById('chosenTag').hidden=false;
+ const ver=document.getElementById('chosenVer');ver.hidden=false;
+ ver.textContent=fmt('install.version',{v:VERSION,n:BUILD,d:fdate(BUILD_DATE)});
  document.getElementById('installer').style.display='';document.getElementById('espSteps').hidden=false;
  for(const e of document.querySelectorAll('.esp-only'))e.style.display='';
  document.getElementById('installer').setAttribute('manifest',b.langs?`firmware/${b.env}/manifest-${fwLang()}.json`:`firmware/${b.env}/manifest.json`);
  document.getElementById('zip').href=b.zip;
  document.getElementById('chosenName').textContent=b.name;
- document.getElementById('chosenInfo').textContent=`Murmur ${VERSION} · ${b.chip} · ${b.flash}`;
+ document.getElementById('chosenInfo').textContent=`${b.chip} · ${b.flash}`;
  const tag=document.getElementById('chosenTag');
  tag.className='tag '+(b.verified?'ok':'cm');tag.textContent=b.verified?L('tag.verified'):L('tag.unverified');
  document.getElementById('communityNote').hidden=b.verified;
@@ -600,8 +637,32 @@ document.getElementById('boards').addEventListener('click',e=>{const b=e.target.
 for(const id of ['siteLang','fwLang'])document.getElementById(id).innerHTML=LANGS.map(([c,n])=>`<option value="${c}" lang="${c}">${n}</option>`).join('');
 document.getElementById('siteLang').addEventListener('change',e=>setLang(e.target.value,true));
 document.getElementById('fwLang').addEventListener('change',()=>{fwLangPicked=true;renderBoards()});
-let VERSION='';
-fetch('firmware/boards.json').then(r=>r.json()).then(j=>{VERSION=j.version;BOARDS=j.boards;board=pickBoard();document.getElementById('ver').textContent=j.version;renderBoards()}).catch(()=>{document.getElementById('boards').innerHTML=`<p class="unsup">${L('boards.publishing')}</p>`});
+let VERSION='',BUILD=0,BUILD_DATE='';
+// The published build: the installer, the hero banner and the footer say which version and build will be written.
+function renderVersion(){
+ if(!VERSION)return;
+ document.getElementById('ver').textContent=fmt('changes.version',{v:VERSION,n:BUILD});
+ document.getElementById('newsText').innerHTML=fmt('news.latest',{v:esc(VERSION),n:BUILD});
+ document.getElementById('news').hidden=false;
+}
+fetch('firmware/boards.json').then(r=>r.json()).then(j=>{VERSION=j.version;BUILD=j.build;BUILD_DATE=j.date;BOARDS=j.boards;board=pickBoard();renderVersion();renderBoards()}).catch(()=>{document.getElementById('boards').innerHTML=`<p class="unsup">${L('boards.publishing')}</p>`});
+// changelog.json (tools/site/changelog.py): newest version first; a long one shows its first changes until opened.
+let CHANGES=null;const opened=new Set();
+function renderChanges(){
+ const box=document.getElementById('releases');
+ if(!CHANGES){box.innerHTML=`<p class="unsup">${L('boards.publishing')}</p>`;return}
+ const kinds={feat:'changes.new',fix:'changes.fixed',perf:'changes.faster'};
+ box.innerHTML=CHANGES.releases.map((r,i)=>{
+  const all=opened.has(i)||r.changes.length<=10,items=all?r.changes:r.changes.slice(0,8);
+  const title=r.later?fmt('changes.later',{v:esc(r.version)}):'Murmur '+esc(r.version);
+  const when=r.date?`<small>${fdate(r.date)} · ${fmt('changes.build',{n:r.build})}</small>`:'';
+  const latest=i===0?`<span class="tag ok">${L('changes.latest')}</span>`:'';
+  return `<div class="rel"><div class="rh"><b>${title}</b>${when}${latest}</div><ul>${items.map(c=>`<li><span class="kind ${c.kind}">${L(kinds[c.kind])}</span><span>${c.breaking?`<span class="brk">${L('changes.breaking')}</span> `:''}${esc(c.text)}</span><small>${fmt('changes.build',{n:c.build})}</small></li>`).join('')}</ul>`
+   +(all?'':`<button class="more" data-rel="${i}">${fmt('changes.more',{n:r.changes.length})}</button>`)+'</div>';
+ }).join('');
+}
+document.getElementById('releases').addEventListener('click',e=>{const b=e.target.closest('[data-rel]');if(b){opened.add(+b.dataset.rel);renderChanges()}});
+fetch('changelog.json').then(r=>r.json()).then(j=>{CHANGES=j;renderChanges()}).catch(()=>renderChanges());
 setLang(pickLang(),false).then(heroStart);
 setTimeout(()=>document.documentElement.classList.remove('loading'),2500); // never stay hidden
 </script>

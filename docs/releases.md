@@ -13,7 +13,28 @@ python tools/build/version.py --check
 ```
 
 The generated `src/core/Version.h` is committed and checked by PlatformIO. Firmware `status`
-reports `version`, Git `revision` (with `-dirty` for local changes) and the image's `build_sha256`.
+reports `version`, `build`, Git `revision` (with `-dirty` for local changes) and the image's `build_sha256`.
+
+Murmur started its own numbering at 1.0.0; upstream MeshMesh ended at 0.33.0.
+
+## Build numbers
+
+The build number is the commit count (`git rev-list --count HEAD`, `version.py build()`): the same
+locally and in CI, and it only goes up on `main`. `tools/build/pio_version.py` passes it as
+`MESHMM_BUILD` to `App.cpp` (status), `Hardware.cpp` (M9 boot screen) and `Ui.cpp` (diagnostics);
+other files and the host preview see 0. A shallow clone is refused, so CI checks out with
+`fetch-depth: 0`. The site always publishes the latest build of `main`: `1.0.0 · build 274` is
+1.0.0 plus five newer commits.
+
+## Changelog
+
+`tools/site/changelog.py` builds the changelog from the commit subjects: `feat`, `fix` and `perf`
+(scopes `site`, `ci`, `tools`, `test`, `ui-preview` left out), from 1.0.0 on. A version holds the
+commits up to the commit that set it in `versions.properties`; later commits are listed as newer
+builds of the current version. So bump when a set of changes is done, and write commit summaries
+for the people who install the firmware. `tools/site/changelog_edits.json` rewords or hides a
+commit's line by short SHA without rewriting history. Run it without arguments for Markdown;
+`pages.py` writes `changelog.json` for the site's "What's new" section.
 A matching version never replaces a hash check. Package `manifest.json` includes the version and
 revision; site generation rejects packages from different revisions.
 

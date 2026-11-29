@@ -17,6 +17,7 @@ import json
 import hashlib
 import re
 import shutil
+import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -25,6 +26,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'tools/build'), str(ROOT / 'tools/gen')]  # package.py, version.py; i18n.py
 from package import TARGETS  # noqa: E402
 from chess_site import build as build_chess  # noqa: E402
+from changelog import changelog  # noqa: E402
 from i18n import CODES  # noqa: E402
 from version import VERSION, check  # noqa: E402
 
@@ -37,7 +39,7 @@ def lang_field(code):
 
 # Boards whose packages are installed and checked on real hardware (docs/verification.md).
 VERIFIED = {'m9', 'heltec_v4'}
-README = """Murmur {version} — {board}
+README = """Murmur {version} build {build} — {board}
 
 Update (keeps key, settings, contacts and history):
   python -m esptool --chip {chip} --port PORT write-flash --flash-mode dio --flash-freq {freq} --flash-size {size} \\
@@ -80,10 +82,11 @@ def main():
             if isinstance(component, dict) and 'sha256' in component and path.is_file():
                 if hashlib.sha256(path.read_bytes()).hexdigest() != component['sha256']:
                     raise SystemExit(f'{env}: checksum mismatch for {filename}')
-        if meta['version'] != version or not meta.get('revision'):
-            raise SystemExit(f'{env}: stale package or missing source revision')
-        releases[env] = {'version': version, 'revision': meta['revision'], 'sha256': meta['firmware.bin']['sha256']}
-        if len({r['revision'] for r in releases.values()}) != 1:
+        if meta['version'] != version or not meta.get('revision') or not meta.get('build'):
+            raise SystemExit(f'{env}: stale package or missing source revision or build number')
+        releases[env] = {'version': version, 'build': meta['build'], 'revision': meta['revision'],
+                         'sha256': meta['firmware.bin']['sha256']}
+        if len({(r['revision'], r['build']) for r in releases.values()}) != 1:
             raise SystemExit('Packages from different source revisions cannot be published together')
         board_json = json.loads((ROOT/f'boards/meshmesh_{env}.json').read_text())
         chip = 'esp32s3'
@@ -99,7 +102,7 @@ def main():
         for name, _ in parts:
             shutil.copyfile(package/name, target/name)
         name = board_json['name'].removeprefix('MeshMesh / ')
-        manifest = {'name': f'Murmur — {name}', 'version': version, 'new_install_prompt_erase': True,
+        manifest = {'name': f'Murmur — {name}', 'version': f'{version} build {meta["build"]}', 'new_install_prompt_erase': True,
                     'builds': [{'chipFamily': 'ESP32-S3',
                                 'parts': [{'path': n, 'offset': o} for n, o in parts]}]}
         (target/'manifest.json').write_text(json.dumps(manifest, indent=2) + '\n')
@@ -118,14 +121,22 @@ def main():
                 z.write(f, f'{package.name}/{f.name}')
             if not (package/'INSTALL.txt').exists():
                 z.writestr(f'{package.name}/README.txt', README.format(
-                    version=version, board=name, chip=chip, size=size, boot=hex(boot),
+                    version=version, build=meta['build'], board=name, chip=chip, size=size, boot=hex(boot),
                     freq='80m'))
         boards.append({'env': env, 'name': name, 'chip': manifest['builds'][0]['chipFamily'], 'flash': size,
                        'verified': env in VERIFIED, 'community': False, 'langs': True,
                        'bytes': meta['firmware.bin']['bytes'], 'zip': f'firmware/{archive.name}'})
-    (out/'firmware/boards.json').write_text(json.dumps({'version': version, 'boards': boards}, ensure_ascii=False, indent=2) + '\n')
-    (out/'release.json').write_text(json.dumps({'firmware': version,
-        'revision': next(iter(releases.values()))['revision'], 'boards': releases}, indent=2) + '\n')
+    first = next(iter(releases.values()))
+    log = changelog()  # changelog.json: tools/site/changelog.py; the site shows it next to the installer
+    if log['build'] != first['build']:
+        raise SystemExit('Packages were built from another commit than the changelog')
+    date = subprocess.check_output(['git', 'show', '-s', '--format=%cs', first['revision'].removesuffix('-dirty')],
+                                   cwd=ROOT, text=True).strip()
+    (out/'changelog.json').write_text(json.dumps(log, ensure_ascii=False, indent=1) + '\n')
+    (out/'firmware/boards.json').write_text(json.dumps({'version': version, 'build': first['build'], 'date': date,
+                                                        'boards': boards}, ensure_ascii=False, indent=2) + '\n')
+    (out/'release.json').write_text(json.dumps({'firmware': version, 'build': first['build'],
+        'revision': first['revision'], 'boards': releases}, indent=2) + '\n')
     print(out, len(boards), 'boards')
 
 

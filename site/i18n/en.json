@@ -260,5 +260,20 @@
  "shot.m9-home-folder": "The menu with the Games folder",
  "shot.heltec-checkers-move": "Checkers with one button: the move offered",
  "shot.heltec-sea-hunt": "Sea battle on an OLED: finish the hit ship",
- "doc.games": "Checkers, sea battle, folders"
+ "doc.games": "Checkers, sea battle, folders",
+ "nav.changes": "What's new",
+ "news.latest": "<b>Murmur {v}</b> · build {n} — see what's new",
+ "install.version": "Murmur {v} · build {n} · {d}",
+ "changes.kicker": "Changelog",
+ "changes.title": "What's new",
+ "changes.lead": "The installer always writes the latest build. Your board shows its version and build when it starts, on the diagnostics screen in Settings and at the bottom of its web page.",
+ "changes.version": "{v} · build {n}",
+ "changes.later": "Newer builds of {v}",
+ "changes.build": "build {n}",
+ "changes.latest": "Latest",
+ "changes.new": "New",
+ "changes.fixed": "Fixed",
+ "changes.faster": "Faster",
+ "changes.breaking": "Breaking:",
+ "changes.more": "Show all {n} changes"
 }
