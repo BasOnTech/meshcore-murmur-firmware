@@ -57,9 +57,9 @@ static void scenario(){
  for(int i=0;i<6;i++)key(0xb6);key(13);shot("chat");
  for(char ch:std::string("Hello! How are you? Anything new @ 5"))key(ch);key(0xb7);shot("compose");key(0x86);key(0x86);
  key(0x85);shot("map");key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
- tile("nodes");key(13);shot("nodes");key(13);shot("node");for(int i=0;i<4;i++)key(0xb7);key(13);shot("node-forget");key(0x86);key(0x86);
+ tile("nodes");key(13);shot("nodes-menu");key(13);shot("nodes");key(13);shot("node");for(int i=0;i<4;i++)key(0xb7);key(13);shot("node-forget");key(0x86);key(0x86);
  // A repeater's card and its server page: login, status, CLI replies and the trace (fake answers of the preview).
- tile("nodes");key(13);
+ tile("nodes");key(13);key(0xb6);key(13);
  {String want=String("\"selected_node\":\"")+meshRadio.idText(peerId(1))+"\"";for(int i=0;i<8&&uiStatus().indexOf(want)<0;i++)key(0xb6);
   if(uiStatus().indexOf(want)<0){printf("FAIL repeater not in the node list: %s\n",uiStatus().c_str());exit(1);}}
  key(13);shot("node-repeater");key(13);if(uiStatus().indexOf("\"page\":\"remote\"")<0){printf("FAIL server page: %s\n",uiStatus().c_str());exit(1);}shot("remote");key(0x86);key(0x86);key(0x86);

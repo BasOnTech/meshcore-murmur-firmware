@@ -29,7 +29,7 @@ void drawRolePick() {
     target(8, y, 304, 54, r);
     panel(8, y, 304, 54, focus ? surfaceFocus : surfaceCard, radiusCard);
     if(focus) ring(8, y, 304, 54, radiusCard);
-    Icon ic = r == RoleRepeater ? IcTower : r == RoleRoom ? IcRoom
+    Icon ic = r == RoleRepeater ? IcTower : r == RoleRoom ? IcHash
                                                           : IcChat;
     uint16_t hue = r == RoleRepeater ? secondary : r == RoleRoom ? warn
                                                                  : accent;
@@ -132,7 +132,7 @@ void drawServer() {
   bool room = config.role == RoleRoom;
   panel(8, 25, 304, 58, surfaceCard, radiusCard);
   d.fillRoundRect(16, 33, 26, 26, radiusWell, surfaceWell);
-  icon(room ? IcRoom : IcTower, 29, 46, 8, !meshRadio.ready ? bad : room         ? warn
+  icon(room ? IcHash : IcTower, 29, 46, 8, !meshRadio.ready ? bad : room         ? warn
                                                                   : v.forwarding ? secondary
                                                                                  : bad,
        surfaceWell);

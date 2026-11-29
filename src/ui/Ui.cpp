@@ -82,8 +82,9 @@ enum Page { Home,
             DuelPick,
             CheckersBoard,
             SeaBoard,
-            ChatMenu };
-const char* pageNames[] = {"home", "threads", "chat", "map", "nodes", "sensors", "settings", "radio", "display", "network", "diagnostics", "help", "library", "node", "radar", "homing", "motion", "solitaire", "internet", "chess", "chess_pick", "chess_board", "role", "server", "channel_add", "channel", "chess_tour", "chess_tour_new", "pet", "dice", "remote", "quick", "people", "wardrive", "folder", "checkers", "sea", "duel_pick", "checkers_board", "sea_board", "chat_menu"};
+            ChatMenu,
+            NodeList };
+const char* pageNames[] = {"home", "threads", "chat", "map", "nodes", "sensors", "settings", "radio", "display", "network", "diagnostics", "help", "library", "node", "radar", "homing", "motion", "solitaire", "internet", "chess", "chess_pick", "chess_board", "role", "server", "channel_add", "channel", "chess_tour", "chess_tour_new", "pet", "dice", "remote", "quick", "people", "wardrive", "folder", "checkers", "sea", "duel_pick", "checkers_board", "sea_board", "chat_menu", "node_list"};
 enum Key { Enter = 13,
            Erase = 8,
            KeyMsg = 0x81,
@@ -131,7 +132,8 @@ unsigned markCount = 0;
 DynamicJsonDocument library(8192);
 uint64_t conversations[65];
 unsigned conversationCount = 1;
-unsigned nodeOrder[24], nodeTotal = 0;
+unsigned nodeOrder[MAX_CONTACTS], nodeTotal = 0;
+uint8_t nodeKind = 0; // the list opened from the Nodes menu: NodeKind
 
 // Palette: the active theme (ui/Theme.h, ui/themes/) as RGB565 and its corner radii; theme keeps its 0xRRGGBB values for mix().
 constexpr uint16_t rgb(uint32_t v) { return ((v >> 8) & 0xf800) | ((v >> 5) & 0x07e0) | ((v >> 3) & 0x1f); }
@@ -463,7 +465,7 @@ void avatar(int cx, int cy, int r, uint64_t id, const String& name, int type = -
                                                     : info;
     g().fillCircle(cx, cy, r, surfaceCard);
     g().drawCircle(cx, cy, r, tc);
-    icon(type == 2 ? IcTower : type == 3 ? IcRoom
+    icon(type == 2 ? IcTower : type == 3 ? IcHash
                                          : IcSensor,
          cx, cy, r / 2 + 1, tc, surfaceCard);
     return;
@@ -682,10 +684,26 @@ String restoredComposer() {
     if(d.recipient == recipient) return d.text;
   return "";
 }
-// Nodes: most recently heard first; focus follows the node, not its row.
+// The Nodes menu: a list per kind of node; "Other" takes the types this firmware does not know.
+enum NodeKind : uint8_t { KindUsers,
+                          KindRepeaters,
+                          KindRooms,
+                          KindSensors,
+                          KindOther,
+                          NodeKinds };
+uint8_t nodeKindOf(uint8_t type) { return type == 1 ? KindUsers : type == 2 ? KindRepeaters
+                                                                  : type == 3 ? KindRooms
+                                                                  : type == 4 ? KindSensors
+                                                                              : KindOther; }
+String nodeKindName(uint8_t kind) {
+  const char* names[] = {tr("Users"), tr("Repeaters"), tr("Rooms"), tr("Sensors"), tr("Other")};
+  return names[kind < NodeKinds ? kind : KindOther];
+}
+// A node list (nodeKind): most recently heard first; focus follows the node, not its row.
 void sortNodes() {
-  nodeTotal = meshRadio.peerCount;
-  for(unsigned i = 0; i < nodeTotal; i++) nodeOrder[i] = i;
+  nodeTotal = 0;
+  for(unsigned i = 0; i < meshRadio.peerCount; i++)
+    if(nodeKindOf(meshRadio.peers[i].type) == nodeKind) nodeOrder[nodeTotal++] = i;
   uint32_t now = millis();
   auto before = [&](const Peer& a, const Peer& b) {if(a.heard!=b.heard)return a.heard;return a.heard&&now-a.seen<now-b.seen; };
   for(unsigned i = 1; i < nodeTotal; i++)
@@ -758,6 +776,7 @@ void change(Page next, bool back = false) {
   page = next;
   selected = back && next == Home ? homeSelected : back && next == Folder   ? folderSelected
                                                  : back && next == Settings ? settingsSelected
+                                                 : back && next == Nodes    ? nodeKind
                                                                             : 0;
   chatOffset = 0;
   action = 0;
@@ -771,7 +790,10 @@ void change(Page next, bool back = false) {
     markRead();
   }
   if(next == Library) deserializeJson(library, maps.areas());
-  if(next == Nodes) sortNodes();
+  // A card opened from elsewhere (a server's page, a chat) goes back to the list of its kind.
+  if(next == Node)
+    if(Peer* p = focusedPeer()) nodeKind = nodeKindOf(p->type);
+  if(next == NodeList) sortNodes();
   if(next == NetList) internet.rescan();
 }
 
@@ -870,6 +892,7 @@ String title() {
   case Chat: return nameOf(recipient);
   case Map: return t("Map");
   case Nodes: return t("Nodes");
+  case NodeList: return nodeKindName(nodeKind) + (nodeTotal ? " " + String(nodeTotal) : String());
   case Node: {
     Peer* p = focusedPeer();
     return p ? String(p->name) : t("Node");
@@ -987,7 +1010,7 @@ void statusBar() {
     x -= 19;
   }
   String name = title();
-  if(page == Chat || page == Node) {
+  if(page == Chat || page == Node || page == NodeList) {
     tri(10, 10, 3, 4, iconMuted);
     text(17, 15, fit(name, x - 22, bold), textPrimary, bold);
   } else text(8, 15, fit(name, x - 14, bold), page == Home ? accent : textPrimary, bold);
@@ -1149,6 +1172,7 @@ void draw() {
     case Map: drawMap(); break;
     case Library: drawLibrary(); break;
     case Nodes: drawNodes(); break;
+    case NodeList: drawNodeList(); break;
     case Node: drawNode(); break;
     case Sensors: drawSensors(); break;
     case Settings: drawSettings(); break;
@@ -1250,7 +1274,8 @@ String uiStatus() {
   }
   if(appFolder >= 0) d["from_folder"] = appFolder;
   if(page == Node) d["play_menu"] = playMenu;
-  if((page == Nodes || page == Node) && focusNode) d["selected_node"] = meshRadio.idText(focusNode);
+  if(page == Nodes || page == NodeList) d["node_kind"] = nodeKind;
+  if((page == NodeList || page == Node) && focusNode) d["selected_node"] = meshRadio.idText(focusNode);
   if(page == Node) {
     d["action"] = action;
     if(playMenu) d["play_selected"] = playSel;
@@ -1471,7 +1496,8 @@ void uiKey(int key) {
                                         : page == NetList     ? Network
                                         : page == Homing      ? Scope
                                         : page == Chat        ? chatReturn
-                                        : page == Node        ? Nodes
+                                        : page == Node        ? NodeList
+                                        : page == NodeList    ? Nodes
                                         : sharedPage(page)    ? subReturn
                                                               : homePage(),
            true);
@@ -1502,16 +1528,17 @@ void uiKey(int key) {
     mapKey(key);
     return;
   }
-  if((page == Nodes || page == Node) && nodesKey(key)) return;
+  if((page == Nodes || page == NodeList || page == Node) && nodesKey(key)) return;
   if((page == Home || page == Folder) && homeKey(key)) return;
   if(page == Sensors && sensorsKey(key)) return;
   if(page == WardriveView && wardriveKey(key)) return;
   if((page == Scope || page == Motion || page == Homing) && radarKey(key)) return;
   if(key == KeyUp || key == KeyDown) {
     if(page == Threads) threads();
-    if(page == Nodes) sortNodes();
+    if(page == NodeList) sortNodes();
     int total = page == Threads ? conversationCount : page == ChannelAdd               ? addRows()
-                                                    : page == Nodes                    ? nodeTotal
+                                                    : page == Nodes                    ? NodeKinds
+                                                    : page == NodeList                 ? nodeTotal
                                                     : page == Settings                 ? settingsCount
                                                     : page == Radio || page == Display ? settingRows()
                                                     : page == Network                  ? 4
@@ -1520,7 +1547,7 @@ void uiKey(int key) {
                                                     : page == Library                  ? int(library.size())
                                                                                        : 1;
     selected = total ? (selected + (key == KeyUp ? -1 : 1) + total) % total : 0;
-    if(page == Nodes && nodeTotal) focusNode = meshRadio.peers[nodeOrder[selected]].id;
+    if(page == NodeList && nodeTotal) focusNode = meshRadio.peers[nodeOrder[selected]].id;
     return;
   }
   if((page == Radio || page == Display) && (key == KeyLeft || key == KeyRight)) {
@@ -1606,7 +1633,7 @@ void uiTouch(char gesture, int x, int y) {
       return;
     }
     selected = v.index;
-    if(page == Nodes && nodeTotal) focusNode = meshRadio.peers[nodeOrder[selected]].id;
+    if(page == NodeList && nodeTotal) focusNode = meshRadio.peers[nodeOrder[selected]].id;
     uiKey(Enter);
     return;
   }

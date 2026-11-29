@@ -1,10 +1,36 @@
-// Nodes (included by Ui.cpp): the node list, a node's card with its actions and the "Play" menu.
+// Nodes (included by Ui.cpp): the menu of node kinds, a kind's node list, a node's card with its actions and the "Play" menu.
+const Icon kindIcons[NodeKinds] = {IcPerson, IcTower, IcHash, IcSensor, IcMesh};
+// A kind's colour: its type's (typeColor), muted for the unknown types.
+uint16_t kindHue(uint8_t kind) {
+  const uint8_t types[] = {1, 2, 3, 4};
+  return kind < KindOther ? typeColor(types[kind]) : iconMuted;
+}
+// The icon of a kind in its colour; hole: the colour behind it.
+void kindIcon(int cx, int cy, int s, uint8_t kind, uint16_t hole) { icon(kindIcons[kind], cx, cy, s, kindHue(kind), hole); }
+// The menu: a row per kind with its nodes and the ones heard in the last 30 minutes; under it the contacts kept.
 void drawNodes() {
+  unsigned total[NodeKinds] = {}, near[NodeKinds] = {};
+  uint32_t now = millis();
+  for(unsigned i = 0; i < meshRadio.peerCount; i++) {
+    auto& p = meshRadio.peers[i];
+    uint8_t k = nodeKindOf(p.type);
+    total[k]++;
+    if(p.heard && now - p.seen < 1800000) near[k]++;
+  }
+  for(int i = 0; i < NodeKinds; i++)
+    menuRow(24 + i * tileRowH, i, kindIcons[i], kindHue(i), nodeKindName(i),
+            total[i] ? count(total[i], "node", "nodes") + " · " + String(near[i]) + t(" near") : t("None yet"));
+  textCenter(160, 24 + NodeKinds * tileRowH + 22, String(meshRadio.peerCount) + " / " + String(MAX_CONTACTS) + t(" contacts kept"), textMuted, small);
+  footer({{"OK", t("Open")}, {"^v", t("Select")}, {"ADV", t("Announce")}, {"BACK", t("Menu")}});
+}
+// A kind's nodes (nodeKind), most recently heard first.
+void drawNodeList() {
   sortNodes();
   if(!nodeTotal) {
-    icon(IcMesh, 160, 86, 16, iconSubtle);
-    textCenter(160, 126, t("No nodes discovered yet"), textPrimary);
-    textCenter(160, 144, t("ADV sends your announcement"), textMuted, small);
+    kindIcon(160, 92, 16, nodeKind, surfacePage);
+    const char* none[] = {tr("No users heard yet"), tr("No repeaters heard yet"), tr("No rooms heard yet"), tr("No sensors heard yet"), tr("No other nodes heard yet")};
+    textCenter(160, 136, none[nodeKind], textPrimary);
+    textCenter(160, 154, t("ADV sends your announcement"), textMuted, small);
   }
   int first = max(0, selected - 3);
   uint32_t now = millis();
@@ -14,20 +40,21 @@ void drawNodes() {
     bool focus = selected == int(i);
     listRow(y, 45, focus);
     target(8, y, 304, 45, i);
-    avatar(32, y + 22, 15, p.id, p.name, p.type);
+    kindIcon(30, y + 22, 9, nodeKind, focus ? surfaceFocus : surfacePage);
     String age = p.heard ? ago(now - p.seen) : t("saved");
     textRight(306, y + 18, age, p.heard && now - p.seen < 1800000 ? ok : textMuted, small);
     if(p.heard) bars(286 - measure(age, small), y + 18, snrLevel(p.snr), ok);
     text(56, y + 18, fit(p.name, 200 - measure(age, small), bold), textPrimary, bold);
     float metres, bearing;
-    String detail = typeText(p.type) + " · " + pathText(p);
+    // The list is of one kind; only "Other" mixes types, so its rows give the type number.
+    String detail = (nodeKind == KindOther ? t("Type ") + String(p.type) + " · " : String()) + pathText(p);
     if(p.heard) detail += " · " + String(int(p.rssi)) + " dBm";
     if(distanceTo(p, metres, bearing)) detail += " · " + distanceText(metres, bearing);
     else if(p.position) detail += " · GPS";
-    text(56, y + 36, fit(detail, 250, small), typeColor(p.type) == accent ? textMuted : typeColor(p.type), small);
+    text(56, y + 36, fit(detail, 250, small), textMuted, small);
   }
   scrollbar(first, 4, nodeTotal, 24, 190);
-  footer({{"OK", t("Details")}, {"P", t("On map")}, {"ADV", t("Announce")}, {"BACK", t("Back")}});
+  footer({{"OK", t("Details")}, {"P", t("On map")}, {"BACK", t("Nodes")}});
 }
 enum NodeAction { ActWrite,
                   ActMap,
@@ -78,11 +105,11 @@ void drawNode() {
   Peer* p = focusedPeer();
   if(!p) {
     textCenter(160, 110, t("Node was removed"), textMuted);
-    footer({{"BACK", t("Nodes")}});
+    footer({{"BACK", nodeKindName(nodeKind)}});
     return;
   }
   auto& d = g();
-  avatar(36, 50, 20, p->id, p->name, p->type);
+  kindIcon(36, 50, 13, nodeKindOf(p->type), surfacePage);
   text(66, 48, fit(p->name, 240, big), textPrimary, big);
   text(66, 64, typeText(p->type), typeColor(p->type), small);
   float metres, bearing;
@@ -103,7 +130,7 @@ void drawNode() {
     textRight(306, y, fit(rows[i][1], 180), textPrimary);
     if(i < 4) d.drawFastHLine(14, y + (two ? 4 : 5), 292, surfaceCard);
   }
-  const String names[] = {p->type == 3 ? t("Room") : t("Message"), t("On map"), t("Reset path"), deleteArmed ? t("Sure?") : t("Forget"), t("Server"), t("Trace"), t("Play")};
+  const String names[] = {p->type == 3 ? t("Room") : t("Message"), t("On map"), t("Reset path"), deleteArmed ? t("Sure?") : t("Forget"), t("Manage"), t("Trace"), t("Play")};
   unsigned per = two ? (n + 1) / 2 : n;
   for(unsigned i = 0; i < n; i++) {
     unsigned row = i / per, k = i % per, inRow = min(per, n - row * per);
@@ -120,7 +147,7 @@ void drawNode() {
     }
     textCenter(x + w / 2, y + h / 2 + 5, fit(names[acts[i]], w - 8), danger ? (focus ? textPrimary : bad) : textPrimary);
   }
-  footer({{"<>", t("Action")}, {"OK", t("Run")}, {"BACK", t("Nodes")}});
+  footer({{"<>", t("Action")}, {"OK", t("Run")}, {"BACK", nodeKindName(nodeKind)}});
   if(playMenu) drawPlayMenu(*p);
 }
 void openPick(Page p, uint64_t peer); // UiDuel.inc
@@ -184,7 +211,7 @@ void runNodeAction() {
     deleteArmed = false;
     if(meshRadio.removeContact(p->id)) {
       notice(t("Contact removed; its next advert adds it again"), ok);
-      change(Nodes);
+      change(NodeList);
     } else notice(t("Cannot remove while sending"), bad);
     break;
   }
@@ -205,8 +232,15 @@ bool playMenuKey(int key) {
   }
   return false;
 }
-// The node list and a node's card: P shows the node on the map, the arrows pick a card's action, OK opens or runs it.
+// The Nodes menu opens a kind's list. The list and a node's card: P shows the node on the map, the arrows pick a card's
+// action, OK opens or runs it.
 bool nodesKey(int key) {
+  if(page == Nodes) {
+    if(key != Enter && key != KeyHold) return false;
+    nodeKind = constrain(selected, 0, NodeKinds - 1);
+    change(NodeList);
+    return true;
+  }
   if(key == 'p' || key == 'P') {
     if(Peer* p = focusedPeer()) {
       if(p->position) {

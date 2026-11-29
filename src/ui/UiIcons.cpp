@@ -90,9 +90,15 @@ void drawIcon(Adafruit_GFX& d, Icon id, int cx, int cy, int s, uint16_t c, uint1
     d.fillCircle(cx, cy + h + q / 2, max(2, s * 2 / 5), c);
     break;
   case IcPerson:
-    d.fillCircle(cx, cy - h + 1, max(2, s * 3 / 8), c);
-    d.fillRoundRect(cx - s * 5 / 8, cy + 1, s * 5 / 4, s, max(2, s / 2), c);
+  { // a head over shoulders: the top half of an ellipse with a flat base, a row apart from the head
+    int r = max(1, s * 2 / 5), head = cy - h, base = cy + s * 3 / 4, rise = max(2, base - (head + r) - 2), half = max(3, s * 3 / 4);
+    d.fillCircle(cx, head, r, c);
+    for(int dy = 0; dy <= rise; dy++) {
+      int hw = lroundf(half * sqrtf(1.f - float(dy * dy) / float(rise * rise)));
+      d.drawFastHLine(cx - hw, base - dy, 2 * hw + 1, c);
+    }
     break;
+  }
   case IcLock:
   { // a 2 px shackle as tall as the body, centred on cy as a whole; square corners (rounded ones make a kettlebell)
     int r = max(2, s * 3 / 8), top = cy - s * 3 / 4 + r, body = cy;
