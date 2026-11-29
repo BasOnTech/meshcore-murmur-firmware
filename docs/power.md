@@ -43,7 +43,19 @@ A short press wakes the Heltec only for a moment: without a 0.7 s hold after the
 RESET always turns either board on. A USB update needs the board on. The current while off has not been measured.
 
 [EasySkyMesh](https://github.com/IoTThinks/EasySkyMesh/wiki/PowerSaving#3-test-results) informed this
-work. RXPS (duty-cycled LoRa reception) and scheduled GPS power cycling are not implemented.
+work. RXPS (duty-cycled LoRa reception) is not implemented.
+
+## GPS power saving (M9)
+
+The GPS stays on while the clock has no time (GPS is its source then), while the screen is on and
+while wardriving runs. Otherwise the receiver is powered only to refresh the fix: until a fix of at
+least 3 satellites has held for 5 s, or for at most 5 minutes (a start from power-off is slow), then
+it is switched off for 5 minutes. Each search without a fix doubles the rest, up to 15 minutes (no
+sky, indoors); a fix brings it back to 5. The last fix stays usable for adverts, telemetry, quick
+send and the status bar until the next one is due (10 minutes); after that the position counts as
+lost. `status` reports `gps_resting`,
+`gps_held` and `gps_wakes`. The Heltec V4 keeps its GPS on as before. The current saved and how
+quickly the receiver gets a fix again after a rest have not been measured.
 LoRa reception remains continuous. MeshMesh current and battery-life gains are unmeasured;
 other firmware's measurements do not establish our results.
 

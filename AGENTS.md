@@ -263,7 +263,8 @@ probes, in all roles. After a USB/BLE command or a button press the fast loop is
 `idle_wait_ms`, `idle_radio_events` measure the task's waiting, not CPU sleep or current. Check —
 `tools/hw/power_check.py --port PORT --peer PORT`; when checking a direct message, do not poll the receiver's USB until
 the ACK. After a message the screen may turn off again on its timer — a late read of `screen_off` does not prove there
-was no wake-up. `docs/power.md`; RXPS and cyclic GPS power are not implemented yet.
+was no wake-up. `docs/power.md`; RXPS is not implemented yet. The M9 GPS rests between fixes once the clock has a time
+(`Hardware::gpsSave`; `status` `gps_resting`, `gps_held`, `gps_wakes`); while it rests `gpsFix()` keeps the last fix.
 Battery voltage on the Heltec V4: 2.5 dB attenuation and a 4.9 × 1.045 divider. Check new multipliers against the
 owner's voltmeter, not against another firmware; not yet checked on hardware.
 

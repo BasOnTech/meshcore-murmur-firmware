@@ -114,6 +114,9 @@ String statusJson() {
   d["gps_bytes"] = hardware.gpsBytes;
   d["gps_sentences"] = hardware.gps.passedChecksum();
   d["gps_fix"] = hardware.gpsFix();
+  d["gps_held"] = hardware.gpsHeld();
+  d["gps_resting"] = hardware.gpsResting();
+  d["gps_wakes"] = hardware.gpsWakes;
   d["satellites"] = hardware.gps.satellites.value();
   if(d["gps_fix"].as<bool>()) {
     d["latitude"] = hardware.gps.location.lat();

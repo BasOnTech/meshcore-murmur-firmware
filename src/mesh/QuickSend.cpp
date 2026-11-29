@@ -64,7 +64,7 @@ String send(unsigned index, uint64_t to) {
   if(!targetValid(to)) return "ERR quick recipient unavailable: choose a channel or contact";
   String text = state.text[index];
   if(state.gps) {
-    if(!hardware.clockTrusted || hardware.clockConflict || !hardware.gpsFix() || !hardware.gpsTime()) return "ERR trusted GPS position unavailable";
+    if(!hardware.clockTrusted || hardware.clockConflict || !hardware.gpsFix() || !(hardware.gpsTime() || hardware.gpsHeld())) return "ERR trusted GPS position unavailable";
     text += " @" + String(hardware.gps.location.lat(), 5) + "," + String(hardware.gps.location.lng(), 5);
   }
   if(!text.length() || text.length() > meshRadio.messageLimit(to)) return "ERR quick text exceeds recipient UTF-8 byte limit";

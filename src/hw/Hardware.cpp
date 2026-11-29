@@ -3,6 +3,8 @@
 #include "hw/BoardPins.h"
 #include "hw/FastCanvas.h"
 #include "core/Config.h"
+#include "core/App.h"
+#include "apps/Wardrive.h"
 #include <Wire.h>
 #include <SD.h>
 #include <LittleFS.h>
@@ -67,28 +69,65 @@ void Hardware::brightness(uint8_t level) {
 }
 // V1.1 (keyboard at 0x6d, Airoha AG3335): the enable is active HIGH, GPIO10 is pulsed after power-on and
 // $PAIR650 (backup mode) is sent before power-off, as the stock firmware does. V1.0: the enable is active LOW.
-void Hardware::setGps(bool enabled) {
+void Hardware::gpsPower(bool on) {
   bool v11 = keyboardAt == 0x6d;
-  if(!enabled && gpsEnabled && v11) {
+  if(!on && gpsPowered && v11) {
     Serial1.print("$PAIR650,0*25\r\n");
     Serial1.flush();
     delay(40);
   }
-  gpsEnabled = enabled;
-  digitalWrite(pins::gpsEnable, enabled == v11 ? HIGH : LOW);
+  gpsPowered = on;
+  digitalWrite(pins::gpsEnable, on == v11 ? HIGH : LOW);
   digitalWrite(pins::gpsReset, LOW);
-  if(enabled && v11) {
+  if(on && v11) {
     delay(50);
     digitalWrite(pins::gpsWake, HIGH);
     delay(5);
     digitalWrite(pins::gpsWake, LOW);
   }
   // 115200 baud: the default 256-byte buffer holds 22 ms, less than a map frame; lost sentences fail their checksums.
-  if(enabled) {
+  if(on) {
     Serial1.setRxBufferSize(2048);
     Serial1.begin(115200, SERIAL_8N1, pins::gpsRx, pins::gpsTx);
-    lastGpsBaud = millis();
-  } else Serial1.end();
+    lastGpsBaud = gpsWokeAt = millis();
+    gpsFixAt = 0;
+    gpsWakes++;
+  } else {
+    Serial1.end();
+    gpsRestAt = millis();
+  }
+}
+void Hardware::setGps(bool enabled) {
+  gpsEnabled = enabled;
+  gpsHeldUntil = 0;
+  gpsPower(enabled);
+}
+namespace {
+constexpr uint32_t GpsRestMs = 5 * 60000, GpsRestMaxMs = 15 * 60000, GpsSearchMs = 5 * 60000, GpsSettleMs = 5000;
+uint32_t gpsRest = GpsRestMs;
+}
+// GPS power saving. The receiver stays on while the clock has no time (GPS is its source then), while the screen is
+// on and while wardriving runs. Otherwise it is powered only to refresh the fix: until a fix has held for 5 s (time
+// for the clock) or for at most 5 minutes (a start from power-off is slow), then it rests 5 minutes; each search
+// without a fix doubles the rest up to 15 minutes (no sky, indoors), a fix brings it back to 5. The last fix stays
+// usable (gpsFix) until the next one is due, so adverts, telemetry and the status bar keep the position meanwhile.
+void Hardware::gpsSave() {
+  if(!gpsEnabled) return;
+  uint32_t now = millis();
+  bool keep = time(nullptr) < 1735689600 || !uiScreenOff() || wardrive::running();
+  if(!gpsPowered) {
+    if(keep || now - gpsRestAt >= gpsRest) gpsPower(true);
+    return;
+  }
+  bool fixed = gpsTime() && !clockConflict;
+  if(!fixed) gpsFixAt = 0;
+  else if(!gpsFixAt) gpsFixAt = now;
+  if(keep) return;
+  if(fixed ? now - gpsFixAt >= GpsSettleMs : now - gpsWokeAt >= GpsSearchMs) {
+    gpsRest = fixed ? GpsRestMs : min(gpsRest * 2, GpsRestMaxMs);
+    if(fixed) gpsHeldUntil = (now + GpsRestMs + GpsSearchMs) | 1;
+    gpsPower(false);
+  }
 }
 void Hardware::begin() {
   REG_CLR_BIT(USB_SERIAL_JTAG_CONF0_REG, USB_SERIAL_JTAG_USB_PAD_ENABLE);
@@ -159,7 +198,8 @@ void Hardware::begin() {
   Serial.printf("HW %s keyboard=%d at=%02x hw=%02x fw=%02x rtc=%d valid=%d sd=%d fs=%d compass=%d imu=%d psram=%u\n", boardName, keyboardOk, keyboardAt, keyboardHw, keyboardFw, rtcOk, rtcValid, sdOk, fsOk, compassOk, imuOk, ESP.getPsramSize());
 }
 void Hardware::tick() {
-  if(gpsEnabled) {
+  gpsSave();
+  if(gpsPowered) {
     unsigned budget = 1024;
     while(Serial1.available() && budget--) {
       gps.encode(Serial1.read());
@@ -208,7 +248,7 @@ void Hardware::tick() {
   if(!keyboardOk && millis() - lastProbe > 2000) {
     lastProbe = millis();
     keyboardOk = probeKeyboard();
-    if(keyboardOk && gpsEnabled) setGps(true);
+    if(keyboardOk && gpsPowered) gpsPower(true);
   }
 }
 int Hardware::readKey() {

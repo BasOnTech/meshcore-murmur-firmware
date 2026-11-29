@@ -57,6 +57,10 @@ class Hardware {
   bool setUtc(uint32_t epoch, const char* source, bool persist = false);
   String clockInfo();
   bool gpsFix();
+  // M9 GPS power saving: while the receiver rests, the last fix stays usable until the next one is due.
+  bool gpsHeld() { return gpsHeldUntil && int32_t(millis() - gpsHeldUntil) < 0 && gps.location.isValid() && !clockConflict; }
+  bool gpsResting() const { return gpsEnabled && !gpsPowered; }
+  uint32_t gpsWakes = 0;
   uint32_t clockSyncAt = 0;
   uint32_t clockAge() const { return clockSyncAt ? uint32_t(millis() - clockSyncAt) : UINT32_MAX; }
   bool gpsTime(); // the receiver's date and time may set the clock
@@ -79,7 +83,10 @@ class Hardware {
 
  private:
   uint32_t lastSample = 0, lastProbe = 0, lastGpsBaud = 0;
-  bool gpsEnabled = false;
+  bool gpsEnabled = false, gpsPowered = false;
+  uint32_t gpsWokeAt = 0, gpsFixAt = 0, gpsRestAt = 0, gpsHeldUntil = 0;
+  void gpsPower(bool on);
+  void gpsSave();
   bool read(TwoWire& bus, uint8_t addr, uint8_t reg, uint8_t* bytes, uint8_t size, bool stop = false);
   bool write(uint8_t addr, uint8_t reg, uint8_t value);
   bool probeKeyboard(); // M9: the keyboard controller at either of its addresses

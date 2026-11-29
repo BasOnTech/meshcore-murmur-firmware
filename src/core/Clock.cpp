@@ -144,7 +144,7 @@ String Hardware::clockInfo() {
   return s;
 }
 
-bool Hardware::gpsFix() { return gps.location.isValid() && gps.location.age() < 10000 && gps.date.isValid() && gps.date.age() < 10000 && gps.date.year() >= 2025 && !clockConflict; }
+bool Hardware::gpsFix() { return (gps.location.isValid() && gps.location.age() < 10000 && gps.date.isValid() && gps.date.age() < 10000 && gps.date.year() >= 2025 && !clockConflict) || gpsHeld(); }
 // Without satellites a receiver reports a "fix" with the date of its own clock or a default one
 // (an L76K on the Heltec V4 indoors: 8 July 2026, 0 satellites): the time needs a navigation fix.
 bool Hardware::gpsTime() { return gps.date.isValid() && gps.time.isValid() && gps.time.age() < 10000 && gps.date.age() < 10000 && gps.location.isValid() && gps.location.age() < 10000 && gps.date.year() >= 2025 && gps.satellites.isValid() && gps.satellites.age() < 10000 && gps.satellites.value() >= 3; }
