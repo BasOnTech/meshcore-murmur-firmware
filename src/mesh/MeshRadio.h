@@ -12,6 +12,10 @@ using DeviceRadio = SX1262;
 #else
 using DeviceRadio = LR1110;
 #endif
+// The contacts kept (platformio.ini sets it for MeshCore too); the UI preview builds without the flag.
+#ifndef MAX_CONTACTS
+#define MAX_CONTACTS 192
+#endif
 class MeshCoreBackend;
 class MeshCoreRadioAdapter;
 struct CompanionCore;
@@ -86,7 +90,7 @@ class MeshRadio {
   // On the heap, to keep static DRAM (dram0) free.
   ChatMessage* const history = new ChatMessage[64];
   unsigned historyCount = 0;
-  Peer peers[24];
+  Peer* const peers = new Peer[MAX_CONTACTS];
   unsigned peerCount = 0;
   // Group channels: [0] is Public; the others are kept in NVS. Removing one keeps its history, joining it again shows it.
   channels::Channel channelList[channels::Max];

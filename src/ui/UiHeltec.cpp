@@ -281,7 +281,7 @@ unsigned sortedNodes(unsigned* order) {
   return n;
 }
 Peer* shownNode() {
-  unsigned order[24];
+  unsigned order[MAX_CONTACTS];
   unsigned n = sortedNodes(order);
   if(!n) return nullptr;
   nodeIndex %= n;
@@ -2000,7 +2000,7 @@ void draw() {
     break;
   }
   case Nodes: {
-    unsigned order[24];
+    unsigned order[MAX_CONTACTS];
     unsigned n = sortedNodes(order);
     Peer* p = shownNode();
     title = t("Nodes") + (n ? " " + String(nodeIndex % n + 1) + "/" + String(n) : "");

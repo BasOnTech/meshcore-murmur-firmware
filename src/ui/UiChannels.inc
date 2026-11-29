@@ -286,7 +286,7 @@ void drawChannelInfo() {
   drawChannelQr(*c, priv && actions > 1 ? 0 : actions > 1 ? 2
                                                           : 3,
                 x, w);
-  Peer* list[24];
+  Peer* list[MAX_CONTACTS];
   int people = chatContacts(list);
   inviteTo = people ? (inviteTo % people + people) % people : 0;
   selected = constrain(selected, 0, actions - 1);
@@ -352,7 +352,7 @@ void channelInfoKey(int key) {
   }
   if(selected == InfoInvite) {
     deleteArmed = false;
-    Peer* list[24];
+    Peer* list[MAX_CONTACTS];
     int people = chatContacts(list);
     if(!people) {
       notice(t("Discover a chat contact first: ADV"), warn);
@@ -466,7 +466,7 @@ void drawChatMenu() {
     footer({{"BACK", t("Back")}});
     return;
   }
-  Peer* list[24];
+  Peer* list[MAX_CONTACTS];
   int people = chatContacts(list);
   inviteTo = people ? (inviteTo % people + people) % people : 0;
   int rows = chatMenuRows(), first = max(0, selected - 6);
@@ -579,7 +579,7 @@ void chatMenuKey(int key) {
       inviteTo += left ? -1 : 1;
       return;
     }
-    Peer* list[24];
+    Peer* list[MAX_CONTACTS];
     int people = chatContacts(list);
     if(!people) {
       notice(t("Discover a chat contact first: ADV"), warn);

@@ -254,8 +254,8 @@ class MeshCoreBackend : public BaseChatMesh {
     int32_t lat, lon;
   };
   struct ContactBlob {
-    uint32_t version = 1, count = 0;
-    SavedContact contacts[24] = {};
+    uint32_t version = 2, count = 0; // 1: 24 contacts, not read any more
+    SavedContact contacts[MAX_CONTACTS] = {};
     uint8_t hash[32] = {};
   };
   struct ReceivedId {
@@ -320,7 +320,7 @@ class MeshCoreBackend : public BaseChatMesh {
     uint64_t id = aliasOf(c.id.pub_key);
     Peer* p = owner.contact(id);
     if(!p) {
-      if(owner.peerCount >= 24) return;
+      if(owner.peerCount >= MAX_CONTACTS) return;
       p = &owner.peers[owner.peerCount++];
       *p = {};
       p->id = id;
@@ -678,15 +678,11 @@ class MeshCoreBackend : public BaseChatMesh {
     // from the repeater role has not been announced yet; otherwise adverts are manual (ADV, position, "hello").
     if(p.getString("adv_name", "") != config.name || p.getUChar("adv_type", ADV_TYPE_CHAT) != ADV_TYPE_CHAT) announce = true;
     restoreClockFloor(p);
-    // Contacts live in MeshMesh storage; an older firmware kept them in NVS, which is moved once and freed.
+    // Contacts live in MeshMesh storage; the 24-contact list of an older firmware (file or NVS) is not read, its NVS copy is freed.
     {
       ContactBlob* blob = new ContactBlob;
-      bool found = readStored(ContactsFile, ContactsTemp, blob, sizeof(*blob)) && validBlob(*blob), fromNvs = false;
-      if(!found && p.getBytesLength("contacts") == sizeof(ContactBlob)) {
-        p.getBytes("contacts", blob, sizeof(*blob));
-        found = fromNvs = validBlob(*blob);
-      }
-      if(found && hardware.fsOk && p.isKey("contacts") && (!fromNvs || writeStored(ContactsFile, ContactsTemp, blob, sizeof(*blob)))) p.remove("contacts");
+      bool found = readStored(ContactsFile, ContactsTemp, blob, sizeof(*blob)) && validBlob(*blob);
+      if(p.isKey("contacts")) p.remove("contacts");
       if(found)
         for(unsigned i = 0; i < blob->count; i++) {
           auto& saved = blob->contacts[i];
@@ -714,7 +710,7 @@ class MeshCoreBackend : public BaseChatMesh {
   }
   void saveContacts() {
     ContactBlob* blob = new ContactBlob;
-    blob->count = min(getNumContacts(), 24);
+    blob->count = min(getNumContacts(), MAX_CONTACTS);
     for(unsigned i = 0; i < blob->count; i++) {
       ContactInfo c;
       if(!getContactByIdx(i, c)) continue;
@@ -729,21 +725,15 @@ class MeshCoreBackend : public BaseChatMesh {
       dest.lon = c.gps_lon;
     }
     mesh::Utils::sha256(blob->hash, 32, (const uint8_t*)blob, offsetof(ContactBlob, hash));
-    // Without MeshMesh storage (another firmware's LittleFS) the contacts stay in NVS as before.
-    bool saved = writeStored(ContactsFile, ContactsTemp, blob, sizeof(*blob));
-    if(!saved && !hardware.fsOk) {
-      Preferences p;
-      saved = p.begin("meshmesh-mc", false) && p.putBytes("contacts", blob, sizeof(*blob)) == sizeof(*blob);
-      p.end();
-    }
-    owner.contactsSaved = saved;
+    // Without MeshMesh storage (another firmware's LittleFS) the contacts are not kept: the list is too large for NVS.
+    owner.contactsSaved = writeStored(ContactsFile, ContactsTemp, blob, sizeof(*blob));
     delete blob;
     contactsDue = 0;
   }
   static bool validBlob(const ContactBlob& b) {
     uint8_t digest[32];
     mesh::Utils::sha256(digest, 32, (const uint8_t*)&b, offsetof(ContactBlob, hash));
-    return b.version == 1 && b.count <= 24 && !memcmp(digest, b.hash, 32);
+    return b.version == 2 && b.count <= MAX_CONTACTS && !memcmp(digest, b.hash, 32);
   }
   bool reserveStamp(uint32_t stamp) {
     Preferences p;

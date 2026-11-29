@@ -861,8 +861,8 @@ void drawDiceSend() {
   panel(8, 48, 304, 168, surfaceFocus, 10);
   d.drawRoundRect(8, 48, 304, 168, 10, border);
   text(18, 64, fit(t("Send the sheet: ") + dicer.heroName(dicer.s.character), 284, bold), textPrimary, bold);
-  uint64_t ids[24];
-  unsigned n = diceContacts(ids, 24);
+  uint64_t ids[MAX_CONTACTS];
+  unsigned n = diceContacts(ids, MAX_CONTACTS);
   if(!n) {
     textCenter(160, 130, t("No chat contacts yet"), textMuted);
     return;
@@ -1375,8 +1375,8 @@ bool diceTemplateKey(int key) {
   return true;
 }
 bool diceSendKey(int key) {
-  uint64_t ids[24];
-  int n = diceContacts(ids, 24);
+  uint64_t ids[MAX_CONTACTS];
+  int n = diceContacts(ids, MAX_CONTACTS);
   if(key == KeyBack) {
     diceSheet = DiceHeroes;
     diceSel = dicer.s.character;
