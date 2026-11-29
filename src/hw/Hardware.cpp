@@ -240,10 +240,10 @@ void Hardware::powerDown(bool started) {
 }
 int Hardware::wakePin() const { return -1; }
 void Hardware::beep() {
-  if(config.sound) { tone(pins::buzzer, 2200, 60); }
+  if(config.sound && !config.quietNow()) { tone(pins::buzzer, 2200, 60); }
 }
 void Hardware::ping(uint16_t hz, uint16_t ms) {
-  if(config.sound) { tone(pins::buzzer, hz, ms); }
+  if(config.sound && !config.quietNow()) { tone(pins::buzzer, hz, ms); }
 }
 void Hardware::flush() { flushChangedRows(*this); }
 void Hardware::text(int x, int y, const String& value, uint16_t color) {

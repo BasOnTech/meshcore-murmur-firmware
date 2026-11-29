@@ -25,6 +25,10 @@ struct Config {
   uint8_t lang = LangEn; // interface language, I18n.h
   uint16_t autoLock = 90, dimAfter = 30;
   int16_t utcOffset = 60; // CET
+  // Quiet hours: no sound from quietFrom to quietUntil (minutes after local midnight, 30 minute steps; may pass
+  // midnight), even with sound on. Without a set clock the hours are unknown and sound stays as set.
+  bool quiet = false;
+  uint16_t quietFrom = 22 * 60, quietUntil = 9 * 60;
   uint8_t key[32] = {};
   uint32_t bootCounter = 0;
   uint8_t role = RoleNormal;
@@ -68,6 +72,7 @@ struct Config {
   void load();
   bool save();
   bool valid() const;
+  bool quietNow() const; // within the quiet hours now
   String keyHex() const;
   bool setKey(const String& text);
   bool saveRole(uint8_t next); // stored for the next boot; role stays the running one

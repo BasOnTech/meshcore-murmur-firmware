@@ -28,7 +28,7 @@ void drawSettings() {
   scrollbar(first, shown, settingsCount, 24, shown * tileRowH - 1);
   footer({{"OK", t("Open")}, {"^v", t("Select")}, {"BACK", t("Menu")}});
 }
-int settingRows() { return 13; } // Radio: the preset, 8 values, the region, its search and the previous profile; Display: 10 values; then Save
+int settingRows() { return page == Radio ? 13 : 16; } // Radio: the preset, 8 values, the region, its search and the previous profile; Display: 15 values; then Save
 // Radio row 0: the regional preset (RadioPresets.h), <> sets frequency, BW, SF, CR and the path hash it gives.
 // Rows 9 and 10: the default region of our floods (OK types one, <> the regions found) and the region search;
 // row 11: the profile before the last change of frequency, BW, SF or CR (OK returns to it), or during a test of a
@@ -51,8 +51,13 @@ String settingName(int i) {
     if(i == RowPrev) return config.trial.set() ? t("Radio test") : t("Previous radio");
     return i < 11 ? names[i] : "";
   }
-  const char* names[] = {tr("Name"), tr("Language"), tr("Brightness"), tr("Sounds"), tr("Auto lock"), tr("Dim screen"), tr("GPS receiver"), tr("UTC offset"), tr("Battery shows"), tr("Lock screen"), tr("Wake on message"), tr("Message popup")};
-  return i < 12 ? names[i] : "";
+  const char* names[] = {tr("Name"), tr("Language"), tr("Brightness"), tr("Sounds"), tr("Auto lock"), tr("Dim screen"), tr("GPS receiver"), tr("UTC offset"), tr("Battery shows"), tr("Lock screen"), tr("Wake on message"), tr("Message popup"), tr("Quiet hours"), tr("Quiet from"), tr("Quiet until")};
+  return i < 15 ? names[i] : "";
+}
+String minuteText(unsigned m) {
+  char b[8];
+  snprintf(b, sizeof b, "%02u:%02u", m / 60, m % 60);
+  return b;
 }
 String settingValue(const Config& c, int i) {
   if(page == Radio) {
@@ -98,6 +103,9 @@ String settingValue(const Config& c, int i) {
     return mode == 0 ? t("Off") : mode == 1 ? t("All")
                                             : t("Mentions");
   }
+  case 12: return flag(c.quiet);
+  case 13: return minuteText(c.quietFrom);
+  case 14: return minuteText(c.quietUntil);
   }
   return "";
 }
@@ -131,6 +139,9 @@ String settingHint(int i) {
   case 7: return t("Local time, 15 minute steps");
   case 8: return t("Status bar: charge estimate or measured voltage");
   case 9: return t("Chess moves and message senders while locked");
+  case 12: return t("No sounds in these hours, even with sounds on");
+  case 13:
+  case 14: return t("Local time, 30 minute steps; may pass midnight");
   }
   return t("Stored in device memory");
 }
@@ -213,6 +224,9 @@ void alter(int dir) {
     case 9: draft.lockDetails = !draft.lockDetails; break;
     case 10: draft.notifyWake = (draft.notifyWake + dir + 3) % 3; break;
     case 11: draft.notifyPopup = (draft.notifyPopup + dir + 3) % 3; break;
+    case 12: draft.quiet = !draft.quiet; break;
+    case 13: draft.quietFrom = (draft.quietFrom + dir * 30 + 1440) % 1440; break;
+    case 14: draft.quietUntil = (draft.quietUntil + dir * 30 + 1440) % 1440; break;
     }
   dirty = true;
 }
@@ -249,6 +263,9 @@ void saveDraft() {
     d["lock_details"] = draft.lockDetails;
     d["notify_wake"] = draft.notifyWake;
     d["notify_popup"] = draft.notifyPopup;
+    d["quiet"] = draft.quiet;
+    d["quiet_from"] = draft.quietFrom;
+    d["quiet_until"] = draft.quietUntil;
   }
   String reply = applySettings(d.as<JsonObjectConst>());
   bool saved = reply.startsWith("OK");

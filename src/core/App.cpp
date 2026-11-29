@@ -365,6 +365,9 @@ String configJson(bool includeKey) {
   d["notify_failed"] = config.notifyFailed;
   d["notify_words"] = config.notifyWords;
   d["utc_offset"] = config.utcOffset;
+  d["quiet"] = config.quiet;
+  d["quiet_from"] = config.quietFrom;
+  d["quiet_until"] = config.quietUntil;
   d["apps"] = appsText(config.apps);
   d["region"] = config.region;
   d["preset"] = config.preset;
@@ -433,6 +436,12 @@ String applySettings(JsonObjectConst v) {
       int n = value.as<int>();
       if(n < -720 || n > 840 || n % 15) return "ERR UTC offset minutes: -720..840, step 15";
       next.utcOffset = n;
+    } else if(name == "quiet_from" || name == "quiet_until") {
+      if(!value.is<int>()) return "ERR integer minutes required";
+      int n = value.as<int>();
+      if(n < 0 || n >= 1440 || n % 30) return "ERR quiet hours: minutes after midnight 0..1410, step 30";
+      if(name == "quiet_from") next.quietFrom = n;
+      else next.quietUntil = n;
     } else if(name == "auto_lock" || name == "dim_after") {
       if(!value.is<int>()) return "ERR integer value required";
       int n = value.as<int>();
@@ -474,7 +483,7 @@ String applySettings(JsonObjectConst v) {
         return "ERR lang: " + all;
       }
       next.lang = l;
-    } else if(name == "relay" || name == "gps" || name == "sound" || name == "battery_volts" || name == "lock_details" || name == "notify_failed" || name == "double_back") {
+    } else if(name == "relay" || name == "gps" || name == "sound" || name == "quiet" || name == "battery_volts" || name == "lock_details" || name == "notify_failed" || name == "double_back") {
       if(!value.is<bool>()) return "ERR boolean required";
       bool n = value.as<bool>();
       if(name == "double_back") next.doubleBack = n;
@@ -482,6 +491,7 @@ String applySettings(JsonObjectConst v) {
       if(name == "relay") next.relay = n;
       if(name == "gps") next.gps = n;
       if(name == "sound") next.sound = n;
+      if(name == "quiet") next.quiet = n;
       if(name == "battery_volts") next.batteryVolts = n;
       if(name == "lock_details") next.lockDetails = n;
     } else return "ERR unknown setting: " + name;

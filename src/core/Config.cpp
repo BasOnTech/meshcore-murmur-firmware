@@ -11,10 +11,17 @@ bool Config::valid() const {
          (bandwidth == 62.5f || bandwidth == 125.0f || bandwidth == 250.0f || bandwidth == 500.0f) &&
          sf >= 7 && sf <= 12 && cr >= 5 && cr <= 8 && power >= 0 && power <= MM_MAX_POWER && hops <= 7 && pathHash >= 1 && pathHash <= 3 && brightness >= 10 &&
          (autoLock == 0 || (autoLock >= 30 && autoLock <= 600)) && (dimAfter == 0 || (dimAfter >= 10 && dimAfter <= 600)) && utcOffset >= -720 && utcOffset <= 840 && utcOffset % 15 == 0 &&
+         quietFrom < 1440 && quietUntil < 1440 && quietFrom % 30 == 0 && quietUntil % 30 == 0 &&
          notifyLed <= 2 && notifyWake <= 2 && notifyPopup <= 2 && strnlen(notifyWords, sizeof notifyWords) < sizeof notifyWords && meshmesh::validUtf8((const uint8_t*)notifyWords, strlen(notifyWords)) &&
          strnlen(name, sizeof(name)) > 0 && strnlen(name, sizeof(name)) < sizeof(name) && strnlen(region, sizeof(region)) < sizeof(region) &&
          meshmesh::validUtf8((const uint8_t*)region, strlen(region)) &&
          meshmesh::validUtf8((const uint8_t*)name, strlen(name));
+}
+bool Config::quietNow() const {
+  time_t at = time(nullptr);
+  if(!quiet || quietFrom == quietUntil || at < 1700000000) return false;
+  unsigned m = (at + utcOffset * 60) / 60 % 1440;
+  return quietFrom < quietUntil ? m >= quietFrom && m < quietUntil : m >= quietFrom || m < quietUntil;
 }
 void Config::load() {
   // An NVS partition that nvs_flash_init cannot open holds nothing readable: erased, so the node gets a key and
@@ -59,6 +66,11 @@ void Config::load() {
   p.getString("n_words", notifyWords, sizeof notifyWords);
   if(!meshmesh::validUtf8((const uint8_t*)notifyWords, strlen(notifyWords))) notifyWords[0] = 0;
   utcOffset = p.getShort("utc_offset", 60);
+  quiet = p.getBool("quiet", false);
+  quietFrom = p.getUShort("quiet_from", 22 * 60);
+  quietUntil = p.getUShort("quiet_to", 9 * 60);
+  if(quietFrom >= 1440 || quietFrom % 30) quietFrom = 22 * 60;
+  if(quietUntil >= 1440 || quietUntil % 30) quietUntil = 9 * 60;
   // 0.24.0: two bytes of path hash by default; boards still on the old default of one byte move to two, once.
   if(!p.isKey("path_hash2")) {
     if(pathHash == 1) {
@@ -174,6 +186,9 @@ bool Config::save() {
   p.putUShort("dim", dimAfter);
   p.putBool("lock_txt", lockDetails);
   p.putShort("utc_offset", utcOffset);
+  p.putBool("quiet", quiet);
+  p.putUShort("quiet_from", quietFrom);
+  p.putUShort("quiet_to", quietUntil);
   p.putString("apps", apps);
   p.putBytes("key", key, 32);
   if(preset[0]) p.putString("preset", preset);

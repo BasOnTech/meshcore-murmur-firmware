@@ -40,7 +40,15 @@ bool traceable(uint64_t id){Peer* p=nullptr;for(unsigned i=0;i<meshRadio.peerCou
 bool saved(uint64_t){return true;}void tick(){}String json(){return "{}";}String usbCommand(const String&){return "OK";}}
 String bleName(){return String("MeshCore-")+config.name+" 5EA1";}void bleRename(){}
 String configJson(bool){return "{}";}
-String applySettings(JsonObjectConst v){if(v.containsKey("double_back"))config.doubleBack=v["double_back"];return "OK settings saved";} // the switches the checks read back
+// The switches the checks read back and the Screen & device values, so a save in the simulator keeps them.
+String applySettings(JsonObjectConst v){if(v.containsKey("double_back"))config.doubleBack=v["double_back"];
+ if(v.containsKey("sound"))config.sound=v["sound"];if(v.containsKey("quiet"))config.quiet=v["quiet"];
+ if(v.containsKey("quiet_from"))config.quietFrom=v["quiet_from"];if(v.containsKey("quiet_until"))config.quietUntil=v["quiet_until"];
+ if(v.containsKey("brightness"))config.brightness=v["brightness"];if(v.containsKey("auto_lock"))config.autoLock=v["auto_lock"];
+ if(v.containsKey("dim_after"))config.dimAfter=v["dim_after"];if(v.containsKey("utc_offset"))config.utcOffset=v["utc_offset"];
+ if(v.containsKey("battery_volts"))config.batteryVolts=v["battery_volts"];if(v.containsKey("lock_details"))config.lockDetails=v["lock_details"];
+ if(v.containsKey("notify_wake"))config.notifyWake=v["notify_wake"];if(v.containsKey("notify_popup"))config.notifyPopup=v["notify_popup"];
+ return "OK settings saved";}
 // Hardware
 void Hardware::brightness(uint8_t){}void Hardware::beep(){}void Hardware::setGps(bool){}
 void Hardware::flush(){}
