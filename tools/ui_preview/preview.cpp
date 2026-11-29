@@ -29,6 +29,7 @@ uint32_t millis(){return fakeMillis;}
 Config config;Hardware hardware;MeshRadio meshRadio;Maps maps;Navigation navigation;
 void Config::load(){}bool Config::save(){return true;}bool Config::valid() const{return true;}
 String Config::keyHex() const{return String("00");}bool Config::setKey(const String&){return false;}
+bool Config::quietNow() const{time_t at=time(nullptr);if(!quiet||quietFrom==quietUntil||at<1700000000)return false;unsigned m=(at+utcOffset*60)/60%1440;return quietFrom<quietUntil?m>=quietFrom&&m<quietUntil:m>=quietFrom||m<quietUntil;} // as Config.cpp
 static bool wifiOn=false,bleOn=false;
 bool portalActive(){return wifiOn;}String portalPassword(){return "k7pm3xq9rt4w";}void portalToggle(){wifiOn=!wifiOn;}
 bool bleActive(){return bleOn;}void bleToggle(){bleOn=!bleOn;}uint32_t blePin(){return 123456;}

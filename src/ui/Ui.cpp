@@ -1001,6 +1001,11 @@ void statusBar() {
     icon(IcBle, x - 3, 9, 5, info, surfaceBar);
     x -= 10;
   }
+  if(config.quietNow()) { // quiet hours (do not disturb): a crescent moon
+    d.fillCircle(x - 4, 10, 4, iconMuted);
+    d.fillCircle(x - 2, 8, 3, surfaceBar);
+    x -= 12;
+  }
   unsigned n = page == Threads || page == Chat ? 0 : unreadTotal();
   if(n) {
     String c = String(n);

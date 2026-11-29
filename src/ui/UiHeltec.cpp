@@ -1553,6 +1553,11 @@ void header(const String& title) {
     c.drawLine(x - 1, 6, x - 5, 2, 1);
     x -= 8;
   }
+  if(config.quietNow()) { // quiet hours (do not disturb): a crescent moon
+    c.fillCircle(x - 3, 4, 3, 1);
+    c.fillCircle(x - 1, 3, 2, 0);
+    x -= 9;
+  }
   if(unreadCount) {
     String n = String(unreadCount);
     sayRight(x, 7, n);
