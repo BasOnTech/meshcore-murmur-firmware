@@ -1013,6 +1013,10 @@ void statusBar() {
   if(page == Chat || page == Node || page == NodeList) {
     tri(10, 10, 3, 4, iconMuted);
     text(17, 15, fit(name, x - 22, bold), textPrimary, bold);
+  } else if(page == Home && !locked) {
+    // The firmware version beside the name, when the status icons leave room for it.
+    String full = name + " v" MESHMM_VERSION;
+    text(8, 15, measure(full, bold) <= x - 14 ? full : name, accent, bold);
   } else text(8, 15, fit(name, x - 14, bold), page == Home ? accent : textPrimary, bold);
 }
 void drawToast() {
