@@ -422,6 +422,20 @@ void bars(int x, int y, unsigned level, uint16_t color) {
     g().fillRect(x + k * 4, y - h, 3, h, k < level ? color : border);
   }
 }
+// A vertical battery: body 6×8 from y with the nub above it, filled from the bottom; fill: 0..6 rows.
+void battery(int x, int y, unsigned fill, uint16_t color) {
+  g().drawRect(x, y, 6, 8, color);
+  g().fillRect(x + 2, y - 2, 2, 2, color);
+  if(fill) g().fillRect(x + 1, y + 7 - fill, 4, fill, color);
+}
+// A power plug 6×10 from (x, y): two prongs, the body, the cable.
+void plug(int x, int y, uint16_t color) {
+  g().fillRect(x + 1, y, 1, 2, color);
+  g().fillRect(x + 4, y, 1, 2, color);
+  g().fillRect(x, y + 2, 6, 3, color);
+  g().fillRect(x + 1, y + 5, 4, 1, color);
+  g().fillRect(x + 2, y + 6, 2, 4, color);
+}
 unsigned snrLevel(float snr) { return snr >= 5 ? 4 : snr >= 0   ? 3
                                                    : snr >= -5  ? 2
                                                    : snr >= -10 ? 1
@@ -951,26 +965,15 @@ void statusBar() {
     textRight(x, 14, p, textMuted, small);
     x -= measure(p, small) + 3;
   }
-  // A vertical battery in the colour of its state: body 6×8 with the nub on top, filled from the bottom; a plug
-  // on its left on external power.
+  // The battery in the colour of its state (full on external power), a plug 1 px to its left on external power.
   uint16_t level = !mv ? graphicMuted : external || pct > 30 ? ok
                                       : pct > 15             ? warn
                                                              : bad;
-  int bx = x - 6;
-  d.drawRect(bx, 7, 6, 8, level);
-  d.fillRect(bx + 2, 5, 2, 2, level);
-  if(mv) {
-    int h = external ? 6 : max(1u, 6 * pct / 100);
-    d.fillRect(bx + 1, 14 - h, 4, h, level);
-  }
-  x = bx - 3;
+  x -= 6;
+  battery(x, 7, !mv ? 0 : external ? 6 : max(1u, 6 * pct / 100), level);
+  x -= 3;
   if(external) {
-    int px = x - 4; // a power plug 6×10 1 px left of the battery: two prongs, the body, the cable
-    d.fillRect(px + 1, 5, 1, 2, level);
-    d.fillRect(px + 4, 5, 1, 2, level);
-    d.fillRect(px, 7, 6, 3, level);
-    d.fillRect(px + 1, 10, 4, 1, level);
-    d.fillRect(px + 2, 11, 2, 4, level);
+    plug(x - 4, 5, level);
     x -= 8;
   }
   bool fresh = meshRadio.lastRxAt && millis() - meshRadio.lastRxAt < 600000;
@@ -1001,9 +1004,8 @@ void statusBar() {
     icon(IcBle, x - 3, 9, 5, info, surfaceBar);
     x -= 10;
   }
-  if(config.quietNow()) { // quiet hours (do not disturb): a crescent moon
-    d.fillCircle(x - 4, 10, 4, iconMuted);
-    d.fillCircle(x - 2, 8, 3, surfaceBar);
+  if(config.quietNow()) { // quiet hours (do not disturb)
+    icon(IcMoon, x - 4, 10, 4, iconMuted, surfaceBar);
     x -= 12;
   }
   unsigned n = page == Threads || page == Chat ? 0 : unreadTotal();

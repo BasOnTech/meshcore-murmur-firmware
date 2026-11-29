@@ -230,6 +230,10 @@ void drawIcon(Adafruit_GFX& d, Icon id, int cx, int cy, int s, uint16_t c, uint1
     d.fillRoundRect(cx - s, cy - s * 3 / 8, 2 * s, s * 9 / 8, max(1, s / 5), c);
     d.drawFastHLine(cx - s + 1, cy - s * 3 / 8 + max(1, s / 6), 2 * s - 2, hole);
     break;
+  case IcMoon: // a crescent: a disc with an offset disc of the hole colour cut out at the upper right
+    d.fillCircle(cx, cy, s, c);
+    d.fillCircle(cx + h, cy - h, s * 3 / 4, hole);
+    break;
   case IcKey:
     d.drawCircle(cx - h, cy, max(2, s * 3 / 8), c);
     d.drawFastHLine(cx - h + s * 3 / 8, cy, s + 1, c);
