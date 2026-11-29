@@ -11,6 +11,8 @@ Differences between MeshMesh:
 - Only supports English
 - List interface for quick navigating
 - Different UI approach
+- Compact chat message list
+- Quiet hours for notifications
 
 ---
 
