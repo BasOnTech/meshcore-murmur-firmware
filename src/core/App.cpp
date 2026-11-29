@@ -32,6 +32,7 @@
 String statusJson() {
   StaticJsonDocument<3072> d;
   d["version"] = MESHMM_VERSION;
+  d["build"] = MESHMM_BUILD;
   d["revision"] = MESHMM_REVISION;
   d["board"] = MM_BOARD_ID;
   d["board_name"] = hardware.boardName;

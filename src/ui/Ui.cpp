@@ -1,4 +1,5 @@
 #include "core/App.h"
+#include "core/Version.h"
 #include "hw/Hardware.h"
 #include "ui/UiIcons.h"
 #include "mesh/MeshRadio.h"

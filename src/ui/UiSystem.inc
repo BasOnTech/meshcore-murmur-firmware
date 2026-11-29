@@ -50,6 +50,7 @@ void drawDiagnostics() {
     text(x, y + 15, cells[i][1], textPrimary, bold);
   }
   text(10, 207, t("Boot ") + String(config.bootCounter) + t(" · last key: ") + keyName(hardware.lastKey), textSubtle, small);
+  textRight(310, 207, String(MESHMM_VERSION) + t(" · build ") + MESHMM_BUILD_TEXT, textSubtle, small);
   footer({{"OK", hardware.fsOk ? t("Crypto test + sound") : t("Create storage...")}, {"BACK", t("Back")}});
 }
 void drawHelp() {

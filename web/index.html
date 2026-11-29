@@ -1799,7 +1799,7 @@ async function refresh(){if(refreshing||uploading||!auth||companion)return;refre
  alertScan(); // new messages: alertFor() decides
  if(mapState.follow&&status.gps_fix)mapState={...mapState,lat:status.latitude,lon:status.longitude,center:true};
  if(!mapState.center)mapHome();
- for(const v of document.querySelectorAll('.version'))v.textContent=String(status.firmware||'').replace(/^(MeshMesh|BoT Mesh|Murmur)\s*/,'');
+ for(const v of document.querySelectorAll('.version'))v.textContent=String(status.firmware||'').replace(/^(MeshMesh|BoT Mesh|Murmur)\s*/,'')+(status.build?L` · build ${status.build}`:'');
  render();authFails=0;if(joinLink&&!joinLink.offered){joinLink.offered=true;go('join')}}catch(e){if(/Authentication/.test(e.message)){if(++authFails<2)return;auth='';try{sessionStorage.removeItem('mm-auth')}catch{}clearInterval(timer);$('app').hidden=true;$('login').hidden=false;hud();notify(L('Wi-Fi password required'),'warn')}else notify(L`No connection to the device: ${e.message}`,'bad')}finally{refreshing=false;if(refreshAgain)setTimeout(refresh,0)}}
 
 // Map package upload and preparation (formats shared with tools/hw/maps.py and src/apps/Maps.cpp).

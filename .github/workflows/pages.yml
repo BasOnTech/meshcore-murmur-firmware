@@ -37,7 +37,10 @@ jobs:
       matrix:
         env: [m9, heltec_v4, heltec_v4_r8]
     steps:
+      # The full history: the build number is the commit count (tools/build/version.py build()).
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
@@ -71,7 +74,10 @@ jobs:
     needs: firmware
     runs-on: ubuntu-latest
     steps:
+      # The full history: the changelog and build numbers come from the commits (tools/site/changelog.py).
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'

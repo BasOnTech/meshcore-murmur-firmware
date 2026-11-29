@@ -699,7 +699,7 @@ struct CompanionCore {
     u32(blePin());
     field(__DATE__, 12);
     field(hardware.boardName, 40);
-    field("MeshMesh " MESHMM_VERSION, 20);
+    field(MESHMM_FIRMWARE, 20);
     u8(config.relay ? 1 : 0);
     u8(config.pathHash - 1);
     send();

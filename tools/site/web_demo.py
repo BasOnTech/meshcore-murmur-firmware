@@ -78,8 +78,8 @@ def nodes():
 
 CHANNEL_COUNT = 3
 STATUS = {
-    'version': VERSION, 'board': 'm9', 'board_name': 'Elecrow ThinkNode M9', 'max_power': 22, 'family': 'm9', 'button': '',
-    'absent': [], 'firmware': 'MeshMesh ' + VERSION, 'role': 'chat', 'node': ME, 'name': 'M9', 'network': 1,
+    'version': VERSION, 'build': 1, 'board': 'm9', 'board_name': 'Elecrow ThinkNode M9', 'max_power': 22, 'family': 'm9', 'button': '',
+    'absent': [], 'firmware': 'Murmur ' + VERSION, 'role': 'chat', 'node': ME, 'name': 'M9', 'network': 1,
     'build_sha256': '0' * 64, 'protocol': 'MeshCore', 'public_key': '5a7c21e0' + '0' * 56, 'channel': 'Public', 'channels': CHANNEL_COUNT,
     'public_message_limit': 133, 'unix_time': NOW, 'clock_source': 'phone', 'clock_age_seconds': 60, 'clock_conflict': False,
     'uptime': 15360, 'boot': 42, 'reset_reason': 1, 'heap': 180000, 'psram': 7800000, 'cpu_mhz': 80, 'history_count': 12,
