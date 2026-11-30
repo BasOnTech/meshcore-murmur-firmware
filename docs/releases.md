@@ -21,7 +21,7 @@ Murmur started its own numbering at 1.0.0; upstream MeshMesh ended at 0.33.0.
 
 The build number is the commit count (`git rev-list --count HEAD`, `version.py build()`): the same
 locally and in CI, and it only goes up on `main`. `tools/build/pio_version.py` passes it as
-`MESHMM_BUILD` to `App.cpp` (status), `Hardware.cpp` (M9 boot screen) and `Ui.cpp` (diagnostics);
+`MESHMM_BUILD` to `App.cpp` (status) and `Ui.cpp` (the M9 boot screen and diagnostics);
 other files and the host preview see 0. A shallow clone is refused, so CI checks out with
 `fetch-depth: 0`. The site always publishes the latest build of `main`: `1.0.0 · build 274` is
 1.0.0 plus five newer commits.
