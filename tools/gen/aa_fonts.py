@@ -8,7 +8,7 @@ interface writes (dashes, quotes, ellipsis, bullet, arrows, No); the others come
 
 Sources, downloaded once into vendor-cache/fonts/inter (not in Git):
   https://github.com/rsms/inter/releases v4.1 (Inter-4.1.zip): extras/ttf/{Inter-Regular,Inter-Medium,
-  Inter-SemiBold,Inter-Bold,InterDisplay-Medium}.ttf (OFL, i18n/fonts/inter/OFL.txt)
+  Inter-SemiBold,Inter-Bold,InterDisplay-Medium,InterDisplay-SemiBold}.ttf (OFL, i18n/fonts/inter/OFL.txt)
 Needs Pillow and fontTools.
 """
 from pathlib import Path
@@ -23,6 +23,7 @@ INTER = 'v4.1'
 TEXT = (list(range(0x20, 0x7f)) + list(range(0xa0, 0x180)) + list(range(0x400, 0x460)) + [0x490, 0x491]
         + list(range(0x2010, 0x2027)) + [0x2030, 0x2039, 0x203a, 0x20ac, 0x2116, 0x2122, 0x2190, 0x2191, 0x2192, 0x2193, 0x2212])
 DIGITS = [ord(c) for c in ' +,-./0123456789:%']
+TITLE = [ord(c) for c in ' Mmru']  # the boot screen's name, "Murmur"
 
 # name, TTF, cap height in px (the replaced face's 'H'; the digit face: its '0'), the face it replaces, code points,
 # tracking: px added to each advance (the smallest face is too tight for the screen without it).
@@ -33,6 +34,7 @@ FONTS = [
     ('mmAaBig', 'Inter-Medium.ttf', 13, '10x20', TEXT, 0),
     ('mmAaCard', 'Inter-Bold.ttf', 10, '9x15', TEXT, 0),
     ('mmAaDigits', 'InterDisplay-Medium.ttf', 42, 'logisoso42', DIGITS, 0),
+    ('mmAaTitle', 'InterDisplay-SemiBold.ttf', 36, 'no bitmap face', TITLE, 0),
 ]
 
 
@@ -74,7 +76,7 @@ def face(name, ttf, cap, replaces, cps, track):
         cover += [0]*(len(cover) % 2)
         glyphs.append((cp, w, h, dx, top, adv, len(data)))
         data += bytes(cover[i] << 4 | cover[i + 1] for i in range(0, len(cover), 2))
-    zero = next(g[5] for g in glyphs if g[0] == ord('0'))
+    zero = next((g[5] for g in glyphs if g[0] == ord('0')), 0)  # the title face has no digits
     print(f'{name}: {ttf} at {size:g} px, {len(glyphs)} glyphs, {len(data)} bytes')
     return '\n'.join([
         f'// {ttf} at {size:g} px (cap height {cap} px, as {replaces}): {len(glyphs)} glyphs, {len(data)} bytes',

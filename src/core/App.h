@@ -44,6 +44,7 @@ String executeCommand(const String& line);
 const char* roleName(uint8_t role);
 String setRole(uint8_t role);
 void restartTick();
+void uiSplash(); // the boot screen (320x240 interface; the Heltec starts without one)
 void uiBegin();
 void uiTick();
 void uiKey(int key);

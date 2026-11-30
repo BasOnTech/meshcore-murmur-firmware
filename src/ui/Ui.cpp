@@ -172,6 +172,7 @@ struct Face {
 const Face body{u8g2_font_6x13_t_cyrillic, u8g2_font_6x13_tf, mmAaBody}, bold{u8g2_font_6x13B_t_cyrillic, u8g2_font_6x13B_tf, mmAaBold}, small{u8g2_font_5x8_t_cyrillic, u8g2_font_5x8_tf, mmAaSmall};
 const Face card{u8g2_font_9x15_t_cyrillic, u8g2_font_9x15B_tf, mmAaCard}; // menu row names
 const Face big{u8g2_font_10x20_t_cyrillic, u8g2_font_10x20_tf, mmAaBig}, digits{u8g2_font_logisoso42_tn, nullptr, mmAaDigits};
+const Face nameFace{u8g2_font_10x20_tf, nullptr, mmAaTitle}; // the boot screen's name: only the letters of "Murmur"
 const AaGlyph* aaFind(const AaFont& f, uint32_t cp) {
   int lo = 0, hi = int(f.count) - 1;
   while(lo <= hi) {
@@ -1253,6 +1254,56 @@ void uiFarewell() {
   wakeOnly = locked = false;
   hardware.brightness(config.brightness);
   draw();
+}
+// The boot screen while the radio, maps and the rest start: the name large, what it is, the version and build.
+// A murmuration: starlings moving as one network. A large and a small lobe of the flock, tilted against each other
+// and joined by a thin curved neck; across each lobe the density rises and falls in bands where the sheet of birds
+// turns over; birds faint toward the edges; a few strays ahead. The same flock every boot (fixed seed).
+void drawFlock(int cx, int cy) {
+  auto& d = g();
+  uint32_t seed = 0x5eed1e55;
+  auto rnd = [&]() {
+    seed = seed * 1664525 + 1013904223;
+    return (seed >> 8) / 16777216.f;
+  };
+  auto bird = [&](float x, float y, float faint) { d.drawPixel(int(x), int(y), mix(theme->textPrimary, theme->surfacePage, constrain(.1f + .75f * faint, 0.f, 1.f))); };
+  struct Lobe {
+    float x, y, rx, ry, tilt, bands, phase;
+    int birds;
+  } lobes[] = {{-38, 4, 62, 30, -.28f, 9, 0, 760}, {66, -8, 34, 20, .45f, 7, 1.7f, 330}};
+  for(auto& l : lobes) {
+    float c = cosf(l.tilt), s = sinf(l.tilt);
+    for(int n = 0; n < l.birds;) {
+      float u = rnd() * 2 - 1, v = rnd() * 2 - 1, r = u * u + v * v;
+      if(r > 1) continue;
+      float wobble = 1 + .18f * sinf(5 * atan2f(v, u) + l.phase); // a ragged, living outline
+      if(sqrtf(r) > wobble * (.75f + .25f * rnd())) continue;
+      if(rnd() > .35f + .65f * (.5f + .5f * sinf(l.bands * (u * .8f + v * .6f) + l.phase))) continue; // the folds
+      n++;
+      float px = u * l.rx, py = v * l.ry;
+      bird(cx + l.x + px * c - py * s, cy + l.y + px * s + py * c, sqrtf(r));
+    }
+  }
+  for(int n = 0; n < 120; n++) { // the neck between the lobes
+    float t = rnd();
+    bird(cx + 18 + 34 * t + (rnd() - .5f) * 6, cy - 2 - 10 * sinf(float(M_PI) * t) + (rnd() - .5f) * (4 + 6 * t), .3f + .4f * rnd());
+  }
+  for(int k = 0; k < 9; k++) { // strays ahead of the flock
+    int x = cx + 104 + int(30 * rnd()), y = cy - 30 + int(36 * rnd());
+    uint16_t c = mix(theme->textPrimary, theme->surfacePage, .3f + .35f * rnd());
+    d.drawPixel(x - 1, y - 1, c);
+    d.drawPixel(x, y, c);
+    d.drawPixel(x + 1, y - 1, c);
+  }
+}
+void uiSplash() {
+  auto& d = g();
+  d.fillScreen(surfacePage);
+  drawFlock(150, 64);
+  textCenter(160, 152, "Murmur", accent, nameFace);
+  textCenter(160, 178, t("MeshCore firmware"), textMuted, big);
+  textCenter(160, 198, "v" MESHMM_VERSION + String(t(" · build ")) + MESHMM_BUILD_TEXT, textSubtle, small);
+  hardware.flush();
 }
 void uiBegin() {
   lastInput = millis();

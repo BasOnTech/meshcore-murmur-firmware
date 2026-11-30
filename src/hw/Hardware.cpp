@@ -170,9 +170,7 @@ void Hardware::begin() {
   font.begin(*canvas);
   font.setFont(u8g2_font_6x13_t_cyrillic);
   font.setFontMode(1);
-  canvas->fillScreen(0x0862);
-  text(14, 38, MESHMM_FIRMWARE " build " MESHMM_BUILD_TEXT, 0x07ff);
-  text(14, 65, "Starting ThinkNode M9...");
+  canvas->fillScreen(0x0862); // the boot screen follows (uiSplash) once the hardware is up
   flush();
   Wire.begin(pins::sda, pins::scl, 100000);
   Wire.setTimeOut(20);

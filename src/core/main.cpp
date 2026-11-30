@@ -139,6 +139,9 @@ void appSetup() {
   hardware.beginClock();
   BOOT("hardware");
   hardware.begin();
+#if !defined(MM_COMPACT)
+  uiSplash();
+#endif
   BOOT("chess");
   chessNet.begin();
   duels.begin();

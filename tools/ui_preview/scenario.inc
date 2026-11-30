@@ -41,7 +41,7 @@ static void scenario(){
   key(13);expect("click leaves the list for the next game of its folder","\"page\":\"checkers\"");
   chessNet.remove(*g);}
 #else
- shot("role-boot");key(0x86);shot("home");key(0x81);shot("threads");key(13);shot("chat-public");
+ uiSplash();save(outDir+"/boot.ppm");shot("role-boot");key(0x86);shot("home");key(0x81);shot("threads");key(13);shot("chat-public");
  // @ in a chat: its settings (scope, sound, QR, input language, erase); BACK closes the QR, then returns to the chat.
  key(0x83);if(uiStatus().indexOf("\"page\":\"chat_menu\"")<0){fprintf(stderr,"@ did not open the chat settings: %s\n",uiStatus().c_str());exit(1);}shot("chat-menu");key(0xb6);shot("chat-menu-sound");
  key(0xb6);key(13);shot("chat-menu-qr");key(0x86);if(uiStatus().indexOf("\"page\":\"chat_menu\"")<0){fprintf(stderr,"BACK on the QR left the chat settings: %s\n",uiStatus().c_str());exit(1);}
