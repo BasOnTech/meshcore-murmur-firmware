@@ -517,7 +517,7 @@ int hintKey(const char* k) {
   static const struct {
     const char* name;
     int key;
-  } keys[] = {{"OK", Enter}, {"BACK", KeyBack}, {"DEL", Erase}, {"MSG", KeyMsg}, {"MAP", KeyMap}, {"HOME", KeyHome}, {"ADV", KeyAdv}, {"MIC", KeyMic}, {"CTRL", KeySet}, {"SPC", ' '}, {"<>", KeyRight}, {"<", KeyLeft}, {"^v", KeyDown}, {"+/-", '+'}, {"@", KeyAt}};
+  } keys[] = {{"OK", Enter}, {"BACK", KeyBack}, {"DEL", Erase}, {"MSG", KeyMsg}, {"MAP", KeyMap}, {"HOME", KeyHome}, {"GPS", KeyAdv}, {"MIC", KeyMic}, {"CTRL", KeySet}, {"SPC", ' '}, {"<>", KeyRight}, {"<", KeyLeft}, {"^v", KeyDown}, {"+/-", '+'}, {"MNU", KeyAt}};
   for(auto& v : keys)
     if(!strcmp(k, v.name)) return v.key;
   return k[0] >= 'A' && k[0] <= 'Z' && !k[1] ? k[0] + 32 : 0; // letter keys (chess, solitaire, map)

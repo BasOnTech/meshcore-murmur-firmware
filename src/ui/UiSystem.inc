@@ -5,8 +5,8 @@ String keyName(uint32_t k) {
   case KeyMsg: return "MSG";
   case KeyHome: return "HOME";
   case KeyAt: return t("@ (chat settings)");
-  case KeyAdv: return "ADV";
-  case 0x87: return t("hold ADV (GPS)");
+  case KeyAdv: return "GPS";
+  case 0x87: return t("hold GPS");
   case KeyMap: return "MAP";
   case KeyBack: return "BACK";
   case KeyMic: return "MIC";
@@ -54,7 +54,7 @@ void drawDiagnostics() {
   footer({{"OK", hardware.fsOk ? t("Crypto test + sound") : t("Create storage...")}, {"BACK", t("Back")}});
 }
 void drawHelp() {
-  Hint keys[] = {{"MSG", t("Chats")}, {"MAP", t("Map; L - saved maps")}, {"HOME", t("Menu")}, {"BACK", t("Previous screen")}, {"CTRL", t("Settings")}, {"ADV", t("Announce this node; hold: GPS on/off")}, {"@", t("function key, not Sym+@: chat settings")}, hardware.micKey ? Hint{"MIC", t("Lock screen (there is no microphone)")} : Hint{tr("hold OK"), t("Lock")}, {"OK", t("Open / send; twice or hold: unlock")}, {"→", t("in text, after a letter: capital")}};
+  Hint keys[] = {{"MSG", t("Chats")}, {"MAP", t("Map; L - saved maps")}, {"HOME", t("Menu")}, {"BACK", t("Previous screen")}, {"CTRL", t("Settings")}, {"GPS", t("Announce this node; hold: GPS on/off")}, {"MNU", t("Diagnostics; in a chat: chat settings")}, hardware.micKey ? Hint{"MIC", t("Lock screen (there is no microphone)")} : Hint{tr("hold OK"), t("Lock")}, {"OK", t("Open / send; twice or hold: unlock")}, {"→", t("in text, after a letter: capital")}};
   for(int i = 0; i < 10; i++) {
     int y = 24 + i * 19;
     int kw = max(30, measure(keys[i].key, small) + 10);

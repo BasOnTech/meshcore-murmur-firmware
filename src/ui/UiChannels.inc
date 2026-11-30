@@ -355,7 +355,7 @@ void channelInfoKey(int key) {
     Peer* list[MAX_CONTACTS];
     int people = chatContacts(list);
     if(!people) {
-      notice(t("Discover a chat contact first: ADV"), warn);
+      notice(t("Discover a chat contact first: GPS"), warn);
       return;
     }
     Peer* p = list[(inviteTo % people + people) % people];
@@ -582,7 +582,7 @@ void chatMenuKey(int key) {
     Peer* list[MAX_CONTACTS];
     int people = chatContacts(list);
     if(!people) {
-      notice(t("Discover a chat contact first: ADV"), warn);
+      notice(t("Discover a chat contact first: GPS"), warn);
       return;
     }
     Peer* p = list[(inviteTo % people + people) % people];

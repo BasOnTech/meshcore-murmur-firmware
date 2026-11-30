@@ -64,7 +64,7 @@ bool rolePickKey(int key) {
     change(homePage());
     return true;
   }
-  if(key != Enter) return false; // HOME, CTRL, ADV keep their meaning
+  if(key != Enter) return false; // HOME, CTRL, GPS keep their meaning
   if(selected == config.role) {
     change(homePage());
     return true;
@@ -176,8 +176,8 @@ void drawServer() {
   scrollbar(first, 5, rows, 87, 108);
   text(10, 210, fit(serverHint(serverRow(selected)), 300, small), textSubtle, small);
   ServerRow r = serverRow(selected);
-  if(r == RowAdvert || r == RowFlood) footer({{"<>", t("Change")}, {"^v", t("Select")}, {"ADV", t("Advertise")}, {"P", t("Pet")}});
-  else footer({{"OK", r == RowForward || r == RowReadOnly ? t("Switch") : t("Open")}, {"^v", t("Select")}, {"ADV", t("Advertise")}, {"P", t("Pet")}});
+  if(r == RowAdvert || r == RowFlood) footer({{"<>", t("Change")}, {"^v", t("Select")}, {"GPS", t("Advertise")}, {"P", t("Pet")}});
+  else footer({{"OK", r == RowForward || r == RowReadOnly ? t("Switch") : t("Open")}, {"^v", t("Select")}, {"GPS", t("Advertise")}, {"P", t("Pet")}});
 }
 void serverNotice(const String& reply) {
   bool done = reply.startsWith("OK") || reply.startsWith("password now");

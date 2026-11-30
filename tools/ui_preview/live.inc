@@ -17,7 +17,7 @@ static int liveKey(const SDL_Keysym& k){
   case SDLK_F2:return 0x81;      // MSG
   case SDLK_F3:return 0x85;      // MAP
   case SDLK_F4:return 0x90;      // SET
-  case SDLK_F5:return 0x84;      // ADV
+  case SDLK_F5:return 0x84;      // GPS
   case SDLK_F6:return 0x87;      // GPS
   case SDLK_F7:return 0x83;      // @ (keyboard language)
   case SDLK_F8:return 0x88;      // MIC (lock)
@@ -68,7 +68,7 @@ static int live(){
  SDL_StartTextInput();
  printf("MeshMesh simulator %dx%d\n"
   " arrows: move  Return: OK  Shift+Return: hold OK  Esc: BACK  Backspace: DEL\n"
-  " F1 HOME  F2 MSG  F3 MAP  F4 SET  F5 ADV  F6 GPS  F7 @  F8 MIC/lock  F12 screenshot\n"
+  " F1 HOME  F2 MSG  F3 MAP  F4 SET  F5 GPS  F6 hold GPS  F7 MNU  F8 MIC/lock  F12 screenshot\n"
   " stdin: recv PEER TEXT | all PEER TEXT | key CODE | status\n",W,H);
  fflush(stdout);
  std::thread([]{std::string l;while(std::getline(std::cin,l)){std::lock_guard<std::mutex> g(liveLock);liveLines.push_back(l);}}).detach();

@@ -52,8 +52,8 @@ void drawThreads() {
     text(56, y + 36, fit(preview, 244 - pillW), n ? textPrimary : textMuted);
   }
   scrollbar(first, 4, conversationCount, 24, 190);
-  if(channels::isChannel(conversations[selected])) footer({{"OK", t("Open")}, {"<>", t("Channel")}, {"ADV", t("Announce")}, {"HOME", t("Menu")}});
-  else footer({{"OK", t("Open")}, {"^v", t("Select")}, {"ADV", t("Announce")}, {"HOME", t("Menu")}});
+  if(channels::isChannel(conversations[selected])) footer({{"OK", t("Open")}, {"<>", t("Channel")}, {"GPS", t("Announce")}, {"HOME", t("Menu")}});
+  else footer({{"OK", t("Open")}, {"^v", t("Select")}, {"GPS", t("Announce")}, {"HOME", t("Menu")}});
 }
 void statusMark(int x, int y, const ChatMessage& m) {
   auto& d = g();
@@ -177,7 +177,7 @@ void drawChat() {
   textRight(306, boxY + boxH - 3, counter, used * 10 >= limit * 9 ? (used >= limit ? bad : warn) : textSubtle, small);
   String left = chatLeftAction();
   if(left.length()) footer({{"OK", t("Send")}, {"<", left}, {"BACK", t("Back")}});
-  else footer({{"OK", t("Send")}, {"@", t("Settings")}, {"BACK", t("Back")}});
+  else footer({{"OK", t("Send")}, {"MNU", t("Settings")}, {"BACK", t("Back")}});
 }
 void openChannelInfo(uint64_t id, Page from); // UiChannels.inc
 void chatLeft(); // UiChannels.inc

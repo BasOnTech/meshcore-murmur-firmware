@@ -351,9 +351,9 @@ void drawChessPick() {
   target(8, 57, 304, 28, -'f');
   if(!chessPeerCount) {
     textCenter(160, 120, t("No chat contacts yet"), textPrimary, bold);
-    textCenter(160, 142, t("Press ADV to announce this node and wait"), textMuted);
+    textCenter(160, 142, t("Press GPS to announce this node and wait"), textMuted);
     textCenter(160, 158, t("for the other player's announcement"), textMuted);
-    footer({{"ADV", t("Announce")}, {"BACK", t("Games")}});
+    footer({{"GPS", t("Announce")}, {"BACK", t("Games")}});
     return;
   }
   if(selected >= int(chessPeerCount)) selected = chessPeerCount - 1;
