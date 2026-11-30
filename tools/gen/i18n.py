@@ -31,8 +31,15 @@ TRANSLATED = CODES[1:]  # en is in the code
 CATEGORIES = ['zero', 'one', 'two', 'few', 'many', 'other']
 PLURALS = {'en': ['one', 'other']}
 # Interface families: the 320x240 keyboard interface and the 128x64 one; shared files go to both.
-FULL = ['src/ui/Ui.cpp', 'src/ui/UiServer.inc', 'src/games/solitaire/UiSolitaire.inc', 'src/games/chess/UiChess.inc', 'src/games/chess/UiTour.inc', 'src/ui/UiChannels.inc', 'src/games/pet/UiPet.inc', 'src/games/dice/UiDice.inc', 'src/apps/UiTally.inc', 'src/ui/UiRemote.inc', 'src/games/duel/UiDuel.inc']
-COMPACT = ['src/ui/UiHeltec.cpp', 'src/games/chess/UiChessCompact.inc', 'src/games/pet/UiPetCompact.inc', 'src/games/dice/UiDiceCompact.inc', 'src/games/duel/UiDuelCompact.inc']
+# Each interface is its .cpp and the page files (.inc) it includes, read from its #include lines so a new page is
+# never left out.
+def interface(main):
+    text = (ROOT/main).read_text() if (ROOT/main).exists() else ''
+    return [main] + ['src/' + m for m in re.findall(r'^#include "([\w/]+\.inc)"', text, re.M)]
+
+
+FULL = interface('src/ui/Ui.cpp')
+COMPACT = interface('src/ui/UiHeltec.cpp')
 SHARED = ['src/games/chess/ChessNet.cpp', 'src/games/chess/ChessTour.cpp', 'src/games/chess/ChessSync.cpp', 'src/mesh/MeshRadio.cpp', 'src/net/Internet.cpp', 'src/mesh/MeshServer.cpp', 'src/core/App.cpp', 'src/games/pet/Pet.cpp', 'src/games/dice/Dice.cpp', 'src/mesh/QuickSend.cpp', 'src/apps/People.cpp', 'src/games/duel/Duel.cpp', 'src/core/Apps.cpp']
 
 LIT = r'"(?:[^"\\\n]|\\.)*"'
