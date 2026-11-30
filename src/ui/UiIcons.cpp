@@ -24,11 +24,14 @@ void drawIcon(Adafruit_GFX& d, Icon id, int cx, int cy, int s, uint16_t c, uint1
     d.fillTriangle(cx - h, cy + s * 3 / 4 - 1, cx, cy + s * 3 / 4 - 1, cx - s * 3 / 4, cy + s, c);
     for(int k = -1; k <= 1; k++) d.fillCircle(cx + k * h, cy, w, hole);
     break;
-  case IcPin:
-    d.fillCircle(cx, cy - q, s * 5 / 8, c);
-    d.fillTriangle(cx - s * 9 / 16, cy, cx + s * 9 / 16, cy, cx, cy + s, c);
-    d.fillCircle(cx, cy - q, max(1, s / 4), hole);
+  case IcPin: {
+    // The head reaches q + 5s/8 above cy and the point s below it: raise the shape so it is centred on cy.
+    int py = cy - (s * 3 / 8 - q + 1) / 2;
+    d.fillCircle(cx, py - q, s * 5 / 8, c);
+    d.fillTriangle(cx - s * 9 / 16, py, cx + s * 9 / 16, py, cx, py + s, c);
+    d.fillCircle(cx, py - q, max(1, s / 4), hole);
     break;
+  }
   case IcMesh: {
     int ax = cx, ay = cy - s * 3 / 4, bx = cx - s * 3 / 4, by = cy + s * 5 / 8, ex = cx + s * 3 / 4;
     thick(d, ax, ay, bx, by, c);
@@ -46,12 +49,12 @@ void drawIcon(Adafruit_GFX& d, Icon id, int cx, int cy, int s, uint16_t c, uint1
     d.fillTriangle(cx, cy + s * 3 / 4, cx - max(2, s / 4), cy, cx + max(2, s / 4), cy, shade);
     break;
   case IcWifi: {
-    int oy = cy + s * 5 / 8;
+    int dot = max(1, s / 6), oy = cy + (s - dot) / 2; // the outer arc s above oy, the dot below it: centred on cy
     for(int r : {s, s * 2 / 3, s / 3}) {
       arc(d, cx, oy, r, -45, 45, c);
       arc(d, cx, oy, r - 1, -45, 45, c);
     }
-    d.fillCircle(cx, oy, max(1, s / 6), c);
+    d.fillCircle(cx, oy, dot, c);
     break;
   }
   case IcBle:
