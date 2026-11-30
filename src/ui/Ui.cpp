@@ -436,6 +436,15 @@ void plug(int x, int y, uint16_t color) {
   g().fillRect(x + 1, y + 5, 4, 1, color);
   g().fillRect(x + 2, y + 6, 2, 4, color);
 }
+// The status bar's Wi-Fi mark 13×10 from (x, y): three 1 px arcs with gaps and a dot, drawn pixel by pixel because the
+// scaled IcWifi runs together at this size.
+void wifiMark(int x, int y, uint16_t color) {
+  static const uint16_t rows[10] = {0b0001111111000, 0b0111000001110, 0b1100000000011, 0b1000111110001, 0b0011000001100,
+                                    0b0010000000100, 0b0000011100000, 0b0000100010000, 0b0000001000000, 0b0000011100000};
+  for(int r = 0; r < 10; r++)
+    for(int c = 0; c < 13; c++)
+      if(rows[r] >> (12 - c) & 1) g().drawPixel(x + c, y + r, color);
+}
 unsigned snrLevel(float snr) { return snr >= 5 ? 4 : snr >= 0   ? 3
                                                    : snr >= -5  ? 2
                                                    : snr >= -10 ? 1
@@ -994,10 +1003,10 @@ void statusBar() {
     x -= 13;
   }
   if(portalActive()) {
-    icon(IcWifi, x - 6, 10, 7, accent, surfaceBar);
+    wifiMark(x - 12, 5, accent);
     x -= 17;
   } else if(internet.state != Internet::Off && internet.state != Internet::Paused) {
-    icon(IcWifi, x - 6, 10, 7, internet.online() ? ok : iconSubtle, surfaceBar);
+    wifiMark(x - 12, 5, internet.online() ? ok : iconSubtle);
     x -= 17;
   }
   if(bleActive()) {
