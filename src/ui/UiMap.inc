@@ -28,7 +28,7 @@ void drawMap() {
       }
     }
     // Dots first, then names, most recently heard first: a name that would cover one already placed or another
-    // node's dot goes left of its dot, or is left out. Zoomed out (zoom 6 shows the whole country) most names give way.
+    // node's dot tries the next corner around its dot, or is left out. Zoomed out (zoom 6 shows the whole country) most names give way.
     static uint16_t order[MAX_CONTACTS];
     static int16_t at[MAX_CONTACTS][2];
     unsigned shown = 0;
@@ -58,9 +58,13 @@ void drawMap() {
         if(pass && shortName == full) break;
         const String& name = pass ? shortName : full;
         int w = measure(name, small) + 6;
-        for(int lx : {x + 8, x - 8 - w}) {
-          if(lx < 2 || lx + w > 316) continue;
-          Box b{int16_t(lx), int16_t(y - 6), int16_t(lx + w), int16_t(y + 5)};
+        // Diagonally off the dot, the corner nearest it square and just past its rim: above right, above left,
+        // below right, below left.
+        for(int spot = 0; spot < 4; spot++) {
+          bool right = !(spot & 1), above = spot < 2;
+          int lx = right ? x + 5 : x - 5 - w, ty = above ? y - 16 : y + 5;
+          if(lx < 2 || lx + w > 316 || ty < 22 || ty + 11 > 219) continue;
+          Box b{int16_t(lx), int16_t(ty), int16_t(lx + w), int16_t(ty + 11)};
           bool free = true;
           for(unsigned j = 0; j < labels && free; j++) free = b.x0 >= placed[j].x1 + 2 || placed[j].x0 >= b.x1 + 2 || b.y0 >= placed[j].y1 + 1 || placed[j].y0 >= b.y1 + 1;
           for(unsigned j = 0; j < shown && free; j++) { // nor over another node's dot
@@ -69,8 +73,9 @@ void drawMap() {
           }
           if(!free) continue;
           placed[labels++] = b;
-          d.fillRoundRect(lx, y - 6, w, 11, radiusOverlay, surfaceBar);
-          text(lx + 3, y + 2, name, textPrimary, small);
+          d.fillRoundRect(lx, ty, w, 11, radiusOverlay, surfaceBar);
+          d.fillRect(right ? lx : lx + w - radiusOverlay, above ? ty + 11 - radiusOverlay : ty, radiusOverlay, radiusOverlay, surfaceBar);
+          text(lx + 3, ty + 8, name, textPrimary, small);
           done = true;
           break;
         }
