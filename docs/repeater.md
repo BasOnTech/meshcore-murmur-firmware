@@ -163,7 +163,7 @@ messages with the computer's time.
 ## Verified (1 October 2026, M9 + Heltec V4)
 
 - **Mode selection.**
-  - M9: the boot screen (countdown, fallback to the previous mode), “Settings → Device mode” with keys
+  - M9: the mode choice after the boot screen (countdown, fallback to the previous mode), “Settings → Device mode” with keys
     (USB UI events), `role …` over USB.
   - Heltec: the boot list, the “Settings → Device mode” menu (click/hold via USB events).
     Software restart (`reset_reason=3`).
