@@ -58,7 +58,10 @@ static void scenario(){
  if(!meshRadio.channel(channels::idOf(meshRadio.channelList[3].secret))||strcmp(meshRadio.channelList[3].name,"Hiking")){printf("FAIL invitation not joined\n");exit(1);}
  for(int i=0;i<6;i++)key(0xb6);key(13);shot("chat");
  for(char ch:std::string("Hello! How are you? Anything new @ 5"))key(ch);key(0xb7);shot("compose");key(0x86);key(0x86);
- key(0x85);shot("map");key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
+ key(0x85);shot("map");
+ // MNU on the map lists the nodes with a position, nearest first; OK centres the map on one and rings it.
+ key(0x83);if(uiStatus().indexOf("\"pick\":\"nodes\"")<0){fprintf(stderr,"MNU on the map did not open its node list: %s\n",uiStatus().c_str());exit(1);}shot("map-nodes");key(0xb6);key(13);if(uiStatus().indexOf("\"page\":\"map\"")<0){fprintf(stderr,"choosing a node left the map: %s\n",uiStatus().c_str());exit(1);}shot("map-node-focus");
+key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
  tile("nodes");key(13);shot("nodes-menu");key(13);shot("nodes");key(13);shot("node");for(int i=0;i<4;i++)key(0xb7);key(13);shot("node-forget");key(0x86);key(0x86);
  // A repeater's card and its server page: login, status, CLI replies and the trace (fake answers of the preview).
  tile("nodes");key(13);key(0xb6);key(13);

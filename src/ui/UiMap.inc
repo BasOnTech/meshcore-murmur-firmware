@@ -1,5 +1,7 @@
 // Map (included by Ui.cpp): the map with its HUD and the library of saved maps.
 // Map: north-up tiles with HUD chips, own position, node markers and a scale bar.
+// The node chosen from the map's node list (MNU, UiPick.inc): ringed, and its name always shown; panning clears it.
+uint64_t mapFocus = 0;
 void drawMap() {
   auto& d = g();
   maps.draw(0, 21, 320, 199);
@@ -42,7 +44,14 @@ void drawMap() {
       at[i][1] = y;
       order[shown++] = i;
     }
-    std::sort(order, order + shown, [](uint16_t a, uint16_t b) { return int32_t(meshRadio.peers[a].seen - meshRadio.peers[b].seen) > 0; });
+    std::sort(order, order + shown, [](uint16_t a, uint16_t b) {
+      bool fa = meshRadio.peers[a].id == mapFocus, fb = meshRadio.peers[b].id == mapFocus;
+      return fa != fb ? fa : int32_t(meshRadio.peers[a].seen - meshRadio.peers[b].seen) > 0;
+    }); // the chosen node first, then the most recently heard
+    if(shown && meshRadio.peers[order[0]].id == mapFocus) {
+      d.drawCircle(at[order[0]][0], at[order[0]][1], 8, accent);
+      d.drawCircle(at[order[0]][0], at[order[0]][1], 9, accent);
+    }
     struct Box {
       int16_t x0, y0, x1, y1;
     };
@@ -65,9 +74,9 @@ void drawMap() {
           int lx = right ? x + 5 : x - 5 - w, ty = above ? y - 16 : y + 5;
           if(lx < 2 || lx + w > 316 || ty < 22 || ty + 11 > 219) continue;
           Box b{int16_t(lx), int16_t(ty), int16_t(lx + w), int16_t(ty + 11)};
-          bool free = true;
-          for(unsigned j = 0; j < labels && free; j++) free = b.x0 >= placed[j].x1 + 2 || placed[j].x0 >= b.x1 + 2 || b.y0 >= placed[j].y1 + 1 || placed[j].y0 >= b.y1 + 1;
-          for(unsigned j = 0; j < shown && free; j++) { // nor over another node's dot
+          bool free = true, focus = p.id == mapFocus; // the chosen node's name goes in its first spot regardless
+          for(unsigned j = 0; j < labels && free && !focus; j++) free = b.x0 >= placed[j].x1 + 2 || placed[j].x0 >= b.x1 + 2 || b.y0 >= placed[j].y1 + 1 || placed[j].y0 >= b.y1 + 1;
+          for(unsigned j = 0; j < shown && free && !focus; j++) { // nor over another node's dot
             int dx = at[order[j]][0], dy = at[order[j]][1];
             free = j == k || b.x0 >= dx + 6 || dx - 6 >= b.x1 || b.y0 >= dy + 6 || dy - 6 >= b.y1;
           }
@@ -92,7 +101,7 @@ void drawMap() {
         d.fillCircle(x, y, 5, info);
       }
     }
-    if(!maps.follow) {
+    if(!maps.follow && !mapFocus) { // the centre cross; a chosen node sits there, ringed
       d.fillRect(151, 119, 19, 3, surfaceBar);
       d.fillRect(159, 111, 3, 19, surfaceBar);
       d.drawFastHLine(152, 120, 17, graphicPrimary);
@@ -105,7 +114,7 @@ void drawMap() {
                                                                    : online       ? t("Tiles unavailable")
                                                                                   : t("This zoom is not downloaded"),
                  textPrimary);
-      if(!maps.waiting) textCenter(160, 130, online ? fit(netError(), 240, small) : t("+/- zoom · Wi-Fi internet loads maps"), textMuted, small);
+      if(!maps.waiting) textCenter(160, 130, online ? fit(netError(), 240, small) : t("O/I zoom · Wi-Fi internet loads maps"), textMuted, small);
     }
     double metresPerPx = cos(maps.latitude * M_PI / 180) * 40075016.686 / scale;
     int nice[] = {5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000, 2000000}, dist = nice[0];
@@ -152,7 +161,7 @@ void drawMap() {
     d.fillRoundRect(cx - 15, 60, 30, 12, radiusOverlay, surfaceBar);
     textCenter(cx, 69, deg, textPrimary, small);
   }
-  footer({{"<>", t("Pan")}, {"+/-", t("Zoom")}, {"OK", maps.follow ? t("Following") : t("To GPS")}, {"L", t("Maps")}});
+  footer({{"<>", t("Pan")}, {"O/I", t("Zoom")}, {"OK", maps.follow ? t("Following") : t("To GPS")}, {"MNU", t("Nodes")}});
 }
 void drawLibrary() {
   unsigned total = library.size();
@@ -182,12 +191,13 @@ void drawLibrary() {
   scrollbar(first, 4, total, 24, 190);
   footer({{"OK", t("Open")}, {"^v", t("Select")}, {"BACK", t("Map")}});
 }
-// The map takes every key that reaches it: L the saved maps, arrows pan, +/- zoom (also O/I, the same keys without Shift), OK follows the GPS.
+// The map takes every key that reaches it (MNU, its node list, is in uiKey): L the saved maps, arrows pan, +/- zoom (also O/I, the same keys without Shift), OK follows the GPS.
 void mapKey(int key) {
   if(key == 'l' || key == 'L') {
     change(Library);
     return;
   }
+  if(key == KeyLeft || key == KeyRight || key == KeyUp || key == KeyDown) mapFocus = 0;
   if(key == KeyLeft) maps.pan(-70, 0);
   if(key == KeyRight) maps.pan(70, 0);
   if(key == KeyUp) maps.pan(0, -70);

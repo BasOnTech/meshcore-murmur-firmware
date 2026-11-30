@@ -1,14 +1,14 @@
 // List picker (included by Ui.cpp after UiSettings.inc and UiChannels.inc): a long choice opened with OK instead of
-// stepping through it with <>. The radio preset and the default region (Radio) and a channel's region (its card and
-// the chat settings). ^v choose, OK takes it, BACK closes; leaving the page closes it too (change()). It borrows
+// stepping through it with <>. The radio preset and the default region (Radio), a channel's region (its card and
+// the chat settings), and the nodes with a position, nearest the map's centre first (MNU on the map). ^v choose, OK takes it, BACK closes; leaving the page closes it too (change()). It borrows
 // `selected`, so touch picks a row as on any list, and gives the page its row back.
-const int PickMax = 40;
+const int PickMax = 64;
 struct Pick {
   PickKind kind;
   String title;
   int count = 0, current = -1, back = 0;
   String names[PickMax], details[PickMax], values[PickMax];
-  int16_t index[PickMax]; // a preset's place in radiopresets::list
+  int16_t index[PickMax]; // a preset's place in radiopresets::list, a node's in meshRadio.peers
 } pick;
 const char* const PickType = "\x01type"; // the last row of a region list: type one
 void pickAdd(const String& name, const String& detail, const String& value, int16_t i = -1) {
@@ -50,6 +50,33 @@ void openPick(PickKind kind) {
     if(!pick.count) {
       notice(t("No preset for this radio"), warn);
       return;
+    }
+  } else if(kind == PickNode) {
+    pick.title = t("Nodes on the map");
+    // Nearest the map's centre first; kilometres on the flat (enough to sort and to read).
+    static uint16_t order[MAX_CONTACTS];
+    static float km[MAX_CONTACTS];
+    int n = 0;
+    float k = cosf(maps.latitude * float(M_PI) / 180);
+    for(unsigned i = 0; i < meshRadio.peerCount; i++) {
+      auto& p = meshRadio.peers[i];
+      if(!p.position) continue;
+      float dx = (p.longitude - maps.longitude) * k, dy = p.latitude - maps.latitude;
+      km[i] = sqrtf(dx * dx + dy * dy) * 111.2f;
+      order[n++] = i;
+    }
+    if(!n) {
+      notice(t("No nodes with a position"), graphicMuted);
+      return;
+    }
+    std::sort(order, order + n, [](uint16_t a, uint16_t b) { return km[a] < km[b]; });
+    uint32_t now = millis();
+    for(int j = 0; j < n && j < PickMax; j++) {
+      auto& p = meshRadio.peers[order[j]];
+      float d = km[order[j]];
+      String far = d < 1 ? String(int(d * 1000)) + t(" m") : String(d, d < 10 ? 1 : 0) + t(" km");
+      if(p.id == mapFocus) pick.current = pick.count;
+      pickAdd(p.name, far + " · " + (p.heard ? ago(now - p.seen) : String(t("saved"))), "", order[j]);
     }
   } else if(kind == PickRegion) {
     pick.title = t("Region of our floods");
@@ -93,6 +120,13 @@ void pickChoose(int i) {
   if(kind == PickPreset) {
     radiopresets::apply(draft, pick.index[i]);
     return; // saved with the other radio settings (Save)
+  }
+  if(kind == PickNode) { // centre the map on it, ring it and show its name
+    auto& p = meshRadio.peers[pick.index[i]];
+    maps.follow = false;
+    maps.center(p.latitude, p.longitude);
+    mapFocus = p.id;
+    return;
   }
   if(value == PickType) { // the region editor of the Radio page, the card or the chat settings
     if(kind == PickRegion) edit = draft.region;

@@ -518,7 +518,7 @@ int hintKey(const char* k) {
   static const struct {
     const char* name;
     int key;
-  } keys[] = {{"OK", Enter}, {"BACK", KeyBack}, {"DEL", Erase}, {"MSG", KeyMsg}, {"MAP", KeyMap}, {"HOME", KeyHome}, {"GPS", KeyAdv}, {"MIC", KeyMic}, {"CTRL", KeySet}, {"SPC", ' '}, {"<>", KeyRight}, {"<", KeyLeft}, {"^v", KeyDown}, {"+/-", '+'}, {"MNU", KeyAt}};
+  } keys[] = {{"OK", Enter}, {"BACK", KeyBack}, {"DEL", Erase}, {"MSG", KeyMsg}, {"MAP", KeyMap}, {"HOME", KeyHome}, {"GPS", KeyAdv}, {"MIC", KeyMic}, {"CTRL", KeySet}, {"SPC", ' '}, {"<>", KeyRight}, {"<", KeyLeft}, {"^v", KeyDown}, {"O/I", 'o'}, {"MNU", KeyAt}};
   for(auto& v : keys)
     if(!strcmp(k, v.name)) return v.key;
   if(!strcmp(k, tr("hold GPS"))) return KeyGps; // touching "hold GPS Announce" announces
@@ -775,7 +775,8 @@ int homeSelected = 0, settingsSelected = 0, folderSelected = 0;
 bool pickOpen = false; // a list picker (UiPick.inc) covers the page; changing the page closes it
 enum PickKind { PickPreset, // the radio preset (Radio)
                 PickRegion, // the default region of our floods (Radio)
-                PickScope }; // a channel's region (its card and the chat settings)
+                PickScope, // a channel's region (its card and the chat settings)
+                PickNode }; // the nodes with a position (MNU on the map)
 void openPick(PickKind kind);
 void change(Page next, bool back = false) {
   pickOpen = false;
@@ -1327,7 +1328,7 @@ String uiStatus() {
   if(page == RolePick) d["boot_pick"] = bootPick;
   if(page == Radio) d["radio_preset"] = settingValue(draft, RowPreset);
   d["locked"] = locked;
-  if(pickOpen) d["pick"] = pick.kind == PickPreset ? "preset" : pick.kind == PickRegion ? "region" : "scope";
+  if(pickOpen) d["pick"] = pick.kind == PickPreset ? "preset" : pick.kind == PickRegion ? "region" : pick.kind == PickScope ? "scope" : "nodes";
   d["selected"] = selected;
   if(page == PeopleView) {
     d["tally_current"] = people::tally.current;
@@ -1584,6 +1585,10 @@ void uiKey(int key) {
                                         : sharedPage(page)    ? subReturn
                                                               : homePage(),
            true);
+    return;
+  }
+  if(key == KeyAt && page == Map) { // MNU is the page's own menu: on the map, the nodes on it
+    openPick(PickNode);
     return;
   }
   if(key == KeyAt) {
