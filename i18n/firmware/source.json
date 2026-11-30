@@ -3019,6 +3019,15 @@
    "src/ui/UiHeltec.cpp:2024: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
   ]
  },
+ "2a11d3cb": {
+  "cells": 45,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiSystem.inc:57: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
+  ]
+ },
  "2a273ae4": {
   "cells": 5,
   "families": [
@@ -5375,8 +5384,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1743: if(config.lang != LangEn && (value.startsWith(\"Radio TX error\") || value.startsWith(\"TX failed\"))) return tr(\"Radio TX error\");",
-   "src/ui/Ui.cpp:1766: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
+   "src/ui/Ui.cpp:1740: if(config.lang != LangEn && (value.startsWith(\"Radio TX error\") || value.startsWith(\"TX failed\"))) return tr(\"Radio TX error\");",
+   "src/ui/Ui.cpp:1763: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
    "src/ui/UiHeltec.cpp:2549: notice(e.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(e.message.destination) ? t(\"No repeat heard\")"
   ]
  },
@@ -5442,7 +5451,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1740: if(value == \"Queued: waiting for delivery\") return tr(\"Queued: waiting for delivery\");"
+   "src/ui/Ui.cpp:1737: if(value == \"Queued: waiting for delivery\") return tr(\"Queued: waiting for delivery\");"
   ]
  },
  "4d7ef753": {
@@ -5935,7 +5944,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1766: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
+   "src/ui/Ui.cpp:1763: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
    "src/ui/UiHeltec.cpp:2549: notice(e.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(e.message.destination) ? t(\"No repeat heard\")"
   ]
  },
@@ -7229,7 +7238,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1741: if(value == \"Queued: broadcast\") return tr(\"Queued: broadcast\");"
+   "src/ui/Ui.cpp:1738: if(value == \"Queued: broadcast\") return tr(\"Queued: broadcast\");"
   ]
  },
  "67a31c2c": {
@@ -8078,15 +8087,6 @@
   ],
   "where": [
    "src/ui/UiServer.inc:54: } else textCenter(160, 212, t(\"A change restarts; data and settings stay\"), textSubtle, small);"
-  ]
- },
- "750c5cf5": {
-  "cells": 17,
-  "families": [
-   "full"
-  ],
-  "where": [
-   "src/ui/UiSystem.inc:7: case KeyAt: return t(\"@ (chat settings)\");"
   ]
  },
  "75193707": {
@@ -11426,15 +11426,6 @@
    "src/games/duel/Duel.cpp:351: if(g->state == Duel::Over) what += g->result == Duel::Won ? tr(\", you won\") : g->result == Duel::Lost ? tr(\", you lost\")"
   ]
  },
- "b2c0352f": {
-  "cells": 53,
-  "families": [
-   "full"
-  ],
-  "where": [
-   "src/ui/UiSystem.inc:57: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
-  ]
- },
  "b2e48278": {
   "cells": 3,
   "families": [
@@ -13917,8 +13908,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1742: if(value == \"No delivery ACK\") return tr(\"No delivery ACK\");",
-   "src/ui/Ui.cpp:1767: : t(\"No delivery ACK\"),"
+   "src/ui/Ui.cpp:1739: if(value == \"No delivery ACK\") return tr(\"No delivery ACK\");",
+   "src/ui/Ui.cpp:1764: : t(\"No delivery ACK\"),"
   ]
  },
  "da4d03d0": {
@@ -14648,7 +14639,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1739: if(value.startsWith(\"Delivered to \")) return tr(\"Delivered to \") + value.substring(13);",
+   "src/ui/Ui.cpp:1736: if(value.startsWith(\"Delivered to \")) return tr(\"Delivered to \") + value.substring(13);",
    "src/games/dice/UiDice.inc:884: String st = o.done ? t(\"Delivered to \") + o.name : o.failed ? t(\"Not delivered to \") + o.name"
   ]
  },
@@ -15522,8 +15513,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1738: if(value.startsWith(\"New message from \")) return tr(\"New message from \") + value.substring(17);",
-   "src/ui/Ui.cpp:1763: if(notifications::enabled(notifications::mode(notification.message, config.notifyPopup, 2), notification.mention) && page != DiceView && page != PeopleView) notice(t(\"New message from \") + notification.message.name, acce"
+   "src/ui/Ui.cpp:1735: if(value.startsWith(\"New message from \")) return tr(\"New message from \") + value.substring(17);",
+   "src/ui/Ui.cpp:1760: if(notifications::enabled(notifications::mode(notification.message, config.notifyPopup, 2), notification.mention) && page != DiceView && page != PeopleView) notice(t(\"New message from \") + notification.message.name, acce"
   ]
  },
  "f3c339a3": {

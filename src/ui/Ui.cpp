@@ -1599,10 +1599,7 @@ void uiKey(int key) {
     openPick(PickNode);
     return;
   }
-  if(key == KeyAt) {
-    change(Diagnostics);
-    return;
-  }
+  if(key == KeyAt) return; // MNU opens a page's own menu (a chat, the map) and does nothing elsewhere; Module health is in Settings
   if(page == ChannelInfo) {
     channelInfoKey(key);
     return;
