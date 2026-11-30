@@ -75,10 +75,11 @@ static void scenario(){
   RadioProfile before;before.frequency=869.525f;before.bandwidth=250;before.sf=11;before.cr=5;
   config.trial=before;config.setRadio(test);key(0x90);key(13);for(int i=0;i<11;i++)key(0xb6);shot("radio-test");
   key(0x86);config.trial=RadioProfile();config.setRadio(saved);}
- // Regional presets: <> on the first row steps through the list (the preview takes every frequency) and fills the radio rows.
+ // Regional presets: the first row shows the preset the radio settings match; <> on it changes nothing (OK opens
+ // the list, below); a changed CR leaves no preset (Custom).
  {key(0x90);key(13);if(uiStatus().indexOf("\"radio_preset\":\"Netherlands\"")<0){printf("FAIL default preset Netherlands: %s\n",uiStatus().c_str());exit(1);}key(0xb7);shot("radio-preset");
-  if(uiStatus().indexOf("\"radio_preset\":\"Netherlands (Limburg)\"")<0){printf("FAIL preset Netherlands (Limburg): %s\n",uiStatus().c_str());exit(1);}
-  for(int i=0;i<4;i++)key(0xb6);key(0xb4);if(uiStatus().indexOf(String("\"radio_preset\":\"")+tr("Custom")+"\"")<0){printf("FAIL preset after a changed CR: %s\n",uiStatus().c_str());exit(1);}key(0x86);key(0x86);}
+  if(uiStatus().indexOf("\"radio_preset\":\"Netherlands\"")<0){printf("FAIL <> changed the preset: %s\n",uiStatus().c_str());exit(1);}
+  for(int i=0;i<4;i++)key(0xb6);key(0xb7);key(0xb7);if(uiStatus().indexOf(String("\"radio_preset\":\"")+tr("Custom")+"\"")<0){printf("FAIL preset after a changed CR: %s\n",uiStatus().c_str());exit(1);}key(0x86);key(0x86);}
  // OK on the preset opens the list of presets; the row below Netherlands is Netherlands (Limburg).
  {key(0x90);key(13);key(13);if(uiStatus().indexOf("\"pick\":\"preset\"")<0){fprintf(stderr,"OK on the preset did not open the preset list: %s\n",uiStatus().c_str());exit(1);}shot("radio-preset-list");key(0xb6);key(13);if(uiStatus().indexOf("\"radio_preset\":\"Netherlands (Limburg)\"")<0){fprintf(stderr,"the preset list did not choose the next preset: %s\n",uiStatus().c_str());exit(1);}key(0x86);key(0x86);}
  key(0x90);shot("settings");key(13);key(0xb6);key(0xb7);shot("radio");for(int i=0;i<7;i++)key(0xb6);key(0xb7);shot("radio-hash");key(0xb6);key(0xb6);key(13);shot("radio-regions");key(0xb5);shot("radio-region");key(13);if(uiStatus().indexOf("\"pick\":\"region\"")<0){fprintf(stderr,"OK on Region did not open the region list: %s\n",uiStatus().c_str());exit(1);}shot("radio-region-list");key(0xb5);key(13);for(int i=0;i<3;i++)key(8);for(char ch:std::string("ams"))key(ch);shot("radio-region-type");key(0x86);key(0x86);key(0xb6);key(13);for(int i=0;i<8;i++)key(0xb6);key(0xb7);shot("display-battery");for(int i=0;i<8;i++)key(0xb5);shot("display");key(13);shot("display-name");key(0x86);key(0x86);

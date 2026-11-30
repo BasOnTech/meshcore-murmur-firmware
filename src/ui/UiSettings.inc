@@ -29,7 +29,7 @@ void drawSettings() {
   footer({{"OK", t("Open")}, {"^v", t("Select")}, {"BACK", t("Menu")}});
 }
 int settingRows() { return page == Radio ? 13 : 16; } // Radio: the preset, 8 values, the region, its search and the previous profile; Display: 15 values; then Save
-// Radio row 0: the regional preset (RadioPresets.h); OK lists them (UiPick.inc), <> steps; a preset sets frequency,
+// Radio row 0: the regional preset (RadioPresets.h); OK lists them (UiPick.inc); a preset sets frequency,
 // BW, SF, CR and the path hash it gives.
 // Rows 9 and 10: the default region of our floods (OK lists the regions found and "Type a region") and the search;
 // row 11: the profile before the last change of frequency, BW, SF or CR (OK returns to it), or during a test of a
@@ -189,15 +189,8 @@ void drawEditor() {
 void alter(int dir) {
   if(page == Radio) {
     switch(selected) {
-    case RowPreset: {
-      int p = radiopresets::step(draft, dir);
-      if(p < 0) {
-        notice(t("No preset for this radio"), warn);
-        return;
-      }
-      radiopresets::apply(draft, p);
-      break;
-    }
+    case RowPreset:
+    case RowRegion: return; // OK opens their lists (UiPick.inc)
     case 1: draft.frequency = constrain(roundf((draft.frequency + dir * .001f) * 1000) / 1000, 863.f, 870.f); break;
     case 2: {
       float bw[] = {62.5, 125, 250, 500};
@@ -212,7 +205,6 @@ void alter(int dir) {
     case 6: draft.hops = constrain(int(draft.hops) + dir, 0, 7); break;
     case 7: draft.relay = !draft.relay; break;
     case 8: draft.pathHash = constrain(int(draft.pathHash) + dir, 1, 3); break;
-    case RowRegion: strlcpy(draft.region, regions::cycle(draft.region, dir, false).c_str(), sizeof draft.region); break;
     }
   } else switch(selected) {
     case 1: draft.lang = langStep(draft.lang, dir); break;
