@@ -27,16 +27,47 @@ void drawMap() {
         } else d.fillCircle(x, y, 2, snrColor(pts[i].snr));
       }
     }
+    // Dots first, then names, most recently heard first: a name that would cover one already placed or another
+    // node's dot goes left of its dot, or is left out. Zoomed out (zoom 6 shows the whole country) most names give way.
+    static uint16_t order[MAX_CONTACTS];
+    static int16_t at[MAX_CONTACTS][2];
+    unsigned shown = 0;
     for(unsigned i = 0; i < meshRadio.peerCount; i++) {
       auto& p = meshRadio.peers[i];
       int x, y;
       if(!p.position || !point(p.latitude, p.longitude, x, y)) continue;
       d.fillCircle(x, y, 6, surfaceBar);
       d.fillCircle(x, y, 4, typeColor(p.type));
+      at[i][0] = x;
+      at[i][1] = y;
+      order[shown++] = i;
+    }
+    std::sort(order, order + shown, [](uint16_t a, uint16_t b) { return int32_t(meshRadio.peers[a].seen - meshRadio.peers[b].seen) > 0; });
+    struct Box {
+      int16_t x0, y0, x1, y1;
+    };
+    static Box placed[48];
+    unsigned labels = 0;
+    for(unsigned k = 0; k < shown && labels < 48; k++) {
+      auto& p = meshRadio.peers[order[k]];
+      int x = at[order[k]][0], y = at[order[k]][1];
       String name = fit(p.name, 80, small);
-      int w = measure(name, small) + 6, lx = constrain(x + 8, 2, 316 - w);
-      d.fillRoundRect(lx, y - 6, w, 11, radiusOverlay, surfaceBar);
-      text(lx + 3, y + 2, name, textPrimary, small);
+      int w = measure(name, small) + 6;
+      for(int lx : {x + 8, x - 8 - w}) {
+        if(lx < 2 || lx + w > 316) continue;
+        Box b{int16_t(lx), int16_t(y - 6), int16_t(lx + w), int16_t(y + 5)};
+        bool free = true;
+        for(unsigned j = 0; j < labels && free; j++) free = b.x0 >= placed[j].x1 + 2 || placed[j].x0 >= b.x1 + 2 || b.y0 >= placed[j].y1 + 1 || placed[j].y0 >= b.y1 + 1;
+        for(unsigned j = 0; j < shown && free; j++) { // nor over another node's dot
+          int dx = at[order[j]][0], dy = at[order[j]][1];
+          free = j == k || b.x0 >= dx + 6 || dx - 6 >= b.x1 || b.y0 >= dy + 6 || dy - 6 >= b.y1;
+        }
+        if(!free) continue;
+        placed[labels++] = b;
+        d.fillRoundRect(lx, y - 6, w, 11, radiusOverlay, surfaceBar);
+        text(lx + 3, y + 2, name, textPrimary, small);
+        break;
+      }
     }
     if(hardware.gpsFix()) {
       int x, y;
