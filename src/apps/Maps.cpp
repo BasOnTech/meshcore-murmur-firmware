@@ -22,6 +22,37 @@ uint32_t u32(const uint8_t* p) { return uint32_t(p[0]) | uint32_t(p[1]) << 8 | u
 void put32(uint8_t* p, uint32_t v) {
   for(int i = 0; i < 4; i++) p[i] = v >> (i * 8);
 }
+#if !defined(MM_COMPACT)
+#include "apps/BaseMapData.h"
+// The built-in base map (tools/gen/basemap.py): zoom 4 (Europe) to 8 (the Netherlands), shown where the SD has no
+// tile. Each tile is a zlib stream of an .mmt payload; the miniz state exceeds the loop stack, so it is on the heap.
+bool baseTile(int z, int x, int y, uint16_t* pixels) {
+  for(auto& r : basemap::refs) {
+    if(r.z != z || r.x != x || r.y != y) continue;
+    auto* raw = (uint8_t*)heap_caps_malloc(r.size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    auto* codec = (tinfl_decompressor*)malloc(sizeof(tinfl_decompressor));
+    bool ok = raw && codec;
+    if(ok) {
+      tinfl_init(codec);
+      size_t in = r.packed, n = r.size;
+      ok = tinfl_decompress(codec, basemap::data + r.offset, &in, raw, raw, &n, TINFL_FLAG_PARSE_ZLIB_HEADER | TINFL_FLAG_USING_NON_WRAPPING_OUTPUT_BUF) == TINFL_STATUS_DONE && n == r.size;
+    }
+    free(codec);
+    uint32_t count = 0;
+    for(uint32_t i = 0; ok && i + 4 <= r.size; i += 4) {
+      unsigned run = raw[i] | unsigned(raw[i + 1]) << 8;
+      uint16_t color = raw[i + 2] | uint16_t(raw[i + 3]) << 8;
+      ok = run && count + run <= Pixels;
+      while(ok && run--) pixels[count++] = color;
+    }
+    free(raw);
+    return ok && count == Pixels;
+  }
+  return false;
+}
+#else
+bool baseTile(int, int, int, uint16_t*) { return false; }
+#endif
 String path(int z, int x, int y) { return "/meshmesh/maps/" + String(z) + "/" + String(x) + "_" + String(y) + ".mmt"; }
 double px(double lon, int z) { return (lon + 180) / 360 * (256UL << z); }
 double py(double lat, int z) {
@@ -45,6 +76,7 @@ void Maps::begin() {
       haveCenter = true;
     }
   }
+  if(!haveCenter) guess();
 #endif
   if(!available) return;
   SD.mkdir("/meshmesh");
@@ -58,10 +90,11 @@ void Maps::begin() {
       double lat = d["latitude"] | 0.0, lon = d["longitude"] | 0.0;
       int z = d["default_zoom"] | 15;
       if(isfinite(lat) && isfinite(lon) && fabs(lat) <= 85.05112878 && fabs(lon) <= 180 && z >= 10 && z <= 17) {
-        if(!haveCenter) {
+        if(!haveCenter || guessed) {
           latitude = lat;
           longitude = lon;
           haveCenter = true;
+          guessed = false;
           zoom = z;
         }
         title = d["name"] | "Offline map";
@@ -77,6 +110,14 @@ void Maps::center(double lat, double lon) {
   latitude = lat;
   longitude = lon;
   haveCenter = true;
+  guessed = false;
+  dirty = true;
+}
+// Without a saved view: the whole Netherlands at zoom 6, on the base map in flash when there is no SD or Wi-Fi.
+void Maps::guess() {
+  latitude = 52.2;
+  longitude = 5.3;
+  haveCenter = guessed = true;
   dirty = true;
 }
 void Maps::pan(int dx, int dy) {
@@ -153,7 +194,7 @@ Maps::Tile* Maps::request(int z, int x, int y) {
   t.x = x;
   t.y = y;
   t.stamp = millis();
-  t.ready = t.missing = t.fetch = false;
+  t.ready = t.missing = t.fetch = t.builtin = false;
   if(!t.pixels) t.pixels = (uint16_t*)heap_caps_malloc(Pixels * 2, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
   if(!t.pixels) {
     t.missing = true;
@@ -168,8 +209,10 @@ Maps::Tile* Maps::request(int z, int x, int y) {
   }
   if(!input || input.read(h, 24) != 24 || memcmp(h, "MMT1", 4) || h[4] != z || u32(h + 8) != uint32_t(x) || u32(h + 12) != uint32_t(y) || !u32(h + 16) || u32(h + 16) > Pixels * 4 || u32(h + 16) % 4 || input.size() != 24 + u32(h + 16)) {
     if(input) input.close();
+    // The base map shows at once; online, the OpenStreetMap tile still replaces it (and is cached on the SD).
+    t.ready = t.builtin = baseTile(z, x, y, t.pixels);
     if(internet.online() && !recentlyFailed(z, x, y)) t.fetch = true;
-    else t.missing = true;
+    else t.missing = !t.ready;
     return &t;
   }
   fileSize = u32(h + 16);
@@ -223,9 +266,9 @@ void Maps::tick() {
   }
 }
 void Maps::draw(int x, int y, int w, int h) {
-  visibleTiles = fetching = 0;
+  visibleTiles = builtinTiles = fetching = 0;
   waiting = false;
-  if(!haveCenter || (!available && !internet.online())) return;
+  if(!haveCenter) return;
   int left = floor(px(longitude, zoom) - w / 2), top = floor(py(latitude, zoom) - h / 2);
   for(int ty = int(floor(double(top) / 256)); ty <= int(floor(double(top + h - 1) / 256)); ty++)
     for(int tx = int(floor(double(left) / 256)); tx <= int(floor(double(left + w - 1) / 256)); tx++) {
@@ -233,6 +276,7 @@ void Maps::draw(int x, int y, int w, int h) {
       int sx = max(left, tx * 256), sy = max(top, ty * 256), ex = min(left + w, (tx + 1) * 256), ey = min(top + h, (ty + 1) * 256);
       if(t && t->ready) {
         visibleTiles++;
+        if(t->builtin) builtinTiles++;
         for(int row = sy; row < ey; row++) memcpy(hardware.canvas->getBuffer() + (y + row - top) * hardware.canvas->width() + x + sx - left, t->pixels + (row - ty * 256) * 256 + sx - tx * 256, (ex - sx) * 2);
       } else {
         hardware.canvas->fillRect(x + sx - left, y + sy - top, ex - sx, ey - sy, 0xe73c);
@@ -562,7 +606,7 @@ String Maps::command(const String& line) {
   if(line == "map areas") return areas();
   // Forget the view: GPS or, online, the IP location centres the map again.
   if(line == "map locate") {
-    haveCenter = false;
+    guess();
     located = false;
     locateAt = 0;
     follow = true;
@@ -679,10 +723,10 @@ void Maps::netTick() {
   if(on != wasOnline) {
     wasOnline = on;
     for(auto& t : tiles) {
-      if(on && t.missing) t.z = -1;
+      if(on && (t.missing || t.builtin)) t.z = -1;
       if(!on && t.fetch) {
         t.fetch = false;
-        t.missing = true;
+        t.missing = !t.ready;
       }
     }
     dirty = true;
@@ -697,7 +741,7 @@ void Maps::netTick() {
         if(t.z == z && t.x == x && t.y == y && t.pixels) {
           memcpy(t.pixels, pixels, Pixels * 2);
           t.ready = true;
-          t.fetch = t.missing = false;
+          t.fetch = t.missing = t.builtin = false;
           dirty = true;
         }
       if(available) cacheBegin(z, x, y, pixels);
@@ -709,15 +753,15 @@ void Maps::netTick() {
       for(auto& t : tiles)
         if(t.z == z && t.x == x && t.y == y && t.fetch) {
           t.fetch = false;
-          t.missing = true;
+          t.missing = !t.ready;
           dirty = true;
         }
       internet.release();
       break;
     case Internet::Located:
       // City-level only: GPS replaces it as soon as there is a fix.
-      if(!haveCenter) {
-        zoom = 12;
+      if(!haveCenter || guessed) {
+        if(!haveCenter) zoom = 12;
         center(lat, lon);
         located = true;
         markView();
@@ -729,12 +773,13 @@ void Maps::netTick() {
     }
   }
   if(!on || !internet.idle()) return;
-  if(!haveCenter) {
+  if(!haveCenter || guessed) {
     if(!locateAt || millis() - locateAt > 300000) {
       locateAt = millis();
       internet.locate();
+      return;
     }
-    return;
+    if(!haveCenter) return;
   }
   Tile* next = nullptr;
   for(auto& t : tiles)

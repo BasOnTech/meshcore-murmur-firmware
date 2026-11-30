@@ -129,7 +129,7 @@ of all networks: each device has one LoRa transceiver, different radio profiles 
   board — `tools/site/web_demo.py`.
 - `boards/`, `platformio.ini`, `partitions.csv` — hardware targets and build.
 - `tools/` — by purpose: `build/` (version, PlatformIO scripts, packaging), `gen/` (generated headers and
-  dictionaries: i18n, fonts, emoji, pet sprites), `site/` (GitHub Pages, screenshots, web demo), `hw/` (USB and BLE
+  dictionaries: i18n, fonts, emoji, pet sprites, the M9 base map), `site/` (GitHub Pages, screenshots, web demo), `hw/` (USB and BLE
   access, flashing, bridges, maps upload and every check on real boards; they import each other), `ui_preview/` (host
   UI and simulator). A tool that imports from another folder adds it to `sys.path`
   (e.g. `tools/hw/flash.py` → `tools/build/version.py`). Run them from the repository root.

@@ -4,7 +4,7 @@ void drawMap() {
   auto& d = g();
   maps.draw(0, 21, 320, 199);
   bool online = internet.online();
-  if(!maps.haveCenter || (!maps.available && !online)) {
+  if(!maps.haveCenter || (!maps.available && !online && !maps.visibleTiles)) {
     panel(30, 70, 260, 86, surfaceCard, radiusDialog);
     icon(IcPin, 160, 96, 12, iconSubtle, surfaceCard);
     textCenter(160, 128, online ? t("Finding location by IP...") : !maps.available ? t("Needs Wi-Fi internet or an SD card")
@@ -76,8 +76,10 @@ void drawMap() {
     d.drawFastVLine(306 - px, 206, 5, graphicPrimary);
     d.drawFastVLine(305, 206, 5, graphicPrimary);
     textRight(306, 204, scaleText, textPrimary, small);
-    d.fillRoundRect(4, 203, 82, 12, radiusOverlay, surfaceBar);
-    text(8, 212, "© OpenStreetMap", textMuted, small);
+    // The base map in flash is Natural Earth (public domain), every other tile OpenStreetMap.
+    String credit = maps.visibleTiles && maps.builtinTiles == maps.visibleTiles ? "Natural Earth" : "© OpenStreetMap";
+    d.fillRoundRect(4, 203, measure(credit, small) + 8, 12, radiusOverlay, surfaceBar);
+    text(8, 212, credit, textMuted, small);
   }
   String area = fit(maps.available && maps.inArea() ? maps.title : online ? "OpenStreetMap"
                                                                           : t("Offline map"),

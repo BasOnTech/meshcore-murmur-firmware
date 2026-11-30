@@ -9,7 +9,7 @@ class Maps {
   double latitude = 0, longitude = 0;
   String title = "", error = "";
   uint32_t tileCount = 0;
-  unsigned visibleTiles = 0, fetching = 0;
+  unsigned visibleTiles = 0, builtinTiles = 0, fetching = 0;
   bool waiting = false, located = false;
   static const int MinZoom = 3, MaxZoom = 18;
   void begin();
@@ -37,7 +37,7 @@ class Maps {
     int z = -1, x = -1, y = -1;
     uint16_t* pixels = nullptr;
     uint32_t stamp = 0;
-    bool ready = false, missing = false, fetch = false;
+    bool ready = false, missing = false, fetch = false, builtin = false; // builtin: from the base map in flash
   } tiles[6];
   struct Failed {
     int z = -1, x = -1, y = -1;
@@ -51,6 +51,8 @@ class Maps {
   uint64_t freeBytes = 0;
   double bounds[4] = {};
   bool haveBounds = false;
+  bool guessed = false; // the centre is the default (the Netherlands): an area, the IP location or GPS replace it
+  void guess();
   void readBounds(JsonVariantConst d);
   bool wasOnline = false, viewChanged = false;
   uint32_t viewChangedAt = 0, locateAt = 0;
