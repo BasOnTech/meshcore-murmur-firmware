@@ -142,6 +142,12 @@ void appSetup() {
 #if !defined(MM_COMPACT)
   uiSplash();
 #endif
+  // Boot chime: a rising major arpeggio (G6, C7, E7), bright and short, so the user hears the speaker work while
+  // the device starts. tone() queues the notes and plays them in the background; Sound off or quiet hours keep it
+  // silent (Hardware::ping), and the Heltec V4 has no buzzer.
+  hardware.ping(1568, 90);
+  hardware.ping(2093, 90);
+  hardware.ping(2637, 180);
   BOOT("chess");
   chessNet.begin();
   duels.begin();
