@@ -170,7 +170,7 @@ void drawLibrary() {
   scrollbar(first, 4, total, 24, 190);
   footer({{"OK", t("Open")}, {"^v", t("Select")}, {"BACK", t("Map")}});
 }
-// The map takes every key that reaches it: L the saved maps, arrows pan, +/- zoom, OK follows the GPS.
+// The map takes every key that reaches it: L the saved maps, arrows pan, +/- zoom (also O/I, the same keys without Shift), OK follows the GPS.
 void mapKey(int key) {
   if(key == 'l' || key == 'L') {
     change(Library);
@@ -180,8 +180,8 @@ void mapKey(int key) {
   if(key == KeyRight) maps.pan(70, 0);
   if(key == KeyUp) maps.pan(0, -70);
   if(key == KeyDown) maps.pan(0, 70);
-  if(key == '+' || key == '=') maps.changeZoom(1);
-  if(key == '-' || key == '_') maps.changeZoom(-1);
+  if(key == '+' || key == '=' || key == 'o' || key == 'O') maps.changeZoom(1);
+  if(key == '-' || key == '_' || key == 'i' || key == 'I') maps.changeZoom(-1);
   if(key == Enter) {
     maps.follow = true;
     if(hardware.gpsFix()) maps.center(hardware.gps.location.lat(), hardware.gps.location.lng());
