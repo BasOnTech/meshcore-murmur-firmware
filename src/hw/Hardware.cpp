@@ -81,6 +81,11 @@ void Hardware::gpsPower(bool on) {
   digitalWrite(pins::gpsReset, LOW);
   if(on && v11) {
     delay(50);
+    // $PAIR650 leaves the AG3335 in backup mode, also across a restart of the ESP (the enable line does not cut its
+    // supply): the wake pulse alone does not bring it back, a reset does (active HIGH; found on hardware).
+    digitalWrite(pins::gpsReset, HIGH);
+    delay(20);
+    digitalWrite(pins::gpsReset, LOW);
     digitalWrite(pins::gpsWake, HIGH);
     delay(5);
     digitalWrite(pins::gpsWake, LOW);
