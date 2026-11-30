@@ -1184,7 +1184,13 @@ String perfReport() {
   perfSince = millis();
   return r;
 }
+// The boot screen (uiSplash) stays at least splashMs while the start finishes; the loop runs meanwhile (radio, USB),
+// only drawing waits, and the boot mode choice starts its countdown when it shows.
+constexpr uint32_t splashMs = 2000;
+bool splashHold = false;
+uint32_t splashAt = 0;
 void draw() {
+  if(splashHold) return;
   uint32_t started = micros();
   auto& c = g();
   c.fillScreen(surfacePage);
@@ -1307,6 +1313,7 @@ void drawFlock(int cx, int cy) {
   }
 }
 void uiSplash() {
+  splashAt = millis();
   auto& d = g();
   d.fillScreen(surfacePage);
   drawFlock(150, 64);
@@ -1316,6 +1323,7 @@ void uiSplash() {
   hardware.flush();
 }
 void uiBegin() {
+  splashHold = splashAt && millis() - splashAt < splashMs; // the boot screen is up: let it stay its 2 s
   lastInput = millis();
   page = homePage();
   openRolePick(true);
@@ -1736,6 +1744,12 @@ String eventLabel(const String& value) {
   return value;
 }
 void uiTick() {
+  if(splashHold) {
+    if(millis() - splashAt < splashMs) return;
+    splashHold = false;
+    bootPickAt = millis(); // the mode choice's 5 s count from when it shows
+    dirty = true;
+  }
   uint32_t now = millis();
   notifications::Event notification;
   while(notifications::take(notification)) {
