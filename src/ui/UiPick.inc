@@ -1,0 +1,116 @@
+// List picker (included by Ui.cpp after UiSettings.inc and UiChannels.inc): a long choice opened with OK instead of
+// stepping through it with <>. The radio preset and the default region (Radio) and a channel's region (its card and
+// the chat settings). ^v choose, OK takes it, BACK closes; leaving the page closes it too (change()). It borrows
+// `selected`, so touch picks a row as on any list, and gives the page its row back.
+const int PickMax = 40;
+struct Pick {
+  PickKind kind;
+  String title;
+  int count = 0, current = -1, back = 0;
+  String names[PickMax], details[PickMax], values[PickMax];
+  int16_t index[PickMax]; // a preset's place in radiopresets::list
+} pick;
+const char* const PickType = "\x01type"; // the last row of a region list: type one
+void pickAdd(const String& name, const String& detail, const String& value, int16_t i = -1) {
+  if(pick.count >= PickMax) return;
+  pick.names[pick.count] = name;
+  pick.details[pick.count] = detail;
+  pick.values[pick.count] = value;
+  pick.index[pick.count++] = i;
+}
+// The regions to offer: the default (and None for a channel), those found at neighbouring repeaters, the current one
+// when it is neither, then "Type a region".
+void pickRegions(const String& now, bool channel) {
+  pickAdd(channel ? channelRegionText("") : String(t("None")), channel ? t("Repeaters' default") : t("Floods without a region"), "");
+  if(channel) pickAdd(t("None"), t("Not scoped"), regions::Unscoped);
+  bool listed = !now.length() || (channel && now == regions::Unscoped);
+  for(unsigned i = 0; i < regions::search.count; i++) {
+    String r = regions::search.found[i].name;
+    pickAdd(r, t("Found nearby"), r);
+    listed = listed || r == now;
+  }
+  if(!listed) pickAdd(now, t("Current"), now);
+  for(int i = 0; i < pick.count; i++)
+    if(pick.values[i] == now) pick.current = i;
+  pickAdd(t("Type a region..."), regions::search.count ? String() : String(t("None found yet")), PickType);
+}
+void openPick(PickKind kind) {
+  pick.kind = kind;
+  pick.count = 0;
+  pick.current = -1;
+  if(kind == PickPreset) {
+    pick.title = t("Radio preset");
+    int now = radiopresets::match(draft);
+    for(int i = 0; i < radiopresets::Count; i++) {
+      if(!radiopresets::usable(draft, i)) continue;
+      auto& p = radiopresets::list[i];
+      if(i == now) pick.current = pick.count;
+      pickAdd(p.name, String(p.frequency, 3) + " · SF" + String(p.sf) + " · BW" + String(p.bandwidth, p.bandwidth == int(p.bandwidth) ? 0 : 1), "", i);
+    }
+    if(!pick.count) {
+      notice(t("No preset for this radio"), warn);
+      return;
+    }
+  } else if(kind == PickRegion) {
+    pick.title = t("Region of our floods");
+    pickRegions(draft.region, false);
+  } else {
+    const channels::Channel* c = meshRadio.channel(focusChannel);
+    if(!c) return;
+    pick.title = t("Region of ") + String(c->name);
+    pickRegions(c->region, true);
+  }
+  pick.back = selected;
+  selected = max(0, pick.current);
+  pickOpen = true;
+}
+void closePick() {
+  pickOpen = false;
+  selected = pick.back;
+  dirty = true;
+}
+void drawPick() {
+  selected = constrain(selected, 0, pick.count - 1);
+  text(10, 38, fit(pick.title, 300, bold), textPrimary, bold);
+  const int shown = 6, rowH = 26;
+  int first = constrain(selected - shown / 2, 0, max(0, pick.count - shown));
+  for(int i = first; i < pick.count && i < first + shown; i++) {
+    int y = 46 + (i - first) * rowH;
+    bool focus = selected == i;
+    listRow(y, rowH - 2, focus);
+    target(8, y, 304, rowH - 2, i);
+    if(i == pick.current) g().fillCircle(17, y + 12, 3, accent);
+    text(26, y + 17, fit(pick.names[i], 150, focus ? bold : body), focus ? textPrimary : textMuted, focus ? bold : body);
+    if(pick.details[i].length()) textRight(300, y + 16, fit(pick.details[i], 120, small), textSubtle, small);
+  }
+  scrollbar(first, shown, pick.count, 46, shown * rowH - 2);
+  footer({{"OK", t("Choose")}, {"^v", t("Select")}, {"BACK", t("Back")}});
+}
+void pickChoose(int i) {
+  String value = pick.values[i];
+  PickKind kind = pick.kind;
+  closePick();
+  if(kind == PickPreset) {
+    radiopresets::apply(draft, pick.index[i]);
+    return; // saved with the other radio settings (Save)
+  }
+  if(value == PickType) { // the region editor of the Radio page, the card or the chat settings
+    if(kind == PickRegion) edit = draft.region;
+    else {
+      const channels::Channel* c = meshRadio.channel(focusChannel);
+      String now = c ? String(c->region) : String();
+      edit = now == regions::Unscoped ? String() : now;
+    }
+    editing = true;
+    return;
+  }
+  if(kind == PickRegion) strlcpy(draft.region, value.c_str(), sizeof draft.region); // saved with Save
+  else saveChannelRegion(value);
+}
+bool pickKey(int key) {
+  if(!pickOpen) return false;
+  if(key == KeyBack) closePick();
+  else if(key == KeyUp || key == KeyDown) selected = (selected + (key == KeyUp ? pick.count - 1 : 1)) % pick.count;
+  else if(key == Enter || key == KeyHold) pickChoose(constrain(selected, 0, pick.count - 1));
+  return true; // other keys wait until the list is closed
+}

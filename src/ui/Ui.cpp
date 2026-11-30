@@ -772,7 +772,13 @@ bool sharedPage(Page p) { return p == Radio || p == Display || p == Sensors || p
 // BACK returns to the menu tile or the settings row that was opened.
 int homeSelected = 0, settingsSelected = 0, folderSelected = 0;
 // An app opened from a folder goes back to the folder (with its tile selected) where it would go Home.
+bool pickOpen = false; // a list picker (UiPick.inc) covers the page; changing the page closes it
+enum PickKind { PickPreset, // the radio preset (Radio)
+                PickRegion, // the default region of our floods (Radio)
+                PickScope }; // a channel's region (its card and the chat settings)
+void openPick(PickKind kind);
 void change(Page next, bool back = false) {
+  pickOpen = false;
   if(next == Home && appFolder >= 0 && page != Home && page != Folder) {
     uint8_t o[AppEntriesMax];
     if(appsShown(o, appFolder)) {
@@ -1089,6 +1095,7 @@ unsigned moduleStates(bool* state) {
 #include "ui/UiSystem.inc"
 #include "ui/UiServer.inc"
 #include "ui/UiChannels.inc"
+#include "ui/UiPick.inc"
 #include "ui/UiRemote.inc"
 void drawEditing() {
   targetCount = hintCount = 0; // the page under the dialog does not take taps
@@ -1187,6 +1194,7 @@ void draw() {
     return;
   }
   if(locked) drawLocked();
+  else if(pickOpen) drawPick();
   else switch(page) {
     case Home: drawHome(); break;
     case Threads: drawThreads(); break;
@@ -1319,6 +1327,7 @@ String uiStatus() {
   if(page == RolePick) d["boot_pick"] = bootPick;
   if(page == Radio) d["radio_preset"] = settingValue(draft, RowPreset);
   d["locked"] = locked;
+  if(pickOpen) d["pick"] = pick.kind == PickPreset ? "preset" : pick.kind == PickRegion ? "region" : "scope";
   d["selected"] = selected;
   if(page == PeopleView) {
     d["tally_current"] = people::tally.current;
@@ -1536,6 +1545,7 @@ void uiKey(int key) {
     notice(sent ? t("Node announced") : t("Announcement failed"), sent ? ok : bad);
     return;
   }
+  if(pickKey(key)) return; // an open list picker takes the keys until it closes
   if(page == Game && gameKey(key)) return; // the game handles BACK, arrows, OK and letters itself
   if(chessPage() && chessKey(key)) return;
   if(duelPage() && duelKey(key)) return;

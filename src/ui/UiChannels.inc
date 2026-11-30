@@ -9,8 +9,6 @@ enum AddStep { AddNone,
 String addName;
 bool invitePick = false; // the contact list of Invite is open on the card or the chat menu
 int invitePickReturn = 0;
-String regionChoice;
-uint64_t regionFor = 0; // the region on the card's row (of channel regionFor): <> picks, OK saves or types
 bool privateChannel(const channels::Channel& c) { return !channels::isPublic(c.secret) && !channels::isHashtag(c); }
 String channelKind(const channels::Channel& c) { return channels::isPublic(c.secret) ? t("Public channel of MeshCore") : privateChannel(c) ? t("Private channel")
                                                                                                                                            : t("Hashtag channel"); }
@@ -30,7 +28,6 @@ void openChannelInfo(uint64_t id, Page from) {
   focusChannel = id;
   infoReturn = from;
   invitePick = false;
-  regionFor = 0;
   change(ChannelInfo);
 }
 // After joining: the chat of the channel; a created one opens its card, whose QR the others scan.
@@ -348,10 +345,6 @@ void drawChannelInfo() {
     drawInvitePick(*c);
     if(invitePick) return;
   }
-  if(regionFor != focusChannel) {
-    regionFor = focusChannel;
-    regionChoice = c->region;
-  }
   bool priv = privateChannel(*c);
   int actions = infoActions(), x, w;
   drawChannelQr(*c, priv && actions > 1 ? 0 : actions > 1 ? 2
@@ -367,12 +360,8 @@ void drawChannelInfo() {
     panel(x - 2, ry, w + 2, 24, focus ? (danger && deleteArmed ? bad : surfaceFocus) : surfaceCard, radiusRow);
     if(focus) ring(x - 2, ry, w + 2, 24, radiusRow, danger ? bad : accent);
     if(i == InfoRegion) {
-      textCenter(cx, ry + 9, regionChoice == c->region ? t("Region") : t("Region · OK: save"), regionChoice != c->region ? accent : textMuted, small);
-      textCenter(cx, ry + 20, fit(channelRegionText(regionChoice), w - 20, small), textPrimary, small);
-      if(focus) {
-        tri(x + 5, ry + 15, 3, 3, accent);
-        tri(x + w - 7, ry + 15, 1, 3, accent);
-      }
+      textCenter(cx, ry + 9, t("Region"), textMuted, small);
+      textCenter(cx, ry + 20, fit(channelRegionText(c->region), w - 20, small), textPrimary, small);
       continue;
     }
     String label = i == InfoInvite ? (people ? t("Invite...") : t("No chat contacts")) : deleteArmed ? t("Sure? OK again")
@@ -380,40 +369,29 @@ void drawChannelInfo() {
     textCenter(cx, ry + 16, fit(label, w - 6), danger ? (focus ? textPrimary : bad) : i == InfoInvite && people ? textPrimary
                                                                                                                  : textMuted);
   }
-  if(selected == InfoRegion) footer({{"<>", t("Region")}, {"OK", regionChoice == c->region ? t("Type") : t("Save")}, {"^v", t("Select")}, {"BACK", t("Back")}});
+  if(selected == InfoRegion) footer({{"OK", t("Choose region")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(selected == InfoInvite) footer({{"OK", t("Choose contact")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else footer({{"OK", deleteArmed ? t("Leave") : t("Confirm...")}, {"^v", t("Select")}, {"BACK", t("Back")}});
 }
 void saveChannelRegion(const String& r) {
   if(meshRadio.setChannelRegion(focusChannel, r)) {
-    regionChoice = meshRadio.channel(focusChannel)->region;
     notice(t("Region saved"), ok);
   } else notice(t("Region: letters, digits, '-'"), bad);
 }
 void channelInfoKey(int key) {
   int actions = infoActions();
   if(!actions) return;
-  const channels::Channel* c = meshRadio.channel(focusChannel);
   if(invitePickKey(key, focusChannel)) return;
   if(key == KeyUp || key == KeyDown) {
     selected = (selected + (key == KeyUp ? actions - 1 : 1)) % actions;
     deleteArmed = false;
     return;
   }
-  if(key == KeyLeft || key == KeyRight) {
-    deleteArmed = false;
-    int dir = key == KeyLeft ? -1 : 1;
-    if(selected == InfoRegion) regionChoice = regions::cycle(regionChoice, dir, true);
-    return;
-  }
+  if(key == KeyLeft || key == KeyRight) return;
   if(key != Enter && key != KeyHold) return;
   if(selected == InfoRegion) {
     deleteArmed = false;
-    if(regionChoice != c->region) saveChannelRegion(regionChoice);
-    else {
-      edit = regionChoice == regions::Unscoped ? String() : regionChoice;
-      editing = true;
-    }
+    openPick(PickScope);
     return;
   }
   if(selected == InfoInvite) {
@@ -444,9 +422,9 @@ void channelRegionSave() {
   editing = false;
   saveChannelRegion(r);
 }
-// Chat settings (@ in a chat). A channel: its scope (region), the beep of its new messages, its QR code, inviting a
-// chat contact and leaving it (not Public); every chat: the input language and erasing its messages. The scope shares
-// the card's region row (regionChoice, its editor), so <> picks a region and OK saves or types one.
+// Chat settings (MNU in a chat). A channel: its scope (region), the beep of its new messages, its QR code, inviting a
+// chat contact and leaving it (not Public); every chat: erasing its messages. The scope opens the same region list
+// as the card (UiPick.inc), whose "Type a region" row opens the card's region editor.
 enum ChatMenuRow { MenuScope,
                    MenuSound,
                    MenuQr,
@@ -489,7 +467,6 @@ unsigned chatMessages() {
 }
 void openChatMenu() {
   focusChannel = recipient;
-  regionFor = 0;
   invitePick = false;
   menuQr = false;
   change(ChatMenu);
@@ -515,10 +492,6 @@ void chatMenuStatus(JsonDocument& d) {
 void drawChatMenu() {
   const channels::Channel* c = menuChannel();
   if(!c) menuQr = false;
-  if(c && regionFor != focusChannel) {
-    regionFor = focusChannel;
-    regionChoice = c->region;
-  }
   if(menuQr) {
     int x, w;
     drawChannelQr(*c, 6, x, w);
@@ -555,9 +528,7 @@ void drawChatMenu() {
     switch(row) {
     case MenuScope:
       name = t("Scope");
-      value = channelRegionText(regionChoice);
-      pick = true;
-      if(regionChoice != c->region) g().fillCircle(17, y + 11, 2, accent);
+      value = channelRegionText(c->region);
       break;
     case MenuSound:
       name = t("Sound on new messages");
@@ -591,7 +562,7 @@ void drawChatMenu() {
                                                                                         : row == MenuLeave  ? t("History stays; joining again shows it")
                                                                                                             : t("This chat only, on this device");
   text(10, 207, fit(hint, 300, small), textSubtle, small);
-  if(row == MenuScope) footer({{"<>", t("Region")}, {"OK", regionChoice == c->region ? t("Type") : t("Save")}, {"^v", t("Select")}, {"BACK", t("Back")}});
+  if(row == MenuScope) footer({{"OK", t("Choose region")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(row == MenuErase || row == MenuLeave) footer({{"OK", deleteArmed ? (row == MenuErase ? t("Erase") : t("Leave")) : t("Confirm...")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(row == MenuQr) footer({{"OK", t("Show")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(row == MenuInvite) footer({{"OK", t("Choose contact")}, {"^v", t("Select")}, {"BACK", t("Back")}});
@@ -623,15 +594,7 @@ void chatMenuKey(int key) {
   if(row != MenuErase && row != MenuLeave) deleteArmed = false;
   switch(row) {
   case MenuScope:
-    if(side) {
-      regionChoice = regions::cycle(regionChoice, left ? -1 : 1, true);
-      return;
-    }
-    if(regionChoice != c->region) saveChannelRegion(regionChoice);
-    else {
-      edit = regionChoice == regions::Unscoped ? String() : regionChoice;
-      editing = true;
-    }
+    if(!side) openPick(PickScope);
     return;
   case MenuSound: chatSoundToggle(c); return;
   case MenuQr:

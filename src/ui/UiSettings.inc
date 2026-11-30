@@ -29,8 +29,9 @@ void drawSettings() {
   footer({{"OK", t("Open")}, {"^v", t("Select")}, {"BACK", t("Menu")}});
 }
 int settingRows() { return page == Radio ? 13 : 16; } // Radio: the preset, 8 values, the region, its search and the previous profile; Display: 15 values; then Save
-// Radio row 0: the regional preset (RadioPresets.h), <> sets frequency, BW, SF, CR and the path hash it gives.
-// Rows 9 and 10: the default region of our floods (OK types one, <> the regions found) and the region search;
+// Radio row 0: the regional preset (RadioPresets.h); OK lists them (UiPick.inc), <> steps; a preset sets frequency,
+// BW, SF, CR and the path hash it gives.
+// Rows 9 and 10: the default region of our floods (OK lists the regions found and "Type a region") and the search;
 // row 11: the profile before the last change of frequency, BW, SF or CR (OK returns to it), or during a test of a
 // network profile (radio try from the page) the test (OK keeps it; a restart returns the saved one).
 const int RowPreset = 0, RowRegion = 9, RowFind = 10, RowPrev = 11;
@@ -121,7 +122,7 @@ String settingHint(int i) {
     case 6: return t("Relay packets with fewer hops than this");
     case 7: return t("Forward other nodes' MeshCore packets");
     case 8: return t("Per hop in our floods; older MeshCore drops 2-3");
-    case RowRegion: return t("Repeaters pass on our floods by it; OK: type");
+    case RowRegion: return t("Repeaters pass on our floods by it; OK: choose");
     case RowFind: return regions::search.count ? t("Found: ") + regionsFound() : t("Asks repeaters that hear this device");
     case RowPrev: return config.trial.set() ? t("A restart returns ") + profileText(config.trial) : config.previous.set() ? t("OK: return to it")
                                                                                                                           : t("Kept on a change of frequency, BW, SF or CR");
@@ -168,7 +169,8 @@ void drawEditor() {
     bool diff = value != settingValue(config, i);
     if(diff) g().fillCircle(17, y + 10, 2, accent);
     text(24, y + 15, settingName(i), focus ? textPrimary : textMuted);
-    if(focus && !(page == Display && i == 0) && !(page == Radio && (i == RowFind || i == RowPrev))) {
+    bool listed = page == Radio && (i == RowPreset || i == RowRegion); // OK opens a list (UiPick.inc)
+    if(focus && !listed && !(page == Display && i == 0) && !(page == Radio && (i == RowFind || i == RowPrev))) {
       int w = measure(value, bold);
       tri(300, y + 10, 1, 4, accent);
       text(292 - w, y + 15, value, accent, bold);
@@ -180,7 +182,7 @@ void drawEditor() {
   if(page == Display && selected == 0) footer({{"OK", t("Edit name")}, {"^v", t("Select")}, {"BACK", t("Cancel")}});
   else if(page == Radio && selected == RowPrev) footer({{"OK", config.trial.set() ? t("Keep") : t("Return")}, {"^v", t("Select")}, {"BACK", t("Cancel")}});
   else if(page == Radio && selected == RowFind) footer({{"OK", t("Search")}, {"^v", t("Select")}, {"BACK", t("Cancel")}});
-  else if(page == Radio && selected == RowRegion) footer({{"<>", t("Found")}, {"OK", t("Type")}, {"BACK", t("Cancel")}});
+  else if(page == Radio && (selected == RowRegion || selected == RowPreset)) footer({{"OK", t("Choose")}, {"^v", t("Select")}, {"BACK", t("Cancel")}});
   else footer({{"<>", t("Change")}, {"OK", selected == rows - 1 ? t("Save") : t("Next value")}, {"BACK", t("Cancel")}});
 }
 // The network search row: stop a search, test the network found, or search (all: every profile).
@@ -298,10 +300,9 @@ void editorEnter() {
   } else if(page == Display && selected == 0) {
     editing = true;
     edit = draft.name;
-  } else if(page == Radio && selected == RowRegion) {
-    editing = true;
-    edit = draft.region;
-  } else if(page == Radio && selected == RowPrev) {
+  } else if(page == Radio && selected == RowPreset) openPick(PickPreset);
+  else if(page == Radio && selected == RowRegion) openPick(PickRegion);
+  else if(page == Radio && selected == RowPrev) {
     if(!config.trial.set() && !config.previous.set()) {
       notice(t("No previous settings"), graphicMuted);
       return;
