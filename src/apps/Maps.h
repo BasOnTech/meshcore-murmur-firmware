@@ -5,7 +5,7 @@
 class Maps {
  public:
   bool available = false, dirty = false, follow = true, haveCenter = false;
-  uint8_t zoom = 15;
+  uint8_t zoom = 6; // without a saved view or a package: about 480 x 290 km on the M9, the whole Netherlands
   double latitude = 0, longitude = 0;
   String title = "", error = "";
   uint32_t tileCount = 0;
