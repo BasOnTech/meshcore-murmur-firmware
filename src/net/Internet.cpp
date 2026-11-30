@@ -80,6 +80,55 @@ class Sink : public Stream {
   int peek() override { return -1; }
   void flush() override {}
 };
+// Reads a response body with deadlines: HTTPClient::writeToStream waits without limit while the socket still counts
+// as connected, so a connection that died silently on a weak network kept the worker (and every later tile) waiting.
+struct BodyReader {
+  WiFiClient& s;
+  uint32_t start = millis(), last = millis();
+  bool expired() { return millis() - last > 12000 || millis() - start > 60000; }
+  // Waits for data; false at the end of the connection or on a deadline.
+  bool wait() {
+    while(!s.available()) {
+      if(!s.connected() || expired()) return false;
+      delay(2);
+    }
+    last = millis();
+    return true;
+  }
+  bool line(char* out, size_t n) {
+    size_t k = 0;
+    for(;;) {
+      if(!wait()) return false;
+      int c = s.read();
+      if(c == '\n') break;
+      if(c != '\r' && k + 1 < n) out[k++] = c;
+    }
+    out[k] = 0;
+    return true;
+  }
+  // n bytes, or n < 0 until the server closes; false on a deadline or a short body.
+  bool block(Sink& sink, int n) {
+    uint8_t buf[1024];
+    while(n) {
+      if(!wait()) return n < 0 && !expired();
+      int k = s.read(buf, n < 0 ? sizeof buf : min(size_t(n), sizeof buf));
+      if(k <= 0) continue;
+      if(sink.write(buf, k) != size_t(k)) return false;
+      if(n > 0) n -= k;
+    }
+    return true;
+  }
+  bool chunked(Sink& sink) {
+    char head[24];
+    for(;;) {
+      if(!line(head, sizeof head)) return false;
+      long n = strtol(head, nullptr, 16);
+      if(n < 0) return false;
+      if(!n) return true;
+      if(!block(sink, n) || !line(head, sizeof head)) return false;
+    }
+  }
+};
 WiFiClientSecure* tls = nullptr;
 WiFiClient* plain = nullptr;
 HTTPClient* http = nullptr;
@@ -100,6 +149,8 @@ bool get(const char* url, Sink& sink, int& code, char* error) {
   http->setUserAgent(Agent);
   http->setConnectTimeout(10000);
   http->setTimeout(12000);
+  static const char* keys[] = {"Transfer-Encoding"};
+  http->collectHeaders(keys, 1);
   code = http->GET();
   if(code != 200) {
     if(code < 0) snprintf(error, 64, "%s", HTTPClient::errorToString(code).c_str());
@@ -117,10 +168,14 @@ bool get(const char* url, Sink& sink, int& code, char* error) {
     strlcpy(error, "Response too large", 64);
     return false;
   }
-  int got = http->writeToStream(&sink);
+  BodyReader reader{*http->getStreamPtr()};
+  bool chunked = http->header("Transfer-Encoding").equalsIgnoreCase("chunked");
+  bool whole = chunked ? reader.chunked(sink) : reader.block(sink, length);
+  bool late = reader.expired();
   http->end();
-  if(got < 0 || sink.overflow || (length > 0 && got != length)) {
-    snprintf(error, 64, "Transfer error %d", got);
+  if(!whole || sink.overflow) {
+    if(late) strlcpy(error, "Download timed out", 64);
+    else snprintf(error, 64, "Transfer error %u/%d", unsigned(sink.size), length);
     tls->stop();
     plain->stop();
     return false;
