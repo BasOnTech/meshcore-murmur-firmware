@@ -52,8 +52,8 @@ void drawThreads() {
     text(56, y + 36, fit(preview, 244 - pillW), n ? textPrimary : textMuted);
   }
   scrollbar(first, 4, conversationCount, 24, 190);
-  if(channels::isChannel(conversations[selected])) footer({{"OK", t("Open")}, {"<>", t("Channel")}, {"GPS", t("Announce")}, {"HOME", t("Menu")}});
-  else footer({{"OK", t("Open")}, {"^v", t("Select")}, {"GPS", t("Announce")}, {"HOME", t("Menu")}});
+  if(channels::isChannel(conversations[selected])) footer({{"OK", t("Open")}, {"<>", t("Channel")}, {tr("hold GPS"), t("Announce")}});
+  else footer({{"OK", t("Open")}, {"^v", t("Select")}, {tr("hold GPS"), t("Announce")}});
 }
 void statusMark(int x, int y, const ChatMessage& m) {
   auto& d = g();

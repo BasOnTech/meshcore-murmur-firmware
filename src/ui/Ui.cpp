@@ -521,6 +521,7 @@ int hintKey(const char* k) {
   } keys[] = {{"OK", Enter}, {"BACK", KeyBack}, {"DEL", Erase}, {"MSG", KeyMsg}, {"MAP", KeyMap}, {"HOME", KeyHome}, {"GPS", KeyAdv}, {"MIC", KeyMic}, {"CTRL", KeySet}, {"SPC", ' '}, {"<>", KeyRight}, {"<", KeyLeft}, {"^v", KeyDown}, {"+/-", '+'}, {"MNU", KeyAt}};
   for(auto& v : keys)
     if(!strcmp(k, v.name)) return v.key;
+  if(!strcmp(k, tr("hold GPS"))) return KeyGps; // touching "hold GPS Announce" announces
   return k[0] >= 'A' && k[0] <= 'Z' && !k[1] ? k[0] + 32 : 0; // letter keys (chess, solitaire, map)
 }
 // Softkey footer: [KEY] action pairs; "<>" and "^v" draw arrow pairs.
@@ -1526,13 +1527,13 @@ void uiKey(int key) {
     change(Settings);
     return;
   }
-  if(key == KeyAdv) {
-    bool sent = meshRadio.sendHello();
-    notice(sent ? t("Node announced") : t("Announcement failed"), sent ? ok : bad);
+  if(key == KeyAdv) { // the GPS key: a press turns the GPS on or off, a hold (KeyGps) announces this node
+    gpsToggle();
     return;
   }
   if(key == KeyGps) {
-    gpsToggle();
+    bool sent = meshRadio.sendHello();
+    notice(sent ? t("Node announced") : t("Announcement failed"), sent ? ok : bad);
     return;
   }
   if(page == Game && gameKey(key)) return; // the game handles BACK, arrows, OK and letters itself

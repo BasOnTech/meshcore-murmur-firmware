@@ -54,7 +54,7 @@ void drawDiagnostics() {
   footer({{"OK", hardware.fsOk ? t("Crypto test + sound") : t("Create storage...")}, {"BACK", t("Back")}});
 }
 void drawHelp() {
-  Hint keys[] = {{"MSG", t("Chats")}, {"MAP", t("Map; L - saved maps")}, {"HOME", t("Menu")}, {"BACK", t("Previous screen")}, {"CTRL", t("Settings")}, {"GPS", t("Announce this node; hold: GPS on/off")}, {"MNU", t("Diagnostics; in a chat: chat settings")}, hardware.micKey ? Hint{"MIC", t("Lock screen (there is no microphone)")} : Hint{tr("hold OK"), t("Lock")}, {"OK", t("Open / send; twice or hold: unlock")}, {"→", t("in text, after a letter: capital")}};
+  Hint keys[] = {{"MSG", t("Chats")}, {"MAP", t("Map; L - saved maps")}, {"HOME", t("Menu")}, {"BACK", t("Previous screen")}, {"CTRL", t("Settings")}, {"GPS", t("GPS on/off; hold: announce this node")}, {"MNU", t("Diagnostics; in a chat: chat settings")}, hardware.micKey ? Hint{"MIC", t("Lock screen (there is no microphone)")} : Hint{tr("hold OK"), t("Lock")}, {"OK", t("Open / send; twice or hold: unlock")}, {"→", t("in text, after a letter: capital")}};
   for(int i = 0; i < 10; i++) {
     int y = 24 + i * 19;
     int kw = max(30, measure(keys[i].key, small) + 10);

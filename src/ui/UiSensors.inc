@@ -72,7 +72,7 @@ void drawSensors() {
                                                                        : t("GPS on")},
           {"BACK", t("Back")}});
 }
-// Navigation, hold GPS and the screen settings turn the GPS on and off; an open settings draft follows.
+// Navigation, the GPS key and the screen settings turn the GPS on and off; an open settings draft follows.
 void gpsToggle() {
   config.gps = !config.gps;
   config.save();

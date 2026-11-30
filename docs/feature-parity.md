@@ -11,7 +11,7 @@ WadaMesh (firmware with the MeshCore core and an LVGL interface for the M9).
 | Feature | MeshMesh | Where |
 | --- | --- | --- |
 | Ed25519 key, signed adverts, receiving other nodes' adverts | Yes | `src/mesh/MeshRadio.cpp` |
-| GPS position in the advert and the GPS button; as in the stock companion, no periodic adverts: the node advertises itself only with a new key or a new name after boot | Yes | `MeshCoreBackend::advertise` |
+| GPS position in the advert and the advert on a hold of the GPS key; as in the stock companion, no periodic adverts: the node advertises itself only with a new key or a new name after boot | Yes | `MeshCoreBackend::advertise` |
 | Direct messages TXT_MSG, ACK, 3 attempts, direct/flood along the known path | Yes | `startMessage`, `processAck` |
 | Public channel (GRP_TXT) | Yes | `onChannelMessageRecv` |
 | Relaying with our relay limit, duplicate suppression | Yes | `allowPacketForward` |

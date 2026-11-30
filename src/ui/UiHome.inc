@@ -113,7 +113,7 @@ void drawHome() {
   appTiles(tiles);
   uint8_t order[AppEntriesMax];
   drawTiles(order, appsShown(order), tiles);
-  footer({{"GPS", t("Announce")}, {tr("hold GPS"), t("On/off")}, {hardware.micKey ? "MIC" : tr("hold OK"), t("Lock")}});
+  footer({{"GPS", t("On/off")}, {tr("hold GPS"), t("Announce")}, {hardware.micKey ? "MIC" : tr("hold OK"), t("Lock")}});
 }
 // A folder: its apps in the same grid; folders are arranged on the web page or in the app.
 void drawFolder() {

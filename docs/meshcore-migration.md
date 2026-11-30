@@ -13,8 +13,8 @@ On both devices: 868.731 MHz, BW 62.5 kHz, SF8, CR 4/6, chip power
 The radio parameters must match on the third-party device. Matching the
 frequency alone is not enough. Meshtastic and the old MM/1 are not supported by this radio layer.
 
-An advert is sent after boot, then every five minutes. On the M9 the GPS button
-sends an advert manually. Send an advert from the third-party device as well;
+An advert is sent after boot, then every five minutes. On the M9 holding the GPS key
+sends an advert manually (a press turns the GPS on or off). Send an advert from the third-party device as well;
 after a signed advert is received, the node appears in “Nodes”.
 A chat node can be sent a direct message. Repeaters, room servers
 and sensors are also shown with their role; ordinary direct chat is meant

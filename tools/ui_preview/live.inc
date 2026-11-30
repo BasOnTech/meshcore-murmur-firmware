@@ -17,8 +17,8 @@ static int liveKey(const SDL_Keysym& k){
   case SDLK_F2:return 0x81;      // MSG
   case SDLK_F3:return 0x85;      // MAP
   case SDLK_F4:return 0x90;      // SET
-  case SDLK_F5:return 0x84;      // GPS
-  case SDLK_F6:return 0x87;      // GPS
+  case SDLK_F5:return 0x84;      // GPS: on/off
+  case SDLK_F6:return 0x87;      // hold GPS: announce
   case SDLK_F7:return 0x83;      // @ (keyboard language)
   case SDLK_F8:return 0x88;      // MIC (lock)
   case SDLK_TAB:return shift?0x83:0; // Shift+Tab: @ as well

@@ -170,9 +170,9 @@ void drawDuelPick() {
   }
   if(!chessPeerCount) {
     textCenter(160, 110, t("No chat contacts yet"), textPrimary, bold);
-    textCenter(160, 132, t("Press GPS to announce this node and wait"), textMuted);
+    textCenter(160, 132, t("Hold GPS to announce this node and wait"), textMuted);
     textCenter(160, 148, t("for the other player's announcement"), textMuted);
-    footer({{"GPS", t("Announce")}, {"BACK", t("Back")}});
+    footer({{tr("hold GPS"), t("Announce")}, {"BACK", t("Back")}});
     return;
   }
   if(selected >= int(chessPeerCount)) selected = chessPeerCount - 1;

@@ -21,7 +21,7 @@ void drawNodes() {
     menuRow(24 + i * tileRowH, i, kindIcons[i], kindHue(i), nodeKindName(i),
             total[i] ? count(total[i], "node", "nodes") + " · " + String(near[i]) + t(" near") : t("None yet"));
   textCenter(160, 24 + NodeKinds * tileRowH + 22, String(meshRadio.peerCount) + " / " + String(MAX_CONTACTS) + t(" contacts kept"), textMuted, small);
-  footer({{"OK", t("Open")}, {"^v", t("Select")}, {"GPS", t("Announce")}, {"BACK", t("Menu")}});
+  footer({{"OK", t("Open")}, {"^v", t("Select")}, {tr("hold GPS"), t("Announce")}});
 }
 // A kind's nodes (nodeKind), most recently heard first.
 void drawNodeList() {
@@ -30,7 +30,7 @@ void drawNodeList() {
     kindIcon(160, 92, 16, nodeKind, surfacePage);
     const char* none[] = {tr("No users heard yet"), tr("No repeaters heard yet"), tr("No rooms heard yet"), tr("No sensors heard yet"), tr("No other nodes heard yet")};
     textCenter(160, 136, none[nodeKind], textPrimary);
-    textCenter(160, 154, t("GPS sends your announcement"), textMuted, small);
+    textCenter(160, 154, t("Hold GPS to send your announcement"), textMuted, small);
   }
   int first = max(0, selected - 3);
   uint32_t now = millis();

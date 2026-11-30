@@ -219,7 +219,7 @@ int inviteContacts(Peer** out) {
 void openInvitePick() {
   Peer* list[MAX_CONTACTS];
   if(!chatContacts(list)) {
-    notice(t("Discover a chat contact first: GPS"), warn);
+    notice(t("Discover a chat contact first: hold GPS"), warn);
     return;
   }
   invitePickReturn = selected;

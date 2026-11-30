@@ -176,8 +176,8 @@ void drawServer() {
   scrollbar(first, 5, rows, 87, 108);
   text(10, 210, fit(serverHint(serverRow(selected)), 300, small), textSubtle, small);
   ServerRow r = serverRow(selected);
-  if(r == RowAdvert || r == RowFlood) footer({{"<>", t("Change")}, {"^v", t("Select")}, {"GPS", t("Advertise")}, {"P", t("Pet")}});
-  else footer({{"OK", r == RowForward || r == RowReadOnly ? t("Switch") : t("Open")}, {"^v", t("Select")}, {"GPS", t("Advertise")}, {"P", t("Pet")}});
+  if(r == RowAdvert || r == RowFlood) footer({{"<>", t("Change")}, {"^v", t("Select")}, {tr("hold GPS"), t("Advertise")}, {"P", t("Pet")}});
+  else footer({{"OK", r == RowForward || r == RowReadOnly ? t("Switch") : t("Open")}, {"^v", t("Select")}, {tr("hold GPS"), t("Advertise")}, {"P", t("Pet")}});
 }
 void serverNotice(const String& reply) {
   bool done = reply.startsWith("OK") || reply.startsWith("password now");
