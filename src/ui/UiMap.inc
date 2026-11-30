@@ -51,22 +51,29 @@ void drawMap() {
     for(unsigned k = 0; k < shown && labels < 48; k++) {
       auto& p = meshRadio.peers[order[k]];
       int x = at[order[k]][0], y = at[order[k]][1];
-      String name = fit(p.name, 80, small);
-      int w = measure(name, small) + 6;
-      for(int lx : {x + 8, x - 8 - w}) {
-        if(lx < 2 || lx + w > 316) continue;
-        Box b{int16_t(lx), int16_t(y - 6), int16_t(lx + w), int16_t(y + 5)};
-        bool free = true;
-        for(unsigned j = 0; j < labels && free; j++) free = b.x0 >= placed[j].x1 + 2 || placed[j].x0 >= b.x1 + 2 || b.y0 >= placed[j].y1 + 1 || placed[j].y0 >= b.y1 + 1;
-        for(unsigned j = 0; j < shown && free; j++) { // nor over another node's dot
-          int dx = at[order[j]][0], dy = at[order[j]][1];
-          free = j == k || b.x0 >= dx + 6 || dx - 6 >= b.x1 || b.y0 >= dy + 6 || dy - 6 >= b.y1;
+      // The whole name where there is room (zoomed in), otherwise shortened.
+      String full = fit(p.name, 150, small), shortName = fit(p.name, 80, small);
+      bool done = false;
+      for(int pass = 0; pass < 2 && !done; pass++) {
+        if(pass && shortName == full) break;
+        const String& name = pass ? shortName : full;
+        int w = measure(name, small) + 6;
+        for(int lx : {x + 8, x - 8 - w}) {
+          if(lx < 2 || lx + w > 316) continue;
+          Box b{int16_t(lx), int16_t(y - 6), int16_t(lx + w), int16_t(y + 5)};
+          bool free = true;
+          for(unsigned j = 0; j < labels && free; j++) free = b.x0 >= placed[j].x1 + 2 || placed[j].x0 >= b.x1 + 2 || b.y0 >= placed[j].y1 + 1 || placed[j].y0 >= b.y1 + 1;
+          for(unsigned j = 0; j < shown && free; j++) { // nor over another node's dot
+            int dx = at[order[j]][0], dy = at[order[j]][1];
+            free = j == k || b.x0 >= dx + 6 || dx - 6 >= b.x1 || b.y0 >= dy + 6 || dy - 6 >= b.y1;
+          }
+          if(!free) continue;
+          placed[labels++] = b;
+          d.fillRoundRect(lx, y - 6, w, 11, radiusOverlay, surfaceBar);
+          text(lx + 3, y + 2, name, textPrimary, small);
+          done = true;
+          break;
         }
-        if(!free) continue;
-        placed[labels++] = b;
-        d.fillRoundRect(lx, y - 6, w, 11, radiusOverlay, surfaceBar);
-        text(lx + 3, y + 2, name, textPrimary, small);
-        break;
       }
     }
     if(hardware.gpsFix()) {
