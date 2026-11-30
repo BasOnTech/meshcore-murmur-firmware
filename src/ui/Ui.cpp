@@ -915,7 +915,7 @@ String title() {
   case Chat: return nameOf(recipient);
   case Map: return t("Map");
   case Nodes: return t("Nodes");
-  case NodeList: return nodeKindName(nodeKind) + (nodeTotal ? " " + String(nodeTotal) : String());
+  case NodeList: return nodeKindName(nodeKind) + (nodeTotal ? " (" + String(nodeTotal) + ")" : String());
   case Node: {
     Peer* p = focusedPeer();
     return p ? String(p->name) : t("Node");
