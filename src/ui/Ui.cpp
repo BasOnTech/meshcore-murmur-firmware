@@ -967,6 +967,9 @@ String title() {
   }
   return "";
 }
+// The page shows the unread count itself (home or a folder with the Chats row, or a folder holding it, on screen):
+// the status bar leaves its envelope out. Set by the page, cleared for every frame (draw()).
+bool unreadOnPage = false;
 void statusBar() {
   auto& d = g();
   d.fillRect(0, 0, 320, 20, surfaceBar);
@@ -1026,7 +1029,7 @@ void statusBar() {
     icon(IcMoon, x - 4, 10, 4, iconMuted, surfaceBar);
     x -= 12;
   }
-  unsigned n = page == Threads || page == Chat ? 0 : unreadTotal();
+  unsigned n = page == Threads || page == Chat || unreadOnPage ? 0 : unreadTotal();
   if(n) {
     String c = String(n);
     textRight(x, 14, c, warn, small);
@@ -1195,6 +1198,7 @@ void draw() {
   auto& c = g();
   c.fillScreen(surfacePage);
   targetCount = hintCount = 0;
+  unreadOnPage = false;
   if(powerOffPending()) {
     drawOff();
     hardware.flush();

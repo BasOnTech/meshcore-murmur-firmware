@@ -87,6 +87,12 @@ void drawTiles(const uint8_t* order, int shown, const AppTile* tiles) {
   int first = menuFirst(shown, tileRowsShown);
   for(int i = first; i < shown && i < first + tileRowsShown; i++) {
     bool folder = order[i] & AppFolder;
+    if(!folder && order[i] == 0) unreadOnPage = true; // the Chats row (uiApps[0]) carries the unread count
+    if(folder) {
+      uint8_t in[AppEntriesMax];
+      unsigned n = appsShown(in, order[i] & ~AppFolder);
+      for(unsigned k = 0; k < n; k++) unreadOnPage = unreadOnPage || in[k] == 0; // a folder's row sums its badges
+    }
     AppTile folderRow;
     const AppTile& tile = folder ? (folderRow = folderTile(order[i] & ~AppFolder, tiles)) : tiles[order[i]];
     menuRow(tileTop + (i - first) * tileRowH, i, tile.ic, tile.hue, tile.name, tile.detail, tile.badge);
