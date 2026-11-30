@@ -89,7 +89,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:19: case MeshRadio::ChannelExists: return t(\"Already in this channel\");"
+   "src/ui/UiChannels.inc:20: case MeshRadio::ChannelExists: return t(\"Already in this channel\");"
   ]
  },
  "024f335b": {
@@ -345,7 +345,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:159: case AddName: return t(\"Channel name\");"
+   "src/ui/UiChannels.inc:160: case AddName: return t(\"Channel name\");"
   ]
  },
  "077a795e": {
@@ -354,7 +354,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:110: detail = t(\"Key from another app: 32 hex or base64\");"
+   "src/ui/UiChannels.inc:111: detail = t(\"Key from another app: 32 hex or base64\");"
   ]
  },
  "07a87c47": {
@@ -394,7 +394,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:176: : t(\"OK: join   BACK: cancel\"); }"
+   "src/ui/UiChannels.inc:177: : t(\"OK: join   BACK: cancel\"); }"
   ]
  },
  "08958e0e": {
@@ -422,7 +422,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:504: case MenuQr: name = t(\"Show channel QR\"); break;"
+   "src/ui/UiChannels.inc:567: case MenuQr: name = t(\"Show channel QR\"); break;"
   ]
  },
  "08bab228": {
@@ -745,7 +745,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:533: else if(row == MenuErase || row == MenuLeave) footer({{\"OK\", deleteArmed ? (row == MenuErase ? t(\"Erase\") : t(\"Leave\")) : t(\"Confirm...\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
+   "src/ui/UiChannels.inc:595: else if(row == MenuErase || row == MenuLeave) footer({{\"OK\", deleteArmed ? (row == MenuErase ? t(\"Erase\") : t(\"Leave\")) : t(\"Confirm...\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "0e68b936": {
@@ -1047,7 +1047,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:172: if(addStep == AddCreate) return t(\"The key is made on this device\");"
+   "src/ui/UiChannels.inc:173: if(addStep == AddCreate) return t(\"The key is made on this device\");"
   ]
  },
  "12da92e6": {
@@ -1307,7 +1307,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:258: text(x, y, t(\"Key:\"), textMuted, small);"
+   "src/ui/UiChannels.inc:325: text(x, y, t(\"Key:\"), textMuted, small);"
   ]
  },
  "17861e8a": {
@@ -1456,7 +1456,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:254: text(x, y, t(\"Hash \") + hash, textSubtle, small);"
+   "src/ui/UiChannels.inc:321: text(x, y, t(\"Hash \") + hash, textSubtle, small);"
   ]
  },
  "1a30bf3b": {
@@ -1494,7 +1494,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:602: notice(row == MenuErase ? t(\"OK again: erase this chat's messages\") : t(\"OK again: leave the channel\"), warn);"
+   "src/ui/UiChannels.inc:652: notice(row == MenuErase ? t(\"OK again: erase this chat's messages\") : t(\"OK again: leave the channel\"), warn);"
   ]
  },
  "1ae0e2df": {
@@ -1644,7 +1644,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:25: default: return t(\"Channel not saved\");"
+   "src/ui/UiChannels.inc:26: default: return t(\"Channel not saved\");"
   ]
  },
  "1d4b181c": {
@@ -1802,8 +1802,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:15: : t(\"Hashtag channel\"); }",
-   "src/ui/UiChannels.inc:158: case AddTag: return t(\"Hashtag channel\");"
+   "src/ui/UiChannels.inc:16: : t(\"Hashtag channel\"); }",
+   "src/ui/UiChannels.inc:159: case AddTag: return t(\"Hashtag channel\");"
   ]
  },
  "1f62aaae": {
@@ -1857,8 +1857,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:368: notice(t(\"History stays; joining again shows it\"), warn);",
-   "src/ui/UiChannels.inc:529: : row == MenuLeave  ? t(\"History stays; joining again shows it\")"
+   "src/ui/UiChannels.inc:426: notice(t(\"History stays; joining again shows it\"), warn);",
+   "src/ui/UiChannels.inc:591: : row == MenuLeave  ? t(\"History stays; joining again shows it\")"
   ]
  },
  "203cb030": {
@@ -1978,7 +1978,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:222: return config.region[0] ? t(\"Default: \") + String(config.region) : String(t(\"Default: none\"));"
+   "src/ui/UiChannels.inc:289: return config.region[0] ? t(\"Default: \") + String(config.region) : String(t(\"Default: none\"));"
   ]
  },
  "231e43fb": {
@@ -2136,7 +2136,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:79: return t(\"Channel invitation: \") + name + \"\\n\" + (in ? t(\"you are in it\") : t(\"<- join\"));"
+   "src/ui/UiChannels.inc:80: return t(\"Channel invitation: \") + name + \"\\n\" + (in ? t(\"you are in it\") : t(\"<- join\"));"
   ]
  },
  "25db363e": {
@@ -2393,7 +2393,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:534: else if(row == MenuQr) footer({{\"OK\", t(\"Show\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
+   "src/ui/UiChannels.inc:596: else if(row == MenuQr) footer({{\"OK\", t(\"Show\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "2986cc46": {
@@ -2524,7 +2524,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:500: name = t(\"Sound on new messages\");"
+   "src/ui/UiChannels.inc:563: name = t(\"Sound on new messages\");"
   ]
  },
  "2b90772b": {
@@ -2634,7 +2634,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:616: notice(n ? t(\"Messages erased: \") + String(n) : t(\"Messages being sent stay\"), n ? ok : warn);"
+   "src/ui/UiChannels.inc:666: notice(n ? t(\"Messages erased: \") + String(n) : t(\"Messages being sent stay\"), n ? ok : warn);"
   ]
  },
  "2df7d460": {
@@ -2710,7 +2710,7 @@
   ],
   "where": [
    "src/games/chess/UiTour.inc:186: if(T.state == tour::Invited) footer({{\"OK\", t(\"Join\")}, {\"DEL\", t(\"Decline\")}, {\"BACK\", t(\"Later\")}});",
-   "src/ui/UiChannels.inc:62: if(invite && !in) return t(\"Join\");"
+   "src/ui/UiChannels.inc:63: if(invite && !in) return t(\"Join\");"
   ]
  },
  "304ff7fb": {
@@ -2719,7 +2719,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:220: if(r == regions::Unscoped) return t(\"None\");"
+   "src/ui/UiChannels.inc:287: if(r == regions::Unscoped) return t(\"None\");"
   ]
  },
  "305c0a34": {
@@ -2813,7 +2813,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:528: : row == MenuInvite ? t(\"Sends the channel link in a direct message\")"
+   "src/ui/UiChannels.inc:590: : row == MenuInvite ? t(\"Sends the channel link in a direct message\")"
   ]
  },
  "328ab45a": {
@@ -3096,6 +3096,15 @@
   ],
   "where": [
    "src/ui/UiHeltec.cpp:1072: case ActPeopleDelete: return tallyArmed ? t(\"Hold again: delete\") : t(\"Delete this counter\");"
+  ]
+ },
+ "3725ed4f": {
+  "cells": 16,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiChannels.inc:569: name = t(\"Invite a contact\");"
   ]
  },
  "373d7bb5": {
@@ -3651,8 +3660,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:375: notice(t(\"Left \") + name, ok);",
-   "src/ui/UiChannels.inc:609: notice(t(\"Left \") + name, ok);"
+   "src/ui/UiChannels.inc:433: notice(t(\"Left \") + name, ok);",
+   "src/ui/UiChannels.inc:659: notice(t(\"Left \") + name, ok);"
   ]
  },
  "41b18bf8": {
@@ -3964,7 +3973,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:527: : row == MenuQr     ? t(\"Others join by scanning it\")"
+   "src/ui/UiChannels.inc:589: : row == MenuQr     ? t(\"Others join by scanning it\")"
   ]
  },
  "485faee3": {
@@ -4038,8 +4047,8 @@
   ],
   "where": [
    "src/ui/Ui.cpp:1105: : page == Radio        ? String(t(\"Region\"))",
-   "src/ui/UiChannels.inc:301: textCenter(cx, ry + 9, region ? (regionChoice == c->region ? t(\"Region\") : t(\"Region · OK: save\")) : t(\"Invite\"), region && regionChoice != c->region ? accent : textMuted, small);",
-   "src/ui/UiChannels.inc:314: if(selected == InfoRegion) footer({{\"<>\", t(\"Region\")}, {\"OK\", regionChoice == c->region ? t(\"Type\") : t(\"Save\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
+   "src/ui/UiChannels.inc:370: textCenter(cx, ry + 9, regionChoice == c->region ? t(\"Region\") : t(\"Region · OK: save\"), regionChoice != c->region ? accent : textMuted, small);",
+   "src/ui/UiChannels.inc:383: if(selected == InfoRegion) footer({{\"<>\", t(\"Region\")}, {\"OK\", regionChoice == c->region ? t(\"Type\") : t(\"Save\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "4935f7cd": {
@@ -4148,7 +4157,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:602: notice(row == MenuErase ? t(\"OK again: erase this chat's messages\") : t(\"OK again: leave the channel\"), warn);"
+   "src/ui/UiChannels.inc:652: notice(row == MenuErase ? t(\"OK again: erase this chat's messages\") : t(\"OK again: leave the channel\"), warn);"
   ]
  },
  "4b058728": {
@@ -4252,8 +4261,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:363: notice(sent ? t(\"Invitation queued to \") + p->name : t(\"Invitation not sent\"), sent ? ok : bad);",
-   "src/ui/UiChannels.inc:590: notice(sent ? t(\"Invitation queued to \") + p->name : t(\"Invitation not sent\"), sent ? ok : bad);"
+   "src/ui/UiChannels.inc:273: notice(sent ? t(\"Invitation queued to \") + p->name : t(\"Invitation not sent\"), sent ? ok : bad);"
   ]
  },
  "4c891c6a": {
@@ -4301,8 +4309,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1667: if(config.lang != LangEn && (value.startsWith(\"Radio TX error\") || value.startsWith(\"TX failed\"))) return tr(\"Radio TX error\");",
-   "src/ui/Ui.cpp:1684: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
+   "src/ui/Ui.cpp:1668: if(config.lang != LangEn && (value.startsWith(\"Radio TX error\") || value.startsWith(\"TX failed\"))) return tr(\"Radio TX error\");",
+   "src/ui/Ui.cpp:1685: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
    "src/ui/UiHeltec.cpp:2549: notice(e.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(e.message.destination) ? t(\"No repeat heard\")"
   ]
  },
@@ -4312,7 +4320,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:137: if(total == addFixed) { textCenter(160, 24 + 3 * 48 + 20, meshRadio.heardSamples ? t(\"Other channels heard: none\") : t(\"Channels heard on air will appear here\"), textSubtle, small); }"
+   "src/ui/UiChannels.inc:138: if(total == addFixed) { textCenter(160, 24 + 3 * 48 + 20, meshRadio.heardSamples ? t(\"Other channels heard: none\") : t(\"Channels heard on air will appear here\"), textSubtle, small); }"
   ]
  },
  "4d060666": {
@@ -4349,8 +4357,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:314: if(selected == InfoRegion) footer({{\"<>\", t(\"Region\")}, {\"OK\", regionChoice == c->region ? t(\"Type\") : t(\"Save\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
-   "src/ui/UiChannels.inc:532: if(row == MenuScope) footer({{\"<>\", t(\"Region\")}, {\"OK\", regionChoice == c->region ? t(\"Type\") : t(\"Save\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
+   "src/ui/UiChannels.inc:383: if(selected == InfoRegion) footer({{\"<>\", t(\"Region\")}, {\"OK\", regionChoice == c->region ? t(\"Type\") : t(\"Save\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
+   "src/ui/UiChannels.inc:594: if(row == MenuScope) footer({{\"<>\", t(\"Region\")}, {\"OK\", regionChoice == c->region ? t(\"Type\") : t(\"Save\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
    "src/ui/UiHeltec.cpp:579: case RowSave: return t(\"Save\");"
   ]
  },
@@ -4360,7 +4368,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1664: if(value == \"Queued: waiting for delivery\") return tr(\"Queued: waiting for delivery\");"
+   "src/ui/Ui.cpp:1665: if(value == \"Queued: waiting for delivery\") return tr(\"Queued: waiting for delivery\");"
   ]
  },
  "4d851fe7": {
@@ -4712,7 +4720,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1684: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
+   "src/ui/Ui.cpp:1685: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
    "src/ui/UiHeltec.cpp:2549: notice(e.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(e.message.destination) ? t(\"No repeat heard\")"
   ]
  },
@@ -4723,7 +4731,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:20: case MeshRadio::ChannelFull: return t(\"8 channels at most\");",
+   "src/ui/UiChannels.inc:21: case MeshRadio::ChannelFull: return t(\"8 channels at most\");",
    "src/ui/UiHeltec.cpp:894: : r == MeshRadio::ChannelFull   ? t(\"8 channels at most\")"
   ]
  },
@@ -5011,7 +5019,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:109: name = t(\"Name and key\");"
+   "src/ui/UiChannels.inc:110: name = t(\"Name and key\");"
   ]
  },
  "59997b30": {
@@ -5020,9 +5028,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:301: textCenter(cx, ry + 9, region ? (regionChoice == c->region ? t(\"Region\") : t(\"Region · OK: save\")) : t(\"Invite\"), region && regionChoice != c->region ? accent : textMuted, small);",
-   "src/ui/UiChannels.inc:506: name = t(\"Invite\");",
-   "src/games/duel/UiDuel.inc:195: if(sea) footer({{\"OK\", t(\"Invite\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
+   "src/games/duel/UiDuel.inc:195: if(sea) footer({{\"OK\", t(\"Invite\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
+   "src/games/duel/UiDuel.inc:196: else footer({{\"OK\", t(\"Invite\")}, {\"<>\", t(\"Colour\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "59a28eb6": {
@@ -5123,7 +5130,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:105: detail = t(\"Open channel: its key comes from the #name\");"
+   "src/ui/UiChannels.inc:106: detail = t(\"Open channel: its key comes from the #name\");"
   ]
  },
  "5b1b1221": {
@@ -5300,7 +5307,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:79: return t(\"Channel invitation: \") + name + \"\\n\" + (in ? t(\"you are in it\") : t(\"<- join\"));"
+   "src/ui/UiChannels.inc:80: return t(\"Channel invitation: \") + name + \"\\n\" + (in ? t(\"you are in it\") : t(\"<- join\"));"
   ]
  },
  "5ec52fe4": {
@@ -5359,7 +5366,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:137: if(total == addFixed) { textCenter(160, 24 + 3 * 48 + 20, meshRadio.heardSamples ? t(\"Other channels heard: none\") : t(\"Channels heard on air will appear here\"), textSubtle, small); }"
+   "src/ui/UiChannels.inc:138: if(total == addFixed) { textCenter(160, 24 + 3 * 48 + 20, meshRadio.heardSamples ? t(\"Other channels heard: none\") : t(\"Channels heard on air will appear here\"), textSubtle, small); }"
   ]
  },
  "5fe7049c": {
@@ -5511,7 +5518,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:24: case MeshRadio::ChannelUnavailable: return t(\"Not in this mode\");"
+   "src/ui/UiChannels.inc:25: case MeshRadio::ChannelUnavailable: return t(\"Not in this mode\");"
   ]
  },
  "6290054d": {
@@ -5556,7 +5563,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:128: detail = heard + t(\" · OK: try a #name\");"
+   "src/ui/UiChannels.inc:129: detail = heard + t(\" · OK: try a #name\");"
   ]
  },
  "63703762": {
@@ -5592,7 +5599,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:494: name = t(\"Scope\");"
+   "src/ui/UiChannels.inc:557: name = t(\"Scope\");"
   ]
  },
  "63f218f1": {
@@ -5802,7 +5809,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1665: if(value == \"Queued: broadcast\") return tr(\"Queued: broadcast\");"
+   "src/ui/Ui.cpp:1666: if(value == \"Queued: broadcast\") return tr(\"Queued: broadcast\");"
   ]
  },
  "67aa3aa5": {
@@ -5924,7 +5931,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:175: String channelEditOk() { return addStep == AddName ? t(\"OK: next   BACK: cancel\") : addStep == AddCreate ? t(\"OK: create   BACK: cancel\")"
+   "src/ui/UiChannels.inc:176: String channelEditOk() { return addStep == AddName ? t(\"OK: next   BACK: cancel\") : addStep == AddCreate ? t(\"OK: create   BACK: cancel\")"
   ]
  },
  "6a02a12f": {
@@ -6319,16 +6326,6 @@
    "src/games/chess/UiTour.inc:80: case tour::Invited: tourPill(x, y, t(\"invitation\"), accent, accentDeep); break;"
   ]
  },
- "73ac94c3": {
-  "cells": 7,
-  "families": [
-   "full"
-  ],
-  "where": [
-   "src/ui/UiChannels.inc:315: else footer({{\"^v\", t(\"Select\")}, {\"<>\", t(\"Contact\")}, {\"OK\", t(\"Run\")}, {\"BACK\", t(\"Back\")}});",
-   "src/ui/UiChannels.inc:535: else if(row == MenuInvite) footer({{\"<>\", t(\"Contact\")}, {\"OK\", t(\"Send\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
-  ]
- },
  "73c66160": {
   "cells": 6,
   "families": [
@@ -6409,7 +6406,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:170: return t(\"Same #name, same channel as in MeshCore apps\");"
+   "src/ui/UiChannels.inc:171: return t(\"Same #name, same channel as in MeshCore apps\");"
   ]
  },
  "75041930": {
@@ -6587,7 +6584,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:22: case MeshRadio::ChannelBadKey: return t(\"Key: 32 hex or base64\");"
+   "src/ui/UiChannels.inc:23: case MeshRadio::ChannelBadKey: return t(\"Key: 32 hex or base64\");"
   ]
  },
  "79142945": {
@@ -6652,7 +6649,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:222: return config.region[0] ? t(\"Default: \") + String(config.region) : String(t(\"Default: none\"));"
+   "src/ui/UiChannels.inc:289: return config.region[0] ? t(\"Default: \") + String(config.region) : String(t(\"Default: none\"));"
   ]
  },
  "7bb69d7b": {
@@ -6752,7 +6749,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:21: case MeshRadio::ChannelBadName: return t(\"Name: 1-31 bytes\");"
+   "src/ui/UiChannels.inc:22: case MeshRadio::ChannelBadName: return t(\"Name: 1-31 bytes\");"
   ]
  },
  "7f2e0d29": {
@@ -6770,8 +6767,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:358: notice(t(\"Discover a chat contact first: GPS\"), warn);",
-   "src/ui/UiChannels.inc:585: notice(t(\"Discover a chat contact first: GPS\"), warn);"
+   "src/ui/UiChannels.inc:222: notice(t(\"Discover a chat contact first: GPS\"), warn);"
   ]
  },
  "7f948869": {
@@ -6916,7 +6912,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:125: detail = t(\"Heard on air: \") + heard + t(\" · OK: join\");"
+   "src/ui/UiChannels.inc:126: detail = t(\"Heard on air: \") + heard + t(\" · OK: join\");"
   ]
  },
  "8376f6b3": {
@@ -7045,7 +7041,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:173: return t(\"Then the key\");"
+   "src/ui/UiChannels.inc:174: return t(\"Then the key\");"
   ]
  },
  "85610d67": {
@@ -7090,8 +7086,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:310: : t(\"Leave channel\");",
-   "src/ui/UiChannels.inc:512: name = deleteArmed ? t(\"Sure? OK again\") : t(\"Leave channel\");"
+   "src/ui/UiChannels.inc:379: : t(\"Leave channel\");",
+   "src/ui/UiChannels.inc:574: name = deleteArmed ? t(\"Sure? OK again\") : t(\"Leave channel\");"
   ]
  },
  "86d255b7": {
@@ -7154,8 +7150,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:484: textCenter(160, y + 16, !n ? t(\"No messages\") : deleteArmed ? t(\"Sure? OK again\")",
-   "src/ui/UiChannels.inc:597: notice(t(\"No messages\"), graphicMuted);"
+   "src/ui/UiChannels.inc:547: textCenter(160, y + 16, !n ? t(\"No messages\") : deleteArmed ? t(\"Sure? OK again\")",
+   "src/ui/UiChannels.inc:647: notice(t(\"No messages\"), graphicMuted);"
   ]
  },
  "89a71bba": {
@@ -7173,7 +7169,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:134: text(56, y + 36, fit(i < addFixed && full ? t(\"Full: 8 channels, Public included\") : detail, 250, small), i < addFixed && full ? warn : textMuted, small);"
+   "src/ui/UiChannels.inc:135: text(56, y + 36, fit(i < addFixed && full ? t(\"Full: 8 channels, Public included\") : detail, 250, small), i < addFixed && full ? warn : textMuted, small);"
   ]
  },
  "8a2f4d04": {
@@ -7332,7 +7328,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:320: notice(t(\"Region saved\"), ok);"
+   "src/ui/UiChannels.inc:390: notice(t(\"Region saved\"), ok);"
   ]
  },
  "8c0be2f7": {
@@ -7410,7 +7406,6 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:315: else footer({{\"^v\", t(\"Select\")}, {\"<>\", t(\"Contact\")}, {\"OK\", t(\"Run\")}, {\"BACK\", t(\"Back\")}});",
    "src/ui/UiRemote.inc:108: footer({{\"<>\", t(\"Action\")}, {\"OK\", t(\"Run\")}, {\"BACK\", t(\"Node\")}});"
   ]
  },
@@ -7474,7 +7469,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:14: String channelKind(const channels::Channel& c) { return channels::isPublic(c.secret) ? t(\"Public channel of MeshCore\") : privateChannel(c) ? t(\"Private channel\")"
+   "src/ui/UiChannels.inc:15: String channelKind(const channels::Channel& c) { return channels::isPublic(c.secret) ? t(\"Public channel of MeshCore\") : privateChannel(c) ? t(\"Private channel\")"
   ]
  },
  "8e85bb8c": {
@@ -7784,7 +7779,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:161: default: return t(\"New private channel\");"
+   "src/ui/UiChannels.inc:162: default: return t(\"New private channel\");"
   ]
  },
  "94439fdb": {
@@ -8113,7 +8108,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:115: detail = t(\"Random key; its QR invites the others\");"
+   "src/ui/UiChannels.inc:116: detail = t(\"Random key; its QR invites the others\");"
   ]
  },
  "9d2cfb7d": {
@@ -8247,8 +8242,18 @@
   ],
   "where": [
    "src/ui/UiServer.inc:179: if(r == RowAdvert || r == RowFlood) footer({{\"<>\", t(\"Change\")}, {\"^v\", t(\"Select\")}, {\"GPS\", t(\"Advertise\")}, {\"P\", t(\"Pet\")}});",
-   "src/ui/UiChannels.inc:536: else footer({{\"<>\", t(\"Change\")}, {\"OK\", t(\"Change\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
-   "src/ui/UiChannels.inc:536: else footer({{\"<>\", t(\"Change\")}, {\"OK\", t(\"Change\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
+   "src/ui/UiChannels.inc:598: else footer({{\"<>\", t(\"Change\")}, {\"OK\", t(\"Change\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
+   "src/ui/UiChannels.inc:598: else footer({{\"<>\", t(\"Change\")}, {\"OK\", t(\"Change\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
+  ]
+ },
+ "a2190d9c": {
+  "cells": 14,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiChannels.inc:384: else if(selected == InfoInvite) footer({{\"OK\", t(\"Choose contact\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
+   "src/ui/UiChannels.inc:597: else if(row == MenuInvite) footer({{\"OK\", t(\"Choose contact\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "a2276b2f": {
@@ -8340,7 +8345,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:543: notice(saved ? (c->policy.sound ? t(\"Sound on\") : t(\"Sound off\")) : r, saved ? ok : bad);"
+   "src/ui/UiChannels.inc:605: notice(saved ? (c->policy.sound ? t(\"Sound on\") : t(\"Sound off\")) : r, saved ? ok : bad);"
   ]
  },
  "a341d1d0": {
@@ -8362,14 +8367,22 @@
    "src/games/dice/UiDice.inc:199: x += measure(t(\"Before:\"), small) + 6;"
   ]
  },
+ "a3a29e16": {
+  "cells": 9,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiChannels.inc:378: String label = i == InfoInvite ? (people ? t(\"Invite...\") : t(\"No chat contacts\")) : deleteArmed ? t(\"Sure? OK again\")"
+  ]
+ },
  "a3ed15d0": {
   "cells": 21,
   "families": [
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:363: notice(sent ? t(\"Invitation queued to \") + p->name : t(\"Invitation not sent\"), sent ? ok : bad);",
-   "src/ui/UiChannels.inc:590: notice(sent ? t(\"Invitation queued to \") + p->name : t(\"Invitation not sent\"), sent ? ok : bad);"
+   "src/ui/UiChannels.inc:273: notice(sent ? t(\"Invitation queued to \") + p->name : t(\"Invitation not sent\"), sent ? ok : bad);"
   ]
  },
  "a40799e0": {
@@ -8480,7 +8493,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:175: String channelEditOk() { return addStep == AddName ? t(\"OK: next   BACK: cancel\") : addStep == AddCreate ? t(\"OK: create   BACK: cancel\")",
+   "src/ui/UiChannels.inc:176: String channelEditOk() { return addStep == AddName ? t(\"OK: next   BACK: cancel\") : addStep == AddCreate ? t(\"OK: create   BACK: cancel\")",
    "src/games/dice/UiDice.inc:985: String diceEditOk() { return diceEditing == EditQuick ? t(\"OK: roll   BACK: cancel\") : diceEditing == EditNewFormula || diceEditing == EditHeroNew ? t(\"OK: next   BACK: cancel\")"
   ]
  },
@@ -8854,8 +8867,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:309: String label = i == InfoInvite ? t(\"No chat contacts\") : deleteArmed ? t(\"Sure? OK again\")",
-   "src/ui/UiChannels.inc:507: value = people ? String(list[inviteTo]->name) : String(t(\"No chat contacts\"));"
+   "src/ui/UiChannels.inc:378: String label = i == InfoInvite ? (people ? t(\"Invite...\") : t(\"No chat contacts\")) : deleteArmed ? t(\"Sure? OK again\")",
+   "src/ui/UiChannels.inc:570: value = people ? count(people, \"contact\", \"contacts\") : String(t(\"No chat contacts\"));"
   ]
  },
  "b034b9e4": {
@@ -9112,7 +9125,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:14: String channelKind(const channels::Channel& c) { return channels::isPublic(c.secret) ? t(\"Public channel of MeshCore\") : privateChannel(c) ? t(\"Private channel\")"
+   "src/ui/UiChannels.inc:15: String channelKind(const channels::Channel& c) { return channels::isPublic(c.secret) ? t(\"Public channel of MeshCore\") : privateChannel(c) ? t(\"Private channel\")"
   ]
  },
  "b75c3188": {
@@ -9121,7 +9134,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:276: textCenter(160, 110, t(\"Channel removed\"), textMuted);"
+   "src/ui/UiChannels.inc:343: textCenter(160, 110, t(\"Channel removed\"), textMuted);"
   ]
  },
  "b872ed2b": {
@@ -9249,8 +9262,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:125: detail = t(\"Heard on air: \") + heard + t(\" · OK: join\");",
-   "src/ui/UiChannels.inc:169: if(n > 0) return t(\"Heard on air: \") + count(n, \"message\", \"messages\");"
+   "src/ui/UiChannels.inc:126: detail = t(\"Heard on air: \") + heard + t(\" · OK: join\");",
+   "src/ui/UiChannels.inc:170: if(n > 0) return t(\"Heard on air: \") + count(n, \"message\", \"messages\");"
   ]
  },
  "baebeb12": {
@@ -9304,7 +9317,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:543: notice(saved ? (c->policy.sound ? t(\"Sound on\") : t(\"Sound off\")) : r, saved ? ok : bad);"
+   "src/ui/UiChannels.inc:605: notice(saved ? (c->policy.sound ? t(\"Sound on\") : t(\"Sound off\")) : r, saved ? ok : bad);"
   ]
  },
  "bc54749c": {
@@ -9331,7 +9344,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:485: : t(\"Erase messages\") + \" (\" + String(n) + \")\","
+   "src/ui/UiChannels.inc:548: : t(\"Erase messages\") + \" (\" + String(n) + \")\","
   ]
  },
  "bd1a4b8e": {
@@ -9403,9 +9416,9 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:309: String label = i == InfoInvite ? t(\"No chat contacts\") : deleteArmed ? t(\"Sure? OK again\")",
-   "src/ui/UiChannels.inc:484: textCenter(160, y + 16, !n ? t(\"No messages\") : deleteArmed ? t(\"Sure? OK again\")",
-   "src/ui/UiChannels.inc:512: name = deleteArmed ? t(\"Sure? OK again\") : t(\"Leave channel\");"
+   "src/ui/UiChannels.inc:378: String label = i == InfoInvite ? (people ? t(\"Invite...\") : t(\"No chat contacts\")) : deleteArmed ? t(\"Sure? OK again\")",
+   "src/ui/UiChannels.inc:547: textCenter(160, y + 16, !n ? t(\"No messages\") : deleteArmed ? t(\"Sure? OK again\")",
+   "src/ui/UiChannels.inc:574: name = deleteArmed ? t(\"Sure? OK again\") : t(\"Leave channel\");"
   ]
  },
  "be5190d8": {
@@ -9585,7 +9598,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:127: name = t(\"Unknown channel \") + hash;"
+   "src/ui/UiChannels.inc:128: name = t(\"Unknown channel \") + hash;"
   ]
  },
  "c212b600": {
@@ -9727,8 +9740,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:377: } else notice(t(\"Cannot leave while sending\"), bad);",
-   "src/ui/UiChannels.inc:611: } else notice(t(\"Cannot leave while sending\"), bad);"
+   "src/ui/UiChannels.inc:435: } else notice(t(\"Cannot leave while sending\"), bad);",
+   "src/ui/UiChannels.inc:661: } else notice(t(\"Cannot leave while sending\"), bad);"
   ]
  },
  "c46acb0f": {
@@ -9746,7 +9759,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:63: return invite ? t(\"Open channel\") : \"\";"
+   "src/ui/UiChannels.inc:64: return invite ? t(\"Open channel\") : \"\";"
   ]
  },
  "c49353f6": {
@@ -10189,7 +10202,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:122: String heard = count(h.packets, \"packet\", \"packets\") + \" · \" + ago(millis() - h.at);"
+   "src/ui/UiChannels.inc:123: String heard = count(h.packets, \"packet\", \"packets\") + \" · \" + ago(millis() - h.at);"
   ]
  },
  "cdf464ea": {
@@ -10323,7 +10336,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1509: notice(t(\"Unsaved: OK saves, BACK discards\"), warn);"
+   "src/ui/Ui.cpp:1510: notice(t(\"Unsaved: OK saves, BACK discards\"), warn);"
   ]
  },
  "cf9116f2": {
@@ -10417,8 +10430,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:314: if(selected == InfoRegion) footer({{\"<>\", t(\"Region\")}, {\"OK\", regionChoice == c->region ? t(\"Type\") : t(\"Save\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
-   "src/ui/UiChannels.inc:532: if(row == MenuScope) footer({{\"<>\", t(\"Region\")}, {\"OK\", regionChoice == c->region ? t(\"Type\") : t(\"Save\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
+   "src/ui/UiChannels.inc:383: if(selected == InfoRegion) footer({{\"<>\", t(\"Region\")}, {\"OK\", regionChoice == c->region ? t(\"Type\") : t(\"Save\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
+   "src/ui/UiChannels.inc:594: if(row == MenuScope) footer({{\"<>\", t(\"Region\")}, {\"OK\", regionChoice == c->region ? t(\"Type\") : t(\"Save\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
    "src/games/dice/UiDice.inc:929: footer({{\"^v\", t(\"Field\")}, {\"<>\", t(\"Change\")}, {\"OK\", t(\"Type\")}, {\"BACK\", t(\"Done\")}});"
   ]
  },
@@ -10554,7 +10567,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:169: if(n > 0) return t(\"Heard on air: \") + count(n, \"message\", \"messages\");"
+   "src/ui/UiChannels.inc:170: if(n > 0) return t(\"Heard on air: \") + count(n, \"message\", \"messages\");"
   ]
  },
  "d3d3b3f9": {
@@ -10564,6 +10577,15 @@
   ],
   "where": [
    "src/games/chess/UiTour.inc:471: text(16, 213, fit(t(\"Chosen \") + String(picked + 1) + t(\" with you\") + (picked >= tour::MaxPlayers - 1 ? t(\" (the most)\") : String()), 290, small), picked ? textMuted : warn, small);"
+  ]
+ },
+ "d417e9fb": {
+  "cells": 10,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiChannels.inc:244: text(10, 38, fit(t(\"Invite to \") + c.name, 300, bold), textPrimary, bold);"
   ]
  },
  "d4372516": {
@@ -10707,7 +10729,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:533: else if(row == MenuErase || row == MenuLeave) footer({{\"OK\", deleteArmed ? (row == MenuErase ? t(\"Erase\") : t(\"Leave\")) : t(\"Confirm...\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
+   "src/ui/UiChannels.inc:385: else footer({{\"OK\", deleteArmed ? t(\"Leave\") : t(\"Confirm...\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
+   "src/ui/UiChannels.inc:595: else if(row == MenuErase || row == MenuLeave) footer({{\"OK\", deleteArmed ? (row == MenuErase ? t(\"Erase\") : t(\"Leave\")) : t(\"Confirm...\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "d79d198e": {
@@ -10766,7 +10789,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:526: String hint = row == MenuScope ? t(\"Repeaters relay this channel within this region\") : row == MenuSound  ? t(\"Beep when a message arrives in this channel\")"
+   "src/ui/UiChannels.inc:588: String hint = row == MenuScope ? t(\"Repeaters relay this channel within this region\") : row == MenuSound  ? t(\"Beep when a message arrives in this channel\")"
   ]
  },
  "d8a74f8c": {
@@ -10775,7 +10798,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:166: if(addStep == AddKey) return t(\"32 hex digits or base64 (16 bytes)\");"
+   "src/ui/UiChannels.inc:167: if(addStep == AddKey) return t(\"32 hex digits or base64 (16 bytes)\");"
   ]
  },
  "d8b69508": {
@@ -10831,7 +10854,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:267: unsigned n = wrap(channels::isPublic(c->secret) ? t(\"Every MeshCore node has it\") : t(\"Scan with MeshMesh or the MeshCore app\"), rows, lines, w, small);"
+   "src/ui/UiChannels.inc:334: unsigned n = wrap(channels::isPublic(c->secret) ? t(\"Every MeshCore node has it\") : t(\"Scan with MeshMesh or the MeshCore app\"), rows, lines, w, small);"
   ]
  },
  "d94acbf3": {
@@ -10923,8 +10946,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1666: if(value == \"No delivery ACK\") return tr(\"No delivery ACK\");",
-   "src/ui/Ui.cpp:1685: : t(\"No delivery ACK\"),"
+   "src/ui/Ui.cpp:1667: if(value == \"No delivery ACK\") return tr(\"No delivery ACK\");",
+   "src/ui/Ui.cpp:1686: : t(\"No delivery ACK\"),"
   ]
  },
  "da4d03d0": {
@@ -11291,6 +11314,15 @@
    "src/ui/UiHeltec.cpp:2144: say(0, 28, t(\"Battery: \") + (config.batteryVolts ? t(\"volts\") : t(\"percent\")), small);"
   ]
  },
+ "e2339f44": {
+  "cells": 5,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiChannels.inc:256: textRight(300, y + 17, p.heard ? ago(now - p.seen) : String(t(\"saved\")), textSubtle, small);"
+  ]
+ },
  "e234733b": {
   "cells": 4,
   "families": [
@@ -11362,7 +11394,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:104: name = t(\"Join by hashtag\");"
+   "src/ui/UiChannels.inc:105: name = t(\"Join by hashtag\");"
   ]
  },
  "e41aa3c2": {
@@ -11372,6 +11404,15 @@
   ],
   "where": [
    "src/games/dice/UiDice.inc:1029: notice(t(\"Formula saved\"), ok);"
+  ]
+ },
+ "e445e8d6": {
+  "cells": 15,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiChannels.inc:259: footer({{\"OK\", t(\"Send invitation\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "e44b2f53": {
@@ -11462,7 +11503,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1663: if(value.startsWith(\"Delivered to \")) return tr(\"Delivered to \") + value.substring(13);",
+   "src/ui/Ui.cpp:1664: if(value.startsWith(\"Delivered to \")) return tr(\"Delivered to \") + value.substring(13);",
    "src/games/dice/UiDice.inc:884: String st = o.done ? t(\"Delivered to \") + o.name : o.failed ? t(\"Not delivered to \") + o.name"
   ]
  },
@@ -11472,7 +11513,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:530: : t(\"This chat only, on this device\");"
+   "src/ui/UiChannels.inc:592: : t(\"This chat only, on this device\");"
   ]
  },
  "e53fd3e9": {
@@ -11743,7 +11784,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:160: case AddKey: return fit(t(\"Key of \") + addName, 268, bold);"
+   "src/ui/UiChannels.inc:161: case AddKey: return fit(t(\"Key of \") + addName, 268, bold);"
   ]
  },
  "e9bc1a30": {
@@ -11806,7 +11847,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:114: name = t(\"Create a private channel\");"
+   "src/ui/UiChannels.inc:115: name = t(\"Create a private channel\");"
   ]
  },
  "ead1fb48": {
@@ -11833,7 +11874,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:526: String hint = row == MenuScope ? t(\"Repeaters relay this channel within this region\") : row == MenuSound  ? t(\"Beep when a message arrives in this channel\")"
+   "src/ui/UiChannels.inc:588: String hint = row == MenuScope ? t(\"Repeaters relay this channel within this region\") : row == MenuSound  ? t(\"Beep when a message arrives in this channel\")"
   ]
  },
  "eb761881": {
@@ -11938,7 +11979,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:616: notice(n ? t(\"Messages erased: \") + String(n) : t(\"Messages being sent stay\"), n ? ok : warn);"
+   "src/ui/UiChannels.inc:666: notice(n ? t(\"Messages erased: \") + String(n) : t(\"Messages being sent stay\"), n ? ok : warn);"
   ]
  },
  "ecf0c048": {
@@ -11968,6 +12009,15 @@
    "src/ui/UiHeltec.cpp:224: if(s < 86400) return String(s / 3600) + t(\"h\");"
   ]
  },
+ "ed2407e1": {
+  "cells": 8,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiChannels.inc:570: value = people ? count(people, \"contact\", \"contacts\") : String(t(\"No chat contacts\"));"
+  ]
+ },
  "ed2f169d": {
   "cells": 16,
   "families": [
@@ -11992,7 +12042,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:301: textCenter(cx, ry + 9, region ? (regionChoice == c->region ? t(\"Region\") : t(\"Region · OK: save\")) : t(\"Invite\"), region && regionChoice != c->region ? accent : textMuted, small);"
+   "src/ui/UiChannels.inc:370: textCenter(cx, ry + 9, regionChoice == c->region ? t(\"Region\") : t(\"Region · OK: save\"), regionChoice != c->region ? accent : textMuted, small);"
   ]
  },
  "edb4989b": {
@@ -12048,8 +12098,8 @@
   ],
   "where": [
    "src/ui/Ui.cpp:1407: notice(t(\"Region: letters, digits, '-'\"), bad);",
-   "src/ui/UiChannels.inc:321: } else notice(t(\"Region: letters, digits, '-'\"), bad);",
-   "src/ui/UiChannels.inc:383: notice(t(\"Region: letters, digits, '-'\"), bad);"
+   "src/ui/UiChannels.inc:391: } else notice(t(\"Region: letters, digits, '-'\"), bad);",
+   "src/ui/UiChannels.inc:441: notice(t(\"Region: letters, digits, '-'\"), bad);"
   ]
  },
  "f04456b0": {
@@ -12167,7 +12217,6 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:535: else if(row == MenuInvite) footer({{\"<>\", t(\"Contact\")}, {\"OK\", t(\"Send\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
    "src/games/dice/UiDice.inc:917: footer({{\"OK\", t(\"Choose\")}, {\"^v\", t(\"Select\")}, {\"S\", t(\"Send\")}, {\"BACK\", t(\"Close\")}});",
    "src/games/dice/UiDice.inc:925: footer({{\"OK\", t(\"Send\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Close\")}});"
   ]
@@ -12227,8 +12276,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1662: if(value.startsWith(\"New message from \")) return tr(\"New message from \") + value.substring(17);",
-   "src/ui/Ui.cpp:1681: if(notifications::enabled(notifications::mode(notification.message, config.notifyPopup, 2), notification.mention) && page != DiceView && page != PeopleView) notice(t(\"New message from \") + notification.message.name, acce"
+   "src/ui/Ui.cpp:1663: if(value.startsWith(\"New message from \")) return tr(\"New message from \") + value.substring(17);",
+   "src/ui/Ui.cpp:1682: if(notifications::enabled(notifications::mode(notification.message, config.notifyPopup, 2), notification.mention) && page != DiceView && page != PeopleView) notice(t(\"New message from \") + notification.message.name, acce"
   ]
  },
  "f3c339a3": {
@@ -12246,7 +12295,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:23: case MeshRadio::ChannelBadLink: return t(\"Not a channel link\");"
+   "src/ui/UiChannels.inc:24: case MeshRadio::ChannelBadLink: return t(\"Not a channel link\");"
   ]
  },
  "f40f2935": {
@@ -12273,7 +12322,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:79: return t(\"Channel invitation: \") + name + \"\\n\" + (in ? t(\"you are in it\") : t(\"<- join\"));"
+   "src/ui/UiChannels.inc:80: return t(\"Channel invitation: \") + name + \"\\n\" + (in ? t(\"you are in it\") : t(\"<- join\"));"
   ]
  },
  "f45fb0bf": {
@@ -12291,7 +12340,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:18: case MeshRadio::ChannelAdded: return t(\"Channel added\");"
+   "src/ui/UiChannels.inc:19: case MeshRadio::ChannelAdded: return t(\"Channel added\");"
   ]
  },
  "f47b9c0a": {
@@ -12570,7 +12619,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:533: else if(row == MenuErase || row == MenuLeave) footer({{\"OK\", deleteArmed ? (row == MenuErase ? t(\"Erase\") : t(\"Leave\")) : t(\"Confirm...\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
+   "src/ui/UiChannels.inc:385: else footer({{\"OK\", deleteArmed ? t(\"Leave\") : t(\"Confirm...\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
+   "src/ui/UiChannels.inc:595: else if(row == MenuErase || row == MenuLeave) footer({{\"OK\", deleteArmed ? (row == MenuErase ? t(\"Erase\") : t(\"Leave\")) : t(\"Confirm...\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "fa990075": {
@@ -12588,7 +12638,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChannels.inc:267: unsigned n = wrap(channels::isPublic(c->secret) ? t(\"Every MeshCore node has it\") : t(\"Scan with MeshMesh or the MeshCore app\"), rows, lines, w, small);"
+   "src/ui/UiChannels.inc:334: unsigned n = wrap(channels::isPublic(c->secret) ? t(\"Every MeshCore node has it\") : t(\"Scan with MeshMesh or the MeshCore app\"), rows, lines, w, small);"
   ]
  },
  "fba7f597": {
@@ -12740,7 +12790,7 @@
   ],
   "where": [
    "src/ui/Ui.cpp:914: case Threads: return t(\"Chats\");",
-   "src/ui/UiChannels.inc:139: footer({{\"OK\", t(\"Choose\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Chats\")}});"
+   "src/ui/UiChannels.inc:140: footer({{\"OK\", t(\"Choose\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Chats\")}});"
   ]
  },
  "fdd04a7a": {

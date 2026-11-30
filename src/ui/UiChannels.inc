@@ -7,7 +7,8 @@ enum AddStep { AddNone,
                AddKey,
                AddCreate } addStep = AddNone;
 String addName;
-int inviteTo = 0;
+bool invitePick = false; // the contact list of Invite is open on the card or the chat menu
+int invitePickReturn = 0;
 String regionChoice;
 uint64_t regionFor = 0; // the region on the card's row (of channel regionFor): <> picks, OK saves or types
 bool privateChannel(const channels::Channel& c) { return !channels::isPublic(c.secret) && !channels::isHashtag(c); }
@@ -28,7 +29,7 @@ String resultText(MeshRadio::ChannelResult r) {
 void openChannelInfo(uint64_t id, Page from) {
   focusChannel = id;
   infoReturn = from;
-  inviteTo = 0;
+  invitePick = false;
   regionFor = 0;
   change(ChannelInfo);
 }
@@ -208,6 +209,72 @@ int chatContacts(Peer** out) {
     if(meshRadio.peers[i].type == 1) out[n++] = &meshRadio.peers[i];
   return n;
 }
+// The invitation picker of the card and the chat menu: every chat contact by name, ^v choose, OK sends the channel's
+// link, BACK closes it. It borrows `selected` (touch picks a row by it) and gives the card or menu its row back.
+int inviteContacts(Peer** out) {
+  int n = chatContacts(out);
+  std::sort(out, out + n, [](Peer* a, Peer* b) { return strcasecmp(a->name, b->name) < 0; });
+  return n;
+}
+void openInvitePick() {
+  Peer* list[MAX_CONTACTS];
+  if(!chatContacts(list)) {
+    notice(t("Discover a chat contact first: GPS"), warn);
+    return;
+  }
+  invitePickReturn = selected;
+  selected = 0;
+  invitePick = true;
+}
+bool closeInvitePick() {
+  if(!invitePick) return false;
+  invitePick = false;
+  selected = invitePickReturn;
+  dirty = true;
+  return true;
+}
+void drawInvitePick(const channels::Channel& c) {
+  Peer* list[MAX_CONTACTS];
+  int people = inviteContacts(list);
+  if(!people) {
+    closeInvitePick();
+    return;
+  }
+  selected = constrain(selected, 0, people - 1);
+  text(10, 38, fit(t("Invite to ") + c.name, 300, bold), textPrimary, bold);
+  const int shown = 6;
+  int first = constrain(selected - shown / 2, 0, max(0, people - shown));
+  uint32_t now = millis();
+  for(int i = first; i < people && i < first + shown; i++) {
+    int y = 46 + (i - first) * 26;
+    bool focus = selected == i;
+    Peer& p = *list[i];
+    listRow(y, 24, focus);
+    target(8, y, 304, 24, i);
+    avatar(24, y + 12, 8, p.id, p.name, p.type);
+    text(40, y + 17, fit(p.name, 190, focus ? bold : body), focus ? textPrimary : textMuted, focus ? bold : body);
+    textRight(300, y + 17, p.heard ? ago(now - p.seen) : String(t("saved")), textSubtle, small);
+  }
+  scrollbar(first, shown, people, 46, shown * 26 - 2);
+  footer({{"OK", t("Send invitation")}, {"^v", t("Select")}, {"BACK", t("Back")}});
+}
+bool invitePickKey(int key, uint64_t channel) {
+  if(!invitePick) return false;
+  Peer* list[MAX_CONTACTS];
+  int people = inviteContacts(list);
+  if(!people) {
+    closeInvitePick();
+    return true;
+  }
+  if(key == KeyUp || key == KeyDown) selected = (selected + (key == KeyUp ? people - 1 : 1)) % people;
+  else if(key == Enter || key == KeyHold) {
+    Peer* p = list[constrain(selected, 0, people - 1)];
+    bool sent = meshRadio.sendInvite(p->id, channel);
+    notice(sent ? t("Invitation queued to ") + p->name : t("Invitation not sent"), sent ? ok : bad);
+    if(sent) closeInvitePick();
+  }
+  return true;
+}
 enum InfoAction { InfoRegion,
                   InfoInvite,
                   InfoLeave };
@@ -277,6 +344,10 @@ void drawChannelInfo() {
     footer({{"BACK", t("Back")}});
     return;
   }
+  if(invitePick) {
+    drawInvitePick(*c);
+    if(invitePick) return;
+  }
   if(regionFor != focusChannel) {
     regionFor = focusChannel;
     regionChoice = c->region;
@@ -288,7 +359,6 @@ void drawChannelInfo() {
                 x, w);
   Peer* list[MAX_CONTACTS];
   int people = chatContacts(list);
-  inviteTo = people ? (inviteTo % people + people) % people : 0;
   selected = constrain(selected, 0, actions - 1);
   for(int i = 0; i < actions; i++) {
     int ry = 218 - (actions - i) * 26, cx = x - 2 + (w + 2) / 2;
@@ -296,23 +366,23 @@ void drawChannelInfo() {
     target(x - 2, ry, w + 2, 24, i);
     panel(x - 2, ry, w + 2, 24, focus ? (danger && deleteArmed ? bad : surfaceFocus) : surfaceCard, radiusRow);
     if(focus) ring(x - 2, ry, w + 2, 24, radiusRow, danger ? bad : accent);
-    if(i == InfoRegion || (i == InfoInvite && people)) {
-      bool region = i == InfoRegion;
-      textCenter(cx, ry + 9, region ? (regionChoice == c->region ? t("Region") : t("Region · OK: save")) : t("Invite"), region && regionChoice != c->region ? accent : textMuted, small);
-      textCenter(cx, ry + 20, fit(region ? channelRegionText(regionChoice) : String(list[inviteTo]->name), w - 20, small), textPrimary, small);
+    if(i == InfoRegion) {
+      textCenter(cx, ry + 9, regionChoice == c->region ? t("Region") : t("Region · OK: save"), regionChoice != c->region ? accent : textMuted, small);
+      textCenter(cx, ry + 20, fit(channelRegionText(regionChoice), w - 20, small), textPrimary, small);
       if(focus) {
         tri(x + 5, ry + 15, 3, 3, accent);
         tri(x + w - 7, ry + 15, 1, 3, accent);
       }
       continue;
     }
-    String label = i == InfoInvite ? t("No chat contacts") : deleteArmed ? t("Sure? OK again")
+    String label = i == InfoInvite ? (people ? t("Invite...") : t("No chat contacts")) : deleteArmed ? t("Sure? OK again")
                                                                          : t("Leave channel");
-    textCenter(cx, ry + 16, fit(label, w - 6), danger ? (focus ? textPrimary : bad) : i == InfoLeave ? textPrimary
-                                                                                                     : textMuted);
+    textCenter(cx, ry + 16, fit(label, w - 6), danger ? (focus ? textPrimary : bad) : i == InfoInvite && people ? textPrimary
+                                                                                                                 : textMuted);
   }
   if(selected == InfoRegion) footer({{"<>", t("Region")}, {"OK", regionChoice == c->region ? t("Type") : t("Save")}, {"^v", t("Select")}, {"BACK", t("Back")}});
-  else footer({{"^v", t("Select")}, {"<>", t("Contact")}, {"OK", t("Run")}, {"BACK", t("Back")}});
+  else if(selected == InfoInvite) footer({{"OK", t("Choose contact")}, {"^v", t("Select")}, {"BACK", t("Back")}});
+  else footer({{"OK", deleteArmed ? t("Leave") : t("Confirm...")}, {"^v", t("Select")}, {"BACK", t("Back")}});
 }
 void saveChannelRegion(const String& r) {
   if(meshRadio.setChannelRegion(focusChannel, r)) {
@@ -324,6 +394,7 @@ void channelInfoKey(int key) {
   int actions = infoActions();
   if(!actions) return;
   const channels::Channel* c = meshRadio.channel(focusChannel);
+  if(invitePickKey(key, focusChannel)) return;
   if(key == KeyUp || key == KeyDown) {
     selected = (selected + (key == KeyUp ? actions - 1 : 1)) % actions;
     deleteArmed = false;
@@ -332,12 +403,7 @@ void channelInfoKey(int key) {
   if(key == KeyLeft || key == KeyRight) {
     deleteArmed = false;
     int dir = key == KeyLeft ? -1 : 1;
-    if(selected == InfoRegion) {
-      regionChoice = regions::cycle(regionChoice, dir, true);
-      return;
-    }
-    inviteTo += dir;
-    selected = InfoInvite;
+    if(selected == InfoRegion) regionChoice = regions::cycle(regionChoice, dir, true);
     return;
   }
   if(key != Enter && key != KeyHold) return;
@@ -352,15 +418,7 @@ void channelInfoKey(int key) {
   }
   if(selected == InfoInvite) {
     deleteArmed = false;
-    Peer* list[MAX_CONTACTS];
-    int people = chatContacts(list);
-    if(!people) {
-      notice(t("Discover a chat contact first: GPS"), warn);
-      return;
-    }
-    Peer* p = list[(inviteTo % people + people) % people];
-    bool sent = meshRadio.sendInvite(p->id, focusChannel);
-    notice(sent ? t("Invitation queued to ") + p->name : t("Invitation not sent"), sent ? ok : bad);
+    openInvitePick();
     return;
   }
   if(!deleteArmed) {
@@ -432,11 +490,12 @@ unsigned chatMessages() {
 void openChatMenu() {
   focusChannel = recipient;
   regionFor = 0;
-  inviteTo = 0;
+  invitePick = false;
   menuQr = false;
   change(ChatMenu);
 }
 bool chatMenuBack() {
+  if(closeInvitePick()) return true;
   if(!menuQr) return false;
   menuQr = false;
   dirty = true;
@@ -466,9 +525,13 @@ void drawChatMenu() {
     footer({{"BACK", t("Back")}});
     return;
   }
+  if(!c) invitePick = false;
+  if(invitePick) {
+    drawInvitePick(*c);
+    if(invitePick) return;
+  }
   Peer* list[MAX_CONTACTS];
   int people = chatContacts(list);
-  inviteTo = people ? (inviteTo % people + people) % people : 0;
   int rows = chatMenuRows(), first = max(0, selected - 6);
   selected = constrain(selected, 0, rows - 1);
   for(int i = first; i < rows && i < first + 7; i++) {
@@ -503,9 +566,8 @@ void drawChatMenu() {
       break;
     case MenuQr: name = t("Show channel QR"); break;
     case MenuInvite:
-      name = t("Invite");
-      value = people ? String(list[inviteTo]->name) : String(t("No chat contacts"));
-      pick = people > 1;
+      name = t("Invite a contact");
+      value = people ? count(people, "contact", "contacts") : String(t("No chat contacts"));
       break;
     default: break;
     case MenuLeave:
@@ -532,7 +594,7 @@ void drawChatMenu() {
   if(row == MenuScope) footer({{"<>", t("Region")}, {"OK", regionChoice == c->region ? t("Type") : t("Save")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(row == MenuErase || row == MenuLeave) footer({{"OK", deleteArmed ? (row == MenuErase ? t("Erase") : t("Leave")) : t("Confirm...")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(row == MenuQr) footer({{"OK", t("Show")}, {"^v", t("Select")}, {"BACK", t("Back")}});
-  else if(row == MenuInvite) footer({{"<>", t("Contact")}, {"OK", t("Send")}, {"^v", t("Select")}, {"BACK", t("Back")}});
+  else if(row == MenuInvite) footer({{"OK", t("Choose contact")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else footer({{"<>", t("Change")}, {"OK", t("Change")}, {"^v", t("Select")}, {"BACK", t("Back")}});
 }
 void chatSoundToggle(const channels::Channel* c) {
@@ -549,6 +611,7 @@ void chatMenuKey(int key) {
   }
   int rows = chatMenuRows();
   const channels::Channel* c = menuChannel();
+  if(c && invitePickKey(key, c->id)) return;
   ChatMenuRow row = chatMenuRow(selected);
   if(key == KeyUp || key == KeyDown) {
     selected = (selected + (key == KeyUp ? rows - 1 : 1)) % rows;
@@ -574,22 +637,9 @@ void chatMenuKey(int key) {
   case MenuQr:
     if(!side) menuQr = true;
     return;
-  case MenuInvite: {
-    if(side) {
-      inviteTo += left ? -1 : 1;
-      return;
-    }
-    Peer* list[MAX_CONTACTS];
-    int people = chatContacts(list);
-    if(!people) {
-      notice(t("Discover a chat contact first: GPS"), warn);
-      return;
-    }
-    Peer* p = list[(inviteTo % people + people) % people];
-    bool sent = meshRadio.sendInvite(p->id, c->id);
-    notice(sent ? t("Invitation queued to ") + p->name : t("Invitation not sent"), sent ? ok : bad);
+  case MenuInvite:
+    if(!side) openInvitePick();
     return;
-  }
   default: break;
   }
   if(side) return;

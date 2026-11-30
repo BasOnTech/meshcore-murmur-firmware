@@ -1492,6 +1492,7 @@ void uiKey(int key) {
     return;
   }
   if(page == ChatMenu && key == KeyBack && chatMenuBack()) return; // the folder's tile stays selected
+  if(page == ChannelInfo && key == KeyBack && closeInvitePick()) return; // BACK first closes the invitation list
   if(page == Network && networkKey(key)) return;
   if(page == PetView && petKey(key)) return;
   if(page == DiceView && diceKey(key)) return;

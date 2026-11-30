@@ -48,9 +48,11 @@ static void scenario(){
  key(0xb6);key(13);shot("chat-menu-erase");key(0x86);if(uiStatus().indexOf("\"page\":\"chat\"")<0){fprintf(stderr,"BACK left the chat settings elsewhere: %s\n",uiStatus().c_str());exit(1);}key(0x86);
  // Channels: the list, a hashtag channel's card, a private channel and its card, adding one, an invitation.
  key(0xb6);shot("threads-channels");key(0xb7);shot("channel-hashtag");key(0x86);
- key(0xb6);key(0xb6);key(0xb7);shot("channel-private");key(0xb7);shot("channel-region");key(0xb4);key(0xb6);key(0xb6);key(13);shot("channel-leave");key(0x86);
+ key(0xb6);key(0xb6);key(0xb7);shot("channel-private");key(0xb7);shot("channel-region");key(0xb4);key(0xb6);shot("channel-invite-row");key(13);shot("channel-invite");key(0x86);if(uiStatus().indexOf("\"page\":\"channel\"")<0){fprintf(stderr,"BACK on the card's invite list left the card: %s\n",uiStatus().c_str());exit(1);}key(0xb6);key(13);shot("channel-leave");key(0x86);
  // A private channel's chat: Left no longer opens the card; @ has its invite and leave rows.
- key(0xb6);key(0xb6);key(13);shot("chat-channel");key(0xb4);if(uiStatus().indexOf("\"page\":\"chat\"")<0){fprintf(stderr,"Left in a channel chat left it: %s\n",uiStatus().c_str());exit(1);}key(0x83);shot("chat-menu-private");key(0x86);key(0x86);
+ key(0xb6);key(0xb6);key(13);shot("chat-channel");key(0xb4);if(uiStatus().indexOf("\"page\":\"chat\"")<0){fprintf(stderr,"Left in a channel chat left it: %s\n",uiStatus().c_str());exit(1);}key(0x83);shot("chat-menu-private");
+ // Invite opens a list of the chat contacts; BACK closes it and stays on the Invite row.
+ key(0xb6);key(0xb6);key(0xb6);shot("chat-menu-invite-row");key(13);shot("chat-menu-invite");key(0xb6);shot("chat-menu-invite-next");key(0x86);if(uiStatus().indexOf("\"menu_row\":\"invite\"")<0){fprintf(stderr,"BACK on the invite list left the Invite row: %s\n",uiStatus().c_str());exit(1);}key(0x86);key(0x86);
  key(0xb6);key(0xb6);key(0xb6);key(13);shot("channel-add");key(13);key(0x83);for(char ch:std::string("test"))key(ch);shot("channel-add-tag");key(0x83);key(0x86);key(0x86);
  for(int i=0;i<4;i++)key(0xb6);key(13);shot("chat-invite");key(0xb4);shot("chat-invite-joined");key(0x86);
  if(!meshRadio.channel(channels::idOf(meshRadio.channelList[3].secret))||strcmp(meshRadio.channelList[3].name,"Hiking")){printf("FAIL invitation not joined\n");exit(1);}
