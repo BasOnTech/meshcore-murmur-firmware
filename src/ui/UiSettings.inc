@@ -173,7 +173,7 @@ void drawEditor() {
       tri(300, y + 10, 1, 4, accent);
       text(292 - w, y + 15, value, accent, bold);
       tri(284 - w, y + 10, 3, 4, accent);
-    } else textRight((page == Display && i == 0) || (page == Radio && (i == RowFind || i == RowPrev)) ? 306 : 300, y + 15, fit(value, 150), diff ? accent : textPrimary, focus ? bold : body);
+    } else textRight(300, y + 15, fit(value, 150), diff ? accent : textPrimary, focus ? bold : body);
   }
   scrollbar(first, 7, rows, 25, 160);
   text(10, 207, fit(settingHint(selected), 300, small), textSubtle, small);
