@@ -45,7 +45,7 @@ uint8_t u8g2_IsGlyph(u8g2_font_t* u8g2, uint16_t encoding);
 int8_t u8g2_GetGlyphWidth(u8g2_font_t* u8g2, uint16_t encoding);
 // The home tiles, in drawHome() order; the chosen order and the hidden ones: config.apps (App.h).
 // The default: messages, places, tools, games, then the device itself.
-const char* const uiApps[] = {"chats", "quick", "nodes", "nav", "map", "radar", "spectrum", "packets", "wardrive", "people", "chess", "checkers", "sea", "pet", "dice", "solitaire", "connect", "health", "settings"};
+const char* const uiApps[] = {"chats", "quick", "nodes", "nav", "map", "radar", "spectrum", "packets", "wardrive", "people", "chess", "checkers", "sea", "pet", "dice", "solitaire", "connect", "health", "battery", "settings"};
 const uint8_t uiAppCount = sizeof uiApps / sizeof *uiApps;
 namespace {
 enum Page { Home,
@@ -777,7 +777,7 @@ String chessTitle();
 String tourTitle();
 String duelTileDetail(int kind);
 String duelTitle();
-bool sharedPage(Page p) { return p == Radio || p == Display || p == Sensors || p == Network || p == Diagnostics || p == BatteryView || p == Help || p == Library; }
+bool sharedPage(Page p) { return p == Radio || p == Display || p == Sensors || p == Network || p == Diagnostics || p == Help || p == Library; }
 // Leaving the radar pages keeps the radar running while the web page or the wardrive nets log holds it.
 // A page opened from the menu, the settings, the map or a hotkey goes back there (NetList is Network's own).
 // BACK returns to the menu tile or the settings row that was opened.

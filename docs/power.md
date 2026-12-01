@@ -67,7 +67,7 @@ It also counts how long each function has been on since the last charge: the cou
 goes away after the battery reached 4.1 V or gained 0.1 V. The log is saved to LittleFS
 (`/meshmesh/battery.0|1`) every hour and on power off; a restart leaves a gap in the line.
 
-- M9: Settings → Battery. The charge over 24 hours (Left/Right: 48), with USB power (green) and screen-on time
+- M9: Home → Battery (just above Settings). The charge over 24 hours (Left/Right: 48), with USB power (green) and screen-on time
   (blue) under the line, the drain rate and the time left, then the functions sorted by their estimated use
   (Up/Down scrolls).
 - The device page: Modules → Battery, the same chart and list. USB/BLE: `battery log` (JSON: `mv`, `flags`,

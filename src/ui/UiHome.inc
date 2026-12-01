@@ -8,6 +8,12 @@ struct AppTile {
   String name, detail;
   unsigned badge;
 };
+// The Battery tile: the drain rate once there is one, else the charge.
+String batteryDetail() {
+  float d = battlog::drainPerHour();
+  String pc = hardware.batteryMv ? String(batteryPercent(hardware.batteryMv)) + "%" : String("--");
+  return isnan(d) ? pc + t(" · chart and use") : pc + t(" · drain ") + String(max(0.0f, d), 1) + t(" %/h");
+}
 // The tile of every app ID, in uiApps order.
 void appTiles(AppTile* out) {
   unsigned unreadCount = unreadTotal(), near = 0, total = meshRadio.peerCount;
@@ -44,6 +50,7 @@ void appTiles(AppTile* out) {
     {IcCards, warn, t("Solitaire"), gameTileDetail(), 0},
     {IcWifi, info, t("Connect"), links, 0},
     {IcPulse, faults ? bad : ok, t("Module health"), faults ? count(faults, "fault", "faults") : t("All OK"), 0},
+    {IcBattery, ok, t("Battery"), batteryDetail(), 0},
     {IcGear, iconMuted, t("Settings"), t("Radio, screen"), 0}};
   static_assert(sizeof tiles / sizeof *tiles == sizeof uiApps / sizeof *uiApps, "a tile for every app ID");
   for(unsigned i = 0; i < uiAppCount; i++) out[i] = std::move(tiles[i]);
@@ -145,7 +152,7 @@ void drawFolder() {
 }
 // Opens an app of the menu (an index into uiApps) from Home or from a folder.
 void openApp(uint8_t app, int folder) {
-  Page pages[] = {Threads, QuickView, Nodes, Sensors, Map, Scope, SpectrumView, PacketView, WardriveView, PeopleView, ChessList, CheckersList, SeaList, PetView, DiceView, Game, Network, Diagnostics, Settings}; // as uiApps
+  Page pages[] = {Threads, QuickView, Nodes, Sensors, Map, Scope, SpectrumView, PacketView, WardriveView, PeopleView, ChessList, CheckersList, SeaList, PetView, DiceView, Game, Network, Diagnostics, BatteryView, Settings}; // as uiApps
   static_assert(sizeof pages / sizeof *pages == sizeof uiApps / sizeof *uiApps, "a page for every app ID");
   if(app >= uiAppCount) return;
   if(pages[app] == QuickView) {
