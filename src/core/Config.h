@@ -33,7 +33,7 @@ struct Config {
   uint32_t bootCounter = 0;
   uint8_t role = RoleNormal;
   uint32_t blePin = 0; // pairing PIN, made once: a restart (e.g. a USB-UART reset) keeps it
-  bool bleOn = false;  // Bluetooth on after boot: the last choice, else on in the normal role
+  bool bleOn = false;  // Bluetooth on after boot: the last choice; off on a new install
   bool lockDetails = true; // the locked screen names chess opponents, moves and message senders
   uint8_t notifyLed = 1, notifyPopup = 1;
 #if defined(MM_COMPACT)

@@ -125,9 +125,11 @@ void Config::load() {
     p.putBytes("key", key, 32);
   }
   blePin = p.getUInt("ble_pin", 0);
-  // Bluetooth is on unless switched off, as in other mesh firmware: the board stays reachable from a phone.
-  // A repeater or room starts with it off (light sleep needs it off) until the user turns it on.
-  bleOn = p.isKey("ble_on") ? p.getBool("ble_on", false) : role == RoleNormal;
+  // A new install starts with Bluetooth off: a controller started once stays up until reboot and keeps the CPU at
+  // 240 MHz (Power.cpp), so only a user who turns it on pays for it, and the choice then survives restarts.
+  // A board updated from a version that had it on in the normal role, never switched, keeps it on (saved once).
+  if(!p.isKey("ble_on")) p.putBool("ble_on", p.isKey("boot") && role == RoleNormal);
+  bleOn = p.getBool("ble_on", false);
   if(blePin < 100000 || blePin > 999999) {
     uint8_t e[3];
     bootloader_random_enable();

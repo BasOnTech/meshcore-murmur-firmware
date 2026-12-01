@@ -13,6 +13,12 @@ its existing 80 MHz and repeater/room light sleep under their original condition
 remain forbidden with active Wi-Fi/Bluetooth. Native USB attached to a computer blocks ESP32
 light sleep, but does not block task waits. Light-sleep IRQ handling is unchanged.
 
+Bluetooth is off on a new install. The Bluetooth controller starts once per boot and is never
+deinitialised (`src/net/Portal.cpp`), so with it running the CPU stays at 240 MHz even with the screen
+dark. Switching Bluetooth off at runtime stops advertising and connections but saves the 80 MHz drop only
+after the next restart. The choice (NVS `ble_on`) survives restarts; a board updated from a version that
+had Bluetooth on by default keeps it on.
+
 `status` fields `idle_waits`, `idle_wait_ms` and `idle_radio_events` count task waits, their elapsed
 time and LoRa notifications received while waiting. They do not measure current or CPU sleep.
 `sleeps`, `sleep_ms` and `slow_ms` remain separate ESP32 counters. A lit screen and active use
