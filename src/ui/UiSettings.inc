@@ -12,12 +12,12 @@ void drawOff() {
 uint32_t powerArmed = 0; // the first OK on "Turn off" arms it for 5 s
 uint32_t discardArmed = 0; // the first BACK on an unsaved Radio or Display draft arms discarding it for 5 s
 void drawSettings() {
-  Icon icons[] = {IcRadio, IcScreen, IcCompass, IcWifi, IcPulse, IcHelp, IcPin, IcTower, IcPower};
+  Icon icons[] = {IcRadio, IcScreen, IcPin, IcWifi, IcPulse, IcHelp, IcPin, IcTower, IcPower};
   uint16_t hues[] = {accent, info, warn, info, ok, iconMuted, ok, secondary, bad};
-  String names[] = {t("Radio"), t("Screen & device"), t("GPS & compass"), t("Connections"), t("Module health"), t("Keys & help"), t("Saved maps"), t("Device mode"), t("Turn off")};
+  String names[] = {t("Radio"), t("Screen & device"), "GPS", t("Connections"), t("Module health"), t("Keys & help"), t("Saved maps"), t("Device mode"), t("Turn off")};
   String details[] = {String(config.frequency, 3) + t(" MHz · SF") + String(config.sf) + " · " + String(config.power) + " dBm",
                       t("Brightness ") + String(config.brightness) + " · " + langNames[config.lang < LangCount ? config.lang : 0],
-                      "GPS " + flag(config.gps) + " · " + (navigation.calibrated ? t("compass calibrated") : t("compass not calibrated")),
+                      flag(config.gps) + " · " + (config.posAdvert ? t("position in adverts") : t("no position in adverts")) + (config.posPrecision ? " · " + precisionText(config.posPrecision) : String()),
                       "Wi-Fi " + flag(portalActive()) + " · BLE " + flag(bleActive()), "RX " + String(meshRadio.rxCount) + " · TX " + String(meshRadio.txCount) + " · " + String(meshRadio.relayed) + t(" relayed"),
                       t("What every key does"), maps.title.length() ? maps.title + " · " + count(maps.tileCount, "tile", "tiles") : t("No maps"), config.role == RoleRepeater ? t("MeshCore repeater") : config.role == RoleRoom ? t("MeshCore room server")
                                                                                                                                                                                                                                  : t("Normal: chats, maps, radar"),
@@ -28,7 +28,16 @@ void drawSettings() {
   scrollbar(first, shown, settingsCount, 24, shown * tileRowH - 1);
   footer({{"OK", t("Open")}, {"^v", t("Select")}, {"BACK", t("Back")}});
 }
-int settingRows() { return 15; } // Radio: the name, the preset, 8 values, the region, its search, the previous profile and the airtime; Display: 14 values; then Save
+// Screen & device and GPS edit the fields 0-15 below (one draft of the config, saved whole): a row of either page
+// is a field number. GPS: the receiver, our position in adverts and its precision (mesh/Position.h).
+const int8_t displayFields[] = {0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13}, gpsFields[] = {5, 14, 15};
+int field(int row) {
+  if(page == GpsSettings) return row >= 0 && row < 3 ? gpsFields[row] : -1;
+  return row >= 0 && row < 13 ? displayFields[row] : -1;
+}
+// Radio: the name, the preset, 8 values, the region, its search, the previous profile and the airtime; Screen &
+// device: 13 values; GPS: 3; then Save.
+int settingRows() { return page == Radio ? 15 : page == GpsSettings ? 4 : 14; }
 // Radio row 0: the device name, the name the mesh sees in our adverts (OK types it). Row 1: the regional preset
 // (RadioPresets.h); OK lists them (UiPick.inc); a preset sets frequency, BW, SF, CR and the path hash it gives.
 // Rows 10 and 11: the default region of our floods (OK lists the regions found and "Type a region") and the search;
@@ -54,8 +63,9 @@ String settingName(int i) {
     if(i == RowAir) return t("Airtime, 1 h");
     return i < 12 ? names[i] : "";
   }
-  const char* names[] = {tr("Language"), tr("Brightness"), tr("Sounds"), tr("Auto lock"), tr("Dim screen"), tr("GPS receiver"), tr("UTC offset"), tr("Battery shows"), tr("Lock screen"), tr("Wake on message"), tr("Message popup"), tr("Quiet hours"), tr("Quiet from"), tr("Quiet until")};
-  return i < 14 ? names[i] : "";
+  const char* names[] = {tr("Language"), tr("Brightness"), tr("Sounds"), tr("Auto lock"), tr("Dim screen"), tr("GPS receiver"), tr("UTC offset"), tr("Battery shows"), tr("Lock screen"), tr("Wake on message"), tr("Message popup"), tr("Quiet hours"), tr("Quiet from"), tr("Quiet until"), tr("Position in adverts"), tr("Position precision")};
+  i = field(i);
+  return i >= 0 ? names[i] : "";
 }
 String minuteText(unsigned m) {
   char b[8];
@@ -86,7 +96,7 @@ String settingValue(const Config& c, int i) {
     }
     return "";
   }
-  switch(i) {
+  switch(field(i)) {
   case 0: return langNames[c.lang < LangCount ? c.lang : 0];
   case 1: return String(c.brightness);
   case 2: return flag(c.sound);
@@ -103,13 +113,15 @@ String settingValue(const Config& c, int i) {
   case 8: return c.lockDetails ? t("Details") : t("Hidden");
   case 9:
   case 10: {
-    unsigned mode = i == 9 ? c.notifyWake : c.notifyPopup;
+    unsigned mode = field(i) == 9 ? c.notifyWake : c.notifyPopup;
     return mode == 0 ? t("Off") : mode == 1 ? t("All")
                                             : t("Mentions");
   }
   case 11: return flag(c.quiet);
   case 12: return minuteText(c.quietFrom);
   case 13: return minuteText(c.quietUntil);
+  case 14: return flag(c.posAdvert);
+  case 15: return precisionText(c.posPrecision);
   }
   return "";
 }
@@ -134,7 +146,7 @@ String settingHint(int i) {
     }
     return t("Applied to the radio when saved");
   }
-  switch(i) {
+  switch(field(i)) {
   case 0: return t("Menu language");
   case 1: return "10-255";
   case 2: return t("Tone for messages and ACKs");
@@ -147,6 +159,8 @@ String settingHint(int i) {
   case 11: return t("No sounds in these hours, even with sounds on");
   case 12:
   case 13: return t("Local time, 30 minute steps; may pass midnight");
+  case 14: return t("Off: only Share position sends where you are");
+  case 15: return t("Grid for adverts, quick send and wardrive pings");
   }
   return t("Stored in device memory");
 }
@@ -216,7 +230,7 @@ void alter(int dir) {
     case 8: draft.relay = !draft.relay; break;
     case 9: draft.pathHash = constrain(int(draft.pathHash) + dir, 1, 3); break;
     }
-  } else switch(selected) {
+  } else switch(field(selected)) {
     case 0: draft.lang = langStep(draft.lang, dir); break;
     case 1: draft.brightness = constrain(int(draft.brightness) + dir * 15, 10, 255); break;
     case 2: draft.sound = !draft.sound; break;
@@ -231,6 +245,8 @@ void alter(int dir) {
     case 11: draft.quiet = !draft.quiet; break;
     case 12: draft.quietFrom = (draft.quietFrom + dir * 30 + 1440) % 1440; break;
     case 13: draft.quietUntil = (draft.quietUntil + dir * 30 + 1440) % 1440; break;
+    case 14: draft.posAdvert = !draft.posAdvert; break;
+    case 15: draft.posPrecision = (draft.posPrecision + dir + position::PrecisionCount) % position::PrecisionCount; break;
     }
   dirty = true;
 }
@@ -270,6 +286,8 @@ void saveDraft() {
     d["quiet"] = draft.quiet;
     d["quiet_from"] = draft.quietFrom;
     d["quiet_until"] = draft.quietUntil;
+    d["pos_advert"] = draft.posAdvert;
+    d["pos_precision"] = position::Codes[draft.posPrecision < position::PrecisionCount ? draft.posPrecision : 0];
   }
   String reply = applySettings(d.as<JsonObjectConst>());
   bool saved = reply.startsWith("OK");
@@ -289,7 +307,7 @@ void settingsEnter() {
     powerOff();
     return;
   }
-  Page pages[] = {Radio, Display, Sensors, Network, Diagnostics, Help, Library, RolePick};
+  Page pages[] = {Radio, Display, GpsSettings, Network, Diagnostics, Help, Library, RolePick};
   if(pages[selected] == RolePick) openRolePick(false);
   else change(pages[selected]);
 }

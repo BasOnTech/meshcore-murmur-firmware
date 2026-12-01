@@ -29,6 +29,7 @@
 #include "ui/Notifications.h"
 #include "mesh/ChannelPolicy.h"
 #include "mesh/QuickSend.h"
+#include "mesh/Position.h"
 #include "apps/People.h"
 #include "apps/Wardrive.h"
 #include <Preferences.h>
@@ -93,8 +94,9 @@ enum Page { Home,
             BatteryView,
             SpectrumView,
             PacketView,
-            NodesMenu };
-const char* pageNames[] = {"home", "threads", "chat", "map", "nodes", "sensors", "settings", "radio", "display", "network", "diagnostics", "help", "library", "node", "radar", "homing", "motion", "solitaire", "internet", "chess", "chess_pick", "chess_board", "role", "server", "channel_add", "channel", "chess_tour", "chess_tour_new", "pet", "dice", "remote", "quick", "people", "wardrive", "folder", "checkers", "sea", "duel_pick", "checkers_board", "sea_board", "chat_menu", "node_list", "battery", "spectrum", "packets", "nodes_menu"};
+            NodesMenu,
+            GpsSettings };
+const char* pageNames[] = {"home", "threads", "chat", "map", "nodes", "sensors", "settings", "radio", "display", "network", "diagnostics", "help", "library", "node", "radar", "homing", "motion", "solitaire", "internet", "chess", "chess_pick", "chess_board", "role", "server", "channel_add", "channel", "chess_tour", "chess_tour_new", "pet", "dice", "remote", "quick", "people", "wardrive", "folder", "checkers", "sea", "duel_pick", "checkers_board", "sea_board", "chat_menu", "node_list", "battery", "spectrum", "packets", "nodes_menu", "gps_settings"};
 enum Key { Enter = 13,
            Erase = 8,
            KeyMsg = 0x81,
@@ -780,7 +782,9 @@ String chessTitle();
 String tourTitle();
 String duelTileDetail(int kind);
 String duelTitle();
-bool sharedPage(Page p) { return p == Radio || p == Display || p == Sensors || p == Network || p == Diagnostics || p == Help || p == Library; }
+bool sharedPage(Page p) { return p == Radio || p == Display || p == GpsSettings || p == Sensors || p == Network || p == Diagnostics || p == Help || p == Library; }
+// The settings editors (UiSettings.inc): Radio, Screen & device and GPS, each a draft of the config saved at once.
+bool editorPage() { return page == Radio || page == Display || page == GpsSettings; }
 // Leaving the radar pages keeps the radar running while the web page or the wardrive nets log holds it.
 // A page opened from the menu, the settings, the map or a hotkey goes back there (NetList is Network's own).
 // BACK returns to the menu tile or the settings row that was opened.
@@ -833,7 +837,7 @@ void change(Page next, bool back = false) {
   editing = false;
   deleteArmed = false;
   dirty = true;
-  if(next == Radio || next == Display) draft = config;
+  if(next == Radio || next == Display || next == GpsSettings) draft = config;
   if(next == Threads) threads();
   if(next == Chat) {
     composer = restoredComposer();
@@ -951,6 +955,7 @@ String title() {
   case Settings: return t("Settings");
   case Radio: return t("Radio");
   case Display: return t("Screen & device");
+  case GpsSettings: return "GPS";
   case Network: return t("Connections");
   case Diagnostics: return t("Module health");
   case BatteryView: return t("Battery");
@@ -1273,7 +1278,8 @@ void draw() {
     case Sensors: drawSensors(); break;
     case Settings: drawSettings(); break;
     case Radio:
-    case Display: drawEditor(); break;
+    case Display:
+    case GpsSettings: drawEditor(); break;
     case Network: drawNetwork(); break;
     case NetList: drawNetList(); break;
     case Diagnostics: drawDiagnostics(); break;
@@ -1657,7 +1663,7 @@ void uiKey(int key) {
   } // the pet of a repeater or room
   if(page == ServerHome && serverKey(key)) return;
   if(page == Remote && remoteKey(key)) return;
-  if(key == KeyBack && (page == Radio || page == Display) && draftChanged() && (!discardArmed || millis() - discardArmed > 5000)) { // unsaved: go to Save, a second BACK discards
+  if(key == KeyBack && editorPage() && draftChanged() && (!discardArmed || millis() - discardArmed > 5000)) { // unsaved: go to Save, a second BACK discards
     discardArmed = millis();
     selected = settingRows() - 1;
     notice(t("Unsaved: OK saves, BACK discards"), warn);
@@ -1727,7 +1733,7 @@ void uiKey(int key) {
                                                     : page == Nodes                    ? NodeKinds
                                                     : page == NodeList                 ? nodeTotal
                                                     : page == Settings                 ? settingsCount
-                                                    : page == Radio || page == Display ? settingRows()
+                                                    : editorPage()                     ? settingRows()
                                                     : page == Network                  ? 4
                                                     : page == NetList                  ? 1 + int(netCount())
                                                     : page == Sensors                  ? 3
@@ -1737,7 +1743,7 @@ void uiKey(int key) {
     if(page == NodeList && nodeTotal) focusNode = meshRadio.peers[nodeOrder[selected]].id;
     return;
   }
-  if((page == Radio || page == Display) && (key == KeyLeft || key == KeyRight)) {
+  if(editorPage() && (key == KeyLeft || key == KeyRight)) {
     alter(key == KeyLeft ? -1 : 1);
     return;
   }
@@ -1745,7 +1751,7 @@ void uiKey(int key) {
   if(page == Library) libraryEnter();
   else if(page == ChannelAdd) channelAddEnter();
   else if(page == Settings) settingsEnter();
-  else if(page == Radio || page == Display) editorEnter();
+  else if(editorPage()) editorEnter();
   else if(page == Network) networkEnter();
   else if(page == NetList) netListEnter();
   else if(page == Diagnostics) diagnosticsEnter();
@@ -1812,7 +1818,7 @@ void uiTouch(char gesture, int x, int y) {
       uiKey(Enter);
       return;
     }
-    bool confirm = page == ChatMenu || page == NodesMenu || page == Radio || page == Display || page == ServerHome || page == RolePick || page == ChessPick || page == DuelPick;
+    bool confirm = page == ChatMenu || page == NodesMenu || editorPage() || page == ServerHome || page == RolePick || page == ChessPick || page == DuelPick;
     if(confirm && selected != v.index) {
       selected = v.index;
       dirty = true;

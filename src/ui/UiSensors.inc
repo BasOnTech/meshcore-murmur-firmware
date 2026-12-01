@@ -1,3 +1,8 @@
+// The precision of the positions we send (mesh/Position.h): the Share position hint and the Screen & device row.
+String precisionText(uint8_t p) {
+  const char* cells[] = {"", "100 m", "1 km", "5 km"};
+  return p && p < position::PrecisionCount ? String(t("about ")) + cells[p] : String(t("Exact"));
+}
 // GPS & compass (included by Ui.cpp): position, heading and the compass calibration.
 void compassRose(int cx, int cy, int r) {
   auto& d = g();
@@ -58,7 +63,7 @@ void drawSensors() {
                                                                                                                     : t("needs calibration"),
       navigation.calibrating ? warn : textPrimary);
   String actions[] = {t("Share position"), navigation.calibrating ? t("Finish calibration") : t("Calibrate compass")};
-  String hints[] = {fix ? t("Advert with GPS") : t("Needs a fresh GPS fix"), navigation.calibrating ? t("Rotate in all directions") : t("Rotate for 20+ seconds")};
+  String hints[] = {fix ? t("Advert with GPS") + (config.posPrecision ? " · " + precisionText(config.posPrecision) : String()) : t("Needs a fresh GPS fix"), navigation.calibrating ? t("Rotate in all directions") : t("Rotate for 20+ seconds")};
   for(int i = 0; i < 2; i++) {
     int x = 8 + i * 154;
     bool focus = selected == i + 1;
