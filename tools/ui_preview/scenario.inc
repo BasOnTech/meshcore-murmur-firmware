@@ -17,6 +17,13 @@ static void scenario(){
   char t[sizeof config.apps]="chats -people {games chess -pet} nodes settings radar";appsCounterToGames(t,sizeof t);
   if(strncmp(t,"chats nodes radar ",18)||!strstr(t," {games -people chess -pet")||strcmp(strchr(t,'}'),"} settings")){fprintf(stderr,"counter migration: %s\n",t);exit(1);}
   char u[64]="chats people nodes";appsCounterToGames(u,sizeof u);if(strcmp(u,"chats people nodes")){fprintf(stderr,"no folder, unchanged: %s\n",u);exit(1);}}
+ // QR codes (channels::qr): the format information (ISO 18004 7.9) is a valid level-M BCH word, read back from the
+ // modules. On the boards Arduino.h's bit(b) macro once made it all dark (the preview's Arduino.h defines it too).
+ {String link="meshcore://channel/add?name=Public&secret=8b3387e9c5cdea6ac9e5edbaa115cd72";
+  static uint8_t qm[channels::QrBytes];int n=channels::qr(link,qm);auto dk=[&](int x,int y){return unsigned(channels::qrDark(qm,n,x,y));};
+  unsigned w=0;for(int i=0;i<=5;i++)w|=dk(8,i)<<i;w|=dk(8,7)<<6|dk(8,8)<<7|dk(7,8)<<8;for(int i=9;i<15;i++)w|=dk(14-i,8)<<i;
+  unsigned v=w^0x5412,r=v;for(int i=14;i>=10;i--)if(r>>i&1)r^=0x537u<<(i-10);
+  if(!n||r||v>>13){fprintf(stderr,"QR format information invalid: %04X\n",w);exit(1);}}
 #if   defined(MM_HELTEC_V4)
  auto expect=[](const char* what,const char* part){if(uiStatus().indexOf(part)<0){printf("FAIL %s: %s\n",what,uiStatus().c_str());exit(1);}};
  shot("heltec-role");for(int i=0;i<5;i++)tick(); // the boot choice times out

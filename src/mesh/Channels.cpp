@@ -238,14 +238,15 @@ void format(Grid& g, int mask, bool low) {
   int data = (low ? 1 : 0) << 3 | mask, rem = data;
   for(int i = 0; i < 10; i++) rem = (rem << 1) ^ ((rem >> 9) * 0x537);
   int bits = (data << 10 | rem) ^ 0x5412;
-  auto bit = [&](int i) { return (bits >> i & 1) != 0; };
-  for(int i = 0; i <= 5; i++) g.setFn(8, i, bit(i));
-  g.setFn(8, 7, bit(6));
-  g.setFn(8, 8, bit(7));
-  g.setFn(7, 8, bit(8));
-  for(int i = 9; i < 15; i++) g.setFn(14 - i, 8, bit(i));
-  for(int i = 0; i < 8; i++) g.setFn(g.size - 1 - i, 8, bit(i));
-  for(int i = 8; i < 15; i++) g.setFn(8, g.size - 15 + i, bit(i));
+  // Not "bit": Arduino.h defines on(b) as a macro, (1UL << (b)), which made every format module dark on the boards.
+  auto on = [&](int i) { return (bits >> i & 1) != 0; };
+  for(int i = 0; i <= 5; i++) g.setFn(8, i, on(i));
+  g.setFn(8, 7, on(6));
+  g.setFn(8, 8, on(7));
+  g.setFn(7, 8, on(8));
+  for(int i = 9; i < 15; i++) g.setFn(14 - i, 8, on(i));
+  for(int i = 0; i < 8; i++) g.setFn(g.size - 1 - i, 8, on(i));
+  for(int i = 8; i < 15; i++) g.setFn(8, g.size - 15 + i, on(i));
   g.setFn(8, g.size - 8, true);
 }
 bool masked(int mask, int x, int y) {

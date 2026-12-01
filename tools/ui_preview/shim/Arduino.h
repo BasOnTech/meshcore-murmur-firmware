@@ -15,6 +15,9 @@ class TwoWire;
 #define IRAM_ATTR
 class __FlashStringHelper;
 #define F(s) (s)
+// As in the ESP32 core's Arduino.h: a local "bit" helper called as bit(i) silently became this macro (the QR format
+// bits, src/mesh/Channels.cpp); defined here so the preview builds what the boards build.
+#define bit(b) (1UL << (b))
 inline float radians(float d){return d*float(M_PI)/180;}
 inline float degrees(float r){return r*180/float(M_PI);}
 #ifndef pgm_read_byte
