@@ -992,6 +992,35 @@ String title() {
 // The page shows the unread count itself (home or a folder with the Chats row, or a folder holding it, on screen):
 // the status bar leaves its envelope out. Set by the page, cleared for every frame (draw()).
 bool unreadOnPage = false;
+Page homePage();
+// The status bar's back arrow: BACK leads somewhere other than the home menu (a list, a card, a folder, the page a
+// shared page was opened from). The home menu, a folder and the pages opened straight from the menu have none.
+bool backArrow() {
+  if(locked || page == Home || page == Folder || page == homePage()) return false;
+  if(sharedPage(page)) return subReturn != homePage() || appFolder >= 0;
+  switch(page) {
+  case Threads:
+  case Map:
+  case Nodes:
+  case Settings:
+  case Scope:
+  case Motion:
+  case Game:
+  case ChessList:
+  case CheckersList:
+  case SeaList:
+  case DiceView:
+  case QuickView:
+  case PeopleView:
+  case WardriveView:
+  case BatteryView:
+  case SpectrumView:
+  case PacketView:
+  case RolePick: return appFolder >= 0; // a menu app: back to its folder, if it came from one
+  case PetView: return appFolder >= 0 || homePage() != Home; // a repeater's or room's pet: back to its page
+  default: return true;
+  }
+}
 void statusBar() {
   auto& d = g();
   d.fillRect(0, 0, 320, 20, surfaceBar);
@@ -1060,7 +1089,7 @@ void statusBar() {
     x -= 19;
   }
   String name = title();
-  if(page == Chat || page == Node || page == NodeList) {
+  if(backArrow()) {
     tri(10, 10, 3, 4, iconMuted);
     text(17, 15, fit(name, x - 22, bold), textPrimary, bold);
   } else if(page == Home && !locked) {
