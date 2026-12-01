@@ -14,6 +14,7 @@
 #include "apps/Wardrive.h"
 #include "apps/BatteryLog.h"
 #include "mesh/Blocklist.h"
+#include "mesh/PacketLog.h"
 #include "mesh/Remote.h"
 #include "apps/Maps.h"
 #include "games/pet/Pet.h"
@@ -196,7 +197,7 @@ int main(int argc,char** argv){
  // "--live LANG": the interactive simulator (tools/ui_preview/live.inc), without the scripted checks.
  if(std::string(outDir)=="--live"){quickSend::begin();people::begin();wardrive::begin();battlog::demo();uiBegin();return live();}
 #endif
- quickSend::begin();people::begin();wardrive::begin();battlog::demo();wishlistChecks();uiBegin();scenario();return 0;
+ quickSend::begin();people::begin();wardrive::begin();battlog::demo();packetlog::demo();wishlistChecks();uiBegin();scenario();return 0;
 }
 #include "scenario.inc"
 

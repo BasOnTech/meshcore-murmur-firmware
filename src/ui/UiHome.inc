@@ -31,6 +31,7 @@ void appTiles(AppTile* out) {
      0},
     {IcRadar, accent, t("Radar"), "Wi-Fi, BLE, LoRa", 0},
     {IcSpectrum, info, t("Spectrum"), t("LoRa band, 150-960 MHz"), 0},
+    {IcRadio, ok, t("Packets"), count(packetlog::total(), "packet", "packets") + t(" since start"), 0},
     {IcTower, wardrive::running() ? ok : iconMuted, t("Wardrive"), wardrive::running() ? count(wardrive::points(), "point", "points") : t("Off"), 0},
     {IcTally, tallyHue(people::tally.current), t("Quick counter"), tallyTileDetail(), 0},
     {IcChess, iconPrimary, t("Chess"), chessTileDetail(), chessNet.waiting()},
@@ -144,7 +145,7 @@ void drawFolder() {
 }
 // Opens an app of the menu (an index into uiApps) from Home or from a folder.
 void openApp(uint8_t app, int folder) {
-  Page pages[] = {Threads, QuickView, Nodes, Sensors, Map, Scope, SpectrumView, WardriveView, PeopleView, ChessList, CheckersList, SeaList, PetView, DiceView, Game, Network, Diagnostics, Settings}; // as uiApps
+  Page pages[] = {Threads, QuickView, Nodes, Sensors, Map, Scope, SpectrumView, PacketView, WardriveView, PeopleView, ChessList, CheckersList, SeaList, PetView, DiceView, Game, Network, Diagnostics, Settings}; // as uiApps
   static_assert(sizeof pages / sizeof *pages == sizeof uiApps / sizeof *uiApps, "a page for every app ID");
   if(app >= uiAppCount) return;
   if(pages[app] == QuickView) {

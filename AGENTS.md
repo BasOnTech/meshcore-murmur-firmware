@@ -36,6 +36,8 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
   seen) — `guard` in `src/apps/BatteryLog.cpp`, USB `battery simulate MV|off` and `battery guard`, `docs/power.md`.
 - Blocking nodes (by key; channel senders by name; up to 16) — `src/mesh/Blocklist.cpp`, M9 chat MNU, web node card,
   message page and Settings, USB `block`, `docs/blocking.md`.
+- Packet log (last 64 RX/TX packets) and airtime vs the EU duty cycle — `src/mesh/PacketLog.cpp`,
+  `src/mesh/Airtime.cpp`, M9 Home → Packets and Settings → Radio, USB `packets`/`airtime`, `docs/packets.md`.
 - Battery log (48 h chart, estimated use per function since the last charge; M9 Settings → Battery, web Modules,
   USB `battery log`) — `src/apps/BatteryLog.cpp`, `src/ui/UiBattery.inc`, `renderBattery` in `web/index.html`,
   `docs/power.md`. The per-function currents are assumptions, not measurements.

@@ -4,6 +4,7 @@
 // MeshMesh replaces the board, radio driver, file system and identity storage; packet handling, replies,
 // CLI, forwarding rules and post sync keep the stock behaviour. Room posts are also kept on LittleFS.
 // Bridges, OTA and power saving are absent.
+#include "mesh/PacketLog.h"
 #include "mesh/MeshServer.h"
 #include "core/Config.h"
 #include "hw/Hardware.h"
@@ -368,12 +369,14 @@ class ServerMesh : public mesh::Mesh, public CommonCLICallbacks {
     return tmp;
   }
   void logRx(mesh::Packet* p, int len, float score) override {
+    packetlog::add(p, len, false, _radio->getLastSNR(), _radio->getLastRSSI());
     if(!logging) return;
     char extra[64];
     snprintf(extra, sizeof(extra), " SNR=%d RSSI=%d score=%d", int(_radio->getLastSNR()), int(_radio->getLastRSSI()), int(score * 1000));
     logPacket("RX", p, len, extra);
   }
   void logTx(mesh::Packet* p, int len) override {
+    packetlog::add(p, len, true, 0, 0);
     meshRadio.txCount++;
     uint8_t hash[8];
     p->calculatePacketHash(hash);

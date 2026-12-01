@@ -1,5 +1,21 @@
 # MeshMesh verification
 
+> **After 1.1.0, M9 (1 December 2026): battery log, spectrum analyser, low battery, blocking, airtime, packet log.**
+> Installed on the user's M9 (v1.1) with `pio run -e m9 -t upload` (application only; settings and data kept); the
+> Heltec V4 and V4-R8 were only built, not flashed. The full pass (`finish_on_hardware.py`) was not run.
+> Battery log: `battery log` answers; the log stays empty on USB (charging); the drain rate and the per-function list
+> are not checked against a night on battery, and the list's currents are assumptions (`docs/power.md`). Spectrum:
+> Mesh sweeps in 0.8 s, Full in 2.7 s, floor about −110 dBm, −76 dBm at 945 MHz (GSM-900 downlink); pause and
+> leaving the page give the radio back (39 packets received in 2 min after, an advert sent); release on lock or a dark
+> screen not checked (`docs/spectrum.md`). Low battery: with `battery simulate` the guard warned at 20 % (3.62 V) and
+> 10 % (3.55 V), started the 30 s power-off at 3 % (3.40 V) and called it off when "USB" came back; the screen took
+> each alert; the board was not let to turn off (only RESET brings the M9 back) and no real flat battery was tried.
+> Blocking: `block add/remove` saved and survived a restart; the screen preview blocks and unblocks from a direct
+> chat's MNU menu; dropping a blocked node's packets on air was not checked (it needs a second board). Airtime: on the
+> live mesh TX 0.35 % of the 10 % limit of 869.4–869.65 MHz and RX 16 % over the first 2 minutes. Packet log: 50
+> real packets in 2 minutes (channel posts over 7–12 hops with 2-byte path hashes, "#Public" named, our advert as TX);
+> the Packets page opened, froze and scrolled on the M9 through USB keys.
+
 > **0.32.1 / Android 0.21.2: sending without waiting** (13 November 2026). From an app user's report: after «Send» the
 > field cleared, but the message showed in the chat late, sometimes much later. The cause was the page, not BLE: it waited for
 > the `/api/send` answer (over BLE queued behind the running poll's requests) and for a full poll (`refresh`: status, history,

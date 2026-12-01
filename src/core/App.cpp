@@ -29,6 +29,7 @@
 #include "apps/Spectrum.h"
 #include "mesh/Blocklist.h"
 #include "mesh/Airtime.h"
+#include "mesh/PacketLog.h"
 #include <LittleFS.h>
 #include <nvs.h>
 #include "core/Storage.h"
@@ -634,6 +635,7 @@ String executeCommand(const String& input) {
   if(line == "battery log") return battlog::json();
   if(line == "block" || line.startsWith("block ")) return blocklist::command(line);
   if(line == "airtime") return airtime::json();
+  if(line == "packets" || line.startsWith("packets ")) return packetlog::json(line.length() > 8 ? constrain(line.substring(8).toInt(), 1, int(packetlog::Max)) : packetlog::Max);
   if(line.startsWith("battery simulate ")) return battlog::simulate(line.substring(17));
   if(line == "battery guard") return battlog::guardJson();
 #if !defined(MM_COMPACT)

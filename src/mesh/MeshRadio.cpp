@@ -1,4 +1,5 @@
 #include "mesh/Blocklist.h"
+#include "mesh/PacketLog.h"
 #include "mesh/MeshRadio.h"
 #include "ui/Notifications.h"
 #include "mesh/ChannelPolicy.h"
@@ -594,7 +595,9 @@ class MeshCoreBackend : public BaseChatMesh {
     return allowed;
   }
   int calcRxDelay(float, uint32_t) const override { return 0; }
-  void logTx(mesh::Packet* packet, int) override {
+  void logRx(mesh::Packet* packet, int len, float) override { packetlog::add(packet, len, false, owner.lastSnr, owner.lastRssi); }
+  void logTx(mesh::Packet* packet, int len) override {
+    packetlog::add(packet, len, true, 0, 0);
     owner.txCount++;
     uint8_t hash[8];
     packet->calculatePacketHash(hash);
