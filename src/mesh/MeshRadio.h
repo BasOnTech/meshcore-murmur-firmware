@@ -136,6 +136,12 @@ class MeshRadio {
   // after 10 min without a packet, or by the server's agc.reset.interval; the queue is kept.
   bool recalibrate();
   uint32_t recalibrations = 0;
+  // The spectrum analyser (apps/Spectrum.cpp) borrows the transceiver: hold() returns why it cannot (a send waiting,
+  // another mode, no radio) or nullptr; meanwhile tick() leaves the mesh alone (sends queue, nothing is received).
+  // release() sets the transceiver up again with the mesh settings.
+  const char* hold();
+  void release();
+  bool held = false;
   // Power off (Power.cpp): delayed writes now, then the transceiver sleeps until the next boot.
   void flush();
   void sleep();

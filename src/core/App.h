@@ -69,6 +69,7 @@ void bleRename(); // a new node name: advertised at once
 // Radar holders: the web page (Portal.cpp) and the screen pages (Ui.cpp / UiHeltec.cpp).
 bool webRadarActive();
 bool uiRadarPage();
+bool uiSpectrumShown(); // the spectrum page on a lit, unlocked screen (Spectrum.cpp sweeps only then)
 String webRadarCommand(const String& line); // "radar web" and "radar do {JSON}"
 
 uint32_t blePin();

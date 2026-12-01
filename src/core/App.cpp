@@ -26,6 +26,7 @@
 #include "apps/People.h"
 #include "apps/Wardrive.h"
 #include "apps/BatteryLog.h"
+#include "apps/Spectrum.h"
 #include <LittleFS.h>
 #include <nvs.h>
 #include "core/Storage.h"
@@ -626,6 +627,9 @@ String executeCommand(const String& input) {
   }
   if(line == "status") return statusJson();
   if(line == "battery log") return battlog::json();
+#if !defined(MM_COMPACT)
+  if(line == "spectrum") return spectrum::json();
+#endif
   if(line == "role") return String("{\"role\":\"") + roleName(config.role) + "\",\"roles\":[\"normal\",\"repeater\",\"room\"]}";
   if(line.startsWith("role ")) {
     String r = line.substring(5);

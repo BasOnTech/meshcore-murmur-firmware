@@ -1025,6 +1025,20 @@ bool MeshRadio::applyConfig() {
   cancelPending();
   return startRadio(false);
 }
+const char* MeshRadio::hold() {
+  if(held) return nullptr;
+  if(config.role != RoleNormal) return N_("Not in this mode");
+  if(!ready) return N_("Radio offline");
+  if(busy() || radioIrq) return N_("Sending, one moment");
+  held = true;
+  return nullptr;
+}
+void MeshRadio::release() {
+  if(!held) return;
+  held = false;
+  recalAt = millis();
+  recalFailed = !startRadio(true);
+}
 bool MeshRadio::recalibrate() {
   if(transmitting || radioIrq || (ready && (radio.getIrqFlags() & (irqPreamble | irqRxDone)))) return false; // not in the middle of a packet
   recalAt = millis();
@@ -1336,6 +1350,7 @@ void MeshRadio::tick() {
     if(now - recalAt >= 5000) recalibrate();
     return;
   } // retried until the transceiver answers again
+  if(held) return; // the spectrum analyser has the transceiver
   if(ready && !busy() && now - lastRxAt >= 600000 && now - recalAt >= 600000) recalibrate();
   if(!ready) return;
   if(meshServer.running()) {

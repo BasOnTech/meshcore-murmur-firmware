@@ -30,6 +30,8 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
   `src/apps/Wardrive.cpp`, `docs/wardrive.md`. Record only with a trusted position (`gpsFix` or a `fix` command).
 - Backup (settings, node key, channels, contacts, quick send, counters, sheets in one JSON; selective restore) —
   `backup*` in `web/index.html`, `docs/backup.md`.
+- Spectrum analyser (M9 only; Mesh and Full presets; the mesh is deaf while it sweeps, `MeshRadio::hold/release`)
+  — `src/apps/Spectrum.cpp`, `src/ui/UiSpectrum.inc`, USB `spectrum`, `docs/spectrum.md`.
 - Battery log (48 h chart, estimated use per function since the last charge; M9 Settings → Battery, web Modules,
   USB `battery log`) — `src/apps/BatteryLog.cpp`, `src/ui/UiBattery.inc`, `renderBattery` in `web/index.html`,
   `docs/power.md`. The per-function currents are assumptions, not measurements.

@@ -24,6 +24,7 @@
 #include "apps/People.h"
 #include "apps/Wardrive.h"
 #include "apps/BatteryLog.h"
+#include "apps/Spectrum.h"
 #include <Wire.h>
 #include <esp_system.h>
 #include <memory>
@@ -202,6 +203,9 @@ void appLoop() {
   people::tick();
   wardrive::tick();
   battlog::tick();
+#if !defined(MM_COMPACT)
+  spectrum::tick();
+#endif
   notifications::tick();
   creature.tick();
   dicer.tick();

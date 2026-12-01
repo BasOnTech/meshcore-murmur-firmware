@@ -19,6 +19,7 @@
 #include "games/dice/Dice.h"
 #include "core/Power.h"
 #include "apps/BatteryLog.h"
+#include "apps/Spectrum.h"
 #include <algorithm>
 #include "mesh/Regions.h"
 #include "mesh/RadioPresets.h"
@@ -41,7 +42,7 @@ uint8_t u8g2_IsGlyph(u8g2_font_t* u8g2, uint16_t encoding);
 int8_t u8g2_GetGlyphWidth(u8g2_font_t* u8g2, uint16_t encoding);
 // The home tiles, in drawHome() order; the chosen order and the hidden ones: config.apps (App.h).
 // The default: messages, places, tools, games, then the device itself.
-const char* const uiApps[] = {"chats", "quick", "nodes", "nav", "map", "radar", "wardrive", "people", "chess", "checkers", "sea", "pet", "dice", "solitaire", "connect", "health", "settings"};
+const char* const uiApps[] = {"chats", "quick", "nodes", "nav", "map", "radar", "spectrum", "wardrive", "people", "chess", "checkers", "sea", "pet", "dice", "solitaire", "connect", "health", "settings"};
 const uint8_t uiAppCount = sizeof uiApps / sizeof *uiApps;
 namespace {
 enum Page { Home,
@@ -86,8 +87,9 @@ enum Page { Home,
             SeaBoard,
             ChatMenu,
             NodeList,
-            BatteryView };
-const char* pageNames[] = {"home", "threads", "chat", "map", "nodes", "sensors", "settings", "radio", "display", "network", "diagnostics", "help", "library", "node", "radar", "homing", "motion", "solitaire", "internet", "chess", "chess_pick", "chess_board", "role", "server", "channel_add", "channel", "chess_tour", "chess_tour_new", "pet", "dice", "remote", "quick", "people", "wardrive", "folder", "checkers", "sea", "duel_pick", "checkers_board", "sea_board", "chat_menu", "node_list", "battery"};
+            BatteryView,
+            SpectrumView };
+const char* pageNames[] = {"home", "threads", "chat", "map", "nodes", "sensors", "settings", "radio", "display", "network", "diagnostics", "help", "library", "node", "radar", "homing", "motion", "solitaire", "internet", "chess", "chess_pick", "chess_board", "role", "server", "channel_add", "channel", "chess_tour", "chess_tour_new", "pet", "dice", "remote", "quick", "people", "wardrive", "folder", "checkers", "sea", "duel_pick", "checkers_board", "sea_board", "chat_menu", "node_list", "battery", "spectrum"};
 enum Key { Enter = 13,
            Erase = 8,
            KeyMsg = 0x81,
@@ -761,6 +763,7 @@ String diceEditHint();
 String diceEditOk();
 bool diceEditRaw();
 void gameOpen();
+void spectrumEnter(); // UiSpectrum.inc
 void gameLeave();
 String gameTitle();
 String gameTileDetail();
@@ -800,6 +803,8 @@ void change(Page next, bool back = false) {
   if(page == Settings) settingsSelected = selected;
   if(page == Game && next != Game) gameLeave();
   if(next == Game && page != Game) gameOpen();
+  if(next == SpectrumView && page != SpectrumView) spectrumEnter();
+  if(page == SpectrumView && next != SpectrumView) spectrum::close();
   if(page == Chat && next != Chat) rememberComposer();
   bool radarPage = next == Scope || next == Homing || next == Motion;
   if(radarPage && page != Scope && page != Homing && page != Motion) scopeManual = false;
@@ -939,6 +944,7 @@ String title() {
   case Network: return t("Connections");
   case Diagnostics: return t("Module health");
   case BatteryView: return t("Battery");
+  case SpectrumView: return t("Spectrum");
   case Help: return t("Keys");
   case Library: return t("Saved maps");
   case Scope: return t("Radar: signals");
@@ -1102,6 +1108,7 @@ unsigned moduleStates(bool* state) {
 #include "ui/UiNetwork.inc"
 #include "ui/UiSystem.inc"
 #include "ui/UiBattery.inc"
+#include "ui/UiSpectrum.inc"
 #include "ui/UiServer.inc"
 #include "ui/UiChannels.inc"
 #include "ui/UiPick.inc"
@@ -1228,6 +1235,7 @@ void draw() {
     case NetList: drawNetList(); break;
     case Diagnostics: drawDiagnostics(); break;
     case BatteryView: drawBattery(); break;
+    case SpectrumView: drawSpectrum(); break;
     case Help: drawHelp(); break;
     case Scope: drawScope(); break;
     case Homing: drawHoming(); break;
@@ -1274,6 +1282,7 @@ void draw() {
 static bool realErase = false; // DEL tapped in the footer: a real delete
 bool uiRadarPage() { return page == Scope || page == Homing || page == Motion; }
 bool uiScreenOff() { return wakeOnly; }
+bool uiSpectrumShown() { return page == SpectrumView && !locked && !wakeOnly; }
 String uiPerf() { return perfReport(); }
 void uiFarewell() {
   farewell = true;
@@ -1635,6 +1644,7 @@ void uiKey(int key) {
   if((page == Home || page == Folder) && homeKey(key)) return;
   if(page == Sensors && sensorsKey(key)) return;
   if(page == BatteryView && batteryKey(key)) return;
+  if(page == SpectrumView && spectrumKey(key)) return;
   if(page == WardriveView && wardriveKey(key)) return;
   if((page == Scope || page == Motion || page == Homing) && radarKey(key)) return;
   if(key == KeyUp || key == KeyDown) {
@@ -1864,7 +1874,7 @@ void uiTick() {
     internet.rescan();
   }
   // A dark screen is not drawn: a key lights it and redraws (and light sleep stays short).
-  bool update = dirty || meshRadio.dirty || maps.dirty || internet.dirty || animate || now - lastDraw >= 1000;// A key or touch draws on the next pass; the radar sweep runs at up to 30 fps (a frame costs ~32 ms on M9), other animations at 20 fps; radio, map and network updates at most every 150 ms.
+  bool update = dirty || meshRadio.dirty || maps.dirty || internet.dirty || animate || now - lastDraw >= 1000 || (page == SpectrumView && spectrum::fresh()); // the spectrum: once per sweep, which leaves the radio most of the time// A key or touch draws on the next pass; the radar sweep runs at up to 30 fps (a frame costs ~32 ms on M9), other animations at 20 fps; radio, map and network updates at most every 150 ms.
   uint32_t gap = keyed && dirty ? 0 : animate ? (uiRadarPage() ? 33 : 50)
                                               : 150;
   if(update && !wakeOnly && now - lastDraw >= gap) {

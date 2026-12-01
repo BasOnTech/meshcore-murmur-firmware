@@ -34,7 +34,8 @@ enum Icon { IcChat,
             IcShip,
             IcFolder,
             IcMoon,
-            IcBattery };
+            IcBattery,
+            IcSpectrum };
 void drawIcon(Adafruit_GFX& d, Icon id, int cx, int cy, int s, uint16_t c, uint16_t hole, uint16_t shade);
 // A die of the dice page by its dice::Type: d4 a triangle, d6 a square (pips 1-6 draws its pips in face), d8 a
 // diamond, d10 a kite, d12 a pentagon, d20 a hexagon with a facet in edge, d66, d% and other dice a tile for

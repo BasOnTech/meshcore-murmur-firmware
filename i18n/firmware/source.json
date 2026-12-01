@@ -43,8 +43,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:138: footer({{\"BACK\", t(\"Menu\")}});",
-   "src/ui/UiHome.inc:142: footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Select\")}, {\"BACK\", t(\"Menu\")}});",
+   "src/ui/UiHome.inc:139: footer({{\"BACK\", t(\"Menu\")}});",
+   "src/ui/UiHome.inc:143: footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Select\")}, {\"BACK\", t(\"Menu\")}});",
    "src/ui/UiRadar.inc:132: footer({{\"OK\", t(\"Home in\")}, {\"<>\", t(\"Motion\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Menu\")}});"
   ]
  },
@@ -54,7 +54,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:44: {IcPulse, faults ? bad : ok, t(\"Module health\"), faults ? count(faults, \"fault\", \"faults\") : t(\"All OK\"), 0},"
+   "src/ui/UiHome.inc:45: {IcPulse, faults ? bad : ok, t(\"Module health\"), faults ? count(faults, \"fault\", \"faults\") : t(\"All OK\"), 0},"
   ]
  },
  "011ca01f": {
@@ -63,7 +63,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:862: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:867: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "011efbb0": {
@@ -198,7 +198,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:947: case Motion: return t(\"Radar: motion (CSI)\");"
+   "src/ui/Ui.cpp:953: case Motion: return t(\"Radar: motion (CSI)\");"
   ]
  },
  "03b2124b": {
@@ -308,7 +308,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1172: String chessTitle() { return chessOpen && chessOpen->state != ChessMatch::Free ? t(\"Chess · \") + chessOpen->name : t(\"Chess\"); }"
+   "src/ui/Ui.cpp:1179: String chessTitle() { return chessOpen && chessOpen->state != ChessMatch::Free ? t(\"Chess · \") + chessOpen->name : t(\"Chess\"); }"
   ]
  },
  "0584ec69": {
@@ -381,7 +381,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:727: const char* names[] = {tr(\"Users\"), tr(\"Repeaters\"), tr(\"Rooms\"), tr(\"Sensors\"), tr(\"Other\")};"
+   "src/ui/Ui.cpp:729: const char* names[] = {tr(\"Users\"), tr(\"Repeaters\"), tr(\"Rooms\"), tr(\"Sensors\"), tr(\"Other\")};"
   ]
  },
  "06d1c117": {
@@ -468,6 +468,16 @@
   ],
   "where": [
    "src/ui/UiHeltec.cpp:2062: : trend < 0 ? t(\"weaker\")"
+  ]
+ },
+ "07e055dc": {
+  "cells": 4,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiSpectrum.inc:58: String mid = (spectrum::preset() == spectrum::Full ? t(\"Full\") : t(\"Mesh\")) + \" · \" + String(spectrum::measureKHz(), spectrum::measureKHz() < 100 ? 1 : 0) + \" kHz\";",
+   "src/ui/UiSpectrum.inc:74: footer({{\"<>\", t(\"Cursor\")}, {\"^v\", spectrum::preset() == spectrum::Full ? t(\"Mesh\") : t(\"Full\")}, {\"OK\", spectrum::paused() ? t(\"Run\") : t(\"Pause\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "081ff103": {
@@ -757,6 +767,15 @@
    "src/ui/UiPick.inc:29: pickAdd(r, t(\"Found nearby\"), r);"
   ]
  },
+ "0bf3012e": {
+  "cells": 11,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiSpectrum.inc:54: textRight(312, 33, spectrum::paused() ? t(\"Paused, mesh on\") : on ? t(\"Mesh paused\") : t(\"Starting...\"), spectrum::paused() ? textMuted : warn, small);"
+  ]
+ },
  "0bf7cb59": {
   "cells": 3,
   "families": [
@@ -894,8 +913,8 @@
    "shared"
   ],
   "where": [
-   "src/ui/Ui.cpp:376: String flag(bool v) { return v ? t(\"On\") : t(\"Off\"); }",
-   "src/ui/UiHome.inc:33: {IcTower, wardrive::running() ? ok : iconMuted, t(\"Wardrive\"), wardrive::running() ? count(wardrive::points(), \"point\", \"points\") : t(\"Off\"), 0},",
+   "src/ui/Ui.cpp:378: String flag(bool v) { return v ? t(\"On\") : t(\"Off\"); }",
+   "src/ui/UiHome.inc:34: {IcTower, wardrive::running() ? ok : iconMuted, t(\"Wardrive\"), wardrive::running() ? count(wardrive::points(), \"point\", \"points\") : t(\"Off\"), 0},",
    "src/ui/UiSettings.inc:97: case 4: return c.autoLock ? String(c.autoLock) + t(\" s\") : t(\"Off\");"
   ]
  },
@@ -914,7 +933,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:860: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
+   "src/ui/Ui.cpp:865: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
   ]
  },
  "0e77841c": {
@@ -1194,7 +1213,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:863: String s = t(\"{weekday}, {month} {day}\");"
+   "src/ui/Ui.cpp:868: String s = t(\"{weekday}, {month} {day}\");"
   ]
  },
  "121c8c1e": {
@@ -1272,7 +1291,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:960: case RolePick: return t(\"Device mode\");",
+   "src/ui/Ui.cpp:966: case RolePick: return t(\"Device mode\");",
    "src/ui/UiSettings.inc:23: String names[] = {t(\"Radio\"), t(\"Screen & device\"), t(\"GPS & compass\"), t(\"Connections\"), t(\"Module health\"), t(\"Battery\"), t(\"Keys & help\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};",
    "src/ui/UiServer.inc:110: case RowMode: return t(\"Device mode\");"
   ]
@@ -1465,7 +1484,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:115: if(meshRadio.ready) snprintf(radio, sizeof radio, \"%.3f%s%d · BW %.1f · CR 4/%d\", config.frequency, tr(\" MHz · SF\"), int(config.sf), config.bandwidth, int(config.cr));",
+   "src/ui/UiHome.inc:116: if(meshRadio.ready) snprintf(radio, sizeof radio, \"%.3f%s%d · BW %.1f · CR 4/%d\", config.frequency, tr(\" MHz · SF\"), int(config.sf), config.bandwidth, int(config.cr));",
    "src/ui/UiSettings.inc:24: String details[] = {String(config.frequency, 3) + t(\" MHz · SF\") + String(config.sf) + \" · \" + String(config.power) + \" dBm\",",
    "src/ui/UiServer.inc:140: text(50, 54, fit(meshRadio.ready ? String(config.frequency, 3) + t(\" MHz · SF\") + String(config.sf) + \" · \" + String(config.power) + \" dBm\" : t(\"Radio error \") + String(meshRadio.radioError), 170, small), meshRadio.ready"
   ]
@@ -1512,7 +1531,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1119: : page == PeopleView   ? String(t(\"Counter name\"))"
+   "src/ui/Ui.cpp:1126: : page == PeopleView   ? String(t(\"Counter name\"))"
   ]
  },
  "15c94e99": {
@@ -1541,7 +1560,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:116: else snprintf(radio, sizeof radio, \"%s%d\", tr(\"Radio error \"), int(meshRadio.radioError));",
+   "src/ui/UiHome.inc:117: else snprintf(radio, sizeof radio, \"%s%d\", tr(\"Radio error \"), int(meshRadio.radioError));",
    "src/ui/UiServer.inc:140: text(50, 54, fit(meshRadio.ready ? String(config.frequency, 3) + t(\" MHz · SF\") + String(config.sf) + \" · \" + String(config.power) + \" dBm\" : t(\"Radio error \") + String(meshRadio.radioError), 170, small), meshRadio.ready",
    "src/ui/UiHeltec.cpp:1981: } else sayRight(128, 24, t(\"Radio error \") + String(meshRadio.radioError));"
   ]
@@ -1606,7 +1625,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:122: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
+   "src/ui/UiHome.inc:123: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
    "src/ui/UiChat.inc:55: if(channels::isChannel(conversations[selected])) footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Channel\")}, {tr(\"hold GPS\"), t(\"Announce\")}});",
    "src/ui/UiChat.inc:56: else footer({{\"OK\", t(\"Open\")}, {\"^v\", t(\"Select\")}, {tr(\"hold GPS\"), t(\"Announce\")}});"
   ]
@@ -1626,7 +1645,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1331: textCenter(160, 178, t(\"MeshCore firmware\"), textMuted, big);"
+   "src/ui/Ui.cpp:1340: textCenter(160, 178, t(\"MeshCore firmware\"), textMuted, big);"
   ]
  },
  "183ddd99": {
@@ -1635,7 +1654,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:897: case 1: return t(\"Chat node\");"
+   "src/ui/Ui.cpp:902: case 1: return t(\"Chat node\");"
   ]
  },
  "18440e18": {
@@ -1727,8 +1746,8 @@
    "shared"
   ],
   "where": [
-   "src/mesh/MeshRadio.cpp:1193: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));",
-   "src/mesh/MeshRadio.cpp:1193: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));"
+   "src/mesh/MeshRadio.cpp:1207: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));",
+   "src/mesh/MeshRadio.cpp:1207: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));"
   ]
  },
  "195cfed6": {
@@ -1801,7 +1820,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:132: String head = count(shown, \"app\", \"apps\") + (badge ? \" · \" + String(badge) + t(\" waiting\") : String());"
+   "src/ui/UiHome.inc:133: String head = count(shown, \"app\", \"apps\") + (badge ? \" · \" + String(badge) + t(\" waiting\") : String());"
   ]
  },
  "1a11ab03": {
@@ -1837,7 +1856,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1079: text(56, cy - 4, t(\"New game\"), textPrimary, bold);",
+   "src/ui/Ui.cpp:1085: text(56, cy - 4, t(\"New game\"), textPrimary, bold);",
    "src/games/solitaire/UiSolitaire.inc:445: notice(game.draw == 3 ? t(\"New game: draw 3\") : t(\"New game\"), ok);",
    "src/games/solitaire/UiSolitaire.inc:565: Hint keys[] = {{\"<>\", t(\"Choose a pile\")}, {\"^v\", t(\"In a column: how many cards\")}, {\"OK\", t(\"Take / put; on the stock: turn\")}, {\"SPC\", t(\"Move automatically (or hold OK)\")}, {\"DEL\", t(\"Undo (also U)\")}, {\"P\", t(\"Hint\""
   ]
@@ -1866,7 +1885,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:859: if(!localTime(time(nullptr), v)) return t(\"Clock not set\");",
+   "src/ui/Ui.cpp:864: if(!localTime(time(nullptr), v)) return t(\"Clock not set\");",
    "src/ui/UiNetwork.inc:146: const char* map[] = {N_(\"Wrong password or refused: \"), N_(\"No answer from \"), N_(\"No saved network in range\"), N_(\"Connection lost\"), N_(\"Wi-Fi scan failed\"), N_(\"Wi-Fi scan timed out\"), N_(\"Clock not set\"), N_(\"SSID 1-"
   ]
  },
@@ -1958,7 +1977,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:893: return count(p.pathLength & 63, \"hop\", \"hops\");",
+   "src/ui/Ui.cpp:898: return count(p.pathLength & 63, \"hop\", \"hops\");",
    "src/ui/UiChat.inc:93: : count(m.hops, \"hop\", \"hops\");"
   ]
  },
@@ -2028,8 +2047,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:956: case PeopleView: return t(\"Quick counter\");",
-   "src/ui/UiHome.inc:34: {IcTally, tallyHue(people::tally.current), t(\"Quick counter\"), tallyTileDetail(), 0},",
+   "src/ui/Ui.cpp:962: case PeopleView: return t(\"Quick counter\");",
+   "src/ui/UiHome.inc:35: {IcTally, tallyHue(people::tally.current), t(\"Quick counter\"), tallyTileDetail(), 0},",
    "src/ui/UiHeltec.cpp:489: case PeoplePage: return t(\"Quick counter\");"
   ]
  },
@@ -2308,7 +2327,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:122: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
+   "src/ui/UiHome.inc:123: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
    "src/ui/UiSystem.inc:14: case KeyHold: return t(\"hold OK\");",
    "src/ui/UiSystem.inc:57: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
   ]
@@ -2476,7 +2495,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:943: case Library: return t(\"Saved maps\");",
+   "src/ui/Ui.cpp:949: case Library: return t(\"Saved maps\");",
    "src/ui/UiSettings.inc:23: String names[] = {t(\"Radio\"), t(\"Screen & device\"), t(\"GPS & compass\"), t(\"Connections\"), t(\"Module health\"), t(\"Battery\"), t(\"Keys & help\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};"
   ]
  },
@@ -2726,7 +2745,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:939: case Network: return t(\"Connections\");",
+   "src/ui/Ui.cpp:944: case Network: return t(\"Connections\");",
    "src/ui/UiSettings.inc:23: String names[] = {t(\"Radio\"), t(\"Screen & device\"), t(\"GPS & compass\"), t(\"Connections\"), t(\"Module health\"), t(\"Battery\"), t(\"Keys & help\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};"
   ]
  },
@@ -2815,7 +2834,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:727: const char* names[] = {tr(\"Users\"), tr(\"Repeaters\"), tr(\"Rooms\"), tr(\"Sensors\"), tr(\"Other\")};"
+   "src/ui/Ui.cpp:729: const char* names[] = {tr(\"Users\"), tr(\"Repeaters\"), tr(\"Rooms\"), tr(\"Sensors\"), tr(\"Other\")};"
   ]
  },
  "27669571": {
@@ -2938,9 +2957,9 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:871: if(s < 60) return t(\"now\");",
+   "src/ui/Ui.cpp:876: if(s < 60) return t(\"now\");",
    "src/ui/UiBattery.inc:72: textRight(cx + cw, base + 15, t(\"now\"), textSubtle, small);",
-   "src/games/dice/UiDice.inc:826: if(i == s.character) textRight(300, y + 14, count(dicer.sheet.count, \"block\", \"blocks\") + \" · \" + t(\"now\"), ok, small);"
+   "src/ui/UiSpectrum.inc:68: textRight(SpecX - 3, SpecFall + 8, t(\"now\"), textSubtle, small);"
   ]
  },
  "28c384f0": {
@@ -3042,7 +3061,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:916: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
+   "src/ui/Ui.cpp:921: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
    "src/ui/UiHeltec.cpp:2024: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
   ]
  },
@@ -3174,7 +3193,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1516: } else notice(t(\"Name: 1-24 UTF-8 bytes\"), bad);"
+   "src/ui/Ui.cpp:1525: } else notice(t(\"Name: 1-24 UTF-8 bytes\"), bad);"
   ]
  },
  "2bf31fdb": {
@@ -3237,7 +3256,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:135: text(x, 39, fit(t(\"Folders and order: web page or app\"), 306 - x, small), textMuted, small);"
+   "src/ui/UiHome.inc:136: text(x, 39, fit(t(\"Folders and order: web page or app\"), 306 - x, small), textMuted, small);"
   ]
  },
  "2c92f88a": {
@@ -3483,7 +3502,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1564: notice(sent ? t(\"Node announced\") : t(\"Announcement failed\"), sent ? ok : bad);",
+   "src/ui/Ui.cpp:1573: notice(sent ? t(\"Node announced\") : t(\"Announcement failed\"), sent ? ok : bad);",
    "src/ui/UiHeltec.cpp:1367: case ActAdvert: notice(meshRadio.sendHello() ? t(\"Node announced\") : t(\"Announcement failed\")); break;"
   ]
  },
@@ -3711,8 +3730,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:902: return t(\"Node\");",
-   "src/ui/Ui.cpp:933: return p ? String(p->name) : t(\"Node\");",
+   "src/ui/Ui.cpp:907: return t(\"Node\");",
+   "src/ui/Ui.cpp:938: return p ? String(p->name) : t(\"Node\");",
    "src/ui/UiRemote.inc:94: footer({{\"BACK\", t(\"Node\")}});"
   ]
  },
@@ -3741,7 +3760,7 @@
    "shared"
   ],
   "where": [
-   "src/ui/Ui.cpp:872: if(s < 3600) return String(s / 60) + t(\" min\");",
+   "src/ui/Ui.cpp:877: if(s < 3600) return String(s / 60) + t(\" min\");",
    "src/ui/UiServer.inc:85: String uptimeText(uint32_t s) { return s < 3600 ? String(s / 60) + t(\" min\") : s < 86400 ? String(s / 3600) + t(\" h \") + String(s / 60 % 60) + t(\" min\")",
    "src/ui/UiServer.inc:85: String uptimeText(uint32_t s) { return s < 3600 ? String(s / 60) + t(\" min\") : s < 86400 ? String(s / 3600) + t(\" h \") + String(s / 60 % 60) + t(\" min\")"
   ]
@@ -3987,7 +4006,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:916: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
+   "src/ui/Ui.cpp:921: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
    "src/ui/UiHeltec.cpp:2024: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
   ]
  },
@@ -4138,7 +4157,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:860: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
+   "src/ui/Ui.cpp:865: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
   ]
  },
  "3a9c0bfa": {
@@ -4174,7 +4193,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1156: text(26, 160, page == Radio ? t(\"As on repeaters: nl, ams...; empty: none\") : t(\"As on repeaters: nl, ams...; empty: default\"), textSubtle, small);"
+   "src/ui/Ui.cpp:1163: text(26, 160, page == Radio ? t(\"As on repeaters: nl, ams...; empty: none\") : t(\"As on repeaters: nl, ams...; empty: default\"), textSubtle, small);"
   ]
  },
  "3b42dfbf": {
@@ -4210,7 +4229,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:862: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:867: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "3c03b18a": {
@@ -4301,7 +4320,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:938: case Display: return t(\"Screen & device\");",
+   "src/ui/Ui.cpp:943: case Display: return t(\"Screen & device\");",
    "src/ui/UiSettings.inc:23: String names[] = {t(\"Radio\"), t(\"Screen & device\"), t(\"GPS & compass\"), t(\"Connections\"), t(\"Module health\"), t(\"Battery\"), t(\"Keys & help\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};"
   ]
  },
@@ -4395,7 +4414,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:142: footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Select\")}, {\"BACK\", t(\"Menu\")}});",
+   "src/ui/UiHome.inc:143: footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Select\")}, {\"BACK\", t(\"Menu\")}});",
    "src/ui/UiChat.inc:56: else footer({{\"OK\", t(\"Open\")}, {\"^v\", t(\"Select\")}, {tr(\"hold GPS\"), t(\"Announce\")}});",
    "src/ui/UiMap.inc:192: footer({{\"OK\", t(\"Open\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Map\")}});"
   ]
@@ -4406,7 +4425,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:862: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:867: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "3f328711": {
@@ -4533,9 +4552,9 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:949: case ChessList: return t(\"Chess\") + \" · ELO \" + String(rating::book.myElo());",
-   "src/ui/Ui.cpp:1172: String chessTitle() { return chessOpen && chessOpen->state != ChessMatch::Free ? t(\"Chess · \") + chessOpen->name : t(\"Chess\"); }",
-   "src/ui/UiHome.inc:35: {IcChess, iconPrimary, t(\"Chess\"), chessTileDetail(), chessNet.waiting()},"
+   "src/ui/Ui.cpp:955: case ChessList: return t(\"Chess\") + \" · ELO \" + String(rating::book.myElo());",
+   "src/ui/Ui.cpp:1179: String chessTitle() { return chessOpen && chessOpen->state != ChessMatch::Free ? t(\"Chess · \") + chessOpen->name : t(\"Chess\"); }",
+   "src/ui/UiHome.inc:36: {IcChess, iconPrimary, t(\"Chess\"), chessTileDetail(), chessNet.waiting()},"
   ]
  },
  "41132354": {
@@ -4867,7 +4886,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:928: case Map: return t(\"Map\");",
+   "src/ui/Ui.cpp:933: case Map: return t(\"Map\");",
    "src/ui/UiHome.inc:28: {IcPin, ok, t(\"Map\"), maps.title.length() && maps.available ? maps.title : internet.online() ? t(\"Online map\")",
    "src/ui/UiMap.inc:192: footer({{\"OK\", t(\"Open\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Map\")}});"
   ]
@@ -4888,6 +4907,15 @@
   ],
   "where": [
    "src/ui/UiHeltec.cpp:1073: case ActPeopleReset: return t(\"Reset to 0\");"
+  ]
+ },
+ "44f9bf2d": {
+  "cells": 5,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiSpectrum.inc:74: footer({{\"<>\", t(\"Cursor\")}, {\"^v\", spectrum::preset() == spectrum::Full ? t(\"Mesh\") : t(\"Full\")}, {\"OK\", spectrum::paused() ? t(\"Run\") : t(\"Pause\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "45445197": {
@@ -5117,7 +5145,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1123: : page == Radio        ? String(t(\"Region\"))",
+   "src/ui/Ui.cpp:1130: : page == Radio        ? String(t(\"Region\"))",
    "src/ui/UiSettings.inc:58: const char* names[] = {tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\"), tr(\"Find r",
    "src/ui/UiChannels.inc:363: textCenter(cx, ry + 9, t(\"Region\"), textMuted, small);"
   ]
@@ -5267,8 +5295,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:936: case Settings: return t(\"Settings\");",
-   "src/ui/UiHome.inc:45: {IcGear, iconMuted, t(\"Settings\"), t(\"Radio, screen\"), 0}};",
+   "src/ui/Ui.cpp:941: case Settings: return t(\"Settings\");",
+   "src/ui/UiHome.inc:46: {IcGear, iconMuted, t(\"Settings\"), t(\"Radio, screen\"), 0}};",
    "src/ui/UiChat.inc:180: else footer({{\"OK\", t(\"Send\")}, {\"MNU\", t(\"Settings\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
@@ -5429,8 +5457,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1751: if(config.lang != LangEn && (value.startsWith(\"Radio TX error\") || value.startsWith(\"TX failed\"))) return tr(\"Radio TX error\");",
-   "src/ui/Ui.cpp:1774: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
+   "src/ui/Ui.cpp:1761: if(config.lang != LangEn && (value.startsWith(\"Radio TX error\") || value.startsWith(\"TX failed\"))) return tr(\"Radio TX error\");",
+   "src/ui/Ui.cpp:1784: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
    "src/ui/UiHeltec.cpp:2549: notice(e.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(e.message.destination) ? t(\"No repeat heard\")"
   ]
  },
@@ -5496,7 +5524,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1748: if(value == \"Queued: waiting for delivery\") return tr(\"Queued: waiting for delivery\");"
+   "src/ui/Ui.cpp:1758: if(value == \"Queued: waiting for delivery\") return tr(\"Queued: waiting for delivery\");"
   ]
  },
  "4d7ef753": {
@@ -5662,7 +5690,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:948: case NetList: return t(\"Internet over Wi-Fi\");",
+   "src/ui/Ui.cpp:954: case NetList: return t(\"Internet over Wi-Fi\");",
    "src/ui/UiNetwork.inc:102: cardAt(1, ih, IcWifi, t(\"Internet over Wi-Fi\"), internet.stateText(), internet.online());"
   ]
  },
@@ -5949,7 +5977,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:142: footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Select\")}, {\"BACK\", t(\"Menu\")}});",
+   "src/ui/UiHome.inc:143: footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Select\")}, {\"BACK\", t(\"Menu\")}});",
    "src/ui/UiChat.inc:55: if(channels::isChannel(conversations[selected])) footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Channel\")}, {tr(\"hold GPS\"), t(\"Announce\")}});",
    "src/ui/UiChat.inc:56: else footer({{\"OK\", t(\"Open\")}, {\"^v\", t(\"Select\")}, {tr(\"hold GPS\"), t(\"Announce\")}});"
   ]
@@ -5969,7 +5997,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1117: : page == ChessTourNew ? String(t(\"Tournament name\"))",
+   "src/ui/Ui.cpp:1124: : page == ChessTourNew ? String(t(\"Tournament name\"))",
    "src/games/chess/UiTour.inc:436: text(18, 66, t(\"Tournament name\"), textMuted, small);"
   ]
  },
@@ -5989,7 +6017,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1774: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
+   "src/ui/Ui.cpp:1784: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
    "src/ui/UiHeltec.cpp:2549: notice(e.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(e.message.destination) ? t(\"No repeat heard\")"
   ]
  },
@@ -6106,13 +6134,22 @@
    "src/ui/UiHeltec.cpp:1143: return p && remote::saved(p->id) ? t(\"Log in\") : t(\"Log in as guest\");"
   ]
  },
+ "558a502f": {
+  "cells": 6,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiSpectrum.inc:74: footer({{\"<>\", t(\"Cursor\")}, {\"^v\", spectrum::preset() == spectrum::Full ? t(\"Mesh\") : t(\"Full\")}, {\"OK\", spectrum::paused() ? t(\"Run\") : t(\"Pause\")}, {\"BACK\", t(\"Back\")}});"
+  ]
+ },
  "55b3f622": {
   "cells": 11,
   "families": [
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1126: : t(\"Device name\"),"
+   "src/ui/Ui.cpp:1133: : t(\"Device name\"),"
   ]
  },
  "55edebd2": {
@@ -6139,7 +6176,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:959: case Remote: return t(\"Server and route\");"
+   "src/ui/Ui.cpp:965: case Remote: return t(\"Server and route\");"
   ]
  },
  "5634cc91": {
@@ -6167,7 +6204,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:937: case Radio: return t(\"Radio\");",
+   "src/ui/Ui.cpp:942: case Radio: return t(\"Radio\");",
    "src/ui/UiSettings.inc:23: String names[] = {t(\"Radio\"), t(\"Screen & device\"), t(\"GPS & compass\"), t(\"Connections\"), t(\"Module health\"), t(\"Battery\"), t(\"Keys & help\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};",
    "src/ui/UiHeltec.cpp:1822: header(t(\"Radio\") + (radioChanged() ? \" *\" : \"\"));"
   ]
@@ -6280,7 +6317,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1124: : regionEditPage()     ? String(t(\"Region of the channel\"))"
+   "src/ui/Ui.cpp:1131: : regionEditPage()     ? String(t(\"Region of the channel\"))"
   ]
  },
  "587de994": {
@@ -6419,7 +6456,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1125: : pass                 ? fit(t(\"Wi-Fi password: \") + pendingSsid, 268, bold)"
+   "src/ui/Ui.cpp:1132: : pass                 ? fit(t(\"Wi-Fi password: \") + pendingSsid, 268, bold)"
   ]
  },
  "5a1b6d0e": {
@@ -6430,7 +6467,7 @@
   ],
   "where": [
    "src/ui/UiChat.inc:92: s = m.hops == 255 ? (m.route == ChatMessage::RouteDirect ? String(t(\"routed\")) : String(\"flood\")) : !m.hops ? String(t(\"direct\"))",
-   "src/mesh/MeshRadio.cpp:1194: String s = m.route == ChatMessage::RouteDirect                             ? (hops.length() ? hops : String(tr(\"routed\")))"
+   "src/mesh/MeshRadio.cpp:1208: String s = m.route == ChatMessage::RouteDirect                             ? (hops.length() ? hops : String(tr(\"routed\")))"
   ]
  },
  "5a223040": {
@@ -6513,7 +6550,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1118: : page == PetView      ? String(t(\"Pet name\"))"
+   "src/ui/Ui.cpp:1125: : page == PetView      ? String(t(\"Pet name\"))"
   ]
  },
  "5b2dd45f": {
@@ -6578,7 +6615,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:916: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
+   "src/ui/Ui.cpp:921: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
    "src/ui/UiHeltec.cpp:2024: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
   ]
  },
@@ -6634,7 +6671,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:944: case Scope: return t(\"Radar: signals\");"
+   "src/ui/Ui.cpp:950: case Scope: return t(\"Radar: signals\");"
   ]
  },
  "5d07a4b0": {
@@ -6681,7 +6718,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:862: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:867: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "5df38a0c": {
@@ -6789,7 +6826,7 @@
    "shared"
   ],
   "where": [
-   "src/ui/Ui.cpp:892: if(!(p.pathLength & 63)) return t(\"direct\");",
+   "src/ui/Ui.cpp:897: if(!(p.pathLength & 63)) return t(\"direct\");",
    "src/ui/UiChat.inc:92: s = m.hops == 255 ? (m.route == ChatMessage::RouteDirect ? String(t(\"routed\")) : String(\"flood\")) : !m.hops ? String(t(\"direct\"))",
    "src/games/dice/UiDice.inc:878: if(p && p->heard) textRight(300, y + 15, p->hops ? String(p->hops) + t(\" hops\") : t(\"direct\"), textSubtle, small);"
   ]
@@ -6818,7 +6855,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:942: case Help: return t(\"Keys\");",
+   "src/ui/Ui.cpp:948: case Help: return t(\"Keys\");",
    "src/games/solitaire/UiSolitaire.inc:648: else footer({{\"OK\", gameCursor == sol::Stock ? t(\"Turn\") : t(\"Take\")}, {\"SPC\", t(\"Auto\")}, {\"H\", t(\"Keys\")}});",
    "src/games/chess/UiChess.inc:565: else if(m.state == ChessMatch::Inviting) footer({failed ? Hint{\"R\", t(\"Resend\")} : Hint{\"DEL\", t(\"Cancel\")}, {\"H\", t(\"Keys\")}, {\"BACK\", t(\"Games\")}});"
   ]
@@ -6857,7 +6894,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:376: String flag(bool v) { return v ? t(\"On\") : t(\"Off\"); }",
+   "src/ui/Ui.cpp:378: String flag(bool v) { return v ? t(\"On\") : t(\"Off\"); }",
    "src/ui/UiHeltec.cpp:1065: String flag(bool value) { return value ? t(\"On\") : t(\"Off\"); }"
   ]
  },
@@ -6954,11 +6991,13 @@
  "62722f4e": {
   "cells": 16,
   "families": [
-   "full"
+   "full",
+   "shared"
   ],
   "where": [
    "src/ui/UiSettings.inc:316: if(config.role != RoleNormal) notice(t(\"Not in this mode\"), warn);",
-   "src/ui/UiChannels.inc:23: case MeshRadio::ChannelUnavailable: return t(\"Not in this mode\");"
+   "src/ui/UiChannels.inc:23: case MeshRadio::ChannelUnavailable: return t(\"Not in this mode\");",
+   "src/mesh/MeshRadio.cpp:1030: if(config.role != RoleNormal) return N_(\"Not in this mode\");"
   ]
  },
  "6290054d": {
@@ -6978,7 +7017,7 @@
   ],
   "where": [
    "src/ui/UiChat.inc:94: if(m.outgoing && m.tries > 1) s += m.status == ChatMessage::Delivered ? String(t(\" · try \")) + String(m.tries) : \" \" + String(m.tries) + \"/3\";",
-   "src/mesh/MeshRadio.cpp:1198: if(m.outgoing && m.tries > 1) s += m.status == ChatMessage::Delivered ? (brief ? \" #\" + String(m.tries) : String(tr(\" · try \")) + m.tries) : \" \" + String(m.tries) + \"/3\";"
+   "src/mesh/MeshRadio.cpp:1212: if(m.outgoing && m.tries > 1) s += m.status == ChatMessage::Delivered ? (brief ? \" #\" + String(m.tries) : String(tr(\" · try \")) + m.tries) : \" \" + String(m.tries) + \"/3\";"
   ]
  },
  "63161433": {
@@ -7086,7 +7125,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1332: textCenter(160, 198, \"v\" MESHMM_VERSION + String(t(\" · build \")) + MESHMM_BUILD_TEXT, textSubtle, small);",
+   "src/ui/Ui.cpp:1341: textCenter(160, 198, \"v\" MESHMM_VERSION + String(t(\" · build \")) + MESHMM_BUILD_TEXT, textSubtle, small);",
    "src/ui/UiSystem.inc:53: textRight(310, 207, String(MESHMM_VERSION) + t(\" · build \") + MESHMM_BUILD_TEXT, textSubtle, small);"
   ]
  },
@@ -7153,7 +7192,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:918: return (m < 1000 ? String(int(m / 10) * 10) + t(\" m\") : String(m / 1000, m < 10000 ? 1 : 0) + t(\" km\")) + \" \" + dirs[k];",
+   "src/ui/Ui.cpp:923: return (m < 1000 ? String(int(m / 10) * 10) + t(\" m\") : String(m / 1000, m < 10000 ? 1 : 0) + t(\" km\")) + \" \" + dirs[k];",
    "src/ui/UiMap.inc:124: String scaleText = dist >= 1000 ? String(dist / 1000) + t(\" km\") : String(dist) + t(\" m\");",
    "src/ui/UiPick.inc:77: String far = d < 1 ? String(int(d * 1000)) + t(\" m\") : String(d, d < 10 ? 1 : 0) + t(\" km\");"
   ]
@@ -7191,7 +7230,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:585: return c ? String(c->name) : t(\"Channel\");",
+   "src/ui/Ui.cpp:587: return c ? String(c->name) : t(\"Channel\");",
    "src/ui/UiChat.inc:55: if(channels::isChannel(conversations[selected])) footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Channel\")}, {tr(\"hold GPS\"), t(\"Announce\")}});"
   ]
  },
@@ -7201,7 +7240,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1496: notice(t(\"Password: 8-63 characters\"), bad);"
+   "src/ui/Ui.cpp:1505: notice(t(\"Password: 8-63 characters\"), bad);"
   ]
  },
  "65aa377f": {
@@ -7228,7 +7267,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:862: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:867: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "66643a4a": {
@@ -7301,7 +7340,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1749: if(value == \"Queued: broadcast\") return tr(\"Queued: broadcast\");"
+   "src/ui/Ui.cpp:1759: if(value == \"Queued: broadcast\") return tr(\"Queued: broadcast\");"
   ]
  },
  "67a31c2c": {
@@ -7310,7 +7349,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:45: {IcGear, iconMuted, t(\"Settings\"), t(\"Radio, screen\"), 0}};"
+   "src/ui/UiHome.inc:46: {IcGear, iconMuted, t(\"Settings\"), t(\"Radio, screen\"), 0}};"
   ]
  },
  "67aa3aa5": {
@@ -7450,7 +7489,7 @@
    "shared"
   ],
   "where": [
-   "src/ui/Ui.cpp:873: if(s < 86400) return String(s / 3600) + t(\" h\");",
+   "src/ui/Ui.cpp:878: if(s < 86400) return String(s / 3600) + t(\" h\");",
    "src/ui/UiServer.inc:86: : String(s / 86400) + t(\" d \") + String(s / 3600 % 24) + t(\" h\"); }",
    "src/ui/UiServer.inc:94: case RowFlood: return v.floodAdvertHours ? String(v.floodAdvertHours) + t(\" h\") : t(\"Off\");"
   ]
@@ -7480,7 +7519,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:916: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
+   "src/ui/Ui.cpp:921: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
    "src/ui/UiHeltec.cpp:2024: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
   ]
  },
@@ -7586,6 +7625,15 @@
    "src/games/pet/UiPet.inc:157: text(x, 124, t(\"In memory\"), textMuted, small);"
   ]
  },
+ "6cac833d": {
+  "cells": 11,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiSpectrum.inc:54: textRight(312, 33, spectrum::paused() ? t(\"Paused, mesh on\") : on ? t(\"Mesh paused\") : t(\"Starting...\"), spectrum::paused() ? textMuted : warn, small);"
+  ]
+ },
  "6cb04e23": {
   "cells": 12,
   "families": [
@@ -7670,7 +7718,7 @@
    "shared"
   ],
   "where": [
-   "src/ui/Ui.cpp:874: return String(s / 86400) + t(\" d\");",
+   "src/ui/Ui.cpp:879: return String(s / 86400) + t(\" d\");",
    "src/games/pet/Pet.cpp:445: return String(v / 86400) + t(\" d\") + (v % 86400 >= 3600 ? \" \" + String(v % 86400 / 3600) + t(\" h\") : String());"
   ]
  },
@@ -7698,7 +7746,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:137: textCenter(160, 130, t(\"No apps in this folder\"), textMuted);"
+   "src/ui/UiHome.inc:138: textCenter(160, 130, t(\"No apps in this folder\"), textMuted);"
   ]
  },
  "6e224b45": {
@@ -7716,7 +7764,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:727: const char* names[] = {tr(\"Users\"), tr(\"Repeaters\"), tr(\"Rooms\"), tr(\"Sensors\"), tr(\"Other\")};"
+   "src/ui/Ui.cpp:729: const char* names[] = {tr(\"Users\"), tr(\"Repeaters\"), tr(\"Rooms\"), tr(\"Sensors\"), tr(\"Other\")};"
   ]
  },
  "6e3fab8c": {
@@ -7753,7 +7801,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:950: case ChessPick: return t(\"New chess game\");"
+   "src/ui/Ui.cpp:956: case ChessPick: return t(\"New chess game\");"
   ]
  },
  "6e8fc273": {
@@ -7771,7 +7819,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1116: text(26, 82, key ? t(\"Network key · 64 hex\") : page == ChannelAdd   ? channelEditTitle()"
+   "src/ui/Ui.cpp:1123: text(26, 82, key ? t(\"Network key · 64 hex\") : page == ChannelAdd   ? channelEditTitle()"
   ]
  },
  "6f2b7a61": {
@@ -7817,7 +7865,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:958: case QuickView: return t(\"Quick send\");",
+   "src/ui/Ui.cpp:964: case QuickView: return t(\"Quick send\");",
    "src/ui/UiHome.inc:23: {IcSend, info, t(\"Quick send\"), quickSend::targetName(), 0},",
    "src/ui/UiHeltec.cpp:484: case QuickPage: return t(\"Quick send\");"
   ]
@@ -7929,7 +7977,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:122: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
+   "src/ui/UiHome.inc:123: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
    "src/ui/UiSystem.inc:57: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\"",
    "src/ui/UiSystem.inc:112: if(hardware.micKey) footer({{\"OK\", chess ? t(\"Twice or hold: the game\") : t(\"Twice or hold: unlock\")}, {\"MIC\", t(\"Lock\")}});"
   ]
@@ -8022,6 +8070,16 @@
   ],
   "where": [
    "src/ui/UiMap.inc:12: textCenter(160, 128, online ? t(\"Finding location by IP...\") : !maps.available ? t(\"Needs Wi-Fi internet or an SD card\")"
+  ]
+ },
+ "72fb1a0a": {
+  "cells": 8,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/Ui.cpp:947: case SpectrumView: return t(\"Spectrum\");",
+   "src/ui/UiHome.inc:33: {IcSpectrum, info, t(\"Spectrum\"), t(\"LoRa band, 150-960 MHz\"), 0},"
   ]
  },
  "7316bebd": {
@@ -8325,7 +8383,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1171: String tourTitle() { return tourOpen && tourOpen->state != tour::Free ? String(tourOpen->name) : t(\"Tournament\"); }",
+   "src/ui/Ui.cpp:1178: String tourTitle() { return tourOpen && tourOpen->state != tour::Free ? String(tourOpen->name) : t(\"Tournament\"); }",
    "src/games/chess/UiChess.inc:512: text(x + 6, 165, fit((T ? String(T->name) : String(t(\"Tournament\"))) + \" · \" + t(\"R\") + String(m.round), w - 10, small), secondary, small);",
    "src/games/chess/UiTour.inc:133: tourName = t(\"Tournament\");"
   ]
@@ -8477,8 +8535,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:940: case Diagnostics: return t(\"Module health\");",
-   "src/ui/UiHome.inc:44: {IcPulse, faults ? bad : ok, t(\"Module health\"), faults ? count(faults, \"fault\", \"faults\") : t(\"All OK\"), 0},",
+   "src/ui/Ui.cpp:945: case Diagnostics: return t(\"Module health\");",
+   "src/ui/UiHome.inc:45: {IcPulse, faults ? bad : ok, t(\"Module health\"), faults ? count(faults, \"fault\", \"faults\") : t(\"All OK\"), 0},",
    "src/ui/UiSettings.inc:23: String names[] = {t(\"Radio\"), t(\"Screen & device\"), t(\"GPS & compass\"), t(\"Connections\"), t(\"Module health\"), t(\"Battery\"), t(\"Keys & help\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};"
   ]
  },
@@ -8695,6 +8753,16 @@
    "src/ui/UiSensors.inc:71: footer({{\"<>\", t(\"Select\")}, {\"OK\", selected ? t(\"Run\") : config.gps ? t(\"GPS off\")"
   ]
  },
+ "7fa5ff5c": {
+  "cells": 4,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiSpectrum.inc:58: String mid = (spectrum::preset() == spectrum::Full ? t(\"Full\") : t(\"Mesh\")) + \" · \" + String(spectrum::measureKHz(), spectrum::measureKHz() < 100 ? 1 : 0) + \" kHz\";",
+   "src/ui/UiSpectrum.inc:74: footer({{\"<>\", t(\"Cursor\")}, {\"^v\", spectrum::preset() == spectrum::Full ? t(\"Mesh\") : t(\"Full\")}, {\"OK\", spectrum::paused() ? t(\"Run\") : t(\"Pause\")}, {\"BACK\", t(\"Back\")}});"
+  ]
+ },
  "7fad4b13": {
   "cells": 13,
   "families": [
@@ -8719,7 +8787,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:961: case ChannelAdd: return t(\"Add a channel\");",
+   "src/ui/Ui.cpp:967: case ChannelAdd: return t(\"Add a channel\");",
    "src/ui/UiChat.inc:22: text(56, y + 18, t(\"Add a channel\"), accent, bold);"
   ]
  },
@@ -8756,7 +8824,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1160: : serverPostEdit()   ? t(\"OK: post   BACK: cancel\")"
+   "src/ui/Ui.cpp:1167: : serverPostEdit()   ? t(\"OK: post   BACK: cancel\")"
   ]
  },
  "8178cc38": {
@@ -8811,18 +8879,20 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1152: text(26, 160, remoteEdit == EditPassword ? t(\"Saved after a successful login\") : t(\"As in the MeshCore app: ver, get name, neighbors...\"), textSubtle, small);"
+   "src/ui/Ui.cpp:1159: text(26, 160, remoteEdit == EditPassword ? t(\"Saved after a successful login\") : t(\"As in the MeshCore app: ver, get name, neighbors...\"), textSubtle, small);"
   ]
  },
  "827c2efb": {
   "cells": 13,
   "families": [
    "compact",
-   "full"
+   "full",
+   "shared"
   ],
   "where": [
    "src/ui/UiSettings.inc:317: else if(!regions::find()) notice(t(\"Radio offline\"), bad);",
-   "src/ui/UiHeltec.cpp:652: if(!regions::find()) notice(t(\"Radio offline\"));"
+   "src/ui/UiHeltec.cpp:652: if(!regions::find()) notice(t(\"Radio offline\"));",
+   "src/mesh/MeshRadio.cpp:1031: if(!ready) return N_(\"Radio offline\");"
   ]
  },
  "828b51df": {
@@ -8849,7 +8919,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:132: String head = count(shown, \"app\", \"apps\") + (badge ? \" · \" + String(badge) + t(\" waiting\") : String());"
+   "src/ui/UiHome.inc:133: String head = count(shown, \"app\", \"apps\") + (badge ? \" · \" + String(badge) + t(\" waiting\") : String());"
   ]
  },
  "83399cdb": {
@@ -8888,6 +8958,15 @@
    "src/games/dice/UiDice.inc:558: String ruleLabel(uint8_t r) { return r == dice::Dnd ? t(\"D&D: modifier\") : r == dice::Bonus ? t(\"Bonus to d20\")"
   ]
  },
+ "8387e8b3": {
+  "cells": 17,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiSpectrum.inc:103: notice(t(\"Peak hold cleared\"), graphicMuted);"
+  ]
+ },
  "83b6367b": {
   "cells": 6,
   "families": [
@@ -8922,7 +9001,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:941: case BatteryView: return t(\"Battery\");",
+   "src/ui/Ui.cpp:946: case BatteryView: return t(\"Battery\");",
    "src/ui/UiSettings.inc:23: String names[] = {t(\"Radio\"), t(\"Screen & device\"), t(\"GPS & compass\"), t(\"Connections\"), t(\"Module health\"), t(\"Battery\"), t(\"Keys & help\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};"
   ]
  },
@@ -9488,7 +9567,7 @@
   "where": [
    "src/ui/UiNodes.inc:150: footer({{\"<>\", t(\"Action\")}, {\"OK\", t(\"Run\")}, {\"BACK\", nodeKindName(nodeKind)}});",
    "src/ui/UiSensors.inc:71: footer({{\"<>\", t(\"Select\")}, {\"OK\", selected ? t(\"Run\") : config.gps ? t(\"GPS off\")",
-   "src/ui/UiRemote.inc:108: footer({{\"<>\", t(\"Action\")}, {\"OK\", t(\"Run\")}, {\"BACK\", t(\"Node\")}});"
+   "src/ui/UiSpectrum.inc:74: footer({{\"<>\", t(\"Cursor\")}, {\"^v\", spectrum::preset() == spectrum::Full ? t(\"Mesh\") : t(\"Full\")}, {\"OK\", spectrum::paused() ? t(\"Run\") : t(\"Pause\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "8d5a249d": {
@@ -9580,7 +9659,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1152: text(26, 160, remoteEdit == EditPassword ? t(\"Saved after a successful login\") : t(\"As in the MeshCore app: ver, get name, neighbors...\"), textSubtle, small);"
+   "src/ui/Ui.cpp:1159: text(26, 160, remoteEdit == EditPassword ? t(\"Saved after a successful login\") : t(\"As in the MeshCore app: ver, get name, neighbors...\"), textSubtle, small);"
   ]
  },
  "8ec4824d": {
@@ -9707,13 +9786,22 @@
    "src/games/dice/Dice.cpp:1026: String mid[6] = {t(\"Intellect\"), t(\"Perception\"), t(\"Empathy\"), t(\"Will\"), t(\"Strength\"), t(\"Agility\")};"
   ]
  },
+ "908165df": {
+  "cells": 8,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiSpectrum.inc:59: if(spectrum::sweepMs()) mid += \" · \" + String(spectrum::sweepMs() / 1000.0f, 1) + t(\" s/sweep\");"
+  ]
+ },
  "90817d38": {
   "cells": 7,
   "families": [
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:727: const char* names[] = {tr(\"Users\"), tr(\"Repeaters\"), tr(\"Rooms\"), tr(\"Sensors\"), tr(\"Other\")};"
+   "src/ui/Ui.cpp:729: const char* names[] = {tr(\"Users\"), tr(\"Repeaters\"), tr(\"Rooms\"), tr(\"Sensors\"), tr(\"Other\")};"
   ]
  },
  "90836dd5": {
@@ -9731,7 +9819,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:886: String snrText(int8_t q) { return String(q / 4.0f, 1) + t(\" dB\"); }"
+   "src/ui/Ui.cpp:891: String snrText(int8_t q) { return String(q / 4.0f, 1) + t(\" dB\"); }"
   ]
  },
  "90a2bdc2": {
@@ -10009,7 +10097,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1159: : page == Remote     ? (remoteEdit == EditPassword ? t(\"OK: log in   BACK: cancel\") : t(\"OK: send   BACK: cancel\"))"
+   "src/ui/Ui.cpp:1166: : page == Remote     ? (remoteEdit == EditPassword ? t(\"OK: log in   BACK: cancel\") : t(\"OK: send   BACK: cancel\"))"
   ]
  },
  "957bfc5d": {
@@ -10160,7 +10248,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:862: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:867: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "990de47d": {
@@ -10219,6 +10307,15 @@
    "src/ui/UiHeltec.cpp:574: case RowRelay: return t(\"Relaying\");"
   ]
  },
+ "99d1d02f": {
+  "cells": 21,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiSpectrum.inc:71: textCenter(160, 87, t(\"Waiting for the radio\"), textPrimary, bold);"
+  ]
+ },
  "99e3747c": {
   "cells": 3,
   "families": [
@@ -10252,7 +10349,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:860: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
+   "src/ui/Ui.cpp:865: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
   ]
  },
  "99f30427": {
@@ -10307,7 +10404,7 @@
    "shared"
   ],
   "where": [
-   "src/mesh/MeshRadio.cpp:1193: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));"
+   "src/mesh/MeshRadio.cpp:1207: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));"
   ]
  },
  "9abce996": {
@@ -10420,7 +10517,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:862: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:867: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "9dbda18a": {
@@ -10513,7 +10610,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:945: case Homing: return t(\"Homing\");",
+   "src/ui/Ui.cpp:951: case Homing: return t(\"Homing\");",
    "src/ui/UiHeltec.cpp:2054: title = t(\"Homing\");"
   ]
  },
@@ -10720,7 +10817,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:953: case ChessTourNew: return t(\"New tournament\");"
+   "src/ui/Ui.cpp:959: case ChessTourNew: return t(\"New tournament\");"
   ]
  },
  "a34c7a6c": {
@@ -10784,7 +10881,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1543: notice(t(\"Not in this mode: Settings > Device mode\"), warn);"
+   "src/ui/Ui.cpp:1552: notice(t(\"Not in this mode: Settings > Device mode\"), warn);"
   ]
  },
  "a48dd1db": {
@@ -10805,13 +10902,22 @@
    "src/ui/UiSystem.inc:17: case KeyDown: return t(\"Down\");"
   ]
  },
+ "a4b120de": {
+  "cells": 7,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiSpectrum.inc:51: if(p > -128) at += t(\"  peak \") + String(p);"
+  ]
+ },
  "a4bb08e5": {
   "cells": 6,
   "families": [
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:44: {IcPulse, faults ? bad : ok, t(\"Module health\"), faults ? count(faults, \"fault\", \"faults\") : t(\"All OK\"), 0},"
+   "src/ui/UiHome.inc:45: {IcPulse, faults ? bad : ok, t(\"Module health\"), faults ? count(faults, \"fault\", \"faults\") : t(\"All OK\"), 0},"
   ]
  },
  "a4d23ebe": {
@@ -11195,7 +11301,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:42: {IcCards, warn, t(\"Solitaire\"), gameTileDetail(), 0},",
+   "src/ui/UiHome.inc:43: {IcCards, warn, t(\"Solitaire\"), gameTileDetail(), 0},",
    "src/games/solitaire/UiSolitaire.inc:315: String gameTitle() { return t(\"Solitaire\") + (game.draw == 3 ? t(\" · draw 3\") : String()); }"
   ]
  },
@@ -11465,6 +11571,15 @@
    "src/ui/UiSettings.inc:62: const char* names[] = {tr(\"Name\"), tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), t"
   ]
  },
+ "b02e766f": {
+  "cells": 15,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiSpectrum.inc:54: textRight(312, 33, spectrum::paused() ? t(\"Paused, mesh on\") : on ? t(\"Mesh paused\") : t(\"Starting...\"), spectrum::paused() ? textMuted : warn, small);"
+  ]
+ },
  "b034b9e4": {
   "cells": 20,
   "families": [
@@ -11528,7 +11643,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1503: notice(t(\"Connecting to \") + pendingSsid);",
+   "src/ui/Ui.cpp:1512: notice(t(\"Connecting to \") + pendingSsid);",
    "src/ui/UiNetwork.inc:172: notice(t(\"Connecting to \") + r.ssid);"
   ]
  },
@@ -11766,7 +11881,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:891: if(p.pathLength == 255) return t(\"path unknown\");"
+   "src/ui/Ui.cpp:896: if(p.pathLength == 255) return t(\"path unknown\");"
   ]
  },
  "b5bdd13c": {
@@ -12014,7 +12129,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1469: } else notice(t(\"Name: 1-15 UTF-8 bytes\"), bad);"
+   "src/ui/Ui.cpp:1478: } else notice(t(\"Name: 1-15 UTF-8 bytes\"), bad);"
   ]
  },
  "b99537d1": {
@@ -12162,7 +12277,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:860: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
+   "src/ui/Ui.cpp:865: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
   ]
  },
  "bc5128a1": {
@@ -12292,7 +12407,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1145: t(\" bytes\"),"
+   "src/ui/Ui.cpp:1152: t(\" bytes\"),"
   ]
  },
  "be821266": {
@@ -12376,7 +12491,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:916: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
+   "src/ui/Ui.cpp:921: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
    "src/ui/UiSensors.inc:12: const char* dirs[] = {tr(\"N\"), tr(\"E\"), tr(\"S\"), tr(\"W\")};",
    "src/ui/UiHeltec.cpp:2024: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
   ]
@@ -12405,7 +12520,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:862: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:867: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "c086972e": {
@@ -12442,7 +12557,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:33: {IcTower, wardrive::running() ? ok : iconMuted, t(\"Wardrive\"), wardrive::running() ? count(wardrive::points(), \"point\", \"points\") : t(\"Off\"), 0},",
+   "src/ui/UiHome.inc:34: {IcTower, wardrive::running() ? ok : iconMuted, t(\"Wardrive\"), wardrive::running() ? count(wardrive::points(), \"point\", \"points\") : t(\"Off\"), 0},",
    "src/ui/UiWardrive.inc:19: String counts = count(wardrive::points(), \"point\", \"points\");",
    "src/games/solitaire/UiSolitaire.inc:628: textCenter(160, 134, playTime(game.seconds) + \" · \" + count(game.moves, \"move\", \"moves\") + \" · \" + count(game.score, \"point\", \"points\"), textPrimary);"
   ]
@@ -12501,7 +12616,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:862: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:867: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "c26c8966": {
@@ -12673,8 +12788,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:955: case DiceView: return t(\"Dice\");",
-   "src/ui/UiHome.inc:41: {IcDice, dicer.last() ? warn : iconMuted, t(\"Dice\"), diceTileDetail(), 0},",
+   "src/ui/Ui.cpp:961: case DiceView: return t(\"Dice\");",
+   "src/ui/UiHome.inc:42: {IcDice, dicer.last() ? warn : iconMuted, t(\"Dice\"), diceTileDetail(), 0},",
    "src/ui/UiHeltec.cpp:494: case DicePage: return t(\"Dice\");"
   ]
  },
@@ -12815,8 +12930,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:899: case 3: return t(\"Room server\");",
-   "src/ui/Ui.cpp:970: case ServerHome: return config.role == RoleRoom ? t(\"Room server\") : t(\"Repeater\");",
+   "src/ui/Ui.cpp:904: case 3: return t(\"Room server\");",
+   "src/ui/Ui.cpp:976: case ServerHome: return config.role == RoleRoom ? t(\"Room server\") : t(\"Repeater\");",
    "src/ui/UiHeltec.cpp:507: String roleShort(int r) { return r == RoleRepeater ? t(\"Repeater\") : r == RoleRoom ? t(\"Room server\")"
   ]
  },
@@ -12917,8 +13032,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:527: if(!strcmp(k, tr(\"hold GPS\"))) return KeyGps; // touching \"hold GPS Announce\" announces",
-   "src/ui/UiHome.inc:122: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
+   "src/ui/Ui.cpp:529: if(!strcmp(k, tr(\"hold GPS\"))) return KeyGps; // touching \"hold GPS Announce\" announces",
+   "src/ui/UiHome.inc:123: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
    "src/ui/UiChat.inc:55: if(channels::isChannel(conversations[selected])) footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Channel\")}, {tr(\"hold GPS\"), t(\"Announce\")}});"
   ]
  },
@@ -12991,7 +13106,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:900: case 4: return t(\"Sensor\");",
+   "src/ui/Ui.cpp:905: case 4: return t(\"Sensor\");",
    "src/ui/UiRadar.inc:225: text(46, 40, beacon ? t(\"Beacon for another board\") : t(\"Sensor\"), textPrimary, bold);",
    "src/ui/UiRadar.inc:281: if(beacon) footer({{\"<>\", t(\"Signals\")}, {\"B\", t(\"Sensor\")}, {\"BACK\", t(\"Menu\")}});"
   ]
@@ -13021,7 +13136,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:916: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
+   "src/ui/Ui.cpp:921: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
    "src/ui/UiSensors.inc:12: const char* dirs[] = {tr(\"N\"), tr(\"E\"), tr(\"S\"), tr(\"W\")};",
    "src/ui/UiHeltec.cpp:2024: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
   ]
@@ -13156,7 +13271,7 @@
    "shared"
   ],
   "where": [
-   "src/ui/UiHome.inc:36: {IcCheckers, rgb(0xf0d9b5), t(\"Checkers\"), duelTileDetail(Duel::Checkers), duels.waiting(Duel::Checkers)},",
+   "src/ui/UiHome.inc:37: {IcCheckers, rgb(0xf0d9b5), t(\"Checkers\"), duelTileDetail(Duel::Checkers), duels.waiting(Duel::Checkers)},",
    "src/ui/UiNodes.inc:89: const String names[] = {t(\"Chess\"), t(\"Checkers\"), t(\"Sea battle\")};",
    "src/games/duel/UiDuel.inc:28: String name = sea ? t(\"Sea battle\") : t(\"Checkers\");"
   ]
@@ -13270,8 +13385,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:954: case PetView: return t(\"Pet\");",
-   "src/ui/UiHome.inc:40: t(\"Pet\"), petTileDetail(), 0},",
+   "src/ui/Ui.cpp:960: case PetView: return t(\"Pet\");",
+   "src/ui/UiHome.inc:41: t(\"Pet\"), petTileDetail(), 0},",
    "src/ui/UiServer.inc:179: if(r == RowAdvert || r == RowFlood) footer({{\"<>\", t(\"Change\")}, {\"^v\", t(\"Select\")}, {tr(\"hold GPS\"), t(\"Advertise\")}, {\"P\", t(\"Pet\")}});"
   ]
  },
@@ -13358,7 +13473,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1591: notice(t(\"Unsaved: OK saves, BACK discards\"), warn);"
+   "src/ui/Ui.cpp:1600: notice(t(\"Unsaved: OK saves, BACK discards\"), warn);"
   ]
  },
  "cf9116f2": {
@@ -13385,7 +13500,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:935: case Sensors: return t(\"Navigation\");",
+   "src/ui/Ui.cpp:940: case Sensors: return t(\"Navigation\");",
    "src/ui/UiHome.inc:25: {IcCompass, warn, t(\"Navigation\"), hardware.gpsFix() ? \"GPS: \" + count(hardware.gps.satellites.value(), \"sat\", \"sats\") : config.gps ? t(\"GPS: searching\")"
   ]
  },
@@ -13413,7 +13528,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:860: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
+   "src/ui/Ui.cpp:865: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
   ]
  },
  "d103edaa": {
@@ -13526,7 +13641,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1468: notice(t(\"Name saved\"), ok);",
+   "src/ui/Ui.cpp:1477: notice(t(\"Name saved\"), ok);",
    "src/games/dice/UiDice.inc:1035: notice(t(\"Name saved\"), ok);",
    "src/games/dice/UiDice.inc:1077: notice(t(\"Name saved\"), ok);"
   ]
@@ -13557,7 +13672,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:916: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
+   "src/ui/Ui.cpp:921: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
    "src/ui/UiSensors.inc:12: const char* dirs[] = {tr(\"N\"), tr(\"E\"), tr(\"S\"), tr(\"W\")};",
    "src/ui/UiHeltec.cpp:2024: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
   ]
@@ -13568,7 +13683,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1157: } else if(pass) text(26, 160, t(\"8-63 characters; -> after a letter: capital\"), textSubtle, small);"
+   "src/ui/Ui.cpp:1164: } else if(pass) text(26, 160, t(\"8-63 characters; -> after a letter: capital\"), textSubtle, small);"
   ]
  },
  "d24c9257": {
@@ -13578,8 +13693,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:957: case WardriveView: return t(\"Wardrive\");",
-   "src/ui/UiHome.inc:33: {IcTower, wardrive::running() ? ok : iconMuted, t(\"Wardrive\"), wardrive::running() ? count(wardrive::points(), \"point\", \"points\") : t(\"Off\"), 0},",
+   "src/ui/Ui.cpp:963: case WardriveView: return t(\"Wardrive\");",
+   "src/ui/UiHome.inc:34: {IcTower, wardrive::running() ? ok : iconMuted, t(\"Wardrive\"), wardrive::running() ? count(wardrive::points(), \"point\", \"points\") : t(\"Off\"), 0},",
    "src/ui/UiHeltec.cpp:488: case WardrivePage: return t(\"Wardrive\");"
   ]
  },
@@ -13589,7 +13704,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:727: const char* names[] = {tr(\"Users\"), tr(\"Repeaters\"), tr(\"Rooms\"), tr(\"Sensors\"), tr(\"Other\")};"
+   "src/ui/Ui.cpp:729: const char* names[] = {tr(\"Users\"), tr(\"Repeaters\"), tr(\"Rooms\"), tr(\"Sensors\"), tr(\"Other\")};"
   ]
  },
  "d283d10c": {
@@ -13774,7 +13889,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:916: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
+   "src/ui/Ui.cpp:921: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
    "src/ui/UiSensors.inc:12: const char* dirs[] = {tr(\"N\"), tr(\"E\"), tr(\"S\"), tr(\"W\")};",
    "src/ui/UiHeltec.cpp:2024: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
   ]
@@ -14040,7 +14155,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:918: return (m < 1000 ? String(int(m / 10) * 10) + t(\" m\") : String(m / 1000, m < 10000 ? 1 : 0) + t(\" km\")) + \" \" + dirs[k];",
+   "src/ui/Ui.cpp:923: return (m < 1000 ? String(int(m / 10) * 10) + t(\" m\") : String(m / 1000, m < 10000 ? 1 : 0) + t(\" km\")) + \" \" + dirs[k];",
    "src/ui/UiMap.inc:124: String scaleText = dist >= 1000 ? String(dist / 1000) + t(\" km\") : String(dist) + t(\" m\");",
    "src/ui/UiPick.inc:77: String far = d < 1 ? String(int(d * 1000)) + t(\" m\") : String(d, d < 10 ? 1 : 0) + t(\" km\");"
   ]
@@ -14107,8 +14222,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1750: if(value == \"No delivery ACK\") return tr(\"No delivery ACK\");",
-   "src/ui/Ui.cpp:1775: : t(\"No delivery ACK\"),"
+   "src/ui/Ui.cpp:1760: if(value == \"No delivery ACK\") return tr(\"No delivery ACK\");",
+   "src/ui/Ui.cpp:1785: : t(\"No delivery ACK\"),"
   ]
  },
  "da4d03d0": {
@@ -14192,7 +14307,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:43: {IcWifi, info, t(\"Connect\"), links, 0},",
+   "src/ui/UiHome.inc:44: {IcWifi, info, t(\"Connect\"), links, 0},",
    "src/ui/UiNetwork.inc:237: footer({{\"OK\", selected == 0 ? t(\"On/off\") : t(\"Connect\")}, {\"DEL\", saved ? t(\"Forget\") : t(\"Rescan\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
@@ -14342,7 +14457,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:929: case Nodes: return t(\"Nodes\");",
+   "src/ui/Ui.cpp:934: case Nodes: return t(\"Nodes\");",
    "src/ui/UiHome.inc:24: {IcMesh, secondary, t(\"Nodes\"), String(near) + t(\" of \") + String(total) + t(\" nearby\"), 0},",
    "src/ui/UiMap.inc:164: footer({{\"<>\", t(\"Pan\")}, {\"O/I\", t(\"Zoom\")}, {\"OK\", maps.follow ? t(\"Following\") : t(\"To GPS\")}, {\"MNU\", t(\"Nodes\")}});"
   ]
@@ -14362,7 +14477,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1161: : t(\"OK: save   BACK: cancel\"),",
+   "src/ui/Ui.cpp:1168: : t(\"OK: save   BACK: cancel\"),",
    "src/games/dice/UiDice.inc:986: : t(\"OK: save   BACK: cancel\"); }"
   ]
  },
@@ -14503,7 +14618,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:122: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
+   "src/ui/UiHome.inc:123: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
    "src/ui/UiNetwork.inc:237: footer({{\"OK\", selected == 0 ? t(\"On/off\") : t(\"Connect\")}, {\"DEL\", saved ? t(\"Forget\") : t(\"Rescan\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
@@ -14524,7 +14639,7 @@
    "shared"
   ],
   "where": [
-   "src/ui/UiHome.inc:37: {IcShip, info, t(\"Sea battle\"), duelTileDetail(Duel::Sea), duels.waiting(Duel::Sea)},",
+   "src/ui/UiHome.inc:38: {IcShip, info, t(\"Sea battle\"), duelTileDetail(Duel::Sea), duels.waiting(Duel::Sea)},",
    "src/ui/UiNodes.inc:89: const String names[] = {t(\"Chess\"), t(\"Checkers\"), t(\"Sea battle\")};",
    "src/games/duel/UiDuel.inc:28: String name = sea ? t(\"Sea battle\") : t(\"Checkers\");"
   ]
@@ -14847,7 +14962,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1747: if(value.startsWith(\"Delivered to \")) return tr(\"Delivered to \") + value.substring(13);",
+   "src/ui/Ui.cpp:1757: if(value.startsWith(\"Delivered to \")) return tr(\"Delivered to \") + value.substring(13);",
    "src/games/dice/UiDice.inc:884: String st = o.done ? t(\"Delivered to \") + o.name : o.failed ? t(\"Not delivered to \") + o.name"
   ]
  },
@@ -15081,7 +15196,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1564: notice(sent ? t(\"Node announced\") : t(\"Announcement failed\"), sent ? ok : bad);",
+   "src/ui/Ui.cpp:1573: notice(sent ? t(\"Node announced\") : t(\"Announcement failed\"), sent ? ok : bad);",
    "src/ui/UiServer.inc:239: notice(sent ? t(\"Announced to the network\") : t(\"Announcement failed\"), sent ? ok : bad);",
    "src/ui/UiHeltec.cpp:1367: case ActAdvert: notice(meshRadio.sendHello() ? t(\"Node announced\") : t(\"Announcement failed\")); break;"
   ]
@@ -15113,7 +15228,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:860: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
+   "src/ui/Ui.cpp:865: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
   ]
  },
  "e8874906": {
@@ -15158,7 +15273,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:862: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:867: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "e93b00f4": {
@@ -15168,6 +15283,15 @@
   ],
   "where": [
    "src/games/pet/Pet.cpp:113: say(t(\"I grew up: \") + stageName(next), Sparkle);"
+  ]
+ },
+ "e981917d": {
+  "cells": 19,
+  "families": [
+   "shared"
+  ],
+  "where": [
+   "src/mesh/MeshRadio.cpp:1032: if(busy() || radioIrq) return N_(\"Sending, one moment\");"
   ]
  },
  "e99aa76f": {
@@ -15387,8 +15511,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:898: case 2: return t(\"Repeater\");",
-   "src/ui/Ui.cpp:970: case ServerHome: return config.role == RoleRoom ? t(\"Room server\") : t(\"Repeater\");",
+   "src/ui/Ui.cpp:903: case 2: return t(\"Repeater\");",
+   "src/ui/Ui.cpp:976: case ServerHome: return config.role == RoleRoom ? t(\"Room server\") : t(\"Repeater\");",
    "src/ui/UiHeltec.cpp:507: String roleShort(int r) { return r == RoleRepeater ? t(\"Repeater\") : r == RoleRoom ? t(\"Room server\")"
   ]
  },
@@ -15425,7 +15549,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:862: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:867: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "ed0c3757": {
@@ -15528,7 +15652,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1487: notice(t(\"Region: letters, digits, '-'\"), bad);",
+   "src/ui/Ui.cpp:1496: notice(t(\"Region: letters, digits, '-'\"), bad);",
    "src/ui/UiChannels.inc:379: } else notice(t(\"Region: letters, digits, '-'\"), bad);",
    "src/ui/UiChannels.inc:419: notice(t(\"Region: letters, digits, '-'\"), bad);"
   ]
@@ -15699,7 +15823,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1156: text(26, 160, page == Radio ? t(\"As on repeaters: nl, ams...; empty: none\") : t(\"As on repeaters: nl, ams...; empty: default\"), textSubtle, small);"
+   "src/ui/Ui.cpp:1163: text(26, 160, page == Radio ? t(\"As on repeaters: nl, ams...; empty: none\") : t(\"As on repeaters: nl, ams...; empty: default\"), textSubtle, small);"
   ]
  },
  "f30cdd4c": {
@@ -15745,8 +15869,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1746: if(value.startsWith(\"New message from \")) return tr(\"New message from \") + value.substring(17);",
-   "src/ui/Ui.cpp:1771: if(notifications::enabled(notifications::mode(notification.message, config.notifyPopup, 2), notification.mention) && page != DiceView && page != PeopleView) notice(t(\"New message from \") + notification.message.name, acce"
+   "src/ui/Ui.cpp:1756: if(value.startsWith(\"New message from \")) return tr(\"New message from \") + value.substring(17);",
+   "src/ui/Ui.cpp:1781: if(notifications::enabled(notifications::mode(notification.message, config.notifyPopup, 2), notification.mention) && page != DiceView && page != PeopleView) notice(t(\"New message from \") + notification.message.name, acce"
   ]
  },
  "f3c339a3": {
@@ -15756,6 +15880,15 @@
   ],
   "where": [
    "src/games/chess/ChessNet.cpp:396: news(*m, String(name) + tr(\" challenges you to chess\"));"
+  ]
+ },
+ "f3cc217f": {
+  "cells": 22,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiHome.inc:33: {IcSpectrum, info, t(\"Spectrum\"), t(\"LoRa band, 150-960 MHz\"), 0},"
   ]
  },
  "f3f514aa": {
@@ -15827,7 +15960,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1159: : page == Remote     ? (remoteEdit == EditPassword ? t(\"OK: log in   BACK: cancel\") : t(\"OK: send   BACK: cancel\"))"
+   "src/ui/Ui.cpp:1166: : page == Remote     ? (remoteEdit == EditPassword ? t(\"OK: log in   BACK: cancel\") : t(\"OK: send   BACK: cancel\"))"
   ]
  },
  "f4c7c7b2": {
@@ -16226,7 +16359,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:862: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:867: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "fccfe8a5": {
@@ -16341,7 +16474,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:926: case Threads: return t(\"Chats\");",
+   "src/ui/Ui.cpp:931: case Threads: return t(\"Chats\");",
    "src/ui/UiHome.inc:22: {IcChat, accent, t(\"Chats\"), unreadCount ? String() : count(meshRadio.historyCount, \"message\", \"messages\"), unreadCount},",
    "src/ui/UiSystem.inc:57: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
   ]
@@ -16373,7 +16506,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:860: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
+   "src/ui/Ui.cpp:865: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
   ]
  },
  "fe9c4343": {

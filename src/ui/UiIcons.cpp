@@ -244,6 +244,16 @@ void drawIcon(Adafruit_GFX& d, Icon id, int cx, int cy, int s, uint16_t c, uint1
     d.fillRect(x + 2, y + 2, w - 4, bh / 3 - 1, hole);
     break;
   }
+  case IcSpectrum: { // a baseline with bars of a spectrum, the tallest off centre
+    static const int8_t hgt[] = {3, 5, 9, 16, 7, 4, 6, 3};
+    int bw = max(1, s / 5), x0 = cx - s;
+    d.drawFastHLine(cx - s, cy + s * 3 / 4, 2 * s, c);
+    for(int k = 0; k < 8; k++) {
+      int bh = max(1, hgt[k] * s / 12);
+      d.fillRect(x0 + k * s / 4, cy + s * 3 / 4 - bh, bw, bh, c);
+    }
+    break;
+  }
   case IcKey:
     d.drawCircle(cx - h, cy, max(2, s * 3 / 8), c);
     d.drawFastHLine(cx - h + s * 3 / 8, cy, s + 1, c);
