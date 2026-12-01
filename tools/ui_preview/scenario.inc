@@ -57,6 +57,10 @@ static void scenario(){
  for(int i=0;i<4;i++)key(0xb6);key(13);shot("chat-invite");key(0xb4);shot("chat-invite-joined");key(0x86);
  if(!meshRadio.channel(channels::idOf(meshRadio.channelList[3].secret))||strcmp(meshRadio.channelList[3].name,"Hiking")){printf("FAIL invitation not joined\n");exit(1);}
  for(int i=0;i<6;i++)key(0xb6);key(13);shot("chat");
+ // MNU in a direct chat: Block (first row) blocks the contact, OK again unblocks; BACK returns to the chat.
+ key(0x83);if(uiStatus().indexOf("\"menu_row\":\"block\"")<0){fprintf(stderr,"A direct chat's menu has no Block row first: %s\n",uiStatus().c_str());exit(1);}shot("chat-menu-dm");
+ key(13);shot("chat-menu-blocked");if(blocklist::count()!=1){fprintf(stderr,"Block did not block the contact\n");exit(1);}key(13);if(blocklist::count()){fprintf(stderr,"OK again did not unblock\n");exit(1);}
+ key(0x86);if(uiStatus().indexOf("\"page\":\"chat\"")<0){fprintf(stderr,"BACK left the direct chat's menu elsewhere: %s\n",uiStatus().c_str());exit(1);}
  for(char ch:std::string("Hello! How are you? Anything new @ 5"))key(ch);key(0xb7);shot("compose");key(0x86);key(0x86);
  key(0x85);shot("map");
  // MNU on the map lists the nodes with a position, nearest first; OK centres the map on one and rings it.

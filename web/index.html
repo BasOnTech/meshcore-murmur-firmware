@@ -310,7 +310,7 @@ body[data-route=chat] .wrap{padding-bottom:0}#p-chat{display:flex;flex-direction
 
 <section class="page" id="p-modules" hidden><div class="mods" id="modList"></div><div class="card" style="margin-top:8px"><div class="cells" id="cells"></div></div><p class="small faint" style="margin:10px 4px" id="bootLine"></p><h3>Battery</h3><div class="card pad" id="battCard"></div><button class="btn primary save" data-cmd="selftest">Encryption test</button><h3>Firmware</h3><div class="card" style="padding:4px 12px" id="firmware"></div></section>
 
-<section class="page" id="p-settings" hidden><div class="list" id="settingsList"></div><label class="field" style="margin-top:12px">Page language<select data-pagelang aria-label="Language"></select></label><button class="btn" id="powerOff" style="margin-top:12px;width:100%" hidden>Turn off device</button><p class="small faint" id="powerOffHint" style="margin:10px 4px" hidden></p></section>
+<section class="page" id="p-settings" hidden><div class="list" id="settingsList"></div><h3>Blocked</h3><div class="card" style="padding:0 12px" id="blockedList"></div><label class="field" style="margin-top:12px">Page language<select data-pagelang aria-label="Language"></select></label><button class="btn" id="powerOff" style="margin-top:12px;width:100%" hidden>Turn off device</button><p class="small faint" id="powerOffHint" style="margin:10px 4px" hidden></p></section>
 <section class="page" id="p-role" hidden><div class="list" style="gap:8px" id="roleList"></div><button class="btn save" id="roleApply" disabled>Mode not changed</button><p class="small faint" style="margin:10px 4px">Changing the mode restarts the device. Messages, contacts, maps and settings are kept, and the node key stays the same. After the restart the Wi-Fi access point must be turned on again; it will have a new password. On the M9 screen the mode is chosen in the first 5 seconds after power-on.</p></section>
 <section class="page" id="p-backup" hidden><h3>Save</h3><div class="card pad" id="bkSave"></div><h3>Restore</h3><div class="card pad" id="bkRestore"></div></section>
 <section class="page" id="p-server" hidden><div class="card" style="margin-bottom:8px"><div class="cells" id="rptStats"></div></div>
@@ -561,7 +561,7 @@ function enter(page,prev){
  if(page==='wardrive'){if(!chans)loadChans();loadWardrive()}
  if(page==='map'&&status.wardrive)loadWardriveLog();
  if(page==='map')setTimeout(drawMap,0)}
-function render(){hud();const f={home:renderHome,wardrive:renderWardrive,chats:renderThreads,chat:renderChat,nodes:renderNodes,node:renderNode,map:drawMap,library:renderLibrary,nav:renderNav,connect:renderConnect,radar:renderScope,homing:renderHoming,motion:renderMotion,modules:renderModules,settings:renderSettings,role:renderRole,server:renderServer,game:renderGame,games:renderGames,checkers:()=>renderDuelList('checkers'),sea:()=>renderDuelList('sea'),duel:renderDuel,chess:renderChessList,board:renderBoard,pet:renderPet,dice:renderDice,quick:renderQuick,people:renderPeople,addch:renderAddCh,join:renderJoin,chinfo:renderChanInfo,msg:renderMsg,alerts:renderAlerts}[route];if(f&&(auth||standaloneMode))f()}
+function render(){hud();const f={home:renderHome,wardrive:renderWardrive,chats:renderThreads,chat:renderChat,nodes:renderNodes,node:renderNode,map:drawMap,library:renderLibrary,nav:renderNav,connect:renderConnect,radar:renderScope,homing:renderHoming,motion:renderMotion,modules:renderModules,settings:()=>{renderSettings();renderBlocked()},role:renderRole,server:renderServer,game:renderGame,games:renderGames,checkers:()=>renderDuelList('checkers'),sea:()=>renderDuelList('sea'),duel:renderDuel,chess:renderChessList,board:renderBoard,pet:renderPet,dice:renderDice,quick:renderQuick,people:renderPeople,addch:renderAddCh,join:renderJoin,chinfo:renderChanInfo,msg:renderMsg,alerts:renderAlerts}[route];if(f&&(auth||standaloneMode))f()}
 
 // Status bar: title on the left; unread, links, GPS, radio, clock and battery on the right.
 function hud(){
@@ -1115,6 +1115,7 @@ function renderMsg(){const m=history.find(x=>msgKey(x)===param),el=$('msgCard');
  else if(incoming&&hops===0)h+=`<p class="small muted" style="margin:12px 4px">${L`The packet was heard directly from the sender, without repeaters.`}</p>`;
  if(m.echoes?.length)h+=`<h3>${incoming?L('Other copies'):L('Heard from repeaters')}</h3><div class="list hops">${m.echoes.map(e=>hopRow(e.hash,0,snrText(e.snr)).html).join('')}</div>`;
  else if(m.outgoing&&m.route==='flood'&&m.status>=2)h+=`<p class="small muted" style="margin:12px 4px">${L`The device has not yet heard repeaters repeat this message.`}</p>`;
+ if(incoming&&isChan(to)){if(blocked===null)loadBlocked();h+=`<div class="btns" style="margin-top:10px"><button class="btn" data-blockname="${esc(m.name)}">${blockIndex(null,m.name)>=0?L('Unblock sender'):L('Block sender')}</button></div><p class="small faint" style="margin:6px 4px">${L`Channel posts carry only a name: blocking drops every post under this name on this device.`}</p>`}
  h+=`<p class="small faint" style="margin:12px 4px">${(size>1?L`Repeaters are identified by ${size} bytes of their key among the device contacts (up to 24 nodes); others are shown as unknown.`:L`Repeaters are identified by the first byte of their key among the device contacts (up to 24 nodes); others are shown as unknown.`)}</p>`;
  setHtml(el,h)}
 function renderChanInfo(){const c=chan(param),el=$('chanCard');if(!c){setHtml(el,`<div class="empty">${L`${ic('hash')}Channel not on the device`}</div>`);return}
@@ -1205,16 +1206,28 @@ function remoteCard(p){const server=p.type===2||p.type===3,hops=p.path_length===
  if(server&&p.type===2||hops){h+=`<div class="inv"><b>${L`Route trace`}</b><button class="btn" data-node="trace">${tr?L('Retry'):L('Check')}</button></div>`;
   if(tr)h+=`<div class="small">${tr.state==='done'?tr.hops.map(x=>`${x.hash} <b>${x.snr.toFixed(1)}</b>`).join(' › ')+` ${L`› you`} <b>${tr.snr.toFixed(1)}</b> ${L`dB (SNR on each hop)`}`:st[tr.state]||''}</div>`}
  return h+'</div>'}
+// Blocked nodes (src/mesh/Blocklist.h): the device drops what they send. A key covers direct messages, room posts
+// and adverts; channel posts carry only a name, so a channel sender is blocked by its name.
+let blocked=null;
+async function loadBlocked(){try{const r=await command('block');blocked=r&&Array.isArray(r.blocked)?r:{blocked:[]}}catch{blocked={blocked:[]}}if(route==='node')renderNode();else if(route==='msg')renderMsg();else if(route==='settings')renderBlocked()}
+function blockIndex(key,name){return blocked?blocked.blocked.findIndex(b=>key?b.key===String(key).toUpperCase():!b.key&&b.name===name):-1}
+async function blockToggle(key,name){const i=blockIndex(key,name);try{await command(i>=0?'block remove '+i:'block add '+JSON.stringify(key?{key,name}:{name}));notify(i>=0?L`Unblocked: ${name}`:L`Blocked: ${name}`,i>=0?'ok':'warn')}catch(e){notify(e.message,'bad')}await loadBlocked()}
+function renderBlocked(){const el=$('blockedList');if(!el)return;if(blocked===null){loadBlocked();return}
+ const b=blocked.blocked;setHtml(el,b.length?b.map((x,i)=>`<div class="detail" style="align-items:center"><span>${esc(x.name||x.key.slice(0,8))}<br><small class="faint">${x.key?L('node: messages and adverts'):L('name: channel posts')}</small></span><button class="btn" data-unblock="${i}">${L('Unblock')}</button></div>`).join(''):`<p class="small faint" style="margin:10px 0">${L('Nobody is blocked. Block a node from its card, a channel sender from the message.')}</p>`)}
+document.addEventListener('click',e=>{const u=e.target.closest('[data-unblock]'),n=e.target.closest('[data-blockname]');
+ if(u){const x=blocked?.blocked[+u.dataset.unblock];if(x)blockToggle(x.key,x.name)}
+ if(n)blockToggle(null,n.dataset.blockname)});
 function renderNode(){const p=peer(param);if(!p){$('nodeCard').innerHTML=`<div class="empty">${L`${ic('mesh')}Node deleted`}</div>`;return}
  const keep={pass:$('remotePass')?.value,cmd:$('remoteCmd')?.value,focus:document.activeElement?.id}; // a refresh keeps what is being typed
  const d=distance(p),rows=[[L('Last heard'),p.heard?(age(p)<60?L('now'):L`${ago(age(p))} ago`):L('not heard since start')],[L('Signal'),p.heard?`${Math.round(p.rssi)} dBm · SNR ${Number(p.snr).toFixed(1)}`:'—'],[L('Route'),pathText(p)+(p.path_length===255?' · flood':'')],[L('Position'),d||(p.position?`${p.latitude.toFixed(5)}, ${p.longitude.toFixed(5)}`:L('not sent'))],['ID',p.id]];
- const acts=[];if(p.type===1||p.type===3)acts.push(['write',p.type===3?L('Room'):L('Message'),'primary']);if(p.position)acts.push(['map',L('On map'),'']);if(p.path_length!==255)acts.push(['reset',L('Reset path'),'']);acts.push(['forget',deleteArmed===p.id?L('Delete?'):L('Delete'),'danger'+(deleteArmed===p.id?' armed':'')]);
+ const acts=[];if(p.type===1||p.type===3)acts.push(['write',p.type===3?L('Room'):L('Message'),'primary']);if(p.position)acts.push(['map',L('On map'),'']);if(p.path_length!==255)acts.push(['reset',L('Reset path'),'']);if(blocked===null)loadBlocked();if(p.public_key)acts.push(['block',blockIndex(p.public_key)>=0?L('Unblock'):L('Block'),'']);acts.push(['forget',deleteArmed===p.id?L('Delete?'):L('Delete'),'danger'+(deleteArmed===p.id?' armed':'')]);
  $('nodeCard').innerHTML=`<div class="head">${avatar(p.id,p.name,p.type,52)}<div><span class="big">${esc(p.name)}</span><span class="${typeClass(p.type)} small">${typeText(p.type)}</span></div></div><div class="card" style="padding:0 12px">${rows.map(([a,b])=>`<div class="detail"><span>${a}</span><span>${esc(b)}</span></div>`).join('')}<div class="detail"><span>${L`Public key`}</span><span class="mono">${esc(p.public_key)}</span></div></div>${p.type===1||p.type===3?`<div class="card" style="padding:4px 0;margin-top:10px">${alertRow(p.id)}</div>`:''}${remoteCard(p)}<div class="btns" style="margin-top:12px">${acts.map(([a,t,c])=>`<button class="btn ${c}" data-node="${a}">${t}</button>`).join('')}</div>`;
  if($('remotePass')&&keep.pass)$('remotePass').value=keep.pass;if($('remoteCmd')&&keep.cmd)$('remoteCmd').value=keep.cmd;if(keep.focus&&$(keep.focus))$(keep.focus).focus()}
 async function nodeAction(a){const p=peer(param);if(!p)return;if(a!=='forget')deleteArmed='';
  if(a==='write'){go('chat/'+encodeURIComponent(p.id));return}
  if(a==='map'){mapState={...mapState,lat:p.latitude,lon:p.longitude,center:true,follow:false};go('map');return}
  if(a==='reset'){await run('resetpath '+p.id,L('Path reset: the next message goes flood'));return}
+ if(a==='block'){await blockToggle(p.public_key,p.name);return}
  if(['login','status','cli','trace'].includes(a)){const arg=a==='login'?$('remotePass').value:a==='cli'?$('remoteCmd').value.trim():'';if(a==='cli'&&!arg){notify(L('Enter a command, e.g. ver'),'warn');return}
   try{await command(`remote ${a} ${p.id}${arg?' '+arg:''}`);if(a==='login')$('remotePass').value='';if(a==='cli')$('remoteCmd').value='';notify({login:L('Login sent'),status:L('Status requested'),cli:L('Command sent'),trace:L('Trace sent')}[a])}catch(e){notify(e.message,'bad')}loadRemote();return}
  if(deleteArmed!==p.id){deleteArmed=p.id;notify(L('Tap again to delete the contact'),'warn');renderNode();return}

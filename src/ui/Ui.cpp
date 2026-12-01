@@ -20,6 +20,7 @@
 #include "core/Power.h"
 #include "apps/BatteryLog.h"
 #include "apps/Spectrum.h"
+#include "mesh/Blocklist.h"
 #include <algorithm>
 #include "mesh/Regions.h"
 #include "mesh/RadioPresets.h"

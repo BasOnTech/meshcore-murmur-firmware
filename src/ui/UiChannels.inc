@@ -423,17 +423,28 @@ void channelRegionSave() {
   saveChannelRegion(r);
 }
 // Chat settings (MNU in a chat). A channel: its scope (region), the beep of its new messages, its QR code, inviting a
-// chat contact and leaving it (not Public); every chat: erasing its messages. The scope opens the same region list
+// chat contact and leaving it (not Public); a direct chat: blocking or unblocking the contact (mesh/Blocklist.h);
+// every chat: erasing its messages. The scope opens the same region list
 // as the card (UiPick.inc), whose "Type a region" row opens the card's region editor.
 enum ChatMenuRow { MenuScope,
                    MenuSound,
                    MenuQr,
                    MenuInvite,
                    MenuErase,
-                   MenuLeave };
+                   MenuLeave,
+                   MenuBlock };
 bool menuQr = false; // the channel's QR code fills the menu; BACK or OK closes it
 bool regionEditPage() { return page == ChannelInfo || page == ChatMenu; }
 const channels::Channel* menuChannel() { return channels::isChannel(recipient) ? meshRadio.channel(recipient) : nullptr; }
+// The direct chat's contact with its key (a room or repeater too), nullptr in a channel.
+Peer* menuPeer() {
+  if(channels::isChannel(recipient)) return nullptr;
+  Peer* p = meshRadio.contact(recipient);
+  if(!p) return nullptr;
+  for(uint8_t b : p->publicKey)
+    if(b) return p;
+  return nullptr;
+}
 int chatMenuList(ChatMenuRow* out) {
   int n = 0;
   const channels::Channel* c = menuChannel();
@@ -447,6 +458,7 @@ int chatMenuList(ChatMenuRow* out) {
     out[n++] = MenuInvite;
     out[n++] = MenuLeave;
   }
+  if(menuPeer()) out[n++] = MenuBlock;
   out[n++] = MenuErase;
   return n;
 } // erase: the button below, as Save in the settings
@@ -479,7 +491,7 @@ bool chatMenuBack() {
   return true;
 } // BACK first closes the QR code
 void chatMenuStatus(JsonDocument& d) {
-  const char* rows[] = {"scope", "sound", "qr", "invite", "keyboard", "erase", "leave"};
+  const char* rows[] = {"scope", "sound", "qr", "invite", "erase", "leave", "block"}; // in ChatMenuRow order
   d["menu_row"] = rows[chatMenuRow(selected)];
   d["menu_qr"] = menuQr;
   if(auto* c = menuChannel()) {
@@ -540,6 +552,13 @@ void drawChatMenu() {
       name = t("Invite a contact");
       value = people ? count(people, "contact", "contacts") : String(t("No chat contacts"));
       break;
+    case MenuBlock: {
+      bool blocked = blocklist::keyBlocked(menuPeer()->publicKey);
+      name = blocked ? t("Unblock") : t("Block");
+      value = blocked ? t("Blocked") : String();
+      color = focus ? textPrimary : blocked ? warn : textMuted;
+      break;
+    }
     default: break;
     case MenuLeave:
       name = deleteArmed ? t("Sure? OK again") : t("Leave channel");
@@ -560,12 +579,14 @@ void drawChatMenu() {
                                                                                         : row == MenuQr     ? t("Others join by scanning it")
                                                                                         : row == MenuInvite ? t("Sends the channel link in a direct message")
                                                                                         : row == MenuLeave  ? t("History stays; joining again shows it")
+                                                                                        : row == MenuBlock  ? t("Drops its messages and adverts on this device")
                                                                                                             : t("This chat only, on this device");
   text(10, 207, fit(hint, 300, small), textSubtle, small);
   if(row == MenuScope) footer({{"OK", t("Choose region")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(row == MenuErase || row == MenuLeave) footer({{"OK", deleteArmed ? (row == MenuErase ? t("Erase") : t("Leave")) : t("Confirm...")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(row == MenuQr) footer({{"OK", t("Show")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(row == MenuInvite) footer({{"OK", t("Choose contact")}, {"^v", t("Select")}, {"BACK", t("Back")}});
+  else if(row == MenuBlock) footer({{"OK", blocklist::keyBlocked(menuPeer()->publicKey) ? t("Unblock") : t("Block")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else footer({{"<>", t("Change")}, {"OK", t("Change")}, {"^v", t("Select")}, {"BACK", t("Back")}});
 }
 void chatSoundToggle(const channels::Channel* c) {
@@ -603,6 +624,16 @@ void chatMenuKey(int key) {
   case MenuInvite:
     if(!side) openInvitePick();
     return;
+  case MenuBlock: {
+    if(side) return;
+    Peer* p = menuPeer();
+    bool blocked = blocklist::keyBlocked(p->publicKey);
+    bool done = blocked ? blocklist::removeKey(p->publicKey) : blocklist::add(p->publicKey, p->name);
+    notice(!done ? (blocked ? t("Could not unblock") : t("Block list full")) : blocked ? t("Unblocked: ") + String(p->name)
+                                                                                         : t("Blocked: ") + String(p->name),
+           done ? (blocked ? ok : warn) : bad);
+    return;
+  }
   default: break;
   }
   if(side) return;

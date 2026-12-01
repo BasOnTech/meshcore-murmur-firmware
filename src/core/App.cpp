@@ -27,6 +27,7 @@
 #include "apps/Wardrive.h"
 #include "apps/BatteryLog.h"
 #include "apps/Spectrum.h"
+#include "mesh/Blocklist.h"
 #include <LittleFS.h>
 #include <nvs.h>
 #include "core/Storage.h"
@@ -627,6 +628,7 @@ String executeCommand(const String& input) {
   }
   if(line == "status") return statusJson();
   if(line == "battery log") return battlog::json();
+  if(line == "block" || line.startsWith("block ")) return blocklist::command(line);
   if(line.startsWith("battery simulate ")) return battlog::simulate(line.substring(17));
   if(line == "battery guard") return battlog::guardJson();
 #if !defined(MM_COMPACT)

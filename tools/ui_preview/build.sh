@@ -42,6 +42,7 @@ eval c++ -std=gnu++17 -O1 -Wall $DEF $INC -c "$ROOT/src/mesh/QuickSend.cpp" -o "
 eval c++ -std=gnu++17 -O1 -Wall $DEF $INC -c "$ROOT/src/apps/People.cpp" -o "$B/people.o"
 eval c++ -std=gnu++17 -O1 -Wall $DEF $INC -c "$ROOT/src/apps/Wardrive.cpp" -o "$B/wardrive.o"
 eval c++ -std=gnu++17 -O1 -Wall $DEF $INC -c "$ROOT/src/apps/BatteryLog.cpp" -o "$B/batterylog.o"
+eval c++ -std=gnu++17 -O1 -Wall $DEF $INC -c "$ROOT/src/mesh/Blocklist.cpp" -o "$B/blocklist.o"
 if [ "$BOARD" != heltec ];then eval c++ -std=gnu++17 -O1 -Wall $DEF $INC -c "$ROOT/src/apps/Spectrum.cpp" -o "$B/spectrum.o";fi
 eval c++ -std=gnu++17 -O1 -Wall $DEF $INC -c "$ROOT/src/mesh/History.cpp" -o "$B/history.o"
 eval c++ -std=gnu++17 -O1 -Wall $DEF $INC -c "$ROOT/src/mesh/HistoryStorage.cpp" -o "$B/history-storage.o"

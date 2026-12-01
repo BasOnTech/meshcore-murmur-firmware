@@ -1,3 +1,4 @@
+#include "mesh/Blocklist.h"
 #include "mesh/MeshRadio.h"
 #include "ui/Notifications.h"
 #include "mesh/ChannelPolicy.h"
@@ -410,6 +411,10 @@ class MeshCoreBackend : public BaseChatMesh {
 
  protected:
   void onDiscoveredContact(ContactInfo& c, bool added, uint8_t pathLen, const uint8_t*) override {
+    if(blocklist::keyBlocked(c.id.pub_key)) { // a blocked node's advert: not shown, not passed to an app
+      blocklist::countDrop();
+      return;
+    }
     updateContact(c, true, pathLen & 63);
     contactsDue = millis() + 2000;
     appLink::advert(c, added);
@@ -466,6 +471,10 @@ class MeshCoreBackend : public BaseChatMesh {
   static uint8_t hopsOf(const ContactInfo& c, const mesh::Packet* packet) { return packet->isRouteFlood() ? packet->getPathHashCount() : c.out_path_len == OUT_PATH_UNKNOWN ? 255
                                                                                                                                                                             : c.out_path_len & 63; }
   void onMessageRecv(const ContactInfo& c, mesh::Packet* packet, uint32_t timestamp, const char* text) override {
+    if(blocklist::keyBlocked(c.id.pub_key)) {
+      blocklist::countDrop();
+      return;
+    }
     uint8_t hops = hopsOf(c, packet);
     updateContact(c, true, hops);
     if(receiveMessage(aliasOf(c.id.pub_key), owner.nodeId, timestamp, c.name, text, packet, hops)) appLink::contactMessage(c, packet, timestamp, text);
@@ -480,6 +489,10 @@ class MeshCoreBackend : public BaseChatMesh {
   // A room post: the room's conversation in the history, under its author's name (a contact, else its key).
   void onSignedMessageRecv(const ContactInfo& c, mesh::Packet* packet, uint32_t stamp, const uint8_t* author, const char* text) override {
     markConnectionActive(c);
+    if(blocklist::keyBlocked(author, 4)) { // a room post by a blocked author (posts carry 4 bytes of the key)
+      blocklist::countDrop();
+      return;
+    }
     char name[25];
     ContactInfo* a = lookupContactByPubKey(author, 4);
     if(a) copyUtf8(name, a->name, sizeof(name));
@@ -524,6 +537,10 @@ class MeshCoreBackend : public BaseChatMesh {
     uint8_t hash[32];
     mesh::Utils::sha256(hash, 32, (const uint8_t*)name.c_str(), name.length());
     uint64_t source = aliasOf(hash);
+    if(blocklist::nameBlocked(name.c_str())) {
+      blocklist::countDrop();
+      return;
+    }
     // Channel sender names are unverified; never turn them into keyed contacts.
     if(receiveMessage(source, dest, stamp, name.c_str(), split ? split + 2 : text, packet, packet->isRouteFlood() ? packet->getPathHashCount() : 255)) appLink::channelMessage(owner.channelIndex(dest), packet, stamp, text);
   }
@@ -957,6 +974,7 @@ bool MeshRadio::removeContact(uint64_t id) {
 }
 void MeshRadio::begin() {
   nodeId = ESP.getEfuseMac();
+  blocklist::begin();
   loadChannels();
 #if defined(MM_EMULATOR) // QEMU: no transceiver, the chat node still starts for protocol checks (tools/hw/companion_check.py)
   applyConfig();

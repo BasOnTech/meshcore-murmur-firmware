@@ -34,6 +34,8 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
   — `src/apps/Spectrum.cpp`, `src/ui/UiSpectrum.inc`, USB `spectrum`, `docs/spectrum.md`.
 - Low battery: warnings at 20 %/10 %, safe power-off at 3 % (both boards; Heltec only after a healthy battery was
   seen) — `guard` in `src/apps/BatteryLog.cpp`, USB `battery simulate MV|off` and `battery guard`, `docs/power.md`.
+- Blocking nodes (by key; channel senders by name; up to 16) — `src/mesh/Blocklist.cpp`, M9 chat MNU, web node card,
+  message page and Settings, USB `block`, `docs/blocking.md`.
 - Battery log (48 h chart, estimated use per function since the last charge; M9 Settings → Battery, web Modules,
   USB `battery log`) — `src/apps/BatteryLog.cpp`, `src/ui/UiBattery.inc`, `renderBattery` in `web/index.html`,
   `docs/power.md`. The per-function currents are assumptions, not measurements.
