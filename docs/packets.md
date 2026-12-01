@@ -9,7 +9,9 @@ type (ADVERT, MSG, CHAN, ACK, PATH, REQ, RESP, ANON, TRACE, CTRL…), the route 
 one of our channels (others as their hash), a contact by its 1-byte hash (when only one contact matches), "to me" for
 packets addressed to this board. The selected packet's path hashes, length and RSSI are on the bottom line.
 
-- M9: Home → Packets. Up/Down select, OK freezes the list to read it and lets it run again.
+- M9: Home → Packets. Up/Down select, OK shows the selected packet's details (type, direction, time, who, route, path
+  hashes, hash size, SNR/RSSI, size) until BACK, MNU freezes the list to read it and lets it run again. The details
+  are a copy, so new traffic does not change them.
 - Web page: Modules → Packets (the last 30, refreshed every 5 s). USB/BLE: `packets [N]`.
 
 ## Airtime

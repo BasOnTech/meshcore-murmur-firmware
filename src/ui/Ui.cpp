@@ -997,6 +997,7 @@ String title() {
 // The page shows the unread count itself (home or a folder with the Chats row, or a folder holding it, on screen):
 // the status bar leaves its envelope out. Set by the page, cleared for every frame (draw()).
 bool unreadOnPage = false;
+bool packetInfo = false; // the Packets page shows one packet's details (UiPackets.inc)
 Page homePage();
 // The status bar's back arrow: BACK leads somewhere other than the home menu (a list, a card, a folder, the page a
 // shared page was opened from). The home menu, a folder and the pages opened straight from the menu have none.
@@ -1020,8 +1021,8 @@ bool backArrow() {
   case WardriveView:
   case BatteryView:
   case SpectrumView:
-  case PacketView:
-  case RolePick: return appFolder >= 0; // a menu app: back to its folder, if it came from one
+  case RolePick: return appFolder >= 0;
+  case PacketView: return appFolder >= 0 || packetInfo; // BACK closes a packet's details first // a menu app: back to its folder, if it came from one
   case PetView: return appFolder >= 0 || homePage() != Home; // a repeater's or room's pet: back to its page
   default: return true;
   }
@@ -1407,6 +1408,7 @@ String uiStatus() {
   d["page"] = pageNames[page];
   d["role"] = roleName(config.role);
   if(page == RolePick) d["boot_pick"] = bootPick;
+  if(page == PacketView) d["packet_info"] = packetInfo;
   if(page == Radio) {
     d["radio_preset"] = settingValue(draft, RowPreset);
     d["radio_name"] = draft.name; // unsaved, like the region
@@ -1651,6 +1653,7 @@ void uiKey(int key) {
     return;
   }
   if(page == NodesMenu && key == KeyBack && nodesMenuBack()) return;
+  if(page == PacketView && packetsMenuKey(key)) return; // OK: the packet's details (BACK closes them); MNU: freeze
   if(page == ChannelInfo && key == KeyBack && closeInvitePick()) return; // BACK first closes the invitation list
   if(page == Network && networkKey(key)) return;
   if(page == PetView && petKey(key)) return;

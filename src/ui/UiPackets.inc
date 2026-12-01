@@ -1,6 +1,9 @@
 // Packet log (included by Ui.cpp): the packets this board received and sent, newest first (mesh/PacketLog.h).
-// Up/Down select a packet (its path, length and RSSI on the bottom line), OK freezes the list and lets it run again.
+// Up/Down select a packet (its path, length and RSSI on the bottom line), OK shows its details (a copy: new traffic
+// does not move it) until BACK, MNU freezes the list and lets it run again.
 packetlog::Entry* packetSnap = nullptr; // the frozen list (PSRAM), nullptr while live
+packetlog::Entry packetShown; // the packet whose details are open
+String fullTime(uint32_t at); // UiChannels.inc
 unsigned packetSnapN = 0;
 uint32_t packetsShown = 0; // packetlog::total() when last drawn: a new packet redraws the page
 uint32_t packetSnapAt = 0;
@@ -25,7 +28,58 @@ uint16_t packetColor(uint8_t type) {
   default: return textMuted;
   }
 }
+String packetKind(uint8_t type) {
+  switch(type) {
+  case packetlog::Req: return t("Request");
+  case packetlog::Resp: return t("Response");
+  case packetlog::Msg: return t("Direct message");
+  case packetlog::Ack: return t("Acknowledgement");
+  case packetlog::Advert: return t("Advert");
+  case packetlog::Chan: return t("Channel message");
+  case packetlog::ChanData: return t("Channel data");
+  case packetlog::Anon: return t("Anonymous request");
+  case packetlog::Path: return t("Path");
+  case packetlog::Trace: return t("Trace");
+  case packetlog::Multi: return t("Multipart");
+  case packetlog::Ctrl: return t("Control");
+  default: return t("Raw");
+  }
+}
+void drawPacketInfo() {
+  const packetlog::Entry& e = packetShown;
+  struct Row {
+    String name, value;
+  } rows[9];
+  int n = 0;
+  rows[n++] = {t("Type"), packetKind(e.type) + " (" + packetlog::typeName(e.type) + ")"};
+  rows[n++] = {t("Direction"), e.tx ? t("Sent or relayed") : e.toUs ? t("Received, to me") : t("Received")};
+  rows[n++] = {t("Time"), e.epoch ? fullTime(e.epoch) : packetAge(millis() - e.at) + t(" ago")};
+  if(e.who[0]) rows[n++] = {t("About"), e.who};
+  String route = packetlog::flood(e) ? t("Flood") + " · " + count(e.hops, "hop", "hops") : String(t("Direct"));
+  if(packetlog::scoped(e)) route += t(" · region");
+  rows[n++] = {t("Route"), route};
+  if(e.hops) {
+    String path;
+    unsigned bytes = min<unsigned>(sizeof e.path, e.hops * e.hashSize);
+    for(unsigned i = 0; i + e.hashSize <= bytes; i += e.hashSize) path += String(i ? " " : "") + hashText(e.path + i, e.hashSize);
+    if(e.hops * e.hashSize > sizeof e.path) path += " ...";
+    rows[n++] = {t("Path"), path};
+    rows[n++] = {t("Hash size"), count(e.hashSize, "byte", "bytes") + t(" per hop")};
+  }
+  if(!e.tx) rows[n++] = {t("Signal"), String(e.snr4 / 4.0f, 1) + " dB SNR · " + String(e.rssi) + " dBm"};
+  rows[n++] = {t("Size"), String(e.len) + " " + t("bytes")};
+  for(int i = 0; i < n; i++) {
+    int y = 25 + i * 20;
+    text(12, y + 13, rows[i].name, textMuted, small);
+    textRight(308, y + 13, fit(rows[i].value, 210), textPrimary);
+  }
+  footer({{"BACK", t("Back")}});
+}
 void drawPackets() {
+  if(packetInfo) {
+    drawPacketInfo();
+    return;
+  }
   auto& d = g();
   packetsShown = packetlog::total();
   unsigned n = packetRows();
@@ -70,19 +124,25 @@ void drawPackets() {
     if(!e.tx) line += " · RSSI " + String(e.rssi);
     text(8, 213, fit(line, 304, small), textSubtle, small);
   }
-  footer({{"^v", t("Select")}, {"OK", packetSnap ? t("Run") : t("Freeze")}, {"BACK", t("Back")}});
+  if(n) footer({{"^v", t("Select")}, {"OK", t("Details")}, {"MNU", packetSnap ? t("Run") : t("Freeze")}, {"BACK", t("Back")}});
+  else footer({{"MNU", packetSnap ? t("Run") : t("Freeze")}, {"BACK", t("Back")}});
 }
 void packetsLeave() {
   free(packetSnap);
   packetSnap = nullptr;
+  packetInfo = false;
 }
-bool packetsKey(int key) {
-  if(key == KeyUp || key == KeyDown) {
-    unsigned n = packetRows();
-    if(n) selected = constrain(selected + (key == KeyUp ? -1 : 1), 0, int(n) - 1);
-    return true;
+// Before the general keys (uiKey), which leave MNU unused: OK opens the selected packet's details, which then take
+// every key (BACK closes); MNU freezes the list or lets it run.
+bool packetsMenuKey(int key) {
+  if(packetInfo) {
+    if(key == KeyBack) {
+      packetInfo = false;
+      dirty = true;
+    }
+    return key == KeyBack || key == KeyAt || key == Enter || key == KeyUp || key == KeyDown || key == KeyLeft || key == KeyRight;
   }
-  if(key == Enter) {
+  if(key == KeyAt) {
     if(packetSnap) packetsLeave();
 #if defined(MM_UI_PREVIEW)
     else if((packetSnap = (packetlog::Entry*)malloc(sizeof(packetlog::Entry) * packetlog::Max))) {
@@ -93,7 +153,20 @@ bool packetsKey(int key) {
       for(unsigned i = 0; i < packetSnapN; i++) packetSnap[i] = packetlog::at(i);
       packetSnapAt = millis();
     }
+    dirty = true;
     return true;
   }
-  return false;
+  if(key != Enter || !packetRows()) return false;
+  packetShown = packetRow(constrain(selected, 0, int(packetRows()) - 1));
+  packetInfo = true;
+  dirty = true;
+  return true;
+}
+bool packetsKey(int key) {
+  if(key == KeyUp || key == KeyDown) {
+    unsigned n = packetRows();
+    if(n) selected = constrain(selected + (key == KeyUp ? -1 : 1), 0, int(n) - 1);
+    return true;
+  }
+  return key == Enter; // no packet yet: nothing to open
 }

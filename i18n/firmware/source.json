@@ -182,6 +182,15 @@
    "src/mesh/QuickSend.cpp:15: const char* text[] = {\"OK\", \"ping\", tr(\"Got it\"), tr(\"On my way\"), tr(\"Arrived\"), tr(\"Need help\"), tr(\"Wait for me\"), tr(\"All clear\"), tr(\"Running late\"), tr(\"Battery low\")};"
   ]
  },
+ "03819e93": {
+  "cells": 9,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiPackets.inc:43: case packetlog::Multi: return t(\"Multipart\");"
+  ]
+ },
  "0382db65": {
   "cells": 20,
   "families": [
@@ -317,7 +326,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1227: String chessTitle() { return chessOpen && chessOpen->state != ChessMatch::Free ? t(\"Chess · \") + chessOpen->name : t(\"Chess\"); }"
+   "src/ui/Ui.cpp:1228: String chessTitle() { return chessOpen && chessOpen->state != ChessMatch::Free ? t(\"Chess · \") + chessOpen->name : t(\"Chess\"); }"
   ]
  },
  "0584ec69": {
@@ -993,7 +1002,7 @@
   "where": [
    "src/ui/UiNodes.inc:57: footer({{\"OK\", t(\"Details\")}, {\"P\", t(\"On map\")}, {\"MNU\", t(\"Menu\")}, {\"BACK\", t(\"Nodes\")}});",
    "src/ui/UiSettings.inc:113: case 8: return c.lockDetails ? t(\"Details\") : t(\"Hidden\");",
-   "src/ui/UiChannels.inc:816: String name = row == MsgReply ? t(\"Reply to \") + String(m->name) : row == MsgInfo ? t(\"Details\")"
+   "src/ui/UiPackets.inc:127: if(n) footer({{\"^v\", t(\"Select\")}, {\"OK\", t(\"Details\")}, {\"MNU\", packetSnap ? t(\"Run\") : t(\"Freeze\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "0ec969ac": {
@@ -1371,6 +1380,15 @@
    "src/ui/UiSettings.inc:141: case RowRegion: return t(\"Repeaters pass on our floods by it; OK: choose\");"
   ]
  },
+ "13d696fc": {
+  "cells": 15,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiPackets.inc:55: rows[n++] = {t(\"Direction\"), e.tx ? t(\"Sent or relayed\") : e.toUs ? t(\"Received, to me\") : t(\"Received\")};"
+  ]
+ },
  "13d6d724": {
   "cells": 9,
   "families": [
@@ -1516,7 +1534,7 @@
   ],
   "where": [
    "src/ui/UiHome.inc:40: {IcRadio, ok, t(\"Packets\"), count(packetlog::total(), \"packet\", \"packets\") + t(\" since start\"), 0},",
-   "src/ui/UiPackets.inc:33: text(8, 33, count(packetlog::total(), \"packet\", \"packets\") + t(\" since start\"), textMuted, small);"
+   "src/ui/UiPackets.inc:87: text(8, 33, count(packetlog::total(), \"packet\", \"packets\") + t(\" since start\"), textMuted, small);"
   ]
  },
  "158e89fc": {
@@ -1534,7 +1552,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1174: : page == PeopleView   ? String(t(\"Counter name\"))"
+   "src/ui/Ui.cpp:1175: : page == PeopleView   ? String(t(\"Counter name\"))"
   ]
  },
  "15c94e99": {
@@ -1648,7 +1666,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1394: textCenter(160, 178, t(\"MeshCore firmware\"), textMuted, big);"
+   "src/ui/Ui.cpp:1395: textCenter(160, 178, t(\"MeshCore firmware\"), textMuted, big);"
   ]
  },
  "183ddd99": {
@@ -1868,7 +1886,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1132: text(56, cy - 4, t(\"New game\"), textPrimary, bold);",
+   "src/ui/Ui.cpp:1133: text(56, cy - 4, t(\"New game\"), textPrimary, bold);",
    "src/games/solitaire/UiSolitaire.inc:445: notice(game.draw == 3 ? t(\"New game: draw 3\") : t(\"New game\"), ok);",
    "src/games/solitaire/UiSolitaire.inc:565: Hint keys[] = {{\"<>\", t(\"Choose a pile\")}, {\"^v\", t(\"In a column: how many cards\")}, {\"OK\", t(\"Take / put; on the stock: turn\")}, {\"SPC\", t(\"Move automatically (or hold OK)\")}, {\"DEL\", t(\"Undo (also U)\")}, {\"P\", t(\"Hint\""
   ]
@@ -1991,7 +2009,8 @@
   ],
   "where": [
    "src/ui/Ui.cpp:912: return count(p.pathLength & 63, \"hop\", \"hops\");",
-   "src/ui/UiChat.inc:93: : count(m.hops, \"hop\", \"hops\");"
+   "src/ui/UiChat.inc:93: : count(m.hops, \"hop\", \"hops\");",
+   "src/ui/UiPackets.inc:58: String route = packetlog::flood(e) ? t(\"Flood\") + \" · \" + count(e.hops, \"hop\", \"hops\") : String(t(\"Direct\"));"
   ]
  },
  "1bc8e3ca": {
@@ -2202,6 +2221,15 @@
   ],
   "where": [
    "src/ui/UiSensors.inc:101: notice(saved ? t(\"Calibration saved\") : t(\"Rotate wider, at least 20 seconds\"), saved ? ok : warn);"
+  ]
+ },
+ "1e19cbf4": {
+  "cells": 9,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiPackets.inc:59: if(packetlog::scoped(e)) route += t(\" · region\");"
   ]
  },
  "1e22f57c": {
@@ -2618,7 +2646,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiPackets.inc:36: textCenter(160, 120, t(\"No packets yet\"), textMuted);"
+   "src/ui/UiPackets.inc:90: textCenter(160, 120, t(\"No packets yet\"), textMuted);"
   ]
  },
  "231886db": {
@@ -2864,6 +2892,7 @@
   ],
   "where": [
    "src/ui/UiNodes.inc:133: const String names[] = {p->type == 3 ? t(\"Room\") : t(\"Message\"), t(\"On map\"), t(\"Reset path\"), deleteArmed ? t(\"Sure?\") : t(\"Forget\"), t(\"Manage\"), t(\"Trace\"), t(\"Play\")};",
+   "src/ui/UiPackets.inc:42: case packetlog::Trace: return t(\"Trace\");",
    "src/ui/UiRemote.inc:98: const String names[] = {t(\"Login\"), t(\"Status\"), t(\"Command\"), t(\"Trace\")};"
   ]
  },
@@ -3262,7 +3291,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1588: } else notice(t(\"Name: 1-24 UTF-8 bytes\"), bad);"
+   "src/ui/Ui.cpp:1590: } else notice(t(\"Name: 1-24 UTF-8 bytes\"), bad);"
   ]
  },
  "2bf31fdb": {
@@ -3476,6 +3505,7 @@
   ],
   "where": [
    "src/ui/UiNodes.inc:118: {t(\"Signal\"), p->heard ? String(int(p->rssi)) + \" dBm · SNR \" + String(p->snr, 1) : String(\"-\")},",
+   "src/ui/UiPackets.inc:69: if(!e.tx) rows[n++] = {t(\"Signal\"), String(e.snr4 / 4.0f, 1) + \" dB SNR · \" + String(e.rssi) + \" dBm\"};",
    "src/ui/UiChannels.inc:754: if(m.signal) rows[n++] = {t(\"Signal\"), String(m.snr / 4.0f, 1) + \" dB SNR · \" + String(m.rssi) + \" dBm\"};"
   ]
  },
@@ -3573,7 +3603,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1636: notice(sent ? t(\"Node announced\") : t(\"Announcement failed\"), sent ? ok : bad);",
+   "src/ui/Ui.cpp:1638: notice(sent ? t(\"Node announced\") : t(\"Announcement failed\"), sent ? ok : bad);",
    "src/ui/UiHeltec.cpp:1378: case ActAdvert: notice(meshRadio.sendHello() ? t(\"Node announced\") : t(\"Announcement failed\")); break;"
   ]
  },
@@ -4142,6 +4172,15 @@
    "src/ui/UiHeltec.cpp:237: case 3: return t(\"room\");"
   ]
  },
+ "380d9a0b": {
+  "cells": 15,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiPackets.inc:55: rows[n++] = {t(\"Direction\"), e.tx ? t(\"Sent or relayed\") : e.toUs ? t(\"Received, to me\") : t(\"Received\")};"
+  ]
+ },
  "381d190f": {
   "cells": 13,
   "families": [
@@ -4334,7 +4373,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1211: text(26, 160, page == Radio ? t(\"As on repeaters: nl, ams...; empty: none\") : t(\"As on repeaters: nl, ams...; empty: default\"), textSubtle, small);"
+   "src/ui/Ui.cpp:1212: text(26, 160, page == Radio ? t(\"As on repeaters: nl, ams...; empty: none\") : t(\"As on repeaters: nl, ams...; empty: default\"), textSubtle, small);"
   ]
  },
  "3b42dfbf": {
@@ -4712,7 +4751,7 @@
   ],
   "where": [
    "src/ui/Ui.cpp:971: case ChessList: return t(\"Chess\") + \" · ELO \" + String(rating::book.myElo());",
-   "src/ui/Ui.cpp:1227: String chessTitle() { return chessOpen && chessOpen->state != ChessMatch::Free ? t(\"Chess · \") + chessOpen->name : t(\"Chess\"); }",
+   "src/ui/Ui.cpp:1228: String chessTitle() { return chessOpen && chessOpen->state != ChessMatch::Free ? t(\"Chess · \") + chessOpen->name : t(\"Chess\"); }",
    "src/ui/UiHome.inc:43: {IcChess, iconPrimary, t(\"Chess\"), chessTileDetail(), chessNet.waiting()},"
   ]
  },
@@ -5276,7 +5315,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiPackets.inc:52: String who = String(e.who) + (e.toUs ? t(\" (to me)\") : \"\");"
+   "src/ui/UiPackets.inc:106: String who = String(e.who) + (e.toUs ? t(\" (to me)\") : \"\");"
   ]
  },
  "492941ef": {
@@ -5295,7 +5334,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1178: : page == Radio && selected != RowName ? String(t(\"Region\"))",
+   "src/ui/Ui.cpp:1179: : page == Radio && selected != RowName ? String(t(\"Region\"))",
    "src/ui/UiSettings.inc:61: const char* names[] = {tr(\"Name\"), tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\")",
    "src/ui/UiChannels.inc:367: textCenter(cx, ry + 9, t(\"Region\"), textMuted, small);"
   ]
@@ -5345,6 +5384,7 @@
   ],
   "where": [
    "src/ui/UiSettings.inc:90: case 9: return count(c.pathHash, \"byte\", \"bytes\");",
+   "src/ui/UiPackets.inc:67: rows[n++] = {t(\"Hash size\"), count(e.hashSize, \"byte\", \"bytes\") + t(\" per hop\")};",
    "src/ui/UiHeltec.cpp:594: case RowHash: return plural(c.pathHash, \"byte\", \"bytes\");"
   ]
  },
@@ -5643,8 +5683,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1840: if(config.lang != LangEn && (value.startsWith(\"Radio TX error\") || value.startsWith(\"TX failed\"))) return tr(\"Radio TX error\");",
-   "src/ui/Ui.cpp:1863: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
+   "src/ui/Ui.cpp:1843: if(config.lang != LangEn && (value.startsWith(\"Radio TX error\") || value.startsWith(\"TX failed\"))) return tr(\"Radio TX error\");",
+   "src/ui/Ui.cpp:1866: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
    "src/ui/UiHeltec.cpp:2562: notice(e.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(e.message.destination) ? t(\"No repeat heard\")"
   ]
  },
@@ -5710,7 +5750,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1837: if(value == \"Queued: waiting for delivery\") return tr(\"Queued: waiting for delivery\");"
+   "src/ui/Ui.cpp:1840: if(value == \"Queued: waiting for delivery\") return tr(\"Queued: waiting for delivery\");"
   ]
  },
  "4d7ef753": {
@@ -5803,8 +5843,8 @@
   ],
   "where": [
    "src/ui/UiNodes.inc:117: {t(\"Last heard\"), p->heard ? (millis() - p->seen < 60000 ? ago(0) : ago(millis() - p->seen) + t(\" ago\")) : t(\"not since boot\")},",
-   "src/games/chess/UiChess.inc:378: String info = (p.heard ? (millis() - p.seen < 60000 ? ago(0) : ago(millis() - p.seen) + t(\" ago\")) + \" · \" : String()) + pathText(p);",
-   "src/games/duel/UiDuel.inc:188: String info = (p.heard ? (millis() - p.seen < 60000 ? ago(0) : ago(millis() - p.seen) + t(\" ago\")) + \" · \" : String()) + pathText(p);"
+   "src/ui/UiPackets.inc:56: rows[n++] = {t(\"Time\"), e.epoch ? fullTime(e.epoch) : packetAge(millis() - e.at) + t(\" ago\")};",
+   "src/games/chess/UiChess.inc:378: String info = (p.heard ? (millis() - p.seen < 60000 ? ago(0) : ago(millis() - p.seen) + t(\" ago\")) + \" · \" : String()) + pathText(p);"
   ]
  },
  "4f1014c0": {
@@ -6201,7 +6241,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1172: : page == ChessTourNew ? String(t(\"Tournament name\"))",
+   "src/ui/Ui.cpp:1173: : page == ChessTourNew ? String(t(\"Tournament name\"))",
    "src/games/chess/UiTour.inc:436: text(18, 66, t(\"Tournament name\"), textMuted, small);"
   ]
  },
@@ -6221,7 +6261,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1863: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
+   "src/ui/Ui.cpp:1866: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
    "src/ui/UiHeltec.cpp:2562: notice(e.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(e.message.destination) ? t(\"No repeat heard\")"
   ]
  },
@@ -6383,6 +6423,15 @@
    "src/ui/UiSpectrum.inc:74: footer({{\"<>\", t(\"Cursor\")}, {\"^v\", spectrum::preset() == spectrum::Full ? t(\"Mesh\") : t(\"Full\")}, {\"OK\", spectrum::paused() ? t(\"Run\") : t(\"Pause\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
+ "55a982fe": {
+  "cells": 8,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiPackets.inc:34: case packetlog::Resp: return t(\"Response\");"
+  ]
+ },
  "55ab2f91": {
   "cells": 32,
   "families": [
@@ -6398,7 +6447,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1181: : t(\"Device name\"),"
+   "src/ui/Ui.cpp:1182: : t(\"Device name\"),"
   ]
  },
  "55edebd2": {
@@ -6560,6 +6609,15 @@
    "src/ui/UiHeltec.cpp:1187: case ActClose: return t(\"< Close menu\");"
   ]
  },
+ "57ad4761": {
+  "cells": 8,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiPackets.inc:67: rows[n++] = {t(\"Hash size\"), count(e.hashSize, \"byte\", \"bytes\") + t(\" per hop\")};"
+  ]
+ },
  "58300254": {
   "cells": 6,
   "families": [
@@ -6575,7 +6633,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1179: : regionEditPage()     ? String(t(\"Region of the channel\"))"
+   "src/ui/Ui.cpp:1180: : regionEditPage()     ? String(t(\"Region of the channel\"))"
   ]
  },
  "583f1fe2": {
@@ -6621,6 +6679,15 @@
   ],
   "where": [
    "src/ui/UiHeltec.cpp:510: : t(\"Normal\"); }"
+  ]
+ },
+ "58e096de": {
+  "cells": 5,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiPackets.inc:57: if(e.who[0]) rows[n++] = {t(\"About\"), e.who};"
   ]
  },
  "58eaef39": {
@@ -6732,7 +6799,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1180: : pass                 ? fit(t(\"Wi-Fi password: \") + pendingSsid, 268, bold)"
+   "src/ui/Ui.cpp:1181: : pass                 ? fit(t(\"Wi-Fi password: \") + pendingSsid, 268, bold)"
   ]
  },
  "59d4767b": {
@@ -6844,7 +6911,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1173: : page == PetView      ? String(t(\"Pet name\"))"
+   "src/ui/Ui.cpp:1174: : page == PetView      ? String(t(\"Pet name\"))"
   ]
  },
  "5b2dd45f": {
@@ -6983,6 +7050,7 @@
    "full"
   ],
   "where": [
+   "src/ui/UiPackets.inc:55: rows[n++] = {t(\"Direction\"), e.tx ? t(\"Sent or relayed\") : e.toUs ? t(\"Received, to me\") : t(\"Received\")};",
    "src/ui/UiChannels.inc:739: default: return t(\"Received\");"
   ]
  },
@@ -7261,6 +7329,15 @@
    "src/ui/UiSettings.inc:182: textCenter(160, y + 15, changed ? t(\"Save changes\") : t(\"No changes\"), changed ? (focus ? onFill : textPrimary) : textMuted, bold);"
   ]
  },
+ "61fefc0a": {
+  "cells": 9,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiPackets.inc:55: rows[n++] = {t(\"Direction\"), e.tx ? t(\"Sent or relayed\") : e.toUs ? t(\"Received, to me\") : t(\"Received\")};"
+  ]
+ },
  "620f3cc6": {
   "cells": 8,
   "families": [
@@ -7446,7 +7523,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1395: textCenter(160, 198, \"v\" MESHMM_VERSION + String(t(\" · build \")) + MESHMM_BUILD_TEXT, textSubtle, small);",
+   "src/ui/Ui.cpp:1396: textCenter(160, 198, \"v\" MESHMM_VERSION + String(t(\" · build \")) + MESHMM_BUILD_TEXT, textSubtle, small);",
    "src/ui/UiSystem.inc:53: textRight(310, 207, String(MESHMM_VERSION) + t(\" · build \") + MESHMM_BUILD_TEXT, textSubtle, small);"
   ]
  },
@@ -7561,7 +7638,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1568: notice(t(\"Password: 8-63 characters\"), bad);"
+   "src/ui/Ui.cpp:1570: notice(t(\"Password: 8-63 characters\"), bad);"
   ]
  },
  "65aa377f": {
@@ -7579,6 +7656,7 @@
    "full"
   ],
   "where": [
+   "src/ui/UiPackets.inc:70: rows[n++] = {t(\"Size\"), String(e.len) + \" \" + t(\"bytes\")};",
    "src/ui/UiChannels.inc:773: rows[n++] = {t(\"Size\"), String(strlen(m.text)) + \" / \" + String(meshRadio.messageLimit(recipient)) + \" \" + t(\"bytes\")};"
   ]
  },
@@ -7688,7 +7766,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1838: if(value == \"Queued: broadcast\") return tr(\"Queued: broadcast\");"
+   "src/ui/Ui.cpp:1841: if(value == \"Queued: broadcast\") return tr(\"Queued: broadcast\");"
   ]
  },
  "67a31c2c": {
@@ -7745,6 +7823,15 @@
   "where": [
    "src/games/duel/UiDuel.inc:86: String seaWord(uint8_t answer) { return answer == sea::AnswerMiss ? t(\"miss\") : answer == sea::AnswerHit                              ? t(\"hit\")",
    "src/games/duel/UiDuelCompact.inc:466: String seaMark(uint8_t m) { return m == sea::Miss ? t(\"miss\") : m == sea::Hit  ? t(\"hit\")"
+  ]
+ },
+ "68a4207b": {
+  "cells": 5,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiPackets.inc:58: String route = packetlog::flood(e) ? t(\"Flood\") + \" · \" + count(e.hops, \"hop\", \"hops\") : String(t(\"Direct\"));"
   ]
  },
  "68ddcb33": {
@@ -8098,6 +8185,15 @@
    "src/ui/UiHeltec.cpp:1296: notice(t(\"Hold again: erase\"));"
   ]
  },
+ "6e16acb3": {
+  "cells": 14,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiPackets.inc:35: case packetlog::Msg: return t(\"Direct message\");"
+  ]
+ },
  "6e17fdc1": {
   "cells": 9,
   "families": [
@@ -8186,7 +8282,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1171: text(26, 82, key ? t(\"Network key · 64 hex\") : page == ChannelAdd   ? channelEditTitle()"
+   "src/ui/Ui.cpp:1172: text(26, 82, key ? t(\"Network key · 64 hex\") : page == ChannelAdd   ? channelEditTitle()"
   ]
  },
  "6f2b7a61": {
@@ -8770,7 +8866,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1226: String tourTitle() { return tourOpen && tourOpen->state != tour::Free ? String(tourOpen->name) : t(\"Tournament\"); }",
+   "src/ui/Ui.cpp:1227: String tourTitle() { return tourOpen && tourOpen->state != tour::Free ? String(tourOpen->name) : t(\"Tournament\"); }",
    "src/games/chess/UiChess.inc:512: text(x + 6, 165, fit((T ? String(T->name) : String(t(\"Tournament\"))) + \" · \" + t(\"R\") + String(m.round), w - 10, small), secondary, small);",
    "src/games/chess/UiTour.inc:133: tourName = t(\"Tournament\");"
   ]
@@ -8972,6 +9068,15 @@
    "src/ui/UiRemote.inc:59: String cells[6] = {t(\"Battery \") + String(s->battery / 1000.0f, 2) + t(\" V\"), t(\"Up \") + uptimeText(s->uptime), t(\"Rx/tx \") + String(s->received) + \"/\" + String(s->sent),"
   ]
  },
+ "7bfbbbbc": {
+  "cells": 6,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiPackets.inc:58: String route = packetlog::flood(e) ? t(\"Flood\") + \" · \" + count(e.hops, \"hop\", \"hops\") : String(t(\"Direct\"));"
+  ]
+ },
  "7c1c925b": {
   "cells": 48,
   "families": [
@@ -9098,7 +9203,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiPackets.inc:37: textCenter(160, 138, t(\"Every packet heard or sent appears here\"), textSubtle, small);"
+   "src/ui/UiPackets.inc:91: textCenter(160, 138, t(\"Every packet heard or sent appears here\"), textSubtle, small);"
   ]
  },
  "7f264f8d": {
@@ -9247,7 +9352,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1215: : serverPostEdit()   ? t(\"OK: post   BACK: cancel\")"
+   "src/ui/Ui.cpp:1216: : serverPostEdit()   ? t(\"OK: post   BACK: cancel\")"
   ]
  },
  "8178cc38": {
@@ -9295,6 +9400,15 @@
    "src/ui/UiNodes.inc:334: text(10, 207, fit(selected == NodesMyQr ? t(\"Others add this node by scanning it\") : undo ? t(\"Puts the erased nodes back; for a minute\") : t(\"Adverts add them again; chats keep their messages\"), 300, small), textSubtle,"
   ]
  },
+ "82454152": {
+  "cells": 7,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiPackets.inc:33: case packetlog::Req: return t(\"Request\");"
+  ]
+ },
  "82550b6a": {
   "cells": 26,
   "families": [
@@ -9311,7 +9425,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1207: text(26, 160, remoteEdit == EditPassword ? t(\"Saved after a successful login\") : t(\"As in the MeshCore app: ver, get name, neighbors...\"), textSubtle, small);"
+   "src/ui/Ui.cpp:1208: text(26, 160, remoteEdit == EditPassword ? t(\"Saved after a successful login\") : t(\"As in the MeshCore app: ver, get name, neighbors...\"), textSubtle, small);"
   ]
  },
  "827c2efb": {
@@ -9361,6 +9475,15 @@
   ],
   "where": [
    "src/games/pet/Pet.cpp:440: String Pet::causeText(uint8_t cause) const { return cause == Hunger ? t(\"of hunger\") : cause == Loneliness ? t(\"of loneliness\")"
+  ]
+ },
+ "8347bf3e": {
+  "cells": 7,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiPackets.inc:44: case packetlog::Ctrl: return t(\"Control\");"
   ]
  },
  "835f5798": {
@@ -9676,7 +9799,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiPackets.inc:34: textRight(312, 33, packetSnap ? t(\"Frozen\") : t(\"Live\"), packetSnap ? warn : ok, small);"
+   "src/ui/UiPackets.inc:88: textRight(312, 33, packetSnap ? t(\"Frozen\") : t(\"Live\"), packetSnap ? warn : ok, small);"
   ]
  },
  "88aa7275": {
@@ -9731,7 +9854,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiPackets.inc:73: footer({{\"^v\", t(\"Select\")}, {\"OK\", packetSnap ? t(\"Run\") : t(\"Freeze\")}, {\"BACK\", t(\"Back\")}});"
+   "src/ui/UiPackets.inc:127: if(n) footer({{\"^v\", t(\"Select\")}, {\"OK\", t(\"Details\")}, {\"MNU\", packetSnap ? t(\"Run\") : t(\"Freeze\")}, {\"BACK\", t(\"Back\")}});",
+   "src/ui/UiPackets.inc:128: else footer({{\"MNU\", packetSnap ? t(\"Run\") : t(\"Freeze\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "8a1a6165": {
@@ -10118,7 +10242,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1207: text(26, 160, remoteEdit == EditPassword ? t(\"Saved after a successful login\") : t(\"As in the MeshCore app: ver, get name, neighbors...\"), textSubtle, small);"
+   "src/ui/Ui.cpp:1208: text(26, 160, remoteEdit == EditPassword ? t(\"Saved after a successful login\") : t(\"As in the MeshCore app: ver, get name, neighbors...\"), textSubtle, small);"
   ]
  },
  "8eb86206": {
@@ -10343,7 +10467,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiPackets.inc:69: String line = (via.length() ? t(\"via \") + via : e.hops ? String() : String(t(\"no repeaters\"))) + \" · \" + String(e.len) + \" B\";"
+   "src/ui/UiPackets.inc:123: String line = (via.length() ? t(\"via \") + via : e.hops ? String() : String(t(\"no repeaters\"))) + \" · \" + String(e.len) + \" B\";"
   ]
  },
  "91c8ac42": {
@@ -10569,6 +10693,15 @@
    "src/apps/BatteryLog.cpp:176: static const char* const names[UseCount] = {N_(\"Processor\"), N_(\"Processor at full speed\"), N_(\"Screen\"), \"GPS\", \"Bluetooth\", N_(\"Bluetooth connection\"), \"Wi-Fi\", N_(\"LoRa receive\"), N_(\"LoRa transmit\"), N_(\"Other parts\""
   ]
  },
+ "94fc630b": {
+  "cells": 6,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiPackets.inc:37: case packetlog::Advert: return t(\"Advert\");"
+  ]
+ },
  "9525b78e": {
   "cells": 6,
   "families": [
@@ -10584,7 +10717,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1214: : page == Remote     ? (remoteEdit == EditPassword ? t(\"OK: log in   BACK: cancel\") : t(\"OK: send   BACK: cancel\"))"
+   "src/ui/Ui.cpp:1215: : page == Remote     ? (remoteEdit == EditPassword ? t(\"OK: log in   BACK: cancel\") : t(\"OK: send   BACK: cancel\"))"
   ]
  },
  "957bfc5d": {
@@ -10902,7 +11035,7 @@
    "shared"
   ],
   "where": [
-   "src/ui/UiPackets.inc:69: String line = (via.length() ? t(\"via \") + via : e.hops ? String() : String(t(\"no repeaters\"))) + \" · \" + String(e.len) + \" B\";",
+   "src/ui/UiPackets.inc:123: String line = (via.length() ? t(\"via \") + via : e.hops ? String() : String(t(\"no repeaters\"))) + \" · \" + String(e.len) + \" B\";",
    "src/mesh/MeshRadio.cpp:1306: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));"
   ]
  },
@@ -10921,7 +11054,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiPackets.inc:34: textRight(312, 33, packetSnap ? t(\"Frozen\") : t(\"Live\"), packetSnap ? warn : ok, small);"
+   "src/ui/UiPackets.inc:88: textRight(312, 33, packetSnap ? t(\"Frozen\") : t(\"Live\"), packetSnap ? warn : ok, small);"
   ]
  },
  "9ad03b43": {
@@ -11108,7 +11241,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1875: notice(a == -1 ? t(\"Battery empty: turning off in 30 s\") : a == 1 ? t(\"On USB power: staying on\") : t(\"Battery low: \") + String(a) + \"%\", a == 1 ? ok : a == -1 ? bad : warn);"
+   "src/ui/Ui.cpp:1878: notice(a == -1 ? t(\"Battery empty: turning off in 30 s\") : a == 1 ? t(\"On USB power: staying on\") : t(\"Battery low: \") + String(a) + \"%\", a == 1 ? ok : a == -1 ? bad : warn);"
   ]
  },
  "9f218ade": {
@@ -11177,6 +11310,15 @@
   ],
   "where": [
    "src/games/chess/UiChess.inc:277: text(66, 87, (diff >= 0 ? \"+\" : \"\") + String(diff) + t(\" in \") + count(h - 1, \"game\", \"games\"), diff >= 0 ? ok : bad, small);"
+  ]
+ },
+ "a0f46434": {
+  "cells": 12,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiPackets.inc:39: case packetlog::ChanData: return t(\"Channel data\");"
   ]
  },
  "a13b5055": {
@@ -11398,7 +11540,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1615: notice(t(\"Not in this mode: Settings > Device mode\"), warn);"
+   "src/ui/Ui.cpp:1617: notice(t(\"Not in this mode: Settings > Device mode\"), warn);"
   ]
  },
  "a48dd1db": {
@@ -11537,6 +11679,7 @@
    "full"
   ],
   "where": [
+   "src/ui/UiPackets.inc:70: rows[n++] = {t(\"Size\"), String(e.len) + \" \" + t(\"bytes\")};",
    "src/ui/UiChannels.inc:773: rows[n++] = {t(\"Size\"), String(strlen(m.text)) + \" / \" + String(meshRadio.messageLimit(recipient)) + \" \" + t(\"bytes\")};"
   ]
  },
@@ -11547,6 +11690,15 @@
   ],
   "where": [
    "src/ui/UiHeltec.cpp:755: return String(phone ? t(\"Phone \") : \"GPS \") + String(lat / 1e6, 5) + \" \" + String(lon / 1e6, 5);"
+  ]
+ },
+ "a689aa91": {
+  "cells": 3,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiPackets.inc:45: default: return t(\"Raw\");"
   ]
  },
  "a6fd81f6": {
@@ -11810,7 +11962,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1875: notice(a == -1 ? t(\"Battery empty: turning off in 30 s\") : a == 1 ? t(\"On USB power: staying on\") : t(\"Battery low: \") + String(a) + \"%\", a == 1 ? ok : a == -1 ? bad : warn);",
+   "src/ui/Ui.cpp:1878: notice(a == -1 ? t(\"Battery empty: turning off in 30 s\") : a == 1 ? t(\"On USB power: staying on\") : t(\"Battery low: \") + String(a) + \"%\", a == 1 ? ok : a == -1 ? bad : warn);",
    "src/ui/UiHeltec.cpp:2581: notice(a == -1 ? t(\"Battery empty: off in 30 s\") : a == 1 ? t(\"On USB: staying on\") : t(\"Battery low: \") + String(a) + \"%\");"
   ]
  },
@@ -11858,6 +12010,15 @@
   ],
   "where": [
    "src/ui/UiHeltec.cpp:323: return r.kind == RadarTarget::Wifi ? t(\"hidden network\") : meshRadio.idText(r.id);"
+  ]
+ },
+ "abf18782": {
+  "cells": 9,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiPackets.inc:67: rows[n++] = {t(\"Hash size\"), count(e.hashSize, \"byte\", \"bytes\") + t(\" per hop\")};"
   ]
  },
  "abf2d5d2": {
@@ -12180,7 +12341,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1575: notice(t(\"Connecting to \") + pendingSsid);",
+   "src/ui/Ui.cpp:1577: notice(t(\"Connecting to \") + pendingSsid);",
    "src/ui/UiNetwork.inc:172: notice(t(\"Connecting to \") + r.ssid);"
   ]
  },
@@ -12684,7 +12845,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1541: } else notice(t(\"Name: 1-15 UTF-8 bytes\"), bad);"
+   "src/ui/Ui.cpp:1543: } else notice(t(\"Name: 1-15 UTF-8 bytes\"), bad);"
   ]
  },
  "b99537d1": {
@@ -12972,7 +13133,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1200: t(\" bytes\"),"
+   "src/ui/Ui.cpp:1201: t(\" bytes\"),"
   ]
  },
  "be821266": {
@@ -13376,6 +13537,15 @@
    "src/ui/UiHeltec.cpp:496: case DicePage: return t(\"Dice\");"
   ]
  },
+ "c4acae77": {
+  "cells": 15,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiPackets.inc:36: case packetlog::Ack: return t(\"Acknowledgement\");"
+  ]
+ },
  "c4e52c20": {
   "cells": 9,
   "families": [
@@ -13468,6 +13638,15 @@
   "where": [
    "src/games/chess/ChessNet.cpp:251: event = String(m.name) + tr(\": not confirmed, will resend\");",
    "src/games/duel/Duel.cpp:225: event = String(g.name) + tr(\": not confirmed, will resend\");"
+  ]
+ },
+ "c61dc487": {
+  "cells": 17,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiPackets.inc:40: case packetlog::Anon: return t(\"Anonymous request\");"
   ]
  },
  "c636dcd0": {
@@ -13885,7 +14064,7 @@
   "where": [
    "src/ui/UiHome.inc:40: {IcRadio, ok, t(\"Packets\"), count(packetlog::total(), \"packet\", \"packets\") + t(\" since start\"), 0},",
    "src/ui/UiRadar.inc:201: String stats = lora ? count(radar.samples, \"packet\", \"packets\") : String(radar.rate) + (bt ? t(\" adverts/s\") : t(\" beacons/s\"));",
-   "src/ui/UiPackets.inc:33: text(8, 33, count(packetlog::total(), \"packet\", \"packets\") + t(\" since start\"), textMuted, small);"
+   "src/ui/UiPackets.inc:87: text(8, 33, count(packetlog::total(), \"packet\", \"packets\") + t(\" since start\"), textMuted, small);"
   ]
  },
  "cdf464ea": {
@@ -14019,7 +14198,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1669: notice(t(\"Unsaved: OK saves, BACK discards\"), warn);"
+   "src/ui/Ui.cpp:1672: notice(t(\"Unsaved: OK saves, BACK discards\"), warn);"
   ]
  },
  "cf9116f2": {
@@ -14141,6 +14320,7 @@
    "full"
   ],
   "where": [
+   "src/ui/UiPackets.inc:54: rows[n++] = {t(\"Type\"), packetKind(e.type) + \" (\" + packetlog::typeName(e.type) + \")\"};",
    "src/games/dice/UiDice.inc:929: footer({{\"^v\", t(\"Field\")}, {\"<>\", t(\"Change\")}, {\"OK\", t(\"Type\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
@@ -14187,7 +14367,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1540: notice(t(\"Name saved\"), ok);",
+   "src/ui/Ui.cpp:1542: notice(t(\"Name saved\"), ok);",
    "src/games/dice/UiDice.inc:1035: notice(t(\"Name saved\"), ok);",
    "src/games/dice/UiDice.inc:1077: notice(t(\"Name saved\"), ok);"
   ]
@@ -14229,7 +14409,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1212: } else if(pass) text(26, 160, t(\"8-63 characters; -> after a letter: capital\"), textSubtle, small);"
+   "src/ui/Ui.cpp:1213: } else if(pass) text(26, 160, t(\"8-63 characters; -> after a letter: capital\"), textSubtle, small);"
   ]
  },
  "d24c9257": {
@@ -14269,6 +14449,15 @@
   ],
   "where": [
    "src/ui/UiSettings.inc:143: case RowPrev: return config.trial.set() ? t(\"A restart returns \") + profileText(config.trial) : config.previous.set() ? t(\"OK: return to it\")"
+  ]
+ },
+ "d2a11f6b": {
+  "cells": 15,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiPackets.inc:38: case packetlog::Chan: return t(\"Channel message\");"
   ]
  },
  "d2cdcecb": {
@@ -14566,6 +14755,7 @@
   ],
   "where": [
    "src/ui/UiNodes.inc:119: {t(\"Route\"), pathText(*p) + (p->pathLength == 255 ? t(\" · flood\") : String())},",
+   "src/ui/UiPackets.inc:60: rows[n++] = {t(\"Route\"), route};",
    "src/ui/UiChannels.inc:753: if(route.length()) rows[n++] = {t(\"Route\"), route};"
   ]
  },
@@ -14762,8 +14952,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1839: if(value == \"No delivery ACK\") return tr(\"No delivery ACK\");",
-   "src/ui/Ui.cpp:1864: : t(\"No delivery ACK\"),"
+   "src/ui/Ui.cpp:1842: if(value == \"No delivery ACK\") return tr(\"No delivery ACK\");",
+   "src/ui/Ui.cpp:1867: : t(\"No delivery ACK\"),"
   ]
  },
  "da4d03d0": {
@@ -15026,7 +15216,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1216: : t(\"OK: save   BACK: cancel\"),",
+   "src/ui/Ui.cpp:1217: : t(\"OK: save   BACK: cancel\"),",
    "src/games/dice/UiDice.inc:986: : t(\"OK: save   BACK: cancel\"); }"
   ]
  },
@@ -15111,6 +15301,7 @@
    "full"
   ],
   "where": [
+   "src/ui/UiPackets.inc:56: rows[n++] = {t(\"Time\"), e.epoch ? fullTime(e.epoch) : packetAge(millis() - e.at) + t(\" ago\")};",
    "src/ui/UiChannels.inc:750: rows[n++] = {t(\"Time\"), fullTime(m.timestamp)};"
   ]
  },
@@ -15538,7 +15729,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1836: if(value.startsWith(\"Delivered to \")) return tr(\"Delivered to \") + value.substring(13);",
+   "src/ui/Ui.cpp:1839: if(value.startsWith(\"Delivered to \")) return tr(\"Delivered to \") + value.substring(13);",
    "src/games/dice/UiDice.inc:884: String st = o.done ? t(\"Delivered to \") + o.name : o.failed ? t(\"Not delivered to \") + o.name"
   ]
  },
@@ -15791,7 +15982,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1636: notice(sent ? t(\"Node announced\") : t(\"Announcement failed\"), sent ? ok : bad);",
+   "src/ui/Ui.cpp:1638: notice(sent ? t(\"Node announced\") : t(\"Announcement failed\"), sent ? ok : bad);",
    "src/ui/UiServer.inc:239: notice(sent ? t(\"Announced to the network\") : t(\"Announcement failed\"), sent ? ok : bad);",
    "src/ui/UiHeltec.cpp:1378: case ActAdvert: notice(meshRadio.sendHello() ? t(\"Node announced\") : t(\"Announcement failed\")); break;"
   ]
@@ -15814,7 +16005,7 @@
   "where": [
    "src/ui/UiBattery.inc:6: if(s < 3600) return String(s / 60) + t(\"m\");",
    "src/ui/UiBattery.inc:7: return String(s / 3600) + t(\"h \") + String(s / 60 % 60) + t(\"m\");",
-   "src/ui/UiPackets.inc:11: return s < 60 ? String(s) + t(\"s\") : s < 3600 ? String(s / 60) + t(\"m\") : String(s / 3600) + t(\"h\");"
+   "src/ui/UiPackets.inc:14: return s < 60 ? String(s) + t(\"s\") : s < 3600 ? String(s / 60) + t(\"m\") : String(s / 3600) + t(\"h\");"
   ]
  },
  "e8239b77": {
@@ -15886,7 +16077,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1875: notice(a == -1 ? t(\"Battery empty: turning off in 30 s\") : a == 1 ? t(\"On USB power: staying on\") : t(\"Battery low: \") + String(a) + \"%\", a == 1 ? ok : a == -1 ? bad : warn);"
+   "src/ui/Ui.cpp:1878: notice(a == -1 ? t(\"Battery empty: turning off in 30 s\") : a == 1 ? t(\"On USB power: staying on\") : t(\"Battery low: \") + String(a) + \"%\", a == 1 ? ok : a == -1 ? bad : warn);"
   ]
  },
  "e981917d": {
@@ -16030,6 +16221,8 @@
    "full"
   ],
   "where": [
+   "src/ui/UiPackets.inc:41: case packetlog::Path: return t(\"Path\");",
+   "src/ui/UiPackets.inc:66: rows[n++] = {t(\"Path\"), path};",
    "src/ui/UiChannels.inc:763: rows[n++] = {t(\"Path\"), path};"
   ]
  },
@@ -16192,7 +16385,7 @@
   "where": [
    "src/ui/UiBattery.inc:69: String ago = \"-\" + String(batteryHours) + t(\"h\");",
    "src/ui/UiBattery.inc:71: textCenter(cx + cw / 2, base + 15, \"-\" + String(batteryHours / 2) + t(\"h\"), textSubtle, small);",
-   "src/ui/UiPackets.inc:11: return s < 60 ? String(s) + t(\"s\") : s < 3600 ? String(s / 60) + t(\"m\") : String(s / 3600) + t(\"h\");"
+   "src/ui/UiPackets.inc:14: return s < 60 ? String(s) + t(\"s\") : s < 3600 ? String(s / 60) + t(\"m\") : String(s / 3600) + t(\"h\");"
   ]
  },
  "ed2407e1": {
@@ -16292,7 +16485,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1559: notice(t(\"Region: letters, digits, '-'\"), bad);",
+   "src/ui/Ui.cpp:1561: notice(t(\"Region: letters, digits, '-'\"), bad);",
    "src/ui/UiChannels.inc:383: } else notice(t(\"Region: letters, digits, '-'\"), bad);",
    "src/ui/UiChannels.inc:423: notice(t(\"Region: letters, digits, '-'\"), bad);"
   ]
@@ -16472,7 +16665,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1211: text(26, 160, page == Radio ? t(\"As on repeaters: nl, ams...; empty: none\") : t(\"As on repeaters: nl, ams...; empty: default\"), textSubtle, small);"
+   "src/ui/Ui.cpp:1212: text(26, 160, page == Radio ? t(\"As on repeaters: nl, ams...; empty: none\") : t(\"As on repeaters: nl, ams...; empty: default\"), textSubtle, small);"
   ]
  },
  "f30cdd4c": {
@@ -16527,8 +16720,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1835: if(value.startsWith(\"New message from \")) return tr(\"New message from \") + value.substring(17);",
-   "src/ui/Ui.cpp:1860: if(notifications::enabled(notifications::mode(notification.message, config.notifyPopup, 2), notification.mention) && page != DiceView && page != PeopleView) notice(t(\"New message from \") + notification.message.name, acce"
+   "src/ui/Ui.cpp:1838: if(value.startsWith(\"New message from \")) return tr(\"New message from \") + value.substring(17);",
+   "src/ui/Ui.cpp:1863: if(notifications::enabled(notifications::mode(notification.message, config.notifyPopup, 2), notification.mention) && page != DiceView && page != PeopleView) notice(t(\"New message from \") + notification.message.name, acce"
   ]
  },
  "f3c339a3": {
@@ -16627,7 +16820,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1214: : page == Remote     ? (remoteEdit == EditPassword ? t(\"OK: log in   BACK: cancel\") : t(\"OK: send   BACK: cancel\"))"
+   "src/ui/Ui.cpp:1215: : page == Remote     ? (remoteEdit == EditPassword ? t(\"OK: log in   BACK: cancel\") : t(\"OK: send   BACK: cancel\"))"
   ]
  },
  "f4c7c7b2": {
@@ -16722,7 +16915,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiPackets.inc:11: return s < 60 ? String(s) + t(\"s\") : s < 3600 ? String(s / 60) + t(\"m\") : String(s / 3600) + t(\"h\");",
+   "src/ui/UiPackets.inc:14: return s < 60 ? String(s) + t(\"s\") : s < 3600 ? String(s / 60) + t(\"m\") : String(s / 3600) + t(\"h\");",
    "src/ui/UiHeltec.cpp:224: if(s < 60) return String(s) + t(\"s\");",
    "src/ui/UiHeltec.cpp:1803: sayRight(128, 63, rolePickBoot ? t(\"as now in \") + String(left) + t(\"s\") : t(\"click-next hold-choose\"), small);"
   ]
