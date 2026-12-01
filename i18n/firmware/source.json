@@ -24,7 +24,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:52: const char* names[] = {tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\"), tr(\"Find r",
+   "src/ui/UiSettings.inc:52: const char* names[] = {tr(\"Name\"), tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\")",
    "src/ui/UiHeltec.cpp:570: case RowBw: return t(\"Bandwidth\");"
   ]
  },
@@ -791,7 +791,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:146: case 9: return t(\"Chess moves and message senders while locked\");"
+   "src/ui/UiSettings.inc:146: case 8: return t(\"Chess moves and message senders while locked\");"
   ]
  },
  "0c45be08": {
@@ -855,7 +855,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:275: notice(saved ? t(\"Settings saved\") : reply, saved ? ok : bad);",
+   "src/ui/UiSettings.inc:276: notice(saved ? t(\"Settings saved\") : reply, saved ? ok : bad);",
    "src/ui/UiHeltec.cpp:690: notice(saved ? t(\"Settings saved\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")"
   ]
  },
@@ -915,7 +915,7 @@
   "where": [
    "src/ui/Ui.cpp:382: String flag(bool v) { return v ? t(\"On\") : t(\"Off\"); }",
    "src/ui/UiHome.inc:41: {IcTower, wardrive::running() ? ok : iconMuted, t(\"Wardrive\"), wardrive::running() ? count(wardrive::points(), \"point\", \"points\") : t(\"Off\"), 0},",
-   "src/ui/UiSettings.inc:93: case 4: return c.autoLock ? String(c.autoLock) + t(\" s\") : t(\"Off\");"
+   "src/ui/UiSettings.inc:93: case 3: return c.autoLock ? String(c.autoLock) + t(\" s\") : t(\"Off\");"
   ]
  },
  "0e3c6075": {
@@ -973,7 +973,7 @@
   ],
   "where": [
    "src/ui/UiNodes.inc:57: footer({{\"OK\", t(\"Details\")}, {\"P\", t(\"On map\")}, {\"BACK\", t(\"Nodes\")}});",
-   "src/ui/UiSettings.inc:103: case 9: return c.lockDetails ? t(\"Details\") : t(\"Hidden\");"
+   "src/ui/UiSettings.inc:103: case 8: return c.lockDetails ? t(\"Details\") : t(\"Hidden\");"
   ]
  },
  "0ec969ac": {
@@ -1066,7 +1066,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Name\"), tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), t",
+   "src/ui/UiSettings.inc:52: const char* names[] = {tr(\"Name\"), tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\")",
    "src/games/chess/UiTour.inc:421: const char* n[4] = {tr(\"Name\"), tr(\"Players\"), tr(\"Rules\"), tr(\"Check\")};",
    "src/games/pet/UiPet.inc:151: footer({{\"OK\", t(\"Knock\")}, {\"N\", t(\"Name\")}, {\"BACK\", t(\"Menu\")}});"
   ]
@@ -1375,7 +1375,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:128: case RowRegion: return t(\"Repeaters pass on our floods by it; OK: choose\");"
+   "src/ui/UiSettings.inc:129: case RowRegion: return t(\"Repeaters pass on our floods by it; OK: choose\");"
   ]
  },
  "13d6d724": {
@@ -1411,7 +1411,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:147: case 12: return t(\"No sounds in these hours, even with sounds on\");"
+   "src/ui/UiSettings.inc:147: case 11: return t(\"No sounds in these hours, even with sounds on\");"
   ]
  },
  "1420c279": {
@@ -1626,7 +1626,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:52: const char* names[] = {tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\"), tr(\"Find r"
+   "src/ui/UiSettings.inc:52: const char* names[] = {tr(\"Name\"), tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\")"
   ]
  },
  "17861e8a": {
@@ -2300,7 +2300,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Name\"), tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), t"
+   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), tr(\"Message p"
   ]
  },
  "1f5d2384": {
@@ -2357,7 +2357,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:73: case 2: return String(c.bandwidth, 1) + t(\" kHz\");"
+   "src/ui/UiSettings.inc:74: case 3: return String(c.bandwidth, 1) + t(\" kHz\");"
   ]
  },
  "2029f0ba": {
@@ -2430,7 +2430,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:52: const char* names[] = {tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\"), tr(\"Find r"
+   "src/ui/UiSettings.inc:52: const char* names[] = {tr(\"Name\"), tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\")"
   ]
  },
  "21a5901d": {
@@ -2468,7 +2468,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:120: case 1: return t(\"1 kHz steps; must match every node\");"
+   "src/ui/UiSettings.inc:121: case 2: return t(\"1 kHz steps; must match every node\");"
   ]
  },
  "2205aa51": {
@@ -3212,7 +3212,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1535: } else notice(t(\"Name: 1-24 UTF-8 bytes\"), bad);"
+   "src/ui/Ui.cpp:1539: } else notice(t(\"Name: 1-24 UTF-8 bytes\"), bad);"
   ]
  },
  "2bf31fdb": {
@@ -3433,7 +3433,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:129: case RowFind: return regions::search.count ? t(\"Found: \") + regionsFound() : t(\"Asks repeaters that hear this device\");"
+   "src/ui/UiSettings.inc:130: case RowFind: return regions::search.count ? t(\"Found: \") + regionsFound() : t(\"Asks repeaters that hear this device\");"
   ]
  },
  "2fe2598e": {
@@ -3472,7 +3472,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Name\"), tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), t"
+   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), tr(\"Message p"
   ]
  },
  "304ff7fb": {
@@ -3481,8 +3481,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:80: case RowRegion: return c.region[0] ? String(c.region) : String(t(\"None\"));",
-   "src/ui/UiSettings.inc:83: : t(\"None\");",
+   "src/ui/UiSettings.inc:81: case RowRegion: return c.region[0] ? String(c.region) : String(t(\"None\"));",
+   "src/ui/UiSettings.inc:84: : t(\"None\");",
    "src/ui/UiChannels.inc:284: if(r == regions::Unscoped) return t(\"None\");"
   ]
  },
@@ -3521,7 +3521,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1583: notice(sent ? t(\"Node announced\") : t(\"Announcement failed\"), sent ? ok : bad);",
+   "src/ui/Ui.cpp:1587: notice(sent ? t(\"Node announced\") : t(\"Announcement failed\"), sent ? ok : bad);",
    "src/ui/UiHeltec.cpp:1368: case ActAdvert: notice(meshRadio.sendHello() ? t(\"Node announced\") : t(\"Announcement failed\")); break;"
   ]
  },
@@ -3712,7 +3712,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:129: case RowFind: return regions::search.count ? t(\"Found: \") + regionsFound() : t(\"Asks repeaters that hear this device\");"
+   "src/ui/UiSettings.inc:130: case RowFind: return regions::search.count ? t(\"Found: \") + regionsFound() : t(\"Asks repeaters that hear this device\");"
   ]
  },
  "33f08bef": {
@@ -3820,7 +3820,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:137: case 0: return t(\"OK: edit, 1-24 UTF-8 bytes\");"
+   "src/ui/UiSettings.inc:119: case RowName: return t(\"OK: edit, 1-24 UTF-8 bytes\");"
   ]
  },
  "3553e285": {
@@ -3848,7 +3848,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:190: if(page == Display && selected == 0) footer({{\"OK\", t(\"Edit name\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Cancel\")}});",
+   "src/ui/UiSettings.inc:190: if(page == Radio && selected == RowName) footer({{\"OK\", t(\"Edit name\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Cancel\")}});",
    "src/ui/UiSettings.inc:191: else if(page == Radio && selected == RowPrev) footer({{\"OK\", config.trial.set() ? t(\"Keep\") : t(\"Return\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Cancel\")}});",
    "src/ui/UiSettings.inc:192: else if(page == Radio && selected == RowFind) footer({{\"OK\", t(\"Search\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Cancel\")}});"
   ]
@@ -3879,7 +3879,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:300: else notice(t(\"Nothing to save\"), graphicMuted);",
+   "src/ui/UiSettings.inc:301: else notice(t(\"Nothing to save\"), graphicMuted);",
    "src/ui/UiHeltec.cpp:673: notice(t(\"Nothing to save\"));"
   ]
  },
@@ -3997,7 +3997,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Name\"), tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), t"
+   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), tr(\"Message p"
   ]
  },
  "37b8f592": {
@@ -4165,7 +4165,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:314: notice(done ? t(\"Radio settings changed\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")",
+   "src/ui/UiSettings.inc:315: notice(done ? t(\"Radio settings changed\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")",
    "src/ui/UiHeltec.cpp:663: notice(done ? t(\"Radio settings changed\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")"
   ]
  },
@@ -4203,7 +4203,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:132: case RowAir: return airtime::limitPercent() > 0 ? t(\"Our TX share / the EU sub-band's limit; RX: packets heard\") : t(\"Our TX share of the hour; RX: packets heard\");"
+   "src/ui/UiSettings.inc:133: case RowAir: return airtime::limitPercent() > 0 ? t(\"Our TX share / the EU sub-band's limit; RX: packets heard\") : t(\"Our TX share of the hour; RX: packets heard\");"
   ]
  },
  "3acad42a": {
@@ -4293,7 +4293,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:52: const char* names[] = {tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\"), tr(\"Find r"
+   "src/ui/UiSettings.inc:52: const char* names[] = {tr(\"Name\"), tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\")"
   ]
  },
  "3c27aef7": {
@@ -4311,7 +4311,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:103: case 9: return c.lockDetails ? t(\"Details\") : t(\"Hidden\");"
+   "src/ui/UiSettings.inc:103: case 8: return c.lockDetails ? t(\"Details\") : t(\"Hidden\");"
   ]
  },
  "3c7ab691": {
@@ -4471,7 +4471,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:125: case 6: return t(\"Relay packets with fewer hops than this\");"
+   "src/ui/UiSettings.inc:126: case 7: return t(\"Relay packets with fewer hops than this\");"
   ]
  },
  "3f5b0605": {
@@ -5123,7 +5123,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:143: case 6: return t(\"Receiver power\");"
+   "src/ui/UiSettings.inc:143: case 5: return t(\"Receiver power\");"
   ]
  },
  "487df815": {
@@ -5200,8 +5200,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1138: : page == Radio        ? String(t(\"Region\"))",
-   "src/ui/UiSettings.inc:52: const char* names[] = {tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\"), tr(\"Find r",
+   "src/ui/Ui.cpp:1138: : page == Radio && selected != RowName ? String(t(\"Region\"))",
+   "src/ui/UiSettings.inc:52: const char* names[] = {tr(\"Name\"), tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\")",
    "src/ui/UiChannels.inc:363: textCenter(cx, ry + 9, t(\"Region\"), textMuted, small);"
   ]
  },
@@ -5249,7 +5249,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:79: case 8: return count(c.pathHash, \"byte\", \"bytes\");",
+   "src/ui/UiSettings.inc:80: case 9: return count(c.pathHash, \"byte\", \"bytes\");",
    "src/ui/UiHeltec.cpp:593: case RowHash: return plural(c.pathHash, \"byte\", \"bytes\");"
   ]
  },
@@ -5521,8 +5521,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1772: if(config.lang != LangEn && (value.startsWith(\"Radio TX error\") || value.startsWith(\"TX failed\"))) return tr(\"Radio TX error\");",
-   "src/ui/Ui.cpp:1795: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
+   "src/ui/Ui.cpp:1776: if(config.lang != LangEn && (value.startsWith(\"Radio TX error\") || value.startsWith(\"TX failed\"))) return tr(\"Radio TX error\");",
+   "src/ui/Ui.cpp:1799: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
    "src/ui/UiHeltec.cpp:2550: notice(e.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(e.message.destination) ? t(\"No repeat heard\")"
   ]
  },
@@ -5588,7 +5588,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1769: if(value == \"Queued: waiting for delivery\") return tr(\"Queued: waiting for delivery\");"
+   "src/ui/Ui.cpp:1773: if(value == \"Queued: waiting for delivery\") return tr(\"Queued: waiting for delivery\");"
   ]
  },
  "4d7ef753": {
@@ -5671,7 +5671,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Name\"), tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), t"
+   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), tr(\"Message p"
   ]
  },
  "4f0a0e98": {
@@ -5907,7 +5907,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:130: case RowPrev: return config.trial.set() ? t(\"A restart returns \") + profileText(config.trial) : config.previous.set() ? t(\"OK: return to it\")"
+   "src/ui/UiSettings.inc:131: case RowPrev: return config.trial.set() ? t(\"A restart returns \") + profileText(config.trial) : config.previous.set() ? t(\"OK: return to it\")"
   ]
  },
  "51e7624c": {
@@ -5956,7 +5956,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:131: : t(\"Kept on a change of frequency, BW, SF or CR\");"
+   "src/ui/UiSettings.inc:132: : t(\"Kept on a change of frequency, BW, SF or CR\");"
   ]
  },
  "5284637e": {
@@ -6090,7 +6090,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1795: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
+   "src/ui/Ui.cpp:1799: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
    "src/ui/UiHeltec.cpp:2550: notice(e.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(e.message.destination) ? t(\"No repeat heard\")"
   ]
  },
@@ -6492,7 +6492,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:149: case 14: return t(\"Local time, 30 minute steps; may pass midnight\");"
+   "src/ui/UiSettings.inc:149: case 13: return t(\"Local time, 30 minute steps; may pass midnight\");"
   ]
  },
  "593f6860": {
@@ -6791,7 +6791,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:145: case 8: return t(\"Status bar: charge estimate or measured voltage\");"
+   "src/ui/UiSettings.inc:145: case 7: return t(\"Status bar: charge estimate or measured voltage\");"
   ]
  },
  "5ddb609c": {
@@ -6847,8 +6847,8 @@
   ],
   "where": [
    "src/ui/UiRadar.inc:246: state = t(\"CALIBRATING \") + String((radar.calibrateUntil - now + 999) / 1000) + t(\" s\");",
-   "src/ui/UiSettings.inc:93: case 4: return c.autoLock ? String(c.autoLock) + t(\" s\") : t(\"Off\");",
-   "src/ui/UiSettings.inc:94: case 5: return c.dimAfter ? String(c.dimAfter) + t(\" s\") : t(\"Off\");"
+   "src/ui/UiSettings.inc:93: case 3: return c.autoLock ? String(c.autoLock) + t(\" s\") : t(\"Off\");",
+   "src/ui/UiSettings.inc:94: case 4: return c.dimAfter ? String(c.dimAfter) + t(\" s\") : t(\"Off\");"
   ]
  },
  "5ed1fbd7": {
@@ -7077,7 +7077,7 @@
    "shared"
   ],
   "where": [
-   "src/ui/UiSettings.inc:318: if(config.role != RoleNormal) notice(t(\"Not in this mode\"), warn);",
+   "src/ui/UiSettings.inc:319: if(config.role != RoleNormal) notice(t(\"Not in this mode\"), warn);",
    "src/ui/UiChannels.inc:23: case MeshRadio::ChannelUnavailable: return t(\"Not in this mode\");",
    "src/mesh/MeshRadio.cpp:1052: if(config.role != RoleNormal) return N_(\"Not in this mode\");"
   ]
@@ -7322,7 +7322,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1515: notice(t(\"Password: 8-63 characters\"), bad);"
+   "src/ui/Ui.cpp:1519: notice(t(\"Password: 8-63 characters\"), bad);"
   ]
  },
  "65aa377f": {
@@ -7376,7 +7376,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Name\"), tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), t"
+   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), tr(\"Message p"
   ]
  },
  "66836516": {
@@ -7422,7 +7422,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1770: if(value == \"Queued: broadcast\") return tr(\"Queued: broadcast\");"
+   "src/ui/Ui.cpp:1774: if(value == \"Queued: broadcast\") return tr(\"Queued: broadcast\");"
   ]
  },
  "67a31c2c": {
@@ -7986,7 +7986,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:190: if(page == Display && selected == 0) footer({{\"OK\", t(\"Edit name\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Cancel\")}});"
+   "src/ui/UiSettings.inc:190: if(page == Radio && selected == RowName) footer({{\"OK\", t(\"Edit name\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Cancel\")}});"
   ]
  },
  "703c6cd6": {
@@ -8115,7 +8115,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Name\"), tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), t"
+   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), tr(\"Message p"
   ]
  },
  "725130f0": {
@@ -8307,7 +8307,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:52: const char* names[] = {tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\"), tr(\"Find r"
+   "src/ui/UiSettings.inc:52: const char* names[] = {tr(\"Name\"), tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\")"
   ]
  },
  "755d765c": {
@@ -8382,7 +8382,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:121: case 2: return t(\"62.5 / 125 / 250 / 500 kHz\");"
+   "src/ui/UiSettings.inc:122: case 3: return t(\"62.5 / 125 / 250 / 500 kHz\");"
   ]
  },
  "7610702e": {
@@ -8700,7 +8700,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:126: case 7: return t(\"Forward other nodes' MeshCore packets\");"
+   "src/ui/UiSettings.inc:127: case 8: return t(\"Forward other nodes' MeshCore packets\");"
   ]
  },
  "7d52c557": {
@@ -8775,7 +8775,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:138: case 1: return t(\"Menu language\");"
+   "src/ui/UiSettings.inc:138: case 0: return t(\"Menu language\");"
   ]
  },
  "7ee981db": {
@@ -8990,7 +8990,7 @@
    "shared"
   ],
   "where": [
-   "src/ui/UiSettings.inc:319: else if(!regions::find()) notice(t(\"Radio offline\"), bad);",
+   "src/ui/UiSettings.inc:320: else if(!regions::find()) notice(t(\"Radio offline\"), bad);",
    "src/ui/UiHeltec.cpp:653: if(!regions::find()) notice(t(\"Radio offline\"));",
    "src/mesh/MeshRadio.cpp:1053: if(!ready) return N_(\"Radio offline\");"
   ]
@@ -9262,7 +9262,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:134: return t(\"Applied to the radio when saved\");"
+   "src/ui/UiSettings.inc:135: return t(\"Applied to the radio when saved\");"
   ]
  },
  "86216f46": {
@@ -9335,7 +9335,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:102: case 8: return c.batteryVolts ? t(\"Volts\") : t(\"Percent\");"
+   "src/ui/UiSettings.inc:102: case 7: return c.batteryVolts ? t(\"Volts\") : t(\"Percent\");"
   ]
  },
  "87f3e640": {
@@ -9504,7 +9504,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:132: case RowAir: return airtime::limitPercent() > 0 ? t(\"Our TX share / the EU sub-band's limit; RX: packets heard\") : t(\"Our TX share of the hour; RX: packets heard\");"
+   "src/ui/UiSettings.inc:133: case RowAir: return airtime::limitPercent() > 0 ? t(\"Our TX share / the EU sub-band's limit; RX: packets heard\") : t(\"Our TX share of the hour; RX: packets heard\");"
   ]
  },
  "8ad4ac6d": {
@@ -9713,7 +9713,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:52: const char* names[] = {tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\"), tr(\"Find r",
+   "src/ui/UiSettings.inc:52: const char* names[] = {tr(\"Name\"), tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\")",
    "src/ui/UiHeltec.cpp:569: case RowFreq: return t(\"Frequency\");"
   ]
  },
@@ -9902,7 +9902,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:82: case RowPrev: return config.trial.set() ? t(\"OK: keep\") : config.previous.set() ? profileText(config.previous)"
+   "src/ui/UiSettings.inc:83: case RowPrev: return config.trial.set() ? t(\"OK: keep\") : config.previous.set() ? profileText(config.previous)"
   ]
  },
  "90301a6b": {
@@ -10095,7 +10095,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:52: const char* names[] = {tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\"), tr(\"Find r"
+   "src/ui/UiSettings.inc:52: const char* names[] = {tr(\"Name\"), tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\")"
   ]
  },
  "92e2b8ee": {
@@ -10188,7 +10188,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:122: case 3: return t(\"Higher SF: longer range, slower\");"
+   "src/ui/UiSettings.inc:123: case 4: return t(\"Higher SF: longer range, slower\");"
   ]
  },
  "94439fdb": {
@@ -10234,7 +10234,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:70: return p < 0 ? String(t(\"Custom\")) : String(radiopresets::list[p].name);"
+   "src/ui/UiSettings.inc:71: return p < 0 ? String(t(\"Custom\")) : String(radiopresets::list[p].name);"
   ]
  },
  "957a886a": {
@@ -10288,7 +10288,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:141: case 4: return t(\"0 = off, 30-600 s\");"
+   "src/ui/UiSettings.inc:141: case 3: return t(\"0 = off, 30-600 s\");"
   ]
  },
  "96b60c1c": {
@@ -10395,7 +10395,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Name\"), tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), t"
+   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), tr(\"Message p"
   ]
  },
  "98dbac97": {
@@ -10551,7 +10551,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Name\"), tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), t"
+   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), tr(\"Message p"
   ]
  },
  "9a9b9449": {
@@ -10767,7 +10767,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1807: notice(a == -1 ? t(\"Battery empty: turning off in 30 s\") : a == 1 ? t(\"On USB power: staying on\") : t(\"Battery low: \") + String(a) + \"%\", a == 1 ? ok : a == -1 ? bad : warn);"
+   "src/ui/Ui.cpp:1811: notice(a == -1 ? t(\"Battery empty: turning off in 30 s\") : a == 1 ? t(\"On USB power: staying on\") : t(\"Battery low: \") + String(a) + \"%\", a == 1 ? ok : a == -1 ? bad : warn);"
   ]
  },
  "9f218ade": {
@@ -11057,7 +11057,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1562: notice(t(\"Not in this mode: Settings > Device mode\"), warn);"
+   "src/ui/Ui.cpp:1566: notice(t(\"Not in this mode: Settings > Device mode\"), warn);"
   ]
  },
  "a48dd1db": {
@@ -11421,7 +11421,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:142: case 5: return t(\"0 = off, 10-600 s\");"
+   "src/ui/UiSettings.inc:142: case 4: return t(\"0 = off, 10-600 s\");"
   ]
  },
  "ab6447d9": {
@@ -11460,7 +11460,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1807: notice(a == -1 ? t(\"Battery empty: turning off in 30 s\") : a == 1 ? t(\"On USB power: staying on\") : t(\"Battery low: \") + String(a) + \"%\", a == 1 ? ok : a == -1 ? bad : warn);",
+   "src/ui/Ui.cpp:1811: notice(a == -1 ? t(\"Battery empty: turning off in 30 s\") : a == 1 ? t(\"On USB power: staying on\") : t(\"Battery low: \") + String(a) + \"%\", a == 1 ? ok : a == -1 ? bad : warn);",
    "src/ui/UiHeltec.cpp:2569: notice(a == -1 ? t(\"Battery empty: off in 30 s\") : a == 1 ? t(\"On USB: staying on\") : t(\"Battery low: \") + String(a) + \"%\");"
   ]
  },
@@ -11546,7 +11546,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:284: notice(t(\"OK again: turn off\"), warn);"
+   "src/ui/UiSettings.inc:285: notice(t(\"OK again: turn off\"), warn);"
   ]
  },
  "ac0db40a": {
@@ -11727,7 +11727,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:124: case 5: return t(\"Radio chip setting, 0-22 dBm\");"
+   "src/ui/UiSettings.inc:125: case 6: return t(\"Radio chip setting, 0-22 dBm\");"
   ]
  },
  "af671227": {
@@ -11755,7 +11755,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Name\"), tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), t"
+   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), tr(\"Message p"
   ]
  },
  "b02e766f": {
@@ -11774,7 +11774,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:308: notice(t(\"No previous settings\"), graphicMuted);",
+   "src/ui/UiSettings.inc:309: notice(t(\"No previous settings\"), graphicMuted);",
    "src/ui/UiHeltec.cpp:657: notice(t(\"No previous settings\"));"
   ]
  },
@@ -11830,7 +11830,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1522: notice(t(\"Connecting to \") + pendingSsid);",
+   "src/ui/Ui.cpp:1526: notice(t(\"Connecting to \") + pendingSsid);",
    "src/ui/UiNetwork.inc:172: notice(t(\"Connecting to \") + r.ssid);"
   ]
  },
@@ -11870,7 +11870,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:140: case 3: return t(\"Tone for messages and ACKs\");"
+   "src/ui/UiSettings.inc:140: case 2: return t(\"Tone for messages and ACKs\");"
   ]
  },
  "b27e31e1": {
@@ -12198,7 +12198,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:52: const char* names[] = {tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\"), tr(\"Find r",
+   "src/ui/UiSettings.inc:52: const char* names[] = {tr(\"Name\"), tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\")",
    "src/ui/UiHeltec.cpp:578: case RowFind: return t(\"Find regions\");"
   ]
  },
@@ -12316,7 +12316,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1488: } else notice(t(\"Name: 1-15 UTF-8 bytes\"), bad);"
+   "src/ui/Ui.cpp:1492: } else notice(t(\"Name: 1-15 UTF-8 bytes\"), bad);"
   ]
  },
  "b99537d1": {
@@ -13044,7 +13044,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:123: case 4: return t(\"Error correction 4/5 to 4/8\");"
+   "src/ui/UiSettings.inc:124: case 5: return t(\"Error correction 4/5 to 4/8\");"
   ]
  },
  "c56450a8": {
@@ -13258,7 +13258,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:52: const char* names[] = {tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\"), tr(\"Find r"
+   "src/ui/UiSettings.inc:52: const char* names[] = {tr(\"Name\"), tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\")"
   ]
  },
  "c9210322": {
@@ -13314,7 +13314,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Name\"), tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), t"
+   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), tr(\"Message p"
   ]
  },
  "cae55685": {
@@ -13671,7 +13671,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1610: notice(t(\"Unsaved: OK saves, BACK discards\"), warn);"
+   "src/ui/Ui.cpp:1614: notice(t(\"Unsaved: OK saves, BACK discards\"), warn);"
   ]
  },
  "cf9116f2": {
@@ -13793,7 +13793,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:52: const char* names[] = {tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\"), tr(\"Find r"
+   "src/ui/UiSettings.inc:52: const char* names[] = {tr(\"Name\"), tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\")"
   ]
  },
  "d1754aeb": {
@@ -13839,7 +13839,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1487: notice(t(\"Name saved\"), ok);",
+   "src/ui/Ui.cpp:1491: notice(t(\"Name saved\"), ok);",
    "src/games/dice/UiDice.inc:1035: notice(t(\"Name saved\"), ok);",
    "src/games/dice/UiDice.inc:1077: notice(t(\"Name saved\"), ok);"
   ]
@@ -13920,7 +13920,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:130: case RowPrev: return config.trial.set() ? t(\"A restart returns \") + profileText(config.trial) : config.previous.set() ? t(\"OK: return to it\")"
+   "src/ui/UiSettings.inc:131: case RowPrev: return config.trial.set() ? t(\"A restart returns \") + profileText(config.trial) : config.previous.set() ? t(\"OK: return to it\")"
   ]
  },
  "d2cdcecb": {
@@ -14420,8 +14420,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1771: if(value == \"No delivery ACK\") return tr(\"No delivery ACK\");",
-   "src/ui/Ui.cpp:1796: : t(\"No delivery ACK\"),"
+   "src/ui/Ui.cpp:1775: if(value == \"No delivery ACK\") return tr(\"No delivery ACK\");",
+   "src/ui/Ui.cpp:1800: : t(\"No delivery ACK\"),"
   ]
  },
  "da4d03d0": {
@@ -14516,7 +14516,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:314: notice(done ? t(\"Radio settings changed\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")",
+   "src/ui/UiSettings.inc:315: notice(done ? t(\"Radio settings changed\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")",
    "src/ui/UiHeltec.cpp:663: notice(done ? t(\"Radio settings changed\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")",
    "src/ui/UiHeltec.cpp:690: notice(saved ? t(\"Settings saved\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")"
   ]
@@ -14536,7 +14536,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Name\"), tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), t"
+   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), tr(\"Message p"
   ]
  },
  "dc6bfbe0": {
@@ -14546,7 +14546,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:72: case 1: return String(c.frequency, 3) + t(\" MHz\");",
+   "src/ui/UiSettings.inc:73: case 2: return String(c.frequency, 3) + t(\" MHz\");",
    "src/ui/UiHeltec.cpp:1876: if(meshRadio.ready) sayRight(128, 20, String(config.frequency, 3) + t(\" MHz\"));",
    "src/ui/UiHeltec.cpp:1980: sayRight(128, 20, String(config.frequency, 3) + t(\" MHz\"));"
   ]
@@ -15187,7 +15187,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1768: if(value.startsWith(\"Delivered to \")) return tr(\"Delivered to \") + value.substring(13);",
+   "src/ui/Ui.cpp:1772: if(value.startsWith(\"Delivered to \")) return tr(\"Delivered to \") + value.substring(13);",
    "src/games/dice/UiDice.inc:884: String st = o.done ? t(\"Delivered to \") + o.name : o.failed ? t(\"Not delivered to \") + o.name"
   ]
  },
@@ -15421,7 +15421,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1583: notice(sent ? t(\"Node announced\") : t(\"Announcement failed\"), sent ? ok : bad);",
+   "src/ui/Ui.cpp:1587: notice(sent ? t(\"Node announced\") : t(\"Announcement failed\"), sent ? ok : bad);",
    "src/ui/UiServer.inc:239: notice(sent ? t(\"Announced to the network\") : t(\"Announcement failed\"), sent ? ok : bad);",
    "src/ui/UiHeltec.cpp:1368: case ActAdvert: notice(meshRadio.sendHello() ? t(\"Node announced\") : t(\"Announcement failed\")); break;"
   ]
@@ -15516,7 +15516,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1807: notice(a == -1 ? t(\"Battery empty: turning off in 30 s\") : a == 1 ? t(\"On USB power: staying on\") : t(\"Battery low: \") + String(a) + \"%\", a == 1 ? ok : a == -1 ? bad : warn);"
+   "src/ui/Ui.cpp:1811: notice(a == -1 ? t(\"Battery empty: turning off in 30 s\") : a == 1 ? t(\"On USB power: staying on\") : t(\"Battery low: \") + String(a) + \"%\", a == 1 ? ok : a == -1 ? bad : warn);"
   ]
  },
  "e981917d": {
@@ -15831,7 +15831,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:144: case 7: return t(\"Local time, 15 minute steps\");"
+   "src/ui/UiSettings.inc:144: case 6: return t(\"Local time, 15 minute steps\");"
   ]
  },
  "edb4989b": {
@@ -15886,7 +15886,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1506: notice(t(\"Region: letters, digits, '-'\"), bad);",
+   "src/ui/Ui.cpp:1510: notice(t(\"Region: letters, digits, '-'\"), bad);",
    "src/ui/UiChannels.inc:379: } else notice(t(\"Region: letters, digits, '-'\"), bad);",
    "src/ui/UiChannels.inc:419: notice(t(\"Region: letters, digits, '-'\"), bad);"
   ]
@@ -15924,7 +15924,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Name\"), tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), t"
+   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), tr(\"Message p"
   ]
  },
  "f0a453c0": {
@@ -15942,7 +15942,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:119: case RowPreset: return t(\"MeshCore regional settings: frequency, BW, SF, CR\");"
+   "src/ui/UiSettings.inc:120: case RowPreset: return t(\"MeshCore regional settings: frequency, BW, SF, CR\");"
   ]
  },
  "f0c1e2bf": {
@@ -16103,8 +16103,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1767: if(value.startsWith(\"New message from \")) return tr(\"New message from \") + value.substring(17);",
-   "src/ui/Ui.cpp:1792: if(notifications::enabled(notifications::mode(notification.message, config.notifyPopup, 2), notification.mention) && page != DiceView && page != PeopleView) notice(t(\"New message from \") + notification.message.name, acce"
+   "src/ui/Ui.cpp:1771: if(value.startsWith(\"New message from \")) return tr(\"New message from \") + value.substring(17);",
+   "src/ui/Ui.cpp:1796: if(notifications::enabled(notifications::mode(notification.message, config.notifyPopup, 2), notification.mention) && page != DiceView && page != PeopleView) notice(t(\"New message from \") + notification.message.name, acce"
   ]
  },
  "f3c339a3": {
@@ -16430,7 +16430,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Name\"), tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), t"
+   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), tr(\"Message p"
   ]
  },
  "f8c0d495": {
@@ -16503,7 +16503,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:127: case 8: return t(\"Per hop in our floods; older MeshCore drops 2-3\");"
+   "src/ui/UiSettings.inc:128: case 9: return t(\"Per hop in our floods; older MeshCore drops 2-3\");"
   ]
  },
  "fa990075": {
@@ -16778,7 +16778,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Name\"), tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), t"
+   "src/ui/UiSettings.inc:57: const char* names[] = {tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), tr(\"Message p"
   ]
  },
  "fee051bf": {
@@ -16816,7 +16816,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:102: case 8: return c.batteryVolts ? t(\"Volts\") : t(\"Percent\");"
+   "src/ui/UiSettings.inc:102: case 7: return c.batteryVolts ? t(\"Volts\") : t(\"Percent\");"
   ]
  },
  "ff93d931": {

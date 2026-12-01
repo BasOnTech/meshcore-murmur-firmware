@@ -28,14 +28,14 @@ void drawSettings() {
   scrollbar(first, shown, settingsCount, 24, shown * tileRowH - 1);
   footer({{"OK", t("Open")}, {"^v", t("Select")}, {"BACK", t("Menu")}});
 }
-int settingRows() { return page == Radio ? 14 : 16; } // Radio: the preset, 8 values, the region, its search, the previous profile and the airtime; Display: 15 values; then Save
-// Radio row 0: the regional preset (RadioPresets.h); OK lists them (UiPick.inc); a preset sets frequency,
-// BW, SF, CR and the path hash it gives.
-// Rows 9 and 10: the default region of our floods (OK lists the regions found and "Type a region") and the search;
-// row 11: the profile before the last change of frequency, BW, SF or CR (OK returns to it), or during a test of a
+int settingRows() { return 15; } // Radio: the name, the preset, 8 values, the region, its search, the previous profile and the airtime; Display: 14 values; then Save
+// Radio row 0: the device name, the name the mesh sees in our adverts (OK types it). Row 1: the regional preset
+// (RadioPresets.h); OK lists them (UiPick.inc); a preset sets frequency, BW, SF, CR and the path hash it gives.
+// Rows 10 and 11: the default region of our floods (OK lists the regions found and "Type a region") and the search;
+// row 12: the profile before the last change of frequency, BW, SF or CR (OK returns to it), or during a test of a
 // network profile (radio try from the page) the test (OK keeps it; a restart returns the saved one).
-// Row 12: the airtime of the last hour (mesh/Airtime.h), read only.
-const int RowPreset = 0, RowRegion = 9, RowFind = 10, RowPrev = 11, RowAir = 12;
+// Row 13: the airtime of the last hour (mesh/Airtime.h), read only.
+const int RowName = 0, RowPreset = 1, RowRegion = 10, RowFind = 11, RowPrev = 12, RowAir = 13;
 String profileText(const RadioProfile& r) { return String(r.frequency, 3) + " SF" + String(r.sf) + " BW" + String(r.bandwidth, 1) + " CR" + String(r.cr); }
 String regionSearchText() {
   auto& s = regions::search;
@@ -49,13 +49,13 @@ String regionsFound() {
 }
 String settingName(int i) {
   if(page == Radio) {
-    const char* names[] = {tr("Preset"), tr("Frequency"), tr("Bandwidth"), tr("Spreading factor"), tr("Coding rate"), tr("TX power"), tr("Relay hop limit"), tr("Relay packets"), tr("Path hash size"), tr("Region"), tr("Find regions")};
+    const char* names[] = {tr("Name"), tr("Preset"), tr("Frequency"), tr("Bandwidth"), tr("Spreading factor"), tr("Coding rate"), tr("TX power"), tr("Relay hop limit"), tr("Relay packets"), tr("Path hash size"), tr("Region"), tr("Find regions")};
     if(i == RowPrev) return config.trial.set() ? t("Radio test") : t("Previous radio");
     if(i == RowAir) return t("Airtime, 1 h");
-    return i < 11 ? names[i] : "";
+    return i < 12 ? names[i] : "";
   }
-  const char* names[] = {tr("Name"), tr("Language"), tr("Brightness"), tr("Sounds"), tr("Auto lock"), tr("Dim screen"), tr("GPS receiver"), tr("UTC offset"), tr("Battery shows"), tr("Lock screen"), tr("Wake on message"), tr("Message popup"), tr("Quiet hours"), tr("Quiet from"), tr("Quiet until")};
-  return i < 15 ? names[i] : "";
+  const char* names[] = {tr("Language"), tr("Brightness"), tr("Sounds"), tr("Auto lock"), tr("Dim screen"), tr("GPS receiver"), tr("UTC offset"), tr("Battery shows"), tr("Lock screen"), tr("Wake on message"), tr("Message popup"), tr("Quiet hours"), tr("Quiet from"), tr("Quiet until")};
+  return i < 14 ? names[i] : "";
 }
 String minuteText(unsigned m) {
   char b[8];
@@ -65,18 +65,19 @@ String minuteText(unsigned m) {
 String settingValue(const Config& c, int i) {
   if(page == Radio) {
     switch(i) {
+    case RowName: return c.name;
     case RowPreset: {
       int p = radiopresets::match(c);
       return p < 0 ? String(t("Custom")) : String(radiopresets::list[p].name);
     }
-    case 1: return String(c.frequency, 3) + t(" MHz");
-    case 2: return String(c.bandwidth, 1) + t(" kHz");
-    case 3: return "SF" + String(c.sf);
-    case 4: return "4/" + String(c.cr);
-    case 5: return String(c.power) + " dBm";
-    case 6: return String(c.hops);
-    case 7: return flag(c.relay);
-    case 8: return count(c.pathHash, "byte", "bytes");
+    case 2: return String(c.frequency, 3) + t(" MHz");
+    case 3: return String(c.bandwidth, 1) + t(" kHz");
+    case 4: return "SF" + String(c.sf);
+    case 5: return "4/" + String(c.cr);
+    case 6: return String(c.power) + " dBm";
+    case 7: return String(c.hops);
+    case 8: return flag(c.relay);
+    case 9: return count(c.pathHash, "byte", "bytes");
     case RowRegion: return c.region[0] ? String(c.region) : String(t("None"));
     case RowFind: return regionSearchText();
     case RowPrev: return config.trial.set() ? t("OK: keep") : config.previous.set() ? profileText(config.previous)
@@ -86,45 +87,45 @@ String settingValue(const Config& c, int i) {
     return "";
   }
   switch(i) {
-  case 0: return c.name;
-  case 1: return langNames[c.lang < LangCount ? c.lang : 0];
-  case 2: return String(c.brightness);
-  case 3: return flag(c.sound);
-  case 4: return c.autoLock ? String(c.autoLock) + t(" s") : t("Off");
-  case 5: return c.dimAfter ? String(c.dimAfter) + t(" s") : t("Off");
-  case 6: return flag(c.gps);
-  case 7: {
+  case 0: return langNames[c.lang < LangCount ? c.lang : 0];
+  case 1: return String(c.brightness);
+  case 2: return flag(c.sound);
+  case 3: return c.autoLock ? String(c.autoLock) + t(" s") : t("Off");
+  case 4: return c.dimAfter ? String(c.dimAfter) + t(" s") : t("Off");
+  case 5: return flag(c.gps);
+  case 6: {
     int m = abs(c.utcOffset);
     char b[12];
     snprintf(b, sizeof b, "%c%02d:%02d", c.utcOffset < 0 ? '-' : '+', m / 60, m % 60);
     return b;
   }
-  case 8: return c.batteryVolts ? t("Volts") : t("Percent");
-  case 9: return c.lockDetails ? t("Details") : t("Hidden");
-  case 10:
-  case 11: {
-    unsigned mode = i == 10 ? c.notifyWake : c.notifyPopup;
+  case 7: return c.batteryVolts ? t("Volts") : t("Percent");
+  case 8: return c.lockDetails ? t("Details") : t("Hidden");
+  case 9:
+  case 10: {
+    unsigned mode = i == 9 ? c.notifyWake : c.notifyPopup;
     return mode == 0 ? t("Off") : mode == 1 ? t("All")
                                             : t("Mentions");
   }
-  case 12: return flag(c.quiet);
-  case 13: return minuteText(c.quietFrom);
-  case 14: return minuteText(c.quietUntil);
+  case 11: return flag(c.quiet);
+  case 12: return minuteText(c.quietFrom);
+  case 13: return minuteText(c.quietUntil);
   }
   return "";
 }
 String settingHint(int i) {
   if(page == Radio) {
     switch(i) {
+    case RowName: return t("OK: edit, 1-24 UTF-8 bytes");
     case RowPreset: return t("MeshCore regional settings: frequency, BW, SF, CR");
-    case 1: return t("1 kHz steps; must match every node");
-    case 2: return t("62.5 / 125 / 250 / 500 kHz");
-    case 3: return t("Higher SF: longer range, slower");
-    case 4: return t("Error correction 4/5 to 4/8");
-    case 5: return t("Radio chip setting, 0-22 dBm");
-    case 6: return t("Relay packets with fewer hops than this");
-    case 7: return t("Forward other nodes' MeshCore packets");
-    case 8: return t("Per hop in our floods; older MeshCore drops 2-3");
+    case 2: return t("1 kHz steps; must match every node");
+    case 3: return t("62.5 / 125 / 250 / 500 kHz");
+    case 4: return t("Higher SF: longer range, slower");
+    case 5: return t("Error correction 4/5 to 4/8");
+    case 6: return t("Radio chip setting, 0-22 dBm");
+    case 7: return t("Relay packets with fewer hops than this");
+    case 8: return t("Forward other nodes' MeshCore packets");
+    case 9: return t("Per hop in our floods; older MeshCore drops 2-3");
     case RowRegion: return t("Repeaters pass on our floods by it; OK: choose");
     case RowFind: return regions::search.count ? t("Found: ") + regionsFound() : t("Asks repeaters that hear this device");
     case RowPrev: return config.trial.set() ? t("A restart returns ") + profileText(config.trial) : config.previous.set() ? t("OK: return to it")
@@ -134,19 +135,18 @@ String settingHint(int i) {
     return t("Applied to the radio when saved");
   }
   switch(i) {
-  case 0: return t("OK: edit, 1-24 UTF-8 bytes");
-  case 1: return t("Menu language");
-  case 2: return "10-255";
-  case 3: return t("Tone for messages and ACKs");
-  case 4: return t("0 = off, 30-600 s");
-  case 5: return t("0 = off, 10-600 s");
-  case 6: return t("Receiver power");
-  case 7: return t("Local time, 15 minute steps");
-  case 8: return t("Status bar: charge estimate or measured voltage");
-  case 9: return t("Chess moves and message senders while locked");
-  case 12: return t("No sounds in these hours, even with sounds on");
-  case 13:
-  case 14: return t("Local time, 30 minute steps; may pass midnight");
+  case 0: return t("Menu language");
+  case 1: return "10-255";
+  case 2: return t("Tone for messages and ACKs");
+  case 3: return t("0 = off, 30-600 s");
+  case 4: return t("0 = off, 10-600 s");
+  case 5: return t("Receiver power");
+  case 6: return t("Local time, 15 minute steps");
+  case 7: return t("Status bar: charge estimate or measured voltage");
+  case 8: return t("Chess moves and message senders while locked");
+  case 11: return t("No sounds in these hours, even with sounds on");
+  case 12:
+  case 13: return t("Local time, 30 minute steps; may pass midnight");
   }
   return t("Stored in device memory");
 }
@@ -174,7 +174,7 @@ void drawEditor() {
     if(diff) g().fillCircle(17, y + 10, 2, accent);
     text(24, y + 15, settingName(i), focus ? textPrimary : textMuted);
     bool listed = page == Radio && (i == RowPreset || i == RowRegion); // OK opens a list (UiPick.inc)
-    if(focus && !listed && !(page == Display && i == 0) && !(page == Radio && (i == RowFind || i == RowPrev || i == RowAir))) {
+    if(focus && !listed && !(page == Radio && (i == RowName || i == RowFind || i == RowPrev || i == RowAir))) {
       int w = measure(value, bold);
       tri(300, y + 10, 1, 4, accent);
       text(292 - w, y + 15, value, accent, bold);
@@ -187,7 +187,7 @@ void drawEditor() {
   }
   scrollbar(first, 7, rows, 25, 160);
   text(10, 207, fit(settingHint(selected), 300, small), textSubtle, small);
-  if(page == Display && selected == 0) footer({{"OK", t("Edit name")}, {"^v", t("Select")}, {"BACK", t("Cancel")}});
+  if(page == Radio && selected == RowName) footer({{"OK", t("Edit name")}, {"^v", t("Select")}, {"BACK", t("Cancel")}});
   else if(page == Radio && selected == RowPrev) footer({{"OK", config.trial.set() ? t("Keep") : t("Return")}, {"^v", t("Select")}, {"BACK", t("Cancel")}});
   else if(page == Radio && selected == RowFind) footer({{"OK", t("Search")}, {"^v", t("Select")}, {"BACK", t("Cancel")}});
   else if(page == Radio && selected == RowAir) footer({{"^v", t("Select")}, {"BACK", t("Cancel")}});
@@ -198,38 +198,39 @@ void drawEditor() {
 void alter(int dir) {
   if(page == Radio) {
     switch(selected) {
+    case RowName: // OK types it
     case RowPreset:
     case RowRegion: return; // OK opens their lists (UiPick.inc)
-    case 1: draft.frequency = constrain(roundf((draft.frequency + dir * .001f) * 1000) / 1000, 863.f, 870.f); break;
-    case 2: {
+    case 2: draft.frequency = constrain(roundf((draft.frequency + dir * .001f) * 1000) / 1000, 863.f, 870.f); break;
+    case 3: {
       float bw[] = {62.5, 125, 250, 500};
       int i = 0;
       while(i < 3 && draft.bandwidth != bw[i]) i++;
       draft.bandwidth = bw[(i + dir + 4) % 4];
       break;
     }
-    case 3: draft.sf = constrain(int(draft.sf) + dir, 7, 12); break;
-    case 4: draft.cr = constrain(int(draft.cr) + dir, 5, 8); break;
-    case 5: draft.power = constrain(int(draft.power) + dir, 0, MM_MAX_POWER); break;
-    case 6: draft.hops = constrain(int(draft.hops) + dir, 0, 7); break;
-    case 7: draft.relay = !draft.relay; break;
-    case 8: draft.pathHash = constrain(int(draft.pathHash) + dir, 1, 3); break;
+    case 4: draft.sf = constrain(int(draft.sf) + dir, 7, 12); break;
+    case 5: draft.cr = constrain(int(draft.cr) + dir, 5, 8); break;
+    case 6: draft.power = constrain(int(draft.power) + dir, 0, MM_MAX_POWER); break;
+    case 7: draft.hops = constrain(int(draft.hops) + dir, 0, 7); break;
+    case 8: draft.relay = !draft.relay; break;
+    case 9: draft.pathHash = constrain(int(draft.pathHash) + dir, 1, 3); break;
     }
   } else switch(selected) {
-    case 1: draft.lang = langStep(draft.lang, dir); break;
-    case 2: draft.brightness = constrain(int(draft.brightness) + dir * 15, 10, 255); break;
-    case 3: draft.sound = !draft.sound; break;
-    case 4: draft.autoLock = constrain(int(draft.autoLock) + dir * 30, 0, 600); break;
-    case 5: draft.dimAfter = constrain(int(draft.dimAfter) + dir * 10, 0, 600); break;
-    case 6: draft.gps = !draft.gps; break;
-    case 7: draft.utcOffset = constrain(int(draft.utcOffset) + dir * 15, -720, 840); break;
-    case 8: draft.batteryVolts = !draft.batteryVolts; break;
-    case 9: draft.lockDetails = !draft.lockDetails; break;
-    case 10: draft.notifyWake = (draft.notifyWake + dir + 3) % 3; break;
-    case 11: draft.notifyPopup = (draft.notifyPopup + dir + 3) % 3; break;
-    case 12: draft.quiet = !draft.quiet; break;
-    case 13: draft.quietFrom = (draft.quietFrom + dir * 30 + 1440) % 1440; break;
-    case 14: draft.quietUntil = (draft.quietUntil + dir * 30 + 1440) % 1440; break;
+    case 0: draft.lang = langStep(draft.lang, dir); break;
+    case 1: draft.brightness = constrain(int(draft.brightness) + dir * 15, 10, 255); break;
+    case 2: draft.sound = !draft.sound; break;
+    case 3: draft.autoLock = constrain(int(draft.autoLock) + dir * 30, 0, 600); break;
+    case 4: draft.dimAfter = constrain(int(draft.dimAfter) + dir * 10, 0, 600); break;
+    case 5: draft.gps = !draft.gps; break;
+    case 6: draft.utcOffset = constrain(int(draft.utcOffset) + dir * 15, -720, 840); break;
+    case 7: draft.batteryVolts = !draft.batteryVolts; break;
+    case 8: draft.lockDetails = !draft.lockDetails; break;
+    case 9: draft.notifyWake = (draft.notifyWake + dir + 3) % 3; break;
+    case 10: draft.notifyPopup = (draft.notifyPopup + dir + 3) % 3; break;
+    case 11: draft.quiet = !draft.quiet; break;
+    case 12: draft.quietFrom = (draft.quietFrom + dir * 30 + 1440) % 1440; break;
+    case 13: draft.quietUntil = (draft.quietUntil + dir * 30 + 1440) % 1440; break;
     }
   dirty = true;
 }
@@ -252,8 +253,8 @@ void saveDraft() {
     d["path_hash"] = int(draft.pathHash);
     d["region"] = draft.region;
     d["preset"] = draft.preset;
-  } else {
     d["name"] = draft.name;
+  } else {
     d["lang"] = langCodes[draft.lang];
     d.remove("russian");
     d["brightness"] = int(draft.brightness);
@@ -292,13 +293,13 @@ void settingsEnter() {
   if(pages[selected] == RolePick) openRolePick(false);
   else change(pages[selected]);
 }
-// OK in the Radio or Screen & device editor: save, type the name or region, return to the previous profile,
+// OK in the Radio or Screen & device editor: save, type the name, choose the preset or region, return to the previous profile,
 // search the regions, or step the value.
 void editorEnter() {
   if(selected == settingRows() - 1) {
     if(draftChanged()) saveDraft();
     else notice(t("Nothing to save"), graphicMuted);
-  } else if(page == Display && selected == 0) {
+  } else if(page == Radio && selected == RowName) {
     editing = true;
     edit = draft.name;
   } else if(page == Radio && selected == RowPreset) openPick(PickPreset);

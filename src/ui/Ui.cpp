@@ -1135,7 +1135,7 @@ void drawEditing() {
                                                : page == DiceView     ? diceEditTitle()
                                                : page == ServerHome   ? serverEditTitle()
                                                : page == Remote       ? remoteEditTitle()
-                                               : page == Radio        ? String(t("Region"))
+                                               : page == Radio && selected != RowName ? String(t("Region"))
                                                : regionEditPage()     ? String(t("Region of the channel"))
                                                : pass                 ? fit(t("Wi-Fi password: ") + pendingSsid, 268, bold)
                                                                       : t("Device name"),
@@ -1147,7 +1147,7 @@ void drawEditing() {
   int cx = 32;
   for(unsigned i = first; i < n; i++) cx = text(32, 108 + (i - first) * 15, rows[i], textPrimary);
   g().fillRect(cx + 1, 98 + max(0, int(n - first) - 1) * 15, 2, 12, accent); // a long text shows its end, where the cursor is
-  textRight(294, 160, String(edit.length()) + "/" + String(key ? 64 : page == Radio || regionEditPage() ? int(regions::NameBytes)
+  textRight(294, 160, String(edit.length()) + "/" + String(key ? 64 : (page == Radio && selected != RowName) || regionEditPage() ? int(regions::NameBytes)
                                                                     : page == ChannelAdd                ? channelEditLimit()
                                                                     : page == ServerHome                ? serverEditLimit()
                                                                     : page == Remote                    ? remoteEditLimit()
@@ -1167,7 +1167,7 @@ void drawEditing() {
     text(26, 160, remoteEdit == EditPassword ? t("Saved after a successful login") : t("As in the MeshCore app: ver, get name, neighbors..."), textSubtle, small);
   } else if(page == ServerHome) {
     text(26, 160, serverEditHint(), textSubtle, small);
-  } else if(page == Radio || regionEditPage()) {
+  } else if((page == Radio && selected != RowName) || regionEditPage()) { // the name (Radio row 0) has none, as before
     text(26, 160, page == Radio ? t("As on repeaters: nl, ams...; empty: none") : t("As on repeaters: nl, ams...; empty: default"), textSubtle, small);
   } else if(pass) text(26, 160, t("8-63 characters; -> after a letter: capital"), textSubtle, small);
   text(26, 175, page == DiceView ? diceEditOk() : page == ChannelAdd ? channelEditOk()
@@ -1364,6 +1364,7 @@ String uiStatus() {
   if(page == RolePick) d["boot_pick"] = bootPick;
   if(page == Radio) {
     d["radio_preset"] = settingValue(draft, RowPreset);
+    d["radio_name"] = draft.name; // unsaved, like the region
     d["radio_region"] = draft.region; // unsaved: a preset with a scope sets it (RadioPresets.h)
   }
   d["locked"] = locked;
@@ -1503,7 +1504,7 @@ void uiKey(int key) {
         channelRegionSave();
         return;
       }
-      if(page == Radio) {
+      if(page == Radio && selected != RowName) { // a typed region (the region list's "Type a region")
         String r = regions::normalize(edit);
         if(edit.length() && !r.length()) {
           notice(t("Region: letters, digits, '-'"), bad);
@@ -1540,7 +1541,7 @@ void uiKey(int key) {
     }
     if(key >= 32 && key < 127) {
       String ch = String(char(key));
-      if(edit.length() + ch.length() <= (page == Network ? 64u : page == Radio || regionEditPage() ? regions::NameBytes
+      if(edit.length() + ch.length() <= (page == Network ? 64u : (page == Radio && selected != RowName) || regionEditPage() ? regions::NameBytes
                                                                : page == NetList                   ? 63u
                                                                : page == ServerHome                ? serverEditLimit()
                                                                : page == Remote                    ? remoteEditLimit()
