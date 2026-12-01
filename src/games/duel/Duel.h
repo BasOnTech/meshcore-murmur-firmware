@@ -53,7 +53,8 @@ struct Duel {
   int8_t lastIn = -1;
   uint8_t lastAnswer = 0; // their last shot and my answer (sent again when they repeat it)
   // My last move, shot or answer until the other side confirms it (ACK or their next command); the last other command.
-  char move[40] = {};
+  // 64: the tag, id and ply count with a 13-square capture chain ("a1:c3:...", 38 bytes) fit with room to spare.
+  char move[64] = {};
   bool moveOpen = false;
   uint8_t moveStatus = 0;
   uint32_t moveId = 0;

@@ -7,7 +7,8 @@ someone. All games, and the quick counter, sit in a Games folder just above Sett
 created, renamed, hidden and filled with apps.
 
 Code: `src/games/duel/Checkers.cpp` (draughts rules), `src/games/duel/Sea.cpp` (field, fleet, answers), `src/games/duel/Duel.cpp` (games of both kinds,
-commands, resending, storage in `/meshmesh/duels.0|1`), screens — `src/games/duel/UiDuel.inc` (M9),
+commands, resending, storage in `/meshmesh/duels.0|1`: format `MMD2`, whose move has room for a
+13-square capture chain; an `MMD1` file from 1.2.0 or older is converted once on start), screens — `src/games/duel/UiDuel.inc` (M9),
 `src/games/duel/UiDuelCompact.inc` (Heltec V4, 128×64), the web page and the app — the Checkers and Sea battle sections of
 `web/index.html`; folders — `src/core/Apps.cpp`. Up to six games of both kinds run at once (chess has its own six).
 

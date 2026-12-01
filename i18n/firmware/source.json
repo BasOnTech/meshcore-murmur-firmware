@@ -158,7 +158,7 @@
   "where": [
    "src/games/duel/UiDuel.inc:86: String seaWord(uint8_t answer) { return answer == sea::AnswerMiss ? t(\"miss\") : answer == sea::AnswerHit                              ? t(\"hit\")",
    "src/games/duel/UiDuelCompact.inc:466: String seaMark(uint8_t m) { return m == sea::Miss ? t(\"miss\") : m == sea::Hit  ? t(\"hit\")",
-   "src/games/duel/Duel.cpp:259: } else what += a == sea::AnswerMiss ? tr(\"miss, your shot\") : a == sea::AnswerHit ? tr(\"hit\")"
+   "src/games/duel/Duel.cpp:287: } else what += a == sea::AnswerMiss ? tr(\"miss, your shot\") : a == sea::AnswerHit ? tr(\"hit\")"
   ]
  },
  "033195e8": {
@@ -818,7 +818,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:619: event = tr(\"Games: cannot save\");"
+   "src/games/duel/Duel.cpp:647: event = tr(\"Games: cannot save\");"
   ]
  },
  "0cbec67f": {
@@ -1197,7 +1197,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:313: news(*g, String(name) + tr(\" invites you: \") + gameName(kind));"
+   "src/games/duel/Duel.cpp:341: news(*g, String(name) + tr(\" invites you: \") + gameName(kind));"
   ]
  },
  "12070be9": {
@@ -1414,7 +1414,7 @@
   ],
   "where": [
    "src/games/chess/ChessNet.cpp:477: news(*m, tr(\"Draw agreed\"));",
-   "src/games/duel/Duel.cpp:445: news(*g, tr(\"Draw agreed\"));"
+   "src/games/duel/Duel.cpp:473: news(*g, tr(\"Draw agreed\"));"
   ]
  },
  "1440c15d": {
@@ -2555,7 +2555,7 @@
   ],
   "where": [
    "src/games/chess/ChessNet.cpp:489: news(*m, String(m->name) + tr(\" accepted the draw\"));",
-   "src/games/duel/Duel.cpp:457: news(*g, String(g->name) + tr(\" accepted the draw\"));"
+   "src/games/duel/Duel.cpp:485: news(*g, String(g->name) + tr(\" accepted the draw\"));"
   ]
  },
  "228aed48": {
@@ -2591,7 +2591,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:258: what += tr(\"the fleet is sunk, you lost\");"
+   "src/games/duel/Duel.cpp:286: what += tr(\"the fleet is sunk, you lost\");"
   ]
  },
  "22d86644": {
@@ -2960,7 +2960,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:476: event = tr(\"This game is not in this build\");"
+   "src/games/duel/Duel.cpp:504: event = tr(\"This game is not in this build\");"
   ]
  },
  "27d1a714": {
@@ -3074,7 +3074,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:375: : tr(\"ship sunk! shoot again\");"
+   "src/games/duel/Duel.cpp:403: : tr(\"ship sunk! shoot again\");"
   ]
  },
  "29742e5c": {
@@ -3574,7 +3574,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:509: send(*g, String(head) + (g->mine == checkers::White ? tr(\" · Murmur checkers: you play Black\") : tr(\" · Murmur checkers: you play White\")));"
+   "src/games/duel/Duel.cpp:537: send(*g, String(head) + (g->mine == checkers::White ? tr(\" · Murmur checkers: you play Black\") : tr(\" · Murmur checkers: you play White\")));"
   ]
  },
  "30c3653f": {
@@ -4415,7 +4415,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:294: event = String(name) + tr(\": game refused, six games in progress\");"
+   "src/games/duel/Duel.cpp:322: event = String(name) + tr(\": game refused, six games in progress\");"
   ]
  },
  "3d119b57": {
@@ -4425,7 +4425,7 @@
   ],
   "where": [
    "src/games/chess/ChessNet.cpp:457: news(*m, String(m->name) + tr(\" accepted: game on\"));",
-   "src/games/duel/Duel.cpp:424: news(*g, String(g->name) + (kind == Duel::Sea ? tr(\" accepted: your shot\") : tr(\" accepted: game on\")));"
+   "src/games/duel/Duel.cpp:452: news(*g, String(g->name) + (kind == Duel::Sea ? tr(\" accepted: your shot\") : tr(\" accepted: game on\")));"
   ]
  },
  "3d1b856b": {
@@ -4888,7 +4888,7 @@
   ],
   "where": [
    "src/games/chess/ChessNet.cpp:468: news(*m, String(m->name) + tr(\" cancelled the game\"));",
-   "src/games/duel/Duel.cpp:436: news(*g, String(g->name) + tr(\" cancelled the game\"));"
+   "src/games/duel/Duel.cpp:464: news(*g, String(g->name) + tr(\" cancelled the game\"));"
   ]
  },
  "431bd64b": {
@@ -5541,7 +5541,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:509: send(*g, String(head) + (g->mine == checkers::White ? tr(\" · Murmur checkers: you play Black\") : tr(\" · Murmur checkers: you play White\")));"
+   "src/games/duel/Duel.cpp:537: send(*g, String(head) + (g->mine == checkers::White ? tr(\" · Murmur checkers: you play Black\") : tr(\" · Murmur checkers: you play White\")));"
   ]
  },
  "4c80d01f": {
@@ -6024,7 +6024,7 @@
   ],
   "where": [
    "src/games/chess/ChessNet.cpp:465: news(*m, String(m->name) + tr(\" declined the game\"));",
-   "src/games/duel/Duel.cpp:433: news(*g, String(g->name) + tr(\" declined the game\"));"
+   "src/games/duel/Duel.cpp:461: news(*g, String(g->name) + tr(\" declined the game\"));"
   ]
  },
  "525ead8b": {
@@ -6809,7 +6809,7 @@
   ],
   "where": [
    "src/games/chess/ChessNet.cpp:480: news(*m, String(m->name) + tr(\" offers a draw\"));",
-   "src/games/duel/Duel.cpp:448: news(*g, String(g->name) + tr(\" offers a draw\"));"
+   "src/games/duel/Duel.cpp:476: news(*g, String(g->name) + tr(\" offers a draw\"));"
   ]
  },
  "5b61220f": {
@@ -6827,7 +6827,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:61: event = String(g.name) + tr(\": no confirmation for 24 h\");"
+   "src/games/duel/Duel.cpp:89: event = String(g.name) + tr(\": no confirmation for 24 h\");"
   ]
  },
  "5b81c867": {
@@ -6855,6 +6855,15 @@
   ],
   "where": [
    "src/games/solitaire/UiSolitaire.inc:509: notice(gameNextDraw == 3 ? t(\"Draw 3: dealt again\") : t(\"Draw 1: dealt again\"), ok);"
+  ]
+ },
+ "5bfb9d4b": {
+  "cells": 8,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiSettings.inc:24: powerArmed && millis() - powerArmed <= 5000 ? t(\"OK again\") : t(\"OK twice\")}; // how to turn on: on the off screen"
   ]
  },
  "5c028b25": {
@@ -7746,7 +7755,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:489: event = tr(\"Six games in progress, finish one\");"
+   "src/games/duel/Duel.cpp:517: event = tr(\"Six games in progress, finish one\");"
   ]
  },
  "698ba244": {
@@ -8301,7 +8310,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:482: event = gameName(kind) + tr(\": choose a chat contact\");"
+   "src/games/duel/Duel.cpp:510: event = gameName(kind) + tr(\": choose a chat contact\");"
   ]
  },
  "71df82b0": {
@@ -9157,7 +9166,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:260: : tr(\"ship sunk\");"
+   "src/games/duel/Duel.cpp:288: : tr(\"ship sunk\");"
   ]
  },
  "81591e72": {
@@ -9875,7 +9884,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:415: if(!g->fair) news(*g, String(g->name) + tr(\": the fleet does not match the answers\"));"
+   "src/games/duel/Duel.cpp:443: if(!g->fair) news(*g, String(g->name) + tr(\": the fleet does not match the answers\"));"
   ]
  },
  "8cade3c1": {
@@ -10684,7 +10693,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:374: } else what += ans == sea::AnswerMiss ? tr(\"miss, their shot\") : ans == sea::AnswerHit ? tr(\"hit! shoot again\")"
+   "src/games/duel/Duel.cpp:402: } else what += ans == sea::AnswerMiss ? tr(\"miss, their shot\") : ans == sea::AnswerHit ? tr(\"hit! shoot again\")"
   ]
  },
  "99863551": {
@@ -11419,7 +11428,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:353: else what += tr(\", your move\");"
+   "src/games/duel/Duel.cpp:381: else what += tr(\", your move\");"
   ]
  },
  "a62b09bc": {
@@ -12166,7 +12175,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:351: if(g->state == Duel::Over) what += g->result == Duel::Won ? tr(\", you won\") : g->result == Duel::Lost ? tr(\", you lost\")"
+   "src/games/duel/Duel.cpp:379: if(g->state == Duel::Over) what += g->result == Duel::Won ? tr(\", you won\") : g->result == Duel::Lost ? tr(\", you lost\")"
   ]
  },
  "b2e48278": {
@@ -12293,6 +12302,15 @@
   ],
   "where": [
    "src/ui/UiNodes.inc:386: notice(meshRadio.undoSeconds() ? done + t(\"; OK undoes\") : done, kept ? warn : ok);"
+  ]
+ },
+ "b5071637": {
+  "cells": 8,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiSettings.inc:24: powerArmed && millis() - powerArmed <= 5000 ? t(\"OK again\") : t(\"OK twice\")}; // how to turn on: on the off screen"
   ]
  },
  "b5304dfa": {
@@ -12639,7 +12657,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:401: event = String(g->name) + tr(\": shot not accepted (\") + b + \")\";"
+   "src/games/duel/Duel.cpp:429: event = String(g->name) + tr(\": shot not accepted (\") + b + \")\";"
   ]
  },
  "ba97377b": {
@@ -12733,7 +12751,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:424: news(*g, String(g->name) + (kind == Duel::Sea ? tr(\" accepted: your shot\") : tr(\" accepted: game on\")));"
+   "src/games/duel/Duel.cpp:452: news(*g, String(g->name) + (kind == Duel::Sea ? tr(\" accepted: your shot\") : tr(\" accepted: game on\")));"
   ]
  },
  "bc09cf52": {
@@ -13292,7 +13310,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:351: if(g->state == Duel::Over) what += g->result == Duel::Won ? tr(\", you won\") : g->result == Duel::Lost ? tr(\", you lost\")"
+   "src/games/duel/Duel.cpp:379: if(g->state == Duel::Over) what += g->result == Duel::Won ? tr(\", you won\") : g->result == Duel::Lost ? tr(\", you lost\")"
   ]
  },
  "c4e598ca": {
@@ -13377,7 +13395,7 @@
   ],
   "where": [
    "src/games/chess/ChessNet.cpp:251: event = String(m.name) + tr(\": not confirmed, will resend\");",
-   "src/games/duel/Duel.cpp:197: event = String(g.name) + tr(\": not confirmed, will resend\");"
+   "src/games/duel/Duel.cpp:225: event = String(g.name) + tr(\": not confirmed, will resend\");"
   ]
  },
  "c636dcd0": {
@@ -13975,7 +13993,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:374: } else what += ans == sea::AnswerMiss ? tr(\"miss, their shot\") : ans == sea::AnswerHit ? tr(\"hit! shoot again\")"
+   "src/games/duel/Duel.cpp:402: } else what += ans == sea::AnswerMiss ? tr(\"miss, their shot\") : ans == sea::AnswerHit ? tr(\"hit! shoot again\")"
   ]
  },
  "d0b75382": {
@@ -14636,7 +14654,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:259: } else what += a == sea::AnswerMiss ? tr(\"miss, your shot\") : a == sea::AnswerHit ? tr(\"hit\")"
+   "src/games/duel/Duel.cpp:287: } else what += a == sea::AnswerMiss ? tr(\"miss, your shot\") : a == sea::AnswerHit ? tr(\"hit\")"
   ]
  },
  "d9c36d05": {
@@ -14859,7 +14877,7 @@
   ],
   "where": [
    "src/games/chess/ChessNet.cpp:496: news(*m, String(m->name) + tr(\" resigned: you won\"));",
-   "src/games/duel/Duel.cpp:464: news(*g, String(g->name) + tr(\" resigned: you won\"));"
+   "src/games/duel/Duel.cpp:492: news(*g, String(g->name) + tr(\" resigned: you won\"));"
   ]
  },
  "dd7af371": {
@@ -14956,7 +14974,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:373: what += tr(\"the whole fleet sunk, you won\");"
+   "src/games/duel/Duel.cpp:401: what += tr(\"the whole fleet sunk, you won\");"
   ]
  },
  "dea3a760": {
@@ -16184,7 +16202,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:319: event = gameName(kind) + tr(\": a move of an unknown game\");"
+   "src/games/duel/Duel.cpp:347: event = gameName(kind) + tr(\": a move of an unknown game\");"
   ]
  },
  "ef7ee013": {
@@ -16392,7 +16410,7 @@
   ],
   "where": [
    "src/games/chess/ChessNet.cpp:422: event = String(m->name) + tr(\": move not accepted (\") + b + \")\";",
-   "src/games/duel/Duel.cpp:339: event = String(g->name) + tr(\": move not accepted (\") + b + \")\";"
+   "src/games/duel/Duel.cpp:367: event = String(g->name) + tr(\": move not accepted (\") + b + \")\";"
   ]
  },
  "f3358db1": {
@@ -16501,7 +16519,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:352: : tr(\", draw\");"
+   "src/games/duel/Duel.cpp:380: : tr(\", draw\");"
   ]
  },
  "f476e036": {
@@ -16784,7 +16802,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:514: send(*g, String(head) + tr(\" · Murmur sea battle\"));"
+   "src/games/duel/Duel.cpp:542: send(*g, String(head) + tr(\" · Murmur sea battle\"));"
   ]
  },
  "f9176921": {

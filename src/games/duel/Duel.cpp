@@ -19,10 +19,38 @@ uint32_t unixNow() {
 // (at most every 2 min); it stops after 24 h without confirmation (resend starts it again).
 constexpr uint32_t RetryDelays[] = {120000, 300000, 600000, 900000}, RetryWindow = 86400000, HeardGap = 120000;
 bool inFlight(uint8_t s) { return s == ChatMessage::Queued || s == ChatMessage::Sent; }
-constexpr uint32_t Magic = 0x31444d4d; // "MMD1"
+constexpr uint32_t Magic = 0x32444d4d; // "MMD2": Duel::move grew from 40 to 64 bytes
 struct Saved {
   Duel games[DuelNet::Max];
 };
+// "MMD1" (up to 1.2.0): the same games with a 40-byte move. Only the move grew, by a multiple of the struct's
+// alignment, so an old game is the new one's bytes before the move, the old move and the bytes after it.
+constexpr uint32_t MagicV1 = 0x31444d4d;
+constexpr size_t MoveV1 = 40, MoveGrowth = sizeof(Duel::move) - MoveV1, DuelV1 = sizeof(Duel) - MoveGrowth;
+static_assert(MoveGrowth % alignof(Duel) == 0, "the bytes after the move must keep their alignment");
+static_assert(offsetof(Duel, moveOpen) == offsetof(Duel, move) + sizeof(Duel::move), "the move must be followed by moveOpen");
+struct SavedV1 {
+  struct alignas(Duel) Game {
+    uint8_t bytes[DuelV1];
+  } games[DuelNet::Max];
+};
+static_assert(sizeof(SavedV1) == sizeof(Saved) - DuelNet::Max * MoveGrowth, "the old file's size");
+bool loadV1(Saved& s) {
+  SavedV1* old = new(std::nothrow) SavedV1();
+  if(!old) return false;
+  bool ok = blob::load("/meshmesh/duels", MagicV1, *old);
+  if(ok)
+    for(unsigned i = 0; i < DuelNet::Max; i++) {
+      auto* to = reinterpret_cast<uint8_t*>(&s.games[i]);
+      const uint8_t* from = old->games[i].bytes;
+      constexpr size_t head = offsetof(Duel, move) + MoveV1;
+      memcpy(to, from, head);
+      memset(to + head, 0, MoveGrowth);
+      memcpy(to + head + MoveGrowth, from + head, DuelV1 - head);
+    }
+  delete old;
+  return ok;
+}
 uint32_t seed() { return uint32_t(random(0x7fffffff)) ^ (millis() * 2654435761u) ^ uint32_t(meshRadio.nodeId); }
 String cellText(int c) {
   char b[4];
@@ -624,7 +652,8 @@ void DuelNet::save() {
 void DuelNet::load() {
   Saved* s = new(std::nothrow) Saved();
   if(!s) return;
-  if(blob::load("/meshmesh/duels", Magic, *s)) {
+  bool v1 = false;
+  if(blob::load("/meshmesh/duels", Magic, *s) || (v1 = loadV1(*s))) {
     unsigned n = 0;
     for(auto& g : s->games) {
       if(g.state == Duel::Free || g.state > Duel::Over || g.kind > Duel::Sea || !built(g.kind)) continue;
@@ -648,6 +677,7 @@ void DuelNet::load() {
     }
   }
   delete s;
+  if(v1) save(); // written once in the new format
   dirty = true;
 }
 
