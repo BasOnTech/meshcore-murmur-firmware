@@ -162,7 +162,7 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
   shot("chess-italian");key(0x86);key(13);for(int i=0;i<3;i++)key(0xb6);key(13);key(0xb7);key(0xb5);key(0xb5);shot("chess-held");key(0x86);key('h');shot("chess-help");key(0x86);key(0x86);
   ChessMatch* b=chessNet.invite(peerId(5),chess::White);sayId(5,"Linda",b->id,"yes");play(5,"Linda",b,{"e2e4","e7e5","d1h5","b8c6","f1c4","g8f6","h5f7"});
   ChessMatch* c=chessNet.invite(peerId(0),chess::White);sayId(0,"Heltec V4",c->id,"yes");play(0,"Heltec V4",c,{"a2a4","b7b5","a4b5","a7a6","b5a6","c8b7","a6b7","b8c6"});
-  sayId(3,"John T-Deck",0x4B1D,"new w · MeshMesh chess");
+  sayId(3,"John T-Deck",0x4B1D,"new w · Murmur chess");
   auto openList=[&](int row){tile("chess");key(13);for(int k=0;k<row;k++)key(0xb6);};
   openList(0);shot("chess-list");
   for(int i=1;i<=4;i++){openList(i);key(13);char n[32];snprintf(n,sizeof n,"chess-open%d",i);shot(n);}
@@ -192,7 +192,7 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
    key(0x82);tile("chess");key(13);key(13);shot("chess-pick-rated");key(0x86);key(0x82);}
   // Locked: a challenge arrives; its card stands above the messages, without names when details are off,
   // and holding OK unlocks straight into the game.
-  key(0x88);sayId(5,"Linda",0x5C3E,"new b · MeshMesh chess");tick();shot("locked-chess");
+  key(0x88);sayId(5,"Linda",0x5C3E,"new b · Murmur chess");tick();shot("locked-chess");
   config.lockDetails=false;tick();shot("locked-chess-hidden");config.lockDetails=true;
   key(0xa3);if(uiStatus().indexOf("\"chess_game\":\"5C3E\"")<0||uiStatus().indexOf("\"locked\":false")<0){printf("FAIL hold on the locked chess card: %s\n",uiStatus().c_str());exit(1);}key(0x86);key(0x82);
   // Swiss tournament, organiser side: the wizard with six contacts, everyone joins, the start comes by
@@ -210,7 +210,7 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
    for(auto& m:chessNet.matches)m=ChessMatch();
    for(int i=0;i<6;i++)game(i%2?3:0,i%2?"John T-Deck":"Heltec V4",false);
    if(chessNet.room()||chessNet.invite(peerId(5),chess::White,false))fail("six games in progress refuse a seventh");
-   previewSent.clear();char t[64];snprintf(t,sizeof t,"\xe2\x99\x9f" "7777 new w r · MeshMesh chess");chessNet.receive(peerId(5),"Linda",t);
+   previewSent.clear();char t[64];snprintf(t,sizeof t,"\xe2\x99\x9f" "7777 new w r · Murmur chess");chessNet.receive(peerId(5),"Linda",t);
    if(chessNet.find(0x7777)||previewSent.empty()||previewSent.back().text.find("7777 no")==std::string::npos)fail("a challenge to a full device is declined");}
   {for(auto& m:chessNet.matches)m=ChessMatch(); // free boards for the tournament games
    const char* extra[]={"Sanne","Daan","Femke"};for(int i=0;i<3;i++){auto& p=meshRadio.peers[meshRadio.peerCount++];p=Peer();p.id=peerId(6+i);strcpy(p.name,extra[i]);p.type=1;p.heard=true;p.seen=fakeMillis-60000*(i+1);for(int k=0;k<8;k++)p.publicKey[k]=uint8_t(p.id>>(56-8*k));p.publicKey[8]=0x70+i;}

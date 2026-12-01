@@ -47,8 +47,8 @@ digits of the game number, a space and the command. Text after the known fields 
 
 | Text | Meaning |
 |---|---|
-| `🏁3F2A new w · MeshMesh checkers: you play Black` | checkers challenge; `w`/`b` is the challenger's colour |
-| `🚢3F2A new · MeshMesh sea battle` | sea battle challenge; the challenger fires first |
+| `🏁3F2A new w · Murmur checkers: you play Black` | checkers challenge; `w`/`b` is the challenger's colour |
+| `🚢3F2A new · Murmur sea battle` | sea battle challenge; the challenger fires first |
 | `🏁3F2A yes` / `🏁3F2A no` | accept / decline (or cancel the game before the first move) |
 | `🏁3F2A 5 c3:e5:c7` | a move: the half-move number and the move |
 | `🏁3F2A draw?` / `🏁3F2A draw` / `🏁3F2A resign` | offer a draw / accept it / resign |

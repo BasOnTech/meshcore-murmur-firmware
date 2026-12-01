@@ -532,7 +532,7 @@ ChessMatch* ChessNet::invite(uint64_t peer, int color, bool rated) {
   memcpy(m->peerKey, p->publicKey, 32);
   char head[20];
   snprintf(head, sizeof head, "%s%04X new %c%s", Tag, id, m->mine == White ? 'w' : 'b', rated ? " r" : "");
-  send(*m, String(head) + (m->mine == White ? tr(" · MeshMesh chess: you play Black") : tr(" · MeshMesh chess: you play White")));
+  send(*m, String(head) + (m->mine == White ? tr(" · Murmur chess: you play Black") : tr(" · Murmur chess: you play White")));
   changed(*m);
   return m;
 }

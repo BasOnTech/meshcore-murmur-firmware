@@ -257,7 +257,7 @@ void drawChessList() {
   scrollbar(first, 4, total, 46, 172);
   if(!chessRowCount) {
     String rows[3];
-    unsigned n = wrap(t("Moves travel as direct MeshCore messages with delivery confirmation. Both players need a MeshMesh M9 with chess."), rows, 3, 300);
+    unsigned n = wrap(t("Moves travel as direct MeshCore messages with delivery confirmation. Both players need a Murmur M9 with chess."), rows, 3, 300);
     for(unsigned k = 0; k < n; k++) textCenter(160, 116 + k * 16, rows[k], textSubtle);
   }
   bool over = selected > 0 && chessRows[selected - 1]->state == ChessMatch::Over;

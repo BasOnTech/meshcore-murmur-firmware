@@ -143,7 +143,7 @@ void drawDuelList() {
   scrollbar(first, 4, total, 24, 190);
   if(!duelRowCount) {
     String rows[4];
-    unsigned n = wrap(sea ? t("Shots travel as direct MeshCore messages with delivery confirmation. Ten ships each, placed at random; a hit shoots again. The other player needs MeshMesh with sea battle.") : t("Moves travel as direct MeshCore messages with delivery confirmation. Russian draughts: capturing is compulsory, kings fly. The other player needs MeshMesh with checkers."), rows, 4, 296);
+    unsigned n = wrap(sea ? t("Shots travel as direct MeshCore messages with delivery confirmation. Ten ships each, placed at random; a hit shoots again. The other player needs Murmur with sea battle.") : t("Moves travel as direct MeshCore messages with delivery confirmation. Russian draughts: capturing is compulsory, kings fly. The other player needs Murmur with checkers."), rows, 4, 296);
     for(unsigned k = 0; k < n; k++) textCenter(160, 100 + k * 16, rows[k], textSubtle);
   }
   bool over = selected > 0 && duelRows[selected - 1]->state == Duel::Over;

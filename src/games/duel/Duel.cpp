@@ -506,12 +506,12 @@ Duel* DuelNet::invite(uint64_t peer, Duel::Kind kind, int color) {
     g->mine = uint8_t(color == 2 ? random(2) : color & 1);
     g->game.reset();
     snprintf(head, sizeof head, "%s%04X new %c", TagCheckers, id, g->mine == checkers::White ? 'w' : 'b');
-    send(*g, String(head) + (g->mine == checkers::White ? tr(" · MeshMesh checkers: you play Black") : tr(" · MeshMesh checkers: you play White")));
+    send(*g, String(head) + (g->mine == checkers::White ? tr(" · Murmur checkers: you play Black") : tr(" · Murmur checkers: you play White")));
   } else {
     g->mine = 0;
     g->home.fleet.random(seed());
     snprintf(head, sizeof head, "%s%04X new", TagSea, id);
-    send(*g, String(head) + tr(" · MeshMesh sea battle"));
+    send(*g, String(head) + tr(" · Murmur sea battle"));
   }
   changed(*g);
   return g;

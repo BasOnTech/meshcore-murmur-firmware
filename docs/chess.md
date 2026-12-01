@@ -42,7 +42,7 @@ explanation for a human goes there.
 
 | Text | Meaning |
 |---|---|
-| `♟3F2A new w r · MeshMesh chess: you play Black` | invitation; `w`/`b` — the sender's color, `r` — rated; the trailing text is for a human reader (older boards send it in Russian) |
+| `♟3F2A new w r · Murmur chess: you play Black` | invitation; `w`/`b` — the sender's color, `r` — rated; the trailing text is for a human reader (older boards send it in Russian) |
 | `♟3F2A yes` / `♟3F2A no` | accept / decline (or cancel your own invitation before the first move) |
 | `♟3F2A 5 g1f3 3. Nf3` | move: half-move number, the move in UCI (`e7e8q` — promotion), notation for a human |
 | `♟3F2A draw?` / `♟3F2A draw` | offer a draw / accept the offered draw |
@@ -267,7 +267,7 @@ on MeshMesh (M9, Heltec V4) or on the same page.
   device. Direct and channel messages unrelated to chess are taken from the queue by the page
   and shown in the “Other messages” section; they will no longer be in the MeshCore app.
 - The page is in English, like the boards' web page; moves use the piece letters K Q R B N, and the note in a
-  challenge (“MeshMesh chess: you play Black”) is English, as from the boards.
+  challenge (“Murmur chess: you play Black”) is English, as from the boards.
 - Chrome or Edge on a computer and Chrome on Android; Safari, iOS and Firefox support neither Web Serial
   nor Web Bluetooth. The page opens a previously allowed USB port by itself on load.
 - Verified on October 2, 2026 (`docs/verification.md`): USB companion v1.17.1 on the GAT562 against the M9 over the radio

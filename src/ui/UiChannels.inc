@@ -332,7 +332,7 @@ void drawChannelQr(const channels::Channel& ch, unsigned lines, int& x, int& w) 
     y += 4;
   }
   String rows[3];
-  unsigned n = wrap(channels::isPublic(c->secret) ? t("Every MeshCore node has it") : t("Scan with MeshMesh or the MeshCore app"), rows, lines, w, small);
+  unsigned n = wrap(channels::isPublic(c->secret) ? t("Every MeshCore node has it") : t("Scan with Murmur or the MeshCore app"), rows, lines, w, small);
   for(unsigned i = 0; i < n; i++) {
     text(x, y, rows[i], textMuted, small);
     y += 10;
