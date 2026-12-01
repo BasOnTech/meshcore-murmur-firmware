@@ -871,12 +871,13 @@ class MeshCoreBackend : public BaseChatMesh {
     saveContacts();
     return true;
   }
-  bool forget(const uint8_t* key) {
+  bool forget(const uint8_t* key, bool save = true) { // save: false while removing many (then saveNow)
     ContactInfo* c = lookupContactByPubKey(key, 32);
     if(!c || !removeContact(*c)) return false;
-    saveContacts();
+    if(save) saveContacts();
     return true;
   }
+  void saveNow() { saveContacts(); }
   void flush() {
     if(contactsDue) saveContacts();
   }
@@ -975,6 +976,28 @@ bool MeshRadio::removeContact(uint64_t id) {
   peers[peerCount] = {};
   dirty = true;
   return true;
+}
+unsigned MeshRadio::removeAllContacts(unsigned& kept) {
+  kept = 0;
+  if(!core) return 0;
+  unsigned removed = 0;
+  for(unsigned i = peerCount; i-- > 0;) {
+    bool sending = false;
+    for(auto& wait : pending) sending |= wait.active && wait.message.destination == peers[i].id;
+    if(sending || !core->forget(peers[i].publicKey, false)) {
+      kept++;
+      continue;
+    }
+    memmove(peers + i, peers + i + 1, sizeof(Peer) * (peerCount - i - 1));
+    peerCount--;
+    peers[peerCount] = {};
+    removed++;
+  }
+  if(removed) {
+    core->saveNow();
+    dirty = true;
+  }
+  return removed;
 }
 void MeshRadio::begin() {
   nodeId = ESP.getEfuseMac();

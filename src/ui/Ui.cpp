@@ -92,8 +92,9 @@ enum Page { Home,
             NodeList,
             BatteryView,
             SpectrumView,
-            PacketView };
-const char* pageNames[] = {"home", "threads", "chat", "map", "nodes", "sensors", "settings", "radio", "display", "network", "diagnostics", "help", "library", "node", "radar", "homing", "motion", "solitaire", "internet", "chess", "chess_pick", "chess_board", "role", "server", "channel_add", "channel", "chess_tour", "chess_tour_new", "pet", "dice", "remote", "quick", "people", "wardrive", "folder", "checkers", "sea", "duel_pick", "checkers_board", "sea_board", "chat_menu", "node_list", "battery", "spectrum", "packets"};
+            PacketView,
+            NodesMenu };
+const char* pageNames[] = {"home", "threads", "chat", "map", "nodes", "sensors", "settings", "radio", "display", "network", "diagnostics", "help", "library", "node", "radar", "homing", "motion", "solitaire", "internet", "chess", "chess_pick", "chess_board", "role", "server", "channel_add", "channel", "chess_tour", "chess_tour_new", "pet", "dice", "remote", "quick", "people", "wardrive", "folder", "checkers", "sea", "duel_pick", "checkers_board", "sea_board", "chat_menu", "node_list", "battery", "spectrum", "packets", "nodes_menu"};
 enum Key { Enter = 13,
            Erase = 8,
            KeyMsg = 0x81,
@@ -974,6 +975,7 @@ String title() {
   case ChannelAdd: return t("Add a channel");
   case ChannelInfo: return nameOf(focusChannel);
   case ChatMenu: return nameOf(recipient);
+  case NodesMenu: return t("Nodes");
   case Folder: return appsFolderName(folderOpen);
   case CheckersList:
   case SeaList:
@@ -1265,6 +1267,7 @@ void draw() {
     case ChannelAdd: drawChannelAdd(); break;
     case ChannelInfo: drawChannelInfo(); break;
     case ChatMenu: drawChatMenu(); break;
+    case NodesMenu: drawNodesMenu(); break;
     case Remote: drawRemote(); break;
     case Folder: drawFolder(); break;
     case CheckersList:
@@ -1406,6 +1409,7 @@ String uiStatus() {
   if(page == ChannelInfo) d["channel"] = meshRadio.idText(focusChannel);
   if(page == Network) d["wifi_qr"] = wifiQr;
   if(page == ChatMenu) chatMenuStatus(d);
+  if(page == NodesMenu) nodesMenuStatus(d);
   if(page == ChannelAdd) d["add_step"] = int(addStep);
   d["channels"] = meshRadio.channelCount;
   if(page == Scope || page == Homing || page == Motion) {
@@ -1596,6 +1600,7 @@ void uiKey(int key) {
     return;
   }
   if(page == ChatMenu && key == KeyBack && chatMenuBack()) return; // the folder's tile stays selected
+  if(page == NodesMenu && key == KeyBack && nodesMenuBack()) return;
   if(page == ChannelInfo && key == KeyBack && closeInvitePick()) return; // BACK first closes the invitation list
   if(page == Network && networkKey(key)) return;
   if(page == PetView && petKey(key)) return;
@@ -1618,6 +1623,7 @@ void uiKey(int key) {
   if(key == KeyBack) {
     change(page == ChannelAdd ? Threads : page == ChannelInfo ? infoReturn
                                         : page == ChatMenu    ? Chat
+                                        : page == NodesMenu   ? nodesMenuFrom
                                         : page == NetList     ? Network
                                         : page == Homing      ? Scope
                                         : page == Chat        ? chatReturn
@@ -1632,7 +1638,15 @@ void uiKey(int key) {
     openPick(PickNode);
     return;
   }
-  if(key == KeyAt) return; // MNU opens a page's own menu (a chat, the map) and does nothing elsewhere; Module health is in Settings
+  if(key == KeyAt && (page == Nodes || page == NodeList || page == Node)) { // the Nodes menu: my contact QR, erase all
+    openNodesMenu();
+    return;
+  }
+  if(key == KeyAt) return; // MNU opens a page's own menu (a chat, the map, Nodes) and does nothing elsewhere; Module health is in Settings
+  if(page == NodesMenu) {
+    nodesMenuKey(key);
+    return;
+  }
   if(page == ChannelInfo) {
     channelInfoKey(key);
     return;
@@ -1754,7 +1768,7 @@ void uiTouch(char gesture, int x, int y) {
       uiKey(Enter);
       return;
     }
-    bool confirm = page == ChatMenu || page == Radio || page == Display || page == ServerHome || page == RolePick || page == ChessPick || page == DuelPick;
+    bool confirm = page == ChatMenu || page == NodesMenu || page == Radio || page == Display || page == ServerHome || page == RolePick || page == ChessPick || page == DuelPick;
     if(confirm && selected != v.index) {
       selected = v.index;
       dirty = true;

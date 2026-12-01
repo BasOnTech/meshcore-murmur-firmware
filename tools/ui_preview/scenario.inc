@@ -87,6 +87,14 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
  {String want=String("\"selected_node\":\"")+meshRadio.idText(peerId(1))+"\"";for(int i=0;i<8&&uiStatus().indexOf(want)<0;i++)key(0xb6);
   if(uiStatus().indexOf(want)<0){printf("FAIL repeater not in the node list: %s\n",uiStatus().c_str());exit(1);}}
  key(13);shot("node-repeater");key(13);if(uiStatus().indexOf("\"page\":\"remote\"")<0){printf("FAIL server page: %s\n",uiStatus().c_str());exit(1);}shot("remote");key(0x86);key(0x86);key(0x86);
+ // The Nodes menu (MNU): my contact as the MeshCore app's QR code, and erasing every node after a second OK.
+ tile("nodes");key(13);key(0x83);if(uiStatus().indexOf("\"page\":\"nodes_menu\"")<0){fprintf(stderr,"MNU did not open the Nodes menu: %s\n",uiStatus().c_str());exit(1);}shot("nodes-tools");
+ key(13);if(uiStatus().indexOf("\"menu_qr\":true")<0){fprintf(stderr,"OK did not show the contact QR: %s\n",uiStatus().c_str());exit(1);}shot("nodes-my-qr");
+ key(0x86);if(uiStatus().indexOf("\"page\":\"nodes_menu\"")<0||uiStatus().indexOf("\"menu_qr\":false")<0){fprintf(stderr,"BACK on the QR left the Nodes menu: %s\n",uiStatus().c_str());exit(1);}
+ {unsigned before=meshRadio.peerCount;key(0xb6);key(13);if(meshRadio.peerCount!=before||uiStatus().indexOf("\"menu_row\":\"erase\"")<0){fprintf(stderr,"the first OK erased nodes: %s\n",uiStatus().c_str());exit(1);}shot("nodes-erase");
+  key(0x86);if(uiStatus().indexOf("\"page\":\"nodes\"")<0||meshRadio.peerCount!=before){fprintf(stderr,"BACK did not return to Nodes untouched: %s\n",uiStatus().c_str());exit(1);}key(0x86);}
+ {String link=channels::contactLink("M9 Test","5a1f0c9e77d24b0e8a41c3f2d9b6e0717a3c55e2b1d04f86c9e2a7b3d1f06e44");
+  if(link!="meshcore://contact/add?name=M9%20Test&public_key=5a1f0c9e77d24b0e8a41c3f2d9b6e0717a3c55e2b1d04f86c9e2a7b3d1f06e44&type=1"){fprintf(stderr,"contact link: %s\n",link.c_str());exit(1);}}
  tile("nav");key(13);shot("sensors");
  // Navigation: the GPS switch, then BACK returns where the page was opened (the menu tile, the settings row).
  {bool gps=config.gps;key(13);if(config.gps==gps){printf("FAIL GPS switch in navigation\n");exit(1);}shot("sensors-gps");key(13);

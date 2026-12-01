@@ -278,7 +278,7 @@ body[data-route=chat] .wrap{padding-bottom:0}#p-chat{display:flex;flex-direction
 <section class="page" id="p-chinfo" hidden><div id="chanCard"></div></section>
 <section class="page" id="p-msg" hidden><div id="msgCard"></div></section>
 
-<section class="page" id="p-nodes" hidden><div class="btns"><button class="btn" data-cmd="hello"><svg class="ic acc"><use href="#i-radio"/></svg>Advertise node</button><button class="btn" data-cmd="position"><svg class="ic ok"><use href="#i-pin"/></svg>Send position</button></div><h3>Network nodes</h3><div class="list" id="nodeList"></div></section>
+<section class="page" id="p-nodes" hidden><div class="btns"><button class="btn" data-cmd="hello"><svg class="ic acc"><use href="#i-radio"/></svg>Advertise node</button><button class="btn" data-cmd="position"><svg class="ic ok"><use href="#i-pin"/></svg>Send position</button><button class="btn" id="myQrBtn"><svg class="ic info"><use href="#i-person"/></svg>My contact QR</button></div><div id="myQr" hidden></div><h3>Network nodes</h3><div class="list" id="nodeList"></div></section>
 
 <section class="page" id="p-node" hidden><div id="nodeCard"></div></section>
 
@@ -1184,7 +1184,12 @@ function qrCode(text){
 
 // Nodes: most recently heard first, then the node card with its actions.
 function sortedPeers(){return [...peers].sort((a,b)=>a.heard!==b.heard?(a.heard?-1:1):a.heard?a.age_seconds-b.age_seconds:0)}
-function renderNodes(){const list=sortedPeers();
+// This node's contact as the MeshCore app's QR code (docs.meshcore.io/qr_codes, channels::contactLink on the device):
+// scanning it in the app's "Add contact" adds this node.
+const contactLink=()=>status.public_key?`meshcore://contact/add?name=${encodeURIComponent(config.name||'')}&public_key=${status.public_key}&type=1`:'';
+function renderMyQr(){const box=$('myQr');if(box.hidden)return;const link=contactLink();
+ box.innerHTML=link?`<div class="card pad"><div class="qrbox">${qrSvg(link)}</div><p class="small muted" style="margin:0 0 8px">${L`Scan it in the MeshCore app (Add contact) to add this node`}</p><p class="mono" style="margin:0 0 8px">${esc(link)}</p><button class="btn save" style="margin:0" data-copy="${esc(link)}">${L`Copy link`}</button></div>`:`<div class="card pad muted">${L`No node key yet`}</div>`}
+function renderNodes(){const list=sortedPeers();renderMyQr();
  $('nodeList').innerHTML=list.length?list.map(p=>{const a=age(p),d=distance(p);let detail=typeText(p.type)+' · '+pathText(p);if(p.heard)detail+=` · ${Math.round(p.rssi)} dBm`;detail+=d?' · '+d:p.position?' · GPS':'';
   return `<button class="row" data-go="node/${p.id}">${avatar(p.id,p.name,p.type)}<span class="main"><b>${esc(p.name)}</b><small class="${p.type===1?'':typeClass(p.type)}">${esc(detail)}</small></span><span class="side"><span class="${p.heard&&a<1800?'ok':''}">${p.heard?ago(a):L('saved')}</span>${p.heard?bars(snrLevel(p.snr)):''}</span></button>`}).join(''):`<div class="empty">${L`${ic('mesh')}No nodes found yet`}<small>${L`“Advertise node” will send your advert`}</small></div>`}
 // Repeaters and rooms of the mesh: login, status, CLI and route trace ("remote" USB commands); answers are polled while awaited.
@@ -2321,7 +2326,7 @@ if(typeof window!=='undefined'&&window.addEventListener){
  $('pingToggle').onclick=()=>{ping.on=!ping.on;if(ping.on&&!ping.ctx){try{ping.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch{ping.on=false;notify(L('Sound is not available in this browser'),'warn')}}if(ping.ctx&&ping.ctx.state==='suspended')ping.ctx.resume();notify(ping.on?L('Bearing sound on'):L('Bearing sound off'),'muted');renderHoming()};setInterval(pingTick,50);
  $('csiCalibrate').onclick=()=>radarAction({action:'calibrate'}).then(r=>{if(r)notify(L('Calibration: 10 s with no motion in the zone'),'info')});
  $('text').oninput=()=>{autosize();byteCount()};$('text').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};$('chatForm').onsubmit=e=>{e.preventDefault();send()};$('replyCancel').onclick=()=>{setReply(null);$('text').focus()};swipeReply($('messages'));
- $('chanInfo').onclick=()=>go('chinfo/'+recipient);$('chScan').onclick=()=>MeshNative.scanQr();
+ $('chanInfo').onclick=()=>go('chinfo/'+recipient);$('chScan').onclick=()=>MeshNative.scanQr();$('myQrBtn').onclick=()=>{$('myQr').hidden=!$('myQr').hidden;renderMyQr()};
  $('p-addch').oninput=e=>{if(e.target.id==='chTag'||e.target.id==='chTry')probe(e.target,$(e.target.id==='chTag'?'chProbe':'chTryOut'))};
  $('p-addch').onsubmit=e=>{e.preventDefault();const f=e.target.dataset.chform,v=id=>$(id).value.trim();
   if(f==='tag'||f==='air'){const t=v(f==='tag'?'chTag':'chTry');if(hashtag(t))chanAdd({hashtag:t});else notify(L('Hashtag: 1 to 30 bytes, no spaces'),'warn')}

@@ -130,6 +130,9 @@ String link(const Channel& c, bool compact) {
   if(c.region[0] && strcmp(c.region, "*")) s += "&region_scope=" + encode(c.region, compact); // MeshCore app 1.47+
   return s;
 }
+String contactLink(const char* name, const String& publicKeyHex, uint8_t type) {
+  return "meshcore://contact/add?name=" + encode(name, false) + "&public_key=" + publicKeyHex + "&type=" + String(type);
+}
 static String decode(const String& v) {
   String out;
   for(unsigned i = 0; i < v.length(); i++) {

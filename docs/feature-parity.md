@@ -23,7 +23,7 @@ WadaMesh (firmware with the MeshCore core and an LVGL interface for the M9).
 | Commands to another node's repeater from normal mode (CLI, TXT_TYPE_CLI_DATA) | Yes since 0.13.0 (M9, web; not the Heltec V4) | `src/mesh/Remote.inc` |
 | Status, telemetry (CayenneLPP) and neighbour requests; replies to other nodes' requests | No; `onContactRequest` returns 0 | — |
 | Trace path, path discovery, discover neighbours (CONTROL) | Trace from the screen and web page since 0.13.0; path discovery in the MeshCore app; neighbour discovery: no | `src/mesh/Remote.inc` |
-| Share contact (zero-hop), export/import, `meshcore://` | No | — |
+| Share contact (zero-hop), export/import, `meshcore://` | Own contact as the app's QR code (`meshcore://contact/add`) since 1.1.0+: M9 Nodes → MNU, web Nodes; zero-hop share, export/import: no | `channels::contactLink`, `src/ui/UiNodes.inc` |
 | Favourite contacts, manual add, auto-add settings | No | — |
 | Regions (flood scope): default, per channel, search among repeaters, the app's commands ([regions.md](regions.md)) | Yes since 0.15.0 | `src/mesh/Regions.cpp`, `src/mesh/RegionSearch.inc` |
 | Path hash size | Yes since 0.11.0 | `src/mesh/MeshRadio.cpp` |

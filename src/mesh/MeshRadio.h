@@ -165,6 +165,9 @@ class MeshRadio {
   static bool clockSet();
   bool resetPath(uint64_t id);
   bool removeContact(uint64_t id);
+  // Every contact but those with a message still being sent (kept), saved once; the count removed. Their adverts add
+  // them again; chat history stays.
+  unsigned removeAllContacts(unsigned& kept);
   String idText(uint64_t id) const;
   String publicKeyText() const;
   // The node key signs rated chess results (ChessRating.h): nullptr / false before the identity is loaded.

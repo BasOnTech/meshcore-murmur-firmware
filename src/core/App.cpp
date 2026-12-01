@@ -758,6 +758,10 @@ String executeCommand(const String& input) {
     hardware.fsOk = reply.startsWith("OK");
     return reply;
   }
+  if(line == "forget all") { // the Nodes menu's "Erase all nodes" (M9 MNU on Nodes)
+    unsigned kept, n = meshRadio.removeAllContacts(kept);
+    return "OK contacts removed: " + String(n) + (kept ? ", kept while sending: " + String(kept) : String()) + "; adverts add them again";
+  }
   if(line.startsWith("resetpath ") || line.startsWith("forget ")) { // node card actions, as on the M9 screen
     bool reset = line.startsWith("resetpath ");
     String hex = line.substring(reset ? 10 : 7);

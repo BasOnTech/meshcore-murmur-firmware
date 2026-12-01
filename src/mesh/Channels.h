@@ -39,6 +39,9 @@ String keyHex(const uint8_t secret[16]);
 // not fit a message otherwise; MeshMesh reads both.
 String link(const Channel& c, bool compact = false);
 bool parseLink(const String& text, String& name, uint8_t secret[16], String* region = nullptr); // region: its region_scope, raw
+// meshcore://contact/add?name=<url-encoded>&public_key=<64 hex>&type=<1 chat, 2 repeater, 3 room, 4 sensor>
+// (docs.meshcore.io/qr_codes): scanning it in the MeshCore app adds the node as a contact.
+String contactLink(const char* name, const String& publicKeyHex, uint8_t type = 1);
 bool hasLink(const String& text);
 // Hashtags tried against heard packets of channels this node has not joined.
 extern const char* const commonTags[];

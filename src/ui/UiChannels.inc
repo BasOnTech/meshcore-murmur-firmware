@@ -285,26 +285,30 @@ String channelRegionText(const String& r) {
   if(r.length()) return r;
   return config.region[0] ? t("Default: ") + String(config.region) : String(t("Default: none"));
 }
-// A channel's link as a QR code on white, beside it the name, kind, hash, a private channel's key and up to `lines`
-// rows of a note; x, w: the column right of the code (the card puts its actions there).
-void drawChannelQr(const channels::Channel& ch, unsigned lines, int& x, int& w) {
-  const channels::Channel* c = &ch;
+// A text as a QR code on white at x0, y0, at most 186 pixels with its quiet zone; its side, 0 when too long. The code of
+// the last text is kept (one code is on screen at a time: a channel's or this node's contact).
+int drawQr(const String& text, int x0, int y0) {
   auto& d = g();
   static uint8_t modules[channels::QrBytes];
   static String coded;
   static int size = 0;
-  String link = channels::link(*c);
-  if(coded != link) {
-    size = channels::qr(link, modules);
-    coded = link;
+  if(coded != text) {
+    size = channels::qr(text, modules);
+    coded = text;
   }
-  int s = size ? constrain(186 / (size + 6), 2, 4) : 0, side = (size + 6) * s, x0 = 8, y0 = 27;
-  if(size) {
-    d.fillRoundRect(x0, y0, side, side, 4, 0xffff);
-    for(int y = 0; y < size; y++)
-      for(int x = 0; x < size; x++)
-        if(channels::qrDark(modules, size, x, y)) d.fillRect(x0 + (x + 3) * s, y0 + (y + 3) * s, s, s, 0);
-  }
+  if(!size) return 0;
+  int s = constrain(186 / (size + 6), 2, 4), side = (size + 6) * s;
+  d.fillRoundRect(x0, y0, side, side, 4, 0xffff);
+  for(int y = 0; y < size; y++)
+    for(int x = 0; x < size; x++)
+      if(channels::qrDark(modules, size, x, y)) d.fillRect(x0 + (x + 3) * s, y0 + (y + 3) * s, s, s, 0);
+  return side;
+}
+// A channel's link as a QR code on white, beside it the name, kind, hash, a private channel's key and up to `lines`
+// rows of a note; x, w: the column right of the code (the card puts its actions there).
+void drawChannelQr(const channels::Channel& ch, unsigned lines, int& x, int& w) {
+  const channels::Channel* c = &ch;
+  int side = drawQr(channels::link(*c), 8, 27), x0 = 8;
   int y = 40;
   bool priv = privateChannel(*c);
   x = x0 + side + 10;

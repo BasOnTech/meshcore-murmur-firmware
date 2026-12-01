@@ -16,6 +16,17 @@
 > real packets in 2 minutes (channel posts over 7–12 hops with 2-byte path hashes, "#Public" named, our advert as TX);
 > the Packets page opened, froze and scrolled on the M9 through USB keys.
 
+> **After 1.1.0, M9 (1 December 2026): Nodes menu (contact QR, erase all nodes); QR codes fixed.** Installed on the
+> user's M9 with `pio run -e m9 -t upload`. Every QR code the boards drew (channel, contact, Wi-Fi) had all 15 format
+> modules dark: `format()` in `src/mesh/Channels.cpp` called a lambda named `bit`, which Arduino.h's `bit(b)` macro
+> replaced; the preview, without the macro, drew them right. Found by decoding an M9 screenshot (zxing-cpp and OpenCV
+> read the preview's code but not the board's; the format word read back was 0x7FFF). After the fix both the contact
+> QR (Nodes → MNU) and the Public channel's QR, screenshotted from the M9, decode: the contact link carries the
+> board's name, its public key and type 1. The preview's Arduino.h now defines the macro and the scenario checks the
+> format word. Scanning with a phone and adding the contact in the MeshCore app was not tried. "Erase all nodes" was
+> checked only up to the armed confirmation (BACK left all 192 contacts); erasing was run in the preview, not on the
+> board, to keep the user's contacts; `forget all` over USB does the same.
+
 > **0.32.1 / Android 0.21.2: sending without waiting** (13 November 2026). From an app user's report: after «Send» the
 > field cleared, but the message showed in the chat late, sometimes much later. The cause was the page, not BLE: it waited for
 > the `/api/send` answer (over BLE queued behind the running poll's requests) and for a full poll (`refresh`: status, history,

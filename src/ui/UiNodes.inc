@@ -21,7 +21,7 @@ void drawNodes() {
     menuRow(24 + i * tileRowH, i, kindIcons[i], kindHue(i), nodeKindName(i),
             total[i] ? count(total[i], "node", "nodes") + " · " + String(near[i]) + t(" near") : t("None yet"));
   textCenter(160, 24 + NodeKinds * tileRowH + 22, String(meshRadio.peerCount) + " / " + String(MAX_CONTACTS) + t(" contacts kept"), textMuted, small);
-  footer({{"OK", t("Open")}, {"^v", t("Select")}, {tr("hold GPS"), t("Announce")}});
+  footer({{"OK", t("Open")}, {"MNU", t("Menu")}, {tr("hold GPS"), t("Announce")}});
 }
 // A kind's nodes (nodeKind), most recently heard first.
 void drawNodeList() {
@@ -54,7 +54,7 @@ void drawNodeList() {
     text(56, y + 36, fit(detail, 250, small), textMuted, small);
   }
   scrollbar(first, 4, nodeTotal, 24, 190);
-  footer({{"OK", t("Details")}, {"P", t("On map")}, {"BACK", t("Nodes")}});
+  footer({{"OK", t("Details")}, {"P", t("On map")}, {"MNU", t("Menu")}, {"BACK", t("Nodes")}});
 }
 enum NodeAction { ActWrite,
                   ActMap,
@@ -266,4 +266,106 @@ bool nodesKey(int key) {
     change(Node);
   }
   return true;
+}
+// The Nodes menu (MNU on Nodes, a kind's list or a card), drawn like a chat's menu: this node's contact as a QR code
+// (the MeshCore app's "Add contact" scan, docs.meshcore.io/qr_codes) and below, as the chat menu's erase button,
+// erasing every node kept (their adverts add them again; chats keep their messages).
+enum NodesMenuRow { NodesMyQr,
+                    NodesErase };
+const int nodesMenuRows = 2;
+bool nodesQr = false; // the contact QR fills the page; BACK or OK closes it
+Page nodesMenuFrom = Nodes;
+int drawQr(const String& text, int x0, int y0); // UiChannels.inc: the code on white, its side in pixels (0: too long)
+String ownContactLink() { return channels::contactLink(config.name, meshRadio.publicKeyText()); }
+void openNodesMenu() {
+  nodesMenuFrom = page;
+  nodesQr = false;
+  deleteArmed = false;
+  change(NodesMenu);
+}
+void drawNodesMenu() {
+  if(nodesQr) {
+    String key = meshRadio.publicKeyText();
+    int side = key.length() ? drawQr(ownContactLink(), 8, 27) : 0;
+    int x = 8 + side + 10, w = 312 - x, y = 40;
+    if(!side) {
+      textCenter(160, 110, t("No node key yet"), textMuted);
+      footer({{"BACK", t("Back")}});
+      return;
+    }
+    text(x, y, fit(config.name, w, bold), textPrimary, bold);
+    y += 14;
+    text(x, y, fit(t("Companion"), w, small), accent, small);
+    char head[9] = {};
+    for(int i = 0; i < 8 && i < int(key.length()); i++) head[i] = toupper((unsigned char)key[i]);
+    y += 12;
+    text(x, y, t("Key ") + head, textSubtle, small);
+    y += 22;
+    String rows[4];
+    unsigned n = wrap(t("Scan it in the MeshCore app (Add contact) to add this node"), rows, 4, w);
+    for(unsigned i = 0; i < n; i++, y += 13) text(x, y, rows[i], textMuted, small);
+    footer({{"BACK", t("Back")}});
+    return;
+  }
+  selected = constrain(selected, 0, nodesMenuRows - 1);
+  for(int i = 0; i < nodesMenuRows; i++) {
+    int y = 25 + i * 25;
+    bool focus = selected == i;
+    target(8, y, 304, 23, i);
+    if(i == NodesErase) {
+      unsigned n = meshRadio.peerCount;
+      panel(8, y, 304, 23, n ? (focus ? bad : badDeep) : surfaceCard, radiusRowCompact);
+      if(focus && !n) ring(8, y, 304, 23, radiusRowCompact, border);
+      textCenter(160, y + 16, !n ? t("No nodes") : deleteArmed ? t("Sure? OK again")
+                                                               : t("Erase all nodes") + " (" + String(n) + ")",
+                 n ? (focus ? onFill : textPrimary) : textMuted, bold);
+      continue;
+    }
+    listRow(y, 23, focus);
+    text(24, y + 16, t("Show my contact QR"), focus ? textPrimary : textMuted);
+  }
+  text(10, 207, fit(selected == NodesMyQr ? t("Others add this node by scanning it") : t("Adverts add them again; chats keep their messages"), 300, small), textSubtle, small);
+  if(selected == NodesErase) footer({{"OK", deleteArmed ? t("Erase") : t("Confirm...")}, {"^v", t("Select")}, {"BACK", t("Back")}});
+  else footer({{"OK", t("Show")}, {"^v", t("Select")}, {"BACK", t("Back")}});
+}
+bool nodesMenuBack() {
+  if(!nodesQr) return false;
+  nodesQr = false;
+  dirty = true;
+  return true;
+} // BACK first closes the QR code
+void nodesMenuStatus(JsonDocument& d) {
+  d["menu_row"] = selected == NodesErase ? "erase" : "qr";
+  d["menu_qr"] = nodesQr;
+  d["contacts"] = meshRadio.peerCount;
+}
+void nodesMenuKey(int key) {
+  if(nodesQr) {
+    if(key == Enter || key == KeyHold) nodesQr = false;
+    return;
+  }
+  if(key == KeyUp || key == KeyDown) {
+    selected = (selected + 1) % nodesMenuRows;
+    deleteArmed = false;
+    return;
+  }
+  if(key != Enter && key != KeyHold) return;
+  if(selected == NodesMyQr) {
+    deleteArmed = false;
+    nodesQr = true;
+    return;
+  }
+  if(!meshRadio.peerCount) {
+    notice(t("No nodes"), graphicMuted);
+    return;
+  }
+  if(!deleteArmed) {
+    deleteArmed = true;
+    notice(t("OK again: erase all nodes"), warn);
+    return;
+  }
+  deleteArmed = false;
+  unsigned kept, n = meshRadio.removeAllContacts(kept);
+  nodesMenuFrom = Nodes; // a kind's list or a card of a node erased would be empty
+  notice(kept ? t("Nodes erased: ") + String(n) + t(", kept while sending: ") + String(kept) : t("Nodes erased: ") + String(n), kept ? warn : ok);
 }
