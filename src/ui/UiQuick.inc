@@ -34,7 +34,7 @@ void drawQuick() {
     }
     scrollbar(first - 1, 5, quickSend::Count, 75, 130);
   }
-  footer({{"^v", t("choose")}, {"OK", quickTargets || selected == 0 ? t("select") : t("send")}, {"BACK", t("exit")}});
+  footer({{"^v", t("Choose")}, {"OK", quickTargets || selected == 0 ? t("Select") : t("Send")}, {"BACK", t("Back")}});
 }
 bool quickKey(int key) {
   unsigned n = quickTargets ? quickSend::targetCount() : quickSend::Count + 1;
