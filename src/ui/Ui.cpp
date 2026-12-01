@@ -1069,14 +1069,15 @@ void statusBar() {
     text(8, 15, measure(full, bold) <= x - 14 ? full : name, accent, bold);
   } else text(8, 15, fit(name, x - 14, bold), page == Home ? accent : textPrimary, bold);
 }
+// The notice takes the key bar's place for its 3.5 s: every page draws down to the bar, so anywhere higher it
+// covered buttons and text (often the very button an "OK again" notice is about); the keys come back after.
 void drawToast() {
   if(!toast.length() || millis() - toastAt >= 3500) return;
-  String s = fit(toast, 280);
-  int w = measure(s) + 26, x = 160 - w / 2;
-  panel(x, 193, w, 23, surfaceFocus, radiusToast);
-  g().drawRoundRect(x, 193, w, 23, radiusToast, border);
-  g().fillRoundRect(x + 5, 198, 3, 13, radiusStripe, toastColor);
-  text(x + 15, 209, s, textPrimary);
+  auto& d = g();
+  d.fillRect(0, 221, 320, 19, surfaceFocus);
+  d.drawFastHLine(0, 220, 320, border);
+  d.fillRoundRect(6, 224, 3, 13, radiusStripe, toastColor);
+  text(16, 235, fit(toast, 298), textPrimary);
 }
 void scrollbar(int first, int visible, int total, int y, int h) {
   if(total <= visible) return;
