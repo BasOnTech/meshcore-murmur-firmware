@@ -21,7 +21,7 @@ void drawSettings() {
                       "Wi-Fi " + flag(portalActive()) + " · BLE " + flag(bleActive()), "RX " + String(meshRadio.rxCount) + " · TX " + String(meshRadio.txCount) + " · " + String(meshRadio.relayed) + t(" relayed"),
                       t("What every key does"), maps.title.length() ? maps.title + " · " + count(maps.tileCount, "tile", "tiles") : t("No maps"), config.role == RoleRepeater ? t("MeshCore repeater") : config.role == RoleRoom ? t("MeshCore room server")
                                                                                                                                                                                                                                  : t("Normal: chats, maps, radar"),
-                      powerOnHint()};
+                      powerArmed && millis() - powerArmed <= 5000 ? t("OK again") : t("OK twice")}; // how to turn on: on the off screen
   const int shown = 7; // menu rows as on home, from under the status bar to the footer
   int first = menuFirst(settingsCount, shown);
   for(int i = first; i < settingsCount && i < first + shown; i++) menuRow(24 + (i - first) * tileRowH, i, icons[i], hues[i], names[i], details[i]);
