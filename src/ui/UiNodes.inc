@@ -269,7 +269,8 @@ bool nodesKey(int key) {
 }
 // The Nodes menu (MNU on Nodes, a kind's list or a card), drawn like a chat's menu: this node's contact as a QR code
 // (the MeshCore app's "Add contact" scan, docs.meshcore.io/qr_codes) and below, as the chat menu's erase button,
-// erasing every node kept (their adverts add them again; chats keep their messages).
+// erasing every node kept (their adverts add them again; chats keep their messages). For a minute after an erase the
+// button undoes it (MeshRadio::undoErase).
 enum NodesMenuRow { NodesMyQr,
                     NodesErase };
 const int nodesMenuRows = 2;
@@ -312,6 +313,11 @@ void drawNodesMenu() {
     int y = 25 + i * 25 + (i == NodesErase ? buttonGap : 0);
     bool focus = selected == i;
     target(8, y, 304, 23, i);
+    if(i == NodesErase && meshRadio.undoSeconds()) {
+      panel(8, y, 304, 23, focus ? accent : accentDeep, radiusRowCompact);
+      textCenter(160, y + 16, t("Undo erase") + " (" + String(meshRadio.undoSeconds()) + t(" s") + ")", focus ? onFill : textPrimary, bold);
+      continue;
+    }
     if(i == NodesErase) {
       unsigned n = meshRadio.peerCount;
       panel(8, y, 304, 23, n ? (focus ? bad : badDeep) : surfaceCard, radiusRowCompact);
@@ -324,8 +330,10 @@ void drawNodesMenu() {
     listRow(y, 23, focus);
     text(24, y + 16, t("Show my contact QR"), focus ? textPrimary : textMuted);
   }
-  text(10, 207, fit(selected == NodesMyQr ? t("Others add this node by scanning it") : t("Adverts add them again; chats keep their messages"), 300, small), textSubtle, small);
-  if(selected == NodesErase) footer({{"OK", deleteArmed ? t("Erase") : t("Confirm...")}, {"^v", t("Select")}, {"BACK", t("Back")}});
+  bool undo = meshRadio.undoSeconds();
+  text(10, 207, fit(selected == NodesMyQr ? t("Others add this node by scanning it") : undo ? t("Puts the erased nodes back; for a minute") : t("Adverts add them again; chats keep their messages"), 300, small), textSubtle, small);
+  if(selected == NodesErase && undo) footer({{"OK", t("Undo")}, {"^v", t("Select")}, {"BACK", t("Back")}});
+  else if(selected == NodesErase) footer({{"OK", deleteArmed ? t("Erase") : t("Confirm...")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else footer({{"OK", t("Show")}, {"^v", t("Select")}, {"BACK", t("Back")}});
 }
 bool nodesMenuBack() {
@@ -338,6 +346,7 @@ void nodesMenuStatus(JsonDocument& d) {
   d["menu_row"] = selected == NodesErase ? "erase" : "qr";
   d["menu_qr"] = nodesQr;
   d["contacts"] = meshRadio.peerCount;
+  d["undo"] = meshRadio.undoSeconds();
 }
 void nodesMenuKey(int key) {
   if(nodesQr) {
@@ -355,6 +364,12 @@ void nodesMenuKey(int key) {
     nodesQr = true;
     return;
   }
+  if(meshRadio.undoSeconds()) {
+    deleteArmed = false;
+    int n = meshRadio.undoErase();
+    notice(n < 0 ? String(t("Too late to undo")) : t("Nodes restored: ") + String(n), n < 0 ? warn : ok);
+    return;
+  }
   if(!meshRadio.peerCount) {
     notice(t("No nodes"), graphicMuted);
     return;
@@ -367,5 +382,6 @@ void nodesMenuKey(int key) {
   deleteArmed = false;
   unsigned kept, n = meshRadio.removeAllContacts(kept);
   nodesMenuFrom = Nodes; // a kind's list or a card of a node erased would be empty
-  notice(kept ? t("Nodes erased: ") + String(n) + t(", kept while sending: ") + String(kept) : t("Nodes erased: ") + String(n), kept ? warn : ok);
+  String done = t("Nodes erased: ") + String(n) + (kept ? t(", kept while sending: ") + String(kept) : String());
+  notice(meshRadio.undoSeconds() ? done + t("; OK undoes") : done, kept ? warn : ok);
 }

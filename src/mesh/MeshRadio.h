@@ -168,6 +168,10 @@ class MeshRadio {
   // Every contact but those with a message still being sent (kept), saved once; the count removed. Their adverts add
   // them again; chat history stays.
   unsigned removeAllContacts(unsigned& kept);
+  // For a minute after removeAllContacts: the seconds left (0: no undo), and putting the erased contacts back (those
+  // heard again meanwhile keep their new entry); the count restored, -1 when there is nothing to undo.
+  unsigned undoSeconds();
+  int undoErase();
   String idText(uint64_t id) const;
   String publicKeyText() const;
   // The node key signs rated chess results (ChessRating.h): nullptr / false before the identity is loaded.

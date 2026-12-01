@@ -760,7 +760,11 @@ String executeCommand(const String& input) {
   }
   if(line == "forget all") { // the Nodes menu's "Erase all nodes" (M9 MNU on Nodes)
     unsigned kept, n = meshRadio.removeAllContacts(kept);
-    return "OK contacts removed: " + String(n) + (kept ? ", kept while sending: " + String(kept) : String()) + "; adverts add them again";
+    return "OK contacts removed: " + String(n) + (kept ? ", kept while sending: " + String(kept) : String()) + "; adverts add them again" + (meshRadio.undoSeconds() ? "; \"forget undo\" within " + String(meshRadio.undoSeconds()) + " s puts them back" : String());
+  }
+  if(line == "forget undo") { // within a minute of "forget all" or the menu's erase
+    int n = meshRadio.undoErase();
+    return n < 0 ? String("ERR nothing to undo (a minute after erasing)") : "OK contacts restored: " + String(n);
   }
   if(line.startsWith("resetpath ") || line.startsWith("forget ")) { // node card actions, as on the M9 screen
     bool reset = line.startsWith("resetpath ");

@@ -1,7 +1,11 @@
 // Radio actions added by the UI; kept here so the preview links.
 bool MeshRadio::resetPath(uint64_t id){Peer* p=contact(id);if(!p)return false;p->pathLength=255;return true;}
 bool MeshRadio::removeContact(uint64_t id){Peer* p=contact(id);if(!p)return false;unsigned i=p-peers;memmove(peers+i,peers+i+1,sizeof(Peer)*(peerCount-i-1));peerCount--;return true;}
-unsigned MeshRadio::removeAllContacts(unsigned& kept){kept=0;unsigned n=peerCount;while(peerCount)peers[--peerCount]={};return n;}
+// Erase all and its undo, as MeshRadio.cpp does it (a copy of the list kept for a minute).
+static Peer undoPeers[MAX_CONTACTS];static unsigned undoCount=0;static uint32_t undoUntil=0;static bool undoHeld=false;
+unsigned MeshRadio::removeAllContacts(unsigned& kept){kept=0;memcpy(undoPeers,peers,sizeof(Peer)*peerCount);undoCount=peerCount;undoHeld=peerCount>0;undoUntil=millis()+60000;unsigned n=peerCount;while(peerCount)peers[--peerCount]={};dirty=true;return n;}
+unsigned MeshRadio::undoSeconds(){if(undoHeld&&int32_t(millis()-undoUntil)>=0)undoHeld=false;return undoHeld?(undoUntil-millis()+999)/1000:0;}
+int MeshRadio::undoErase(){if(!undoSeconds())return -1;int n=0;for(unsigned i=0;i<undoCount&&peerCount<MAX_CONTACTS;i++)if(!contact(undoPeers[i].id)){peers[peerCount++]=undoPeers[i];n++;}undoHeld=false;dirty=true;return n;}
 void Hardware::ping(uint16_t,uint16_t){}
 // Signal radar: synthetic sweep results; the table and trend logic are the real src/apps/RadarModel.cpp.
 #include "apps/Radar.h"

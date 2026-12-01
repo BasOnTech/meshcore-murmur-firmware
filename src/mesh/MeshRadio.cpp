@@ -13,6 +13,8 @@
 #include <LittleFS.h>
 #include <ArduinoJson.h>
 #include <esp_system.h>
+#include <esp_heap_caps.h>
+#include <new>
 #include <bootloader_random.h>
 #include <time.h>
 #include <SHA256.h>
@@ -705,33 +707,68 @@ class MeshCoreBackend : public BaseChatMesh {
       ContactBlob* blob = new ContactBlob;
       bool found = readStored(ContactsFile, ContactsTemp, blob, sizeof(*blob)) && validBlob(*blob);
       if(p.isKey("contacts")) p.remove("contacts");
-      if(found)
-        for(unsigned i = 0; i < blob->count; i++) {
-          auto& saved = blob->contacts[i];
-          if(!mesh::Packet::isValidPathLen(saved.pathLength) && saved.pathLength != OUT_PATH_UNKNOWN) continue;
-          ContactInfo c = {};
-          c.id = mesh::Identity(saved.key);
-          memcpy(c.name, saved.name, 32);
-          c.name[31] = 0;
-          if(!meshmesh::validUtf8((const uint8_t*)c.name, strlen(c.name))) continue;
-          c.type = saved.type;
-          c.out_path_len = saved.pathLength;
-          memcpy(c.out_path, saved.path, 64);
-          c.last_advert_timestamp = saved.advert;
-          c.lastmod = min(saved.advert, coreRtc.getCurrentTime());
-          c.gps_lat = saved.lat;
-          c.gps_lon = saved.lon;
-          addContact(c);
-          updateContact(c, false);
-        } // last advert: the order of replacement
+      if(found) loadBlob(*blob);
       delete blob;
     }
     p.end();
     begin();
     return true;
   }
-  void saveContacts() {
-    ContactBlob* blob = new ContactBlob;
+  // The contacts of a blob that this node does not have (the start, an undone erase); the count added. The last
+  // advert sets the order of replacement.
+  unsigned loadBlob(const ContactBlob& blob) {
+    unsigned added = 0;
+    for(unsigned i = 0; i < blob.count; i++) {
+      auto& saved = blob.contacts[i];
+      if(!mesh::Packet::isValidPathLen(saved.pathLength) && saved.pathLength != OUT_PATH_UNKNOWN) continue;
+      if(lookupContactByPubKey(saved.key, 32)) continue; // heard again since the erase: the newer entry stays
+      ContactInfo c = {};
+      c.id = mesh::Identity(saved.key);
+      memcpy(c.name, saved.name, 32);
+      c.name[31] = 0;
+      if(!meshmesh::validUtf8((const uint8_t*)c.name, strlen(c.name))) continue;
+      c.type = saved.type;
+      c.out_path_len = saved.pathLength;
+      memcpy(c.out_path, saved.path, 64);
+      c.last_advert_timestamp = saved.advert;
+      c.lastmod = min(saved.advert, coreRtc.getCurrentTime());
+      c.gps_lat = saved.lat;
+      c.gps_lon = saved.lon;
+      if(!addContact(c)) continue;
+      updateContact(c, false);
+      added++;
+    }
+    return added;
+  }
+  // Undo of "Erase all nodes": the contacts as they were, in PSRAM for a minute (MeshRadio::undoErase).
+  ContactBlob* undo = nullptr;
+  uint32_t undoUntil = 0;
+  bool keepUndo() {
+    dropUndo();
+    void* room = heap_caps_malloc(sizeof(ContactBlob), MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+    if(!room) return false;
+    undo = new(room) ContactBlob;
+    fillBlob(*undo);
+    undoUntil = millis() + 60000;
+    return true;
+  }
+  void dropUndo() {
+    if(undo) heap_caps_free(undo);
+    undo = nullptr;
+  }
+  unsigned undoLeft() {
+    if(undo && int32_t(millis() - undoUntil) >= 0) dropUndo();
+    return undo ? (undoUntil - millis() + 999) / 1000 : 0;
+  }
+  int restoreUndo() {
+    if(!undoLeft()) return -1;
+    unsigned n = loadBlob(*undo);
+    dropUndo();
+    saveContacts();
+    return n;
+  }
+  void fillBlob(ContactBlob& b) {
+    ContactBlob* blob = &b;
     blob->count = min(getNumContacts(), MAX_CONTACTS);
     for(unsigned i = 0; i < blob->count; i++) {
       ContactInfo c;
@@ -747,6 +784,10 @@ class MeshCoreBackend : public BaseChatMesh {
       dest.lon = c.gps_lon;
     }
     mesh::Utils::sha256(blob->hash, 32, (const uint8_t*)blob, offsetof(ContactBlob, hash));
+  }
+  void saveContacts() {
+    ContactBlob* blob = new ContactBlob;
+    fillBlob(*blob);
     // Without MeshMesh storage (another firmware's LittleFS) the contacts are not kept: the list is too large for NVS.
     owner.contactsSaved = writeStored(ContactsFile, ContactsTemp, blob, sizeof(*blob));
     delete blob;
@@ -885,6 +926,7 @@ class MeshCoreBackend : public BaseChatMesh {
     if(!protectedAt || millis() - protectedAt >= 5000) protectContacts();
     loop();
     if(contactsDue && int32_t(millis() - contactsDue) >= 0) saveContacts();
+    if(undo) undoLeft(); // an undo past its minute frees its PSRAM
   }
 };
 int16_t MeshRadio::startReceiving() {
@@ -980,6 +1022,7 @@ bool MeshRadio::removeContact(uint64_t id) {
 unsigned MeshRadio::removeAllContacts(unsigned& kept) {
   kept = 0;
   if(!core) return 0;
+  core->keepUndo(); // without PSRAM to spare: no undo (undoSeconds() stays 0)
   unsigned removed = 0;
   for(unsigned i = peerCount; i-- > 0;) {
     bool sending = false;
@@ -996,8 +1039,14 @@ unsigned MeshRadio::removeAllContacts(unsigned& kept) {
   if(removed) {
     core->saveNow();
     dirty = true;
-  }
+  } else core->dropUndo();
   return removed;
+}
+unsigned MeshRadio::undoSeconds() { return core ? core->undoLeft() : 0; }
+int MeshRadio::undoErase() {
+  int n = core ? core->restoreUndo() : -1;
+  if(n >= 0) dirty = true;
+  return n;
 }
 void MeshRadio::begin() {
   nodeId = ESP.getEfuseMac();

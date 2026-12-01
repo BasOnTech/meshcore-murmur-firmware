@@ -37,7 +37,8 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
 - Blocking nodes (by key; channel senders by name; up to 16) — `src/mesh/Blocklist.cpp`, M9 chat MNU, web node card,
   message page and Settings, USB `block`, `docs/blocking.md`.
 - Nodes menu (M9 MNU on Nodes, a list or a card): this node's contact QR (`meshcore://contact/add`, also on the web
-  Nodes page) and "Erase all nodes" (two OKs; USB `forget all`) — `src/ui/UiNodes.inc`, `channels::contactLink`,
+  Nodes page) and "Erase all nodes" (two OKs; USB `forget all`; undo for 60 s from a PSRAM copy: the same button or
+  USB `forget undo`, `MeshRadio::undoErase`) — `src/ui/UiNodes.inc`, `channels::contactLink`,
   `MeshRadio::removeAllContacts`. QR codes: `channels::qr`; Arduino.h's `bit(b)` macro once broke their format bits.
 - Packet log (last 64 RX/TX packets) and airtime vs the EU duty cycle — `src/mesh/PacketLog.cpp`,
   `src/mesh/Airtime.cpp`, M9 Home → Packets and Settings → Radio, USB `packets`/`airtime`, `docs/packets.md`.
