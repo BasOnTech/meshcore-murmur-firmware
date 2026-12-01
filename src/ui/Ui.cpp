@@ -125,6 +125,7 @@ uint32_t lastDraw = 0, lastInput = 0, toastAt = 0;
 String toast, eventSeen;
 uint16_t toastColor = 0;
 int selected = 0, chatOffset = 0, action = 0;
+bool chatPicked = false; // a message in the open chat is picked (^v): OK or MNU opens its menu (UiChat.inc)
 uint64_t recipient = meshmesh::Broadcast, focusNode = 0, focusChannel = 0;
 String composer, edit;
 bool editing = false, dirty = true, keyed = false, locked = false, wakeOnly = false, deleteArmed = false;
@@ -814,6 +815,7 @@ void change(Page next, bool back = false) {
   if(page == SpectrumView && next != SpectrumView) spectrum::close();
   if(page == PacketView && next != PacketView) packetsLeave();
   if(page == Chat && next != Chat) rememberComposer();
+  if(next == Chat && page != ChatMenu) chatPicked = false; // the message menu returns to its pick
   bool radarPage = next == Scope || next == Homing || next == Motion;
   if(radarPage && page != Scope && page != Homing && page != Motion) scopeManual = false;
   if(radarPage) radar.open();
@@ -1390,6 +1392,8 @@ String uiStatus() {
   d["composer_bytes"] = composer.length();
   d["editing"] = editing;
   d["chat_offset"] = chatOffset;
+  if(page == Chat || page == ChatMenu)
+    if(const ChatMessage* m = pickedMessage()) d["chat_pick"] = m->text;
   d["idle_seconds"] = (millis() - lastInput) / 1000;
   if(page == Game) gameStatus(d);
   chessStatus(d);
@@ -1457,7 +1461,8 @@ void uiKey(int key) {
     return;
   } // M9 V1.1: no MIC key, the long OK press locks (stock firmware)
   if(key == KeyAt && page == Chat) {
-    openChatMenu();
+    if(chatPicked) openMessageMenu();
+    else openChatMenu();
     return;
   }
   if(editing) {
@@ -1601,6 +1606,11 @@ void uiKey(int key) {
     return;
   }
   if(page == ChatMenu && key == KeyBack && chatMenuBack()) return; // the folder's tile stays selected
+  if(page == Chat && key == KeyBack && chatPicked) { // BACK first lets go of the picked message
+    chatPicked = false;
+    dirty = true;
+    return;
+  }
   if(page == NodesMenu && key == KeyBack && nodesMenuBack()) return;
   if(page == ChannelInfo && key == KeyBack && closeInvitePick()) return; // BACK first closes the invitation list
   if(page == Network && networkKey(key)) return;

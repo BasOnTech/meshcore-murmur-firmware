@@ -96,6 +96,40 @@ String hopText(const ChatMessage& m) {
   if(m.protocol == 1) s = "MM/1 " + s;
   return s;
 }
+// A picked message (^v in a chat; OK or MNU opens its menu, UiChannels.inc). It is held by what it is, not by its
+// place in the history, so a message arriving or the oldest one leaving does not move the pick to another message.
+struct PickMark {
+  uint64_t source = 0;
+  uint32_t id = 0;
+  bool outgoing = false;
+  char text[sizeof(ChatMessage::text)] = {};
+} pickMark;
+bool sameMessage(const ChatMessage& m, const PickMark& k) { return m.source == k.source && m.id == k.id && m.outgoing == k.outgoing && !strcmp(m.text, k.text); }
+void pickMessage(const ChatMessage& m) {
+  pickMark.source = m.source;
+  pickMark.id = m.id;
+  pickMark.outgoing = m.outgoing;
+  strlcpy(pickMark.text, m.text, sizeof pickMark.text);
+  chatPicked = true;
+}
+// The open chat's messages, oldest first, as history indices (the history holds 64).
+int chatList(int* out) {
+  int n = 0;
+  for(unsigned i = 0; i < meshRadio.historyCount && n < 64; i++)
+    if(belongs(meshRadio.history[i], recipient)) out[n++] = i;
+  return n;
+}
+int pickedIn(const int* list, int total) {
+  if(!chatPicked) return -1;
+  for(int j = total - 1; j >= 0; j--)
+    if(sameMessage(meshRadio.history[list[j]], pickMark)) return j;
+  return -1;
+}
+ChatMessage* pickedMessage() {
+  int list[64], total = chatList(list), j = pickedIn(list, total);
+  return j < 0 ? nullptr : &meshRadio.history[list[j]];
+}
+void openMessageMenu(); // UiChannels.inc
 void drawChat() {
   auto& d = g();
   Peer* p = peerOf(recipient);
@@ -107,9 +141,7 @@ void drawChat() {
   unsigned inputRows = max(1u, wrap(composer, rows, 6, 276));
   unsigned shown = min(inputRows, 3u);
   int boxH = shown * 13 + 11, boxY = 216 - boxH;
-  int indices[64], total = 0;
-  for(unsigned i = 0; i < meshRadio.historyCount; i++)
-    if(belongs(meshRadio.history[i], recipient)) indices[total++] = i;
+  int indices[64], total = chatList(indices);
   // Full-width messages: a header (author left; hops, ticks and time right) over the text, a rule between them;
   // ours are marked by an accent stripe. They scroll by pixels: chatOffset is how far the view is above the newest.
   const int top = 41, textX = 10, right = 312, pitch = 15, gap = 7; // pitch: the body's line height, 2 px over the font for legibility
@@ -120,6 +152,14 @@ void drawChat() {
     content += heights[j] + (j ? gap : 0);
   }
   int floor = boxY - 5, view = floor - top - 8, range = max(0, content - view); // 4 px clear of the bars at either end
+  // The view follows the picked message: all of it in view, its top if it is taller than the view.
+  int pick = pickedIn(indices, total);
+  if(chatPicked && pick < 0) chatPicked = false; // erased, or gone from the history
+  if(pick >= 0) {
+    int below = 0; // from the newest message's bottom to the picked one's
+    for(int j = total - 1; j > pick; j--) below += heights[j] + gap;
+    chatOffset = max(min(chatOffset, below), below + heights[pick] - view);
+  }
   chatOffset = constrain(chatOffset, 0, range);
   int bottom = floor - 4 + chatOffset;
   bool group = channels::isChannel(recipient) || isRoom(recipient); // a channel or room post names its author
@@ -132,6 +172,7 @@ void drawChat() {
     unsigned n = wrap(bubbleText(m), lines, 7, right - textX);
     String when = timeText(m.timestamp), state = hopText(m);
     int metaW = measure(when, small) + (m.outgoing ? 14 : 0) + (state.length() ? measure(state, small) + 4 : 0);
+    if(j == pick) d.fillRoundRect(2, y - 3, 316, h + 5, radiusRowCompact, surfaceFocus);
     if(j != total - 1) d.drawFastHLine(4, y + h + 3, right - 4, gridLine);
     if(m.outgoing) d.fillRoundRect(4, y, 2, h, radiusStripe, accent);
     String name = m.outgoing ? String(t("You")) : group && m.name[0] ? String(m.name) : nameOf(recipient);
@@ -176,7 +217,8 @@ void drawChat() {
   String counter = String(used) + "/" + String(limit);
   textRight(306, boxY + boxH - 3, counter, used * 10 >= limit * 9 ? (used >= limit ? bad : warn) : textSubtle, small);
   String left = chatLeftAction();
-  if(left.length()) footer({{"OK", t("Send")}, {"<", left}, {"BACK", t("Back")}});
+  if(chatPicked) footer({{"OK", t("Options")}, {"^v", t("Select")}, {"BACK", t("Back")}});
+  else if(left.length()) footer({{"OK", t("Send")}, {"<", left}, {"BACK", t("Back")}});
   else footer({{"OK", t("Send")}, {"MNU", t("Settings")}, {"BACK", t("Back")}});
 }
 void openChannelInfo(uint64_t id, Page from); // UiChannels.inc
@@ -200,9 +242,29 @@ bool threadsKey(int key) {
   change(Chat);
   return true;
 }
-// A chat takes every key that reaches it: OK sends, ^v scroll the history, > on an empty composer opens the quick
-// replies (after a letter: its case), < the chat's left action; letters go into the composer.
+// A chat takes every key that reaches it: OK sends, ^v pick a message (^ from the composer the newest, then older
+// ones; v past the newest back to the composer) and OK or MNU opens the picked one's menu, > on an empty composer
+// opens the quick replies (after a letter: its case), < the chat's left action; letters go into the composer and let
+// go of the pick.
 void chatKey(int key) {
+  if(key == KeyUp || key == KeyDown) {
+    int list[64], total = chatList(list), j = pickedIn(list, total);
+    if(!total) return;
+    if(key == KeyUp) j = j < 0 ? total - 1 : max(0, j - 1);
+    else if(j < 0) return;
+    else if(j == total - 1) {
+      chatPicked = false;
+      chatOffset = 0;
+      return;
+    } else j++;
+    pickMessage(meshRadio.history[list[j]]);
+    return;
+  }
+  if(key == Enter && chatPicked) {
+    openMessageMenu();
+    return;
+  }
+  if(key == Erase || (key >= 32 && key < 127)) chatPicked = false;
   if(key == Enter) {
     if(meshRadio.sendMessage(composer, recipient)) {
       composer = "";
@@ -213,19 +275,6 @@ void chatKey(int key) {
   }
   if(key == Erase) {
     composer.remove(meshmesh::previousCharacter(composer.c_str(), composer.length()));
-    return;
-  }
-  // ^v scroll a body line (15 px) per press. The keyboard reports no held key, so presses the same way in quick
-  // succession speed up instead: each adds a line to the step, up to 9 lines, about the height of the view.
-  // drawChat() stops the offset at the oldest message.
-  if(key == KeyUp || key == KeyDown) {
-    static uint32_t lastScroll = 0;
-    static int streak = 0, lastWay = 0;
-    int way = key == KeyUp ? 1 : -1;
-    uint32_t now = millis();
-    streak = way == lastWay && now - lastScroll < 350 ? min(streak + 1, 8) : 0;
-    lastScroll = now, lastWay = way;
-    chatOffset = max(0, chatOffset + way * 15 * (1 + streak));
     return;
   }
   if(key == KeyRight) {

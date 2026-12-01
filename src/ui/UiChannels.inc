@@ -438,6 +438,12 @@ enum ChatMenuRow { MenuScope,
                    MenuLeave,
                    MenuBlock };
 bool menuQr = false; // the channel's QR code fills the menu; BACK or OK closes it
+// The ChatMenu page also holds the menu of a picked message (msgMenu, opened by OK or MNU on it); msgInfo fills it with
+// the message's details, BACK closes them.
+bool msgMenu = false, msgInfo = false;
+void drawMessageMenu();
+void messageMenuKey(int key);
+void messageMenuStatus(JsonDocument& d);
 bool regionEditPage() { return page == ChannelInfo || page == ChatMenu; }
 const channels::Channel* menuChannel() { return channels::isChannel(recipient) ? meshRadio.channel(recipient) : nullptr; }
 // The direct chat's contact with its key (a room or repeater too), nullptr in a channel.
@@ -485,9 +491,25 @@ void openChatMenu() {
   focusChannel = recipient;
   invitePick = false;
   menuQr = false;
+  msgMenu = false;
+  change(ChatMenu);
+}
+void openMessageMenu() {
+  if(!pickedMessage()) return;
+  focusChannel = recipient;
+  invitePick = false;
+  menuQr = false;
+  msgMenu = true;
+  msgInfo = false;
   change(ChatMenu);
 }
 bool chatMenuBack() {
+  if(msgMenu) {
+    if(!msgInfo) return false;
+    msgInfo = false;
+    dirty = true;
+    return true;
+  } // BACK first closes the details
   if(closeInvitePick()) return true;
   if(!menuQr) return false;
   menuQr = false;
@@ -495,6 +517,10 @@ bool chatMenuBack() {
   return true;
 } // BACK first closes the QR code
 void chatMenuStatus(JsonDocument& d) {
+  if(msgMenu) {
+    messageMenuStatus(d);
+    return;
+  }
   const char* rows[] = {"scope", "sound", "qr", "invite", "erase", "leave", "block"}; // in ChatMenuRow order
   d["menu_row"] = rows[chatMenuRow(selected)];
   d["menu_qr"] = menuQr;
@@ -506,6 +532,10 @@ void chatMenuStatus(JsonDocument& d) {
   d["messages"] = chatMessages();
 }
 void drawChatMenu() {
+  if(msgMenu) {
+    drawMessageMenu();
+    return;
+  }
   const channels::Channel* c = menuChannel();
   if(!c) menuQr = false;
   if(menuQr) {
@@ -601,6 +631,10 @@ void chatSoundToggle(const channels::Channel* c) {
   notice(saved ? (c->policy.sound ? t("Sound on") : t("Sound off")) : r, saved ? ok : bad);
 }
 void chatMenuKey(int key) {
+  if(msgMenu) {
+    messageMenuKey(key);
+    return;
+  }
   if(menuQr) {
     if(key == Enter || key == KeyHold) { menuQr = false; }
     return;
@@ -662,4 +696,195 @@ void chatMenuKey(int key) {
   unsigned n = meshRadio.eraseHistory(belongs, recipient);
   chatOffset = 0;
   notice(n ? t("Messages erased: ") + String(n) : t("Messages being sent stay"), n ? ok : warn);
+}
+// The picked message's menu. Reply (a channel or room post by someone else) puts "@[name] " before the composer, the
+// mention MeshCore apps write; copy puts its text into the composer; send again (ours, once settled) queues a new copy;
+// details shows time, delivery, route, signal and the repeaters that passed it on; delete removes it on this device.
+enum MessageRow { MsgReply,
+                  MsgInfo,
+                  MsgCopy,
+                  MsgResend,
+                  MsgDelete };
+int messageMenuList(MessageRow* out) {
+  const ChatMessage* m = pickedMessage();
+  if(!m) return 0;
+  int n = 0;
+  bool group = channels::isChannel(recipient) || isRoom(recipient);
+  if(!m->outgoing && group && m->name[0]) out[n++] = MsgReply;
+  out[n++] = MsgInfo;
+  out[n++] = MsgCopy;
+  // A direct message waiting for its ACK is still being sent (up to 3 tries); a channel post is done once sent.
+  if(m->outgoing && (m->status == ChatMessage::Delivered || m->status == ChatMessage::Failed || (m->status == ChatMessage::Sent && channels::isChannel(recipient)))) out[n++] = MsgResend;
+  out[n++] = MsgDelete;
+  return n;
+}
+MessageRow messageMenuRow(int i) {
+  MessageRow r[5];
+  int n = messageMenuList(r);
+  return n ? r[constrain(i, 0, n - 1)] : MsgInfo;
+}
+String fullTime(uint32_t at) {
+  tm v;
+  if(!at || !localTime(at, v)) return t("Clock not set");
+  char b[24];
+  snprintf(b, sizeof b, "%02d.%02d.%04d %d:%02d:%02d", v.tm_mday, v.tm_mon + 1, v.tm_year + 1900, v.tm_hour, v.tm_min, v.tm_sec);
+  return b;
+}
+String deliveryText(const ChatMessage& m) {
+  switch(m.status) {
+  case ChatMessage::Queued: return t("Waiting to send");
+  case ChatMessage::Sent: return channels::isChannel(m.destination) ? t("Sent (channels have no ACK)") : t("Sent, waiting for ACK");
+  case ChatMessage::Delivered: return t("Delivered");
+  case ChatMessage::Failed: return t("Not confirmed");
+  default: return t("Received");
+  }
+}
+void drawMessageInfo(const ChatMessage& m) {
+  struct Row {
+    String name, value;
+  } rows[10];
+  int n = 0;
+  bool group = channels::isChannel(recipient) || isRoom(recipient);
+  rows[n++] = {t("From"), m.outgoing ? String(t("You")) : group && m.name[0] ? String(m.name) : nameOf(m.source)};
+  if(!m.outgoing && !channels::isChannel(recipient)) rows[n++] = {t("Node"), meshRadio.idText(m.source)};
+  rows[n++] = {t("Time"), fullTime(m.timestamp)};
+  rows[n++] = {t("State"), deliveryText(m)};
+  String route = hopText(m);
+  if(route.length()) rows[n++] = {t("Route"), route};
+  if(m.signal) rows[n++] = {t("Signal"), String(m.snr / 4.0f, 1) + " dB SNR · " + String(m.rssi) + " dBm"};
+  if(m.heard) rows[n++] = {m.outgoing ? t("Repeated") : t("Copies heard"), String(m.heard) + "×"};
+  uint8_t size = (m.pathLen >> 6) + 1, hops = m.pathLen & 63;
+  if(m.pathLen != 255 && hops) {
+    String path;
+    for(uint8_t k = 0; k < hops && (k + 1) * size <= sizeof(m.path); k++) {
+      if(k) path += " ";
+      path += hashText(m.path + k * size, size);
+    }
+    rows[n++] = {t("Path"), path};
+  }
+  if(m.echoes) {
+    String echo;
+    for(uint8_t k = 0; k < m.echoes && k < 4; k++) {
+      if(k) echo += ", ";
+      echo += hashText(m.echo[k].hash, m.echo[k].size) + " " + String(m.echo[k].snr / 4.0f, 1);
+    }
+    rows[n++] = {t("Repeaters"), echo};
+  }
+  rows[n++] = {t("Size"), String(strlen(m.text)) + " / " + String(meshRadio.messageLimit(recipient)) + " " + t("bytes")};
+  for(int i = 0; i < n; i++) {
+    int y = 25 + i * 18;
+    text(12, y + 13, rows[i].name, textMuted, small);
+    textRight(308, y + 13, fit(rows[i].value, 210), textPrimary);
+  }
+  footer({{"BACK", t("Back")}});
+}
+void messageMenuStatus(JsonDocument& d) {
+  const char* rows[] = {"reply", "info", "copy", "resend", "delete"}; // in MessageRow order
+  d["menu_row"] = rows[messageMenuRow(selected)];
+  d["message_info"] = msgInfo;
+}
+void drawMessageMenu() {
+  const ChatMessage* m = pickedMessage();
+  if(!m) {
+    textCenter(160, 110, t("The message is no longer here"), textMuted);
+    footer({{"BACK", t("Back")}});
+    return;
+  }
+  if(msgInfo) {
+    drawMessageInfo(*m);
+    return;
+  }
+  // The message itself on a card above its actions, cut to two lines.
+  String lines[2];
+  unsigned shown = wrap(bubbleText(*m), lines, 2, 284);
+  panel(8, 25, 304, 44, surfaceCard, radiusCard);
+  for(unsigned k = 0; k < shown; k++) text(16, 42 + k * 16, lines[k], textMuted);
+  MessageRow list[5];
+  int rows = messageMenuList(list);
+  selected = constrain(selected, 0, rows - 1);
+  for(int i = 0; i < rows; i++) {
+    MessageRow row = list[i];
+    int y = 76 + i * 25 + (row == MsgDelete ? buttonGap : 0);
+    bool focus = selected == i;
+    target(8, y, 304, 23, i);
+    listRow(y, 23, focus);
+    if(row == MsgDelete) {
+      panel(8, y, 304, 23, focus ? bad : badDeep, radiusRowCompact);
+      textCenter(160, y + 16, deleteArmed ? t("Sure? OK again") : t("Delete message"), focus ? onFill : textPrimary, bold);
+      continue;
+    }
+    String name = row == MsgReply ? t("Reply to ") + String(m->name) : row == MsgInfo ? t("Details")
+                                                                    : row == MsgCopy  ? t("Copy into message")
+                                                                                      : t("Send again");
+    text(24, y + 16, fit(name, 270), focus ? textPrimary : textMuted);
+  }
+  MessageRow row = list[selected];
+  String hint = row == MsgReply ? t("Mentions them in your reply") : row == MsgInfo ? t("Time, delivery, route and signal")
+                                                                 : row == MsgCopy   ? t("Its text into the composer, to edit or forward")
+                                                                 : row == MsgResend ? t("Sends it once more as a new message")
+                                                                                    : t("From this device only");
+  text(10, 207, fit(hint, 300, small), textSubtle, small);
+  footer({{"OK", row == MsgDelete ? (deleteArmed ? t("Delete") : t("Confirm...")) : t("Choose")}, {"^v", t("Select")}, {"BACK", t("Back")}});
+}
+// Puts text before (a mention) or after the composer's, within the chat's byte limit; then back to the chat.
+bool intoComposer(const String& before, const String& after) {
+  String s = before + composer + (composer.length() && after.length() ? " " : "") + after;
+  if(s.length() > meshRadio.messageLimit(recipient)) {
+    notice(t("UTF-8 byte limit: ") + String(meshRadio.messageLimit(recipient)), warn);
+    return false;
+  }
+  chatPicked = false;
+  msgMenu = false;
+  change(Chat); // restores the chat's draft (the composer as left), so the text goes in after it
+  composer = s;
+  return true;
+}
+// The messages a delete matches: the picked one (UiChat.inc's pickMark) in the open chat.
+bool pickedMatch(const ChatMessage& m, uint64_t id) { return belongs(m, id) && sameMessage(m, pickMark); }
+void messageMenuKey(int key) {
+  if(msgInfo) {
+    if(key == Enter || key == KeyHold) msgInfo = false;
+    return;
+  }
+  ChatMessage* m = pickedMessage();
+  MessageRow list[5];
+  int rows = messageMenuList(list);
+  if(!m || !rows) return;
+  if(key == KeyUp || key == KeyDown) {
+    selected = (selected + (key == KeyUp ? rows - 1 : 1)) % rows;
+    deleteArmed = false;
+    return;
+  }
+  if(key != Enter && key != KeyHold) return;
+  MessageRow row = list[constrain(selected, 0, rows - 1)];
+  if(row != MsgDelete) deleteArmed = false;
+  switch(row) {
+  case MsgReply: intoComposer("@[" + String(m->name) + "] ", ""); return;
+  case MsgInfo: msgInfo = true; return;
+  case MsgCopy: intoComposer("", m->text); return; // an invitation copies as its link
+  case MsgResend: {
+    String text = m->text;
+    if(meshRadio.sendMessage(text, recipient)) {
+      chatPicked = false;
+      msgMenu = false;
+      change(Chat);
+      notice(t("Message queued"));
+    } else notice(t("Cannot send: empty, full queue or radio"), bad);
+    return;
+  }
+  case MsgDelete:
+    if(!deleteArmed) {
+      deleteArmed = true;
+      notice(t("OK again: delete this message"), warn);
+      return;
+    }
+    deleteArmed = false;
+    if(meshRadio.eraseHistory(pickedMatch, recipient)) {
+      chatPicked = false;
+      msgMenu = false;
+      change(Chat);
+      notice(t("Message deleted"), ok);
+    } else notice(t("Messages being sent stay"), warn);
+    return;
+  }
 }
