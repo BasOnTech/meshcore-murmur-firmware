@@ -25,6 +25,7 @@
 #include "apps/Wardrive.h"
 #include "apps/BatteryLog.h"
 #include "apps/Spectrum.h"
+#include "mesh/Airtime.h"
 #include <Wire.h>
 #include <esp_system.h>
 #include <memory>
@@ -203,6 +204,7 @@ void appLoop() {
   people::tick();
   wardrive::tick();
   battlog::tick();
+  airtime::tick();
 #if !defined(MM_COMPACT)
   spectrum::tick();
 #endif

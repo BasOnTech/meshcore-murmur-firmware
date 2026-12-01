@@ -21,6 +21,7 @@
 #include "apps/BatteryLog.h"
 #include "apps/Spectrum.h"
 #include "mesh/Blocklist.h"
+#include "mesh/Airtime.h"
 #include <algorithm>
 #include "mesh/Regions.h"
 #include "mesh/RadioPresets.h"

@@ -318,7 +318,7 @@ body[data-route=chat] .wrap{padding-bottom:0}#p-chat{display:flex;flex-direction
 <h3>Settings</h3><div class="card" style="padding:4px 0" id="rptForm"></div><div class="btns" style="margin-top:8px"><button class="btn" id="rptAdvert"><svg class="ic violet"><use href="#i-tower"/></svg>Advertise node to the whole network</button></div>
 <div id="nbBox"><h3>Neighboring repeaters</h3><div class="list" id="rptNeighbours"></div></div>
 <details class="more"><summary>MeshCore commands (CLI)</summary><p class="muted small">The same commands as in the MeshCore app after admin login: <code>get repeat</code>, <code>set flood.max 8</code>, <code>neighbors</code>, <code>stats-packets</code>, <code>ver</code>. Frequency, bandwidth, SF, CR, power and name are shared with Murmur settings.</p><form id="rptCli" class="two"><input id="rptLine" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="get repeat" maxlength="160"><button class="btn primary">Run</button></form><pre id="rptOut"></pre></details></section>
-<datalist id="regionNames"></datalist><section class="page" id="p-radio" hidden><div class="card pad" id="netBox" style="margin-bottom:10px"></div><div class="card" style="padding:4px 0" id="radioForm"></div><button class="btn save" id="radioSave" disabled>No changes</button><p class="small faint" style="margin:10px 4px">Radio parameters must match on all network nodes. Applied on save; on a radio error the previous ones are restored.</p><h3>Message ticks</h3><div class="card pad ticks" id="tickLegend"></div><h3 id="regionHead" hidden>Regions</h3><div class="card pad" id="regionBox" hidden></div></section>
+<datalist id="regionNames"></datalist><section class="page" id="p-radio" hidden><div class="card pad" id="netBox" style="margin-bottom:10px"></div><div class="card pad" id="airBox" style="margin-bottom:10px"></div><div class="card" style="padding:4px 0" id="radioForm"></div><button class="btn save" id="radioSave" disabled>No changes</button><p class="small faint" style="margin:10px 4px">Radio parameters must match on all network nodes. Applied on save; on a radio error the previous ones are restored.</p><h3>Message ticks</h3><div class="card pad ticks" id="tickLegend"></div><h3 id="regionHead" hidden>Regions</h3><div class="card pad" id="regionBox" hidden></div></section>
 <section class="page" id="p-apps" hidden><div class="card" style="padding:4px 0" id="appsList"></div><button class="btn save" id="appsSave" disabled>No changes</button><button class="btn" id="appsDefault" style="width:100%;margin-top:8px">Default order</button><p class="small faint" style="margin:10px 4px" id="appsNote"></p></section>
 <section class="page" id="p-device" hidden><div class="card" style="padding:4px 0" id="deviceForm"></div><button class="btn save" id="deviceSave" disabled>No changes</button><p class="small faint" style="margin:10px 4px" id="deviceNote">The menu language applies to the device screen. The radio keeps working when locked and with the screen off.</p></section>
 <section class="page" id="p-help" hidden><div id="helpKeys"></div></section>
@@ -545,7 +545,7 @@ function enter(page,prev){
  if(page==='connect')loadConnections();
  if(page==='library'||page==='map')loadAreas();
  if(page==='radio'||page==='device')buildEditor(page);
- if(page==='radio'){loadChans().then(()=>route==='radio'&&renderRegions());renderNet()}
+ if(page==='radio'){loadChans().then(()=>route==='radio'&&renderRegions());renderNet();renderAir()}
  if(page==='apps'){appsDraft=appsParse(config.apps);appsEdit=appsArmed=-1;renderApps()}
  if(page==='help')renderHelp();
  if(page==='role'){roleChoice=null;renderRole()}
@@ -561,7 +561,7 @@ function enter(page,prev){
  if(page==='wardrive'){if(!chans)loadChans();loadWardrive()}
  if(page==='map'&&status.wardrive)loadWardriveLog();
  if(page==='map')setTimeout(drawMap,0)}
-function render(){hud();const f={home:renderHome,wardrive:renderWardrive,chats:renderThreads,chat:renderChat,nodes:renderNodes,node:renderNode,map:drawMap,library:renderLibrary,nav:renderNav,connect:renderConnect,radar:renderScope,homing:renderHoming,motion:renderMotion,modules:renderModules,settings:()=>{renderSettings();renderBlocked()},role:renderRole,server:renderServer,game:renderGame,games:renderGames,checkers:()=>renderDuelList('checkers'),sea:()=>renderDuelList('sea'),duel:renderDuel,chess:renderChessList,board:renderBoard,pet:renderPet,dice:renderDice,quick:renderQuick,people:renderPeople,addch:renderAddCh,join:renderJoin,chinfo:renderChanInfo,msg:renderMsg,alerts:renderAlerts}[route];if(f&&(auth||standaloneMode))f()}
+function render(){hud();const f={home:renderHome,wardrive:renderWardrive,chats:renderThreads,chat:renderChat,nodes:renderNodes,node:renderNode,map:drawMap,library:renderLibrary,nav:renderNav,connect:renderConnect,radar:renderScope,homing:renderHoming,motion:renderMotion,modules:renderModules,settings:()=>{renderSettings();renderBlocked()},radio:renderAir,role:renderRole,server:renderServer,game:renderGame,games:renderGames,checkers:()=>renderDuelList('checkers'),sea:()=>renderDuelList('sea'),duel:renderDuel,chess:renderChessList,board:renderBoard,pet:renderPet,dice:renderDice,quick:renderQuick,people:renderPeople,addch:renderAddCh,join:renderJoin,chinfo:renderChanInfo,msg:renderMsg,alerts:renderAlerts}[route];if(f&&(auth||standaloneMode))f()}
 
 // Status bar: title on the left; unread, links, GPS, radio, clock and battery on the right.
 function hud(){
@@ -1206,6 +1206,11 @@ function remoteCard(p){const server=p.type===2||p.type===3,hops=p.path_length===
  if(server&&p.type===2||hops){h+=`<div class="inv"><b>${L`Route trace`}</b><button class="btn" data-node="trace">${tr?L('Retry'):L('Check')}</button></div>`;
   if(tr)h+=`<div class="small">${tr.state==='done'?tr.hops.map(x=>`${x.hash} <b>${x.snr.toFixed(1)}</b>`).join(' › ')+` ${L`› you`} <b>${tr.snr.toFixed(1)}</b> ${L`dB (SNR on each hop)`}`:st[tr.state]||''}</div>`}
  return h+'</div>'}
+// Airtime of the last hour (src/mesh/Airtime.h): our transmissions against the EU sub-band's duty cycle, and the
+// packets heard. Worked out from packet lengths, not measured on the air.
+function renderAir(){const el=$('airBox');if(!el||status.airtime_tx_percent==null){if(el)el.hidden=true;return}el.hidden=false;
+ const tx=status.airtime_tx_percent,rx=status.airtime_rx_percent,lim=status.airtime_limit_percent,f=v=>v<1?v.toFixed(2):v.toFixed(1),tone=lim&&tx>=lim?'bad':lim&&tx>=lim*.8?'warn':'ok',w=lim?Math.min(100,tx/lim*100):0;
+ setHtml(el,`<div class="bhead"><b>${L`Airtime, last hour`}</b><span class="${tone}">TX ${f(tx)} %${lim?` / ${f(lim)} %`:''}</span></div>${lim?`<div class="bbar" style="height:8px;margin:6px 0"><b style="width:${Math.max(1,w)}%;background:var(--${tone})"></b></div>`:''}<p class="small faint" style="margin:4px 0 0">${lim?L`Our transmissions against the EU duty cycle of this sub-band (${f(lim)} %).`:L`No EU duty-cycle limit applies to this frequency.`} ${L`Packets heard: RX ${f(rx)} % of the hour.`}</p>`)}
 // Blocked nodes (src/mesh/Blocklist.h): the device drops what they send. A key covers direct messages, room posts
 // and adverts; channel posts carry only a name, so a channel sender is blocked by its name.
 let blocked=null;

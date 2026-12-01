@@ -80,7 +80,7 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
  // Network of your city (site feature card): a catalogue profile under test, the saved one comes back on a restart.
  {RadioProfile saved=config.radio(),test;test.frequency=868.731f;test.bandwidth=62.5f;test.sf=7;test.cr=7;
   RadioProfile before;before.frequency=869.525f;before.bandwidth=250;before.sf=11;before.cr=5;
-  config.trial=before;config.setRadio(test);key(0x90);key(13);for(int i=0;i<11;i++)key(0xb6);shot("radio-test");
+  config.trial=before;config.setRadio(test);key(0x90);key(13);for(int i=0;i<11;i++)key(0xb6);shot("radio-test");key(0xb6);if(uiStatus().indexOf("\"selected\":12")<0){fprintf(stderr,"The airtime row is not row 12: %s\n",uiStatus().c_str());exit(1);}shot("radio-airtime");key(0xb5);
   key(0x86);config.trial=RadioProfile();config.setRadio(saved);}
  // Regional presets: the first row shows the preset the radio settings match; <> on it changes nothing (OK opens
  // the list, below); a changed CR leaves no preset (Custom).

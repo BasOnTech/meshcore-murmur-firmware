@@ -85,7 +85,7 @@ STATUS = {
     'uptime': 15360, 'boot': 42, 'reset_reason': 1, 'heap': 180000, 'psram': 7800000, 'cpu_mhz': 80, 'history_count': 12,
     'power_on': 'button', 'power_button': 'PWR', 'radio': True, 'radio_error': 0, 'tx': 38, 'rx': 214, 'rejected': 0,
     'relayed': 0, 'contacts_saved': True, 'rssi': -71, 'snr': 9.25, 'keyboard': True, 'key_count': 0, 'last_key': 0,
-    'battery_mv': 4020, 'sd': True, 'storage': True, 'rtc': True, 'rtc_valid': True, 'compass': True, 'compass_sample': True,
+    'battery_mv': 4020, 'airtime_tx_percent': 0.42, 'airtime_rx_percent': 3.1, 'airtime_limit_percent': 10.0, 'sd': True, 'storage': True, 'rtc': True, 'rtc_valid': True, 'compass': True, 'compass_sample': True,
     'imu': True, 'imu_sample': True, 'gps_bytes': 120000, 'gps_sentences': 3000, 'gps_fix': True, 'satellites': 9,
     'latitude': HOME[0], 'longitude': HOME[1], 'mag': [0, 0, 0], 'accel': [0, 0, 0], 'clock_trusted': True, 'busy': False,
     'rx_age': 40, 'quick_send': True, 'people_counter': True, 'wardrive': True, 'notification_dropped': 0,

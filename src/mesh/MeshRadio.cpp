@@ -102,6 +102,7 @@ class MeshCoreRadioAdapter : public mesh::Radio {
         owner.lastSnr = owner.radio.getSNR();
         owner.lastRxAt = millis();
         owner.rxCount++;
+        owner.rxAirMs += owner.radio.getTimeOnAir(n) / 1000;
         result = n;
       } else owner.rejected++;
     } else owner.rejected++;

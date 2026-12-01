@@ -35,13 +35,14 @@ void drawSettings() {
   scrollbar(first, shown, settingsCount, 24, shown * tileRowH - 1);
   footer({{"OK", t("Open")}, {"^v", t("Select")}, {"BACK", t("Menu")}});
 }
-int settingRows() { return page == Radio ? 13 : 16; } // Radio: the preset, 8 values, the region, its search and the previous profile; Display: 15 values; then Save
+int settingRows() { return page == Radio ? 14 : 16; } // Radio: the preset, 8 values, the region, its search, the previous profile and the airtime; Display: 15 values; then Save
 // Radio row 0: the regional preset (RadioPresets.h); OK lists them (UiPick.inc); a preset sets frequency,
 // BW, SF, CR and the path hash it gives.
 // Rows 9 and 10: the default region of our floods (OK lists the regions found and "Type a region") and the search;
 // row 11: the profile before the last change of frequency, BW, SF or CR (OK returns to it), or during a test of a
 // network profile (radio try from the page) the test (OK keeps it; a restart returns the saved one).
-const int RowPreset = 0, RowRegion = 9, RowFind = 10, RowPrev = 11;
+// Row 12: the airtime of the last hour (mesh/Airtime.h), read only.
+const int RowPreset = 0, RowRegion = 9, RowFind = 10, RowPrev = 11, RowAir = 12;
 String profileText(const RadioProfile& r) { return String(r.frequency, 3) + " SF" + String(r.sf) + " BW" + String(r.bandwidth, 1) + " CR" + String(r.cr); }
 String regionSearchText() {
   auto& s = regions::search;
@@ -57,6 +58,7 @@ String settingName(int i) {
   if(page == Radio) {
     const char* names[] = {tr("Preset"), tr("Frequency"), tr("Bandwidth"), tr("Spreading factor"), tr("Coding rate"), tr("TX power"), tr("Relay hop limit"), tr("Relay packets"), tr("Path hash size"), tr("Region"), tr("Find regions")};
     if(i == RowPrev) return config.trial.set() ? t("Radio test") : t("Previous radio");
+    if(i == RowAir) return t("Airtime, 1 h");
     return i < 11 ? names[i] : "";
   }
   const char* names[] = {tr("Name"), tr("Language"), tr("Brightness"), tr("Sounds"), tr("Auto lock"), tr("Dim screen"), tr("GPS receiver"), tr("UTC offset"), tr("Battery shows"), tr("Lock screen"), tr("Wake on message"), tr("Message popup"), tr("Quiet hours"), tr("Quiet from"), tr("Quiet until")};
@@ -86,6 +88,7 @@ String settingValue(const Config& c, int i) {
     case RowFind: return regionSearchText();
     case RowPrev: return config.trial.set() ? t("OK: keep") : config.previous.set() ? profileText(config.previous)
                                                                                     : t("None");
+    case RowAir: return airtime::text();
     }
     return "";
   }
@@ -133,6 +136,7 @@ String settingHint(int i) {
     case RowFind: return regions::search.count ? t("Found: ") + regionsFound() : t("Asks repeaters that hear this device");
     case RowPrev: return config.trial.set() ? t("A restart returns ") + profileText(config.trial) : config.previous.set() ? t("OK: return to it")
                                                                                                                           : t("Kept on a change of frequency, BW, SF or CR");
+    case RowAir: return airtime::limitPercent() > 0 ? t("Our TX share / the EU sub-band's limit; RX: packets heard") : t("Our TX share of the hour; RX: packets heard");
     }
     return t("Applied to the radio when saved");
   }
@@ -155,7 +159,7 @@ String settingHint(int i) {
 }
 bool draftChanged() {
   for(int i = 0; i < settingRows() - 1; i++)
-    if(settingValue(draft, i) != settingValue(config, i)) return true;
+    if(!(page == Radio && i == RowAir) && settingValue(draft, i) != settingValue(config, i)) return true; // the airtime is not a setting
   return false;
 }
 void drawEditor() {
@@ -173,22 +177,27 @@ void drawEditor() {
     }
     listRow(y, 21, focus);
     String value = settingValue(draft, i);
-    bool diff = value != settingValue(config, i);
+    bool diff = !(page == Radio && i == RowAir) && value != settingValue(config, i);
     if(diff) g().fillCircle(17, y + 10, 2, accent);
     text(24, y + 15, settingName(i), focus ? textPrimary : textMuted);
     bool listed = page == Radio && (i == RowPreset || i == RowRegion); // OK opens a list (UiPick.inc)
-    if(focus && !listed && !(page == Display && i == 0) && !(page == Radio && (i == RowFind || i == RowPrev))) {
+    if(focus && !listed && !(page == Display && i == 0) && !(page == Radio && (i == RowFind || i == RowPrev || i == RowAir))) {
       int w = measure(value, bold);
       tri(300, y + 10, 1, 4, accent);
       text(292 - w, y + 15, value, accent, bold);
       tri(284 - w, y + 10, 3, 4, accent);
-    } else textRight(300, y + 15, fit(value, 150), diff ? accent : textPrimary, focus ? bold : body);
+    } else {
+      uint16_t color = diff ? accent : textPrimary;
+      if(page == Radio && i == RowAir && airtime::limitPercent() > 0 && airtime::txPercent() >= airtime::limitPercent() * .8f) color = airtime::txPercent() >= airtime::limitPercent() ? bad : warn; // near or over the limit
+      textRight(300, y + 15, fit(value, 150), color, focus ? bold : body);
+    }
   }
   scrollbar(first, 7, rows, 25, 160);
   text(10, 207, fit(settingHint(selected), 300, small), textSubtle, small);
   if(page == Display && selected == 0) footer({{"OK", t("Edit name")}, {"^v", t("Select")}, {"BACK", t("Cancel")}});
   else if(page == Radio && selected == RowPrev) footer({{"OK", config.trial.set() ? t("Keep") : t("Return")}, {"^v", t("Select")}, {"BACK", t("Cancel")}});
   else if(page == Radio && selected == RowFind) footer({{"OK", t("Search")}, {"^v", t("Select")}, {"BACK", t("Cancel")}});
+  else if(page == Radio && selected == RowAir) footer({{"^v", t("Select")}, {"BACK", t("Cancel")}});
   else if(page == Radio && (selected == RowRegion || selected == RowPreset)) footer({{"OK", t("Choose")}, {"^v", t("Select")}, {"BACK", t("Cancel")}});
   else footer({{"<>", t("Change")}, {"OK", selected == rows - 1 ? t("Save") : t("Next value")}, {"BACK", t("Cancel")}});
 }
