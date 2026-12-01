@@ -82,6 +82,17 @@ them with measurements from a USB power meter when they exist. The drain rate is
 charge of the last stretch on battery (at least an hour, at most 6), so it follows the voltage curve and is
 only a rough guide on the flat middle of a Li-ion cell.
 
+## Low battery
+
+Both boards average the battery voltage over a minute (so a transmit dip does not count) and, off USB power:
+warn once at 20 % and once at 10 % (the screen lights, beeps and shows the charge), and at 3 % say
+"Battery empty: turning off in 30 s" and then turn off as "Turn off" does (delayed writes flushed, deep sleep), so the
+cell is not run flat with unsaved data. USB power within those 30 s calls it off. Charging re-arms the warnings.
+The Heltec V4 has no USB sense pin and its battery reading is not yet checked against a voltmeter: it acts only after
+it has seen a healthy battery (3.5 V or more) since boot, so a board on USB with an odd reading never turns itself off.
+USB `battery simulate MV|off` feeds the guard a voltage as if on battery (checks); `battery guard` shows the
+countdown, the minute's average and the last alert. Implemented in `src/apps/BatteryLog.cpp`.
+
 ## Firmware 0.19.0 / Android 0.12.0 settings
 
 [Notifications, quick replies, channel priority and retention, periodic time and counting](notifications.md).

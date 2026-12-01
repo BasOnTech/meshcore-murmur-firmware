@@ -41,6 +41,7 @@ MeshCore nodes.
 - **Wardriving** — a coverage map of the mesh: packets heard and channel pings with the repeaters that pass them on, logged with a trusted GPS or phone position; Wi-Fi and Bluetooth too on ESP32; export to CSV, GeoJSON, KML and WiGLE. [docs/wardrive.md](docs/wardrive.md)
 - **Nearby nodes** — signal, hops, distance and bearing; contacts, repeaters and rooms.
 - **Signal radar** — Wi-Fi, Bluetooth and LoRa around you, with “warmer / colder” homing.
+- **Low battery** — warnings at 20 % and 10 %, and a safe automatic power-off at 3 %. [docs/power.md](docs/power.md)
 - **Spectrum analyser** (M9) — the LoRa radio sweeps the 863–870 MHz band or 150–960 MHz: a live trace with peak hold, a waterfall and your mesh channel marked. The mesh does not receive while it sweeps. [docs/spectrum.md](docs/spectrum.md)
 - **Motion sensor** — two boards detect a person walking between them (Wi-Fi CSI).
 - **Chess** with your contacts over the mesh, and Klondike solitaire on the M9.

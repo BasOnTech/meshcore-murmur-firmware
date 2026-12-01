@@ -1,5 +1,6 @@
 #include "apps/BatteryLog.h"
 #include "core/App.h"
+#include "core/Power.h"
 #include "core/BlobStore.h"
 #include "core/Config.h"
 #include "hw/Hardware.h"
@@ -29,6 +30,53 @@ uint16_t onS[6] = {}; // seconds of each flag in this period: usb, screen, ble, 
 bool booted = true, onUsb = false, loaded = false;
 uint16_t usbFromMv = 0; // the voltage when USB power came, to tell a charge from a short plug-in
 unsigned sinceSave = 0;
+// Low battery: the voltage averaged over a minute (a transmit dip is not a flat cell), the warnings already given,
+// and the power-off countdown.
+constexpr int WarnHigh = 20, WarnLow = 10, Empty = 3;
+constexpr uint32_t OffDelayMs = 30000;
+uint32_t avgSum = 0;
+uint16_t avgN = 0, avgMv = 0;
+bool sawBattery = false; // a healthy battery (>= 3.5 V, off USB) was seen this boot
+int warned = 100;        // the lowest level already announced
+int pendingAlert = 0;
+uint32_t offAt = 0;
+uint16_t simulated = 0; // "battery simulate MV": the guard's voltage, as on battery (checks)
+void guard(uint32_t dt, bool usb) {
+  uint16_t mv = simulated ? simulated : hardware.batteryMv;
+  if(simulated) usb = false;
+  if(usb || mv < 2500 || mv > 4500) { // on USB, or no reading: nothing to protect
+    avgSum = avgN = 0;
+    if(usb) {
+      warned = 100;
+      if(offAt) {
+        offAt = 0;
+        pendingAlert = 1; // charging: the power-off is called off
+      }
+    }
+    return;
+  }
+  avgSum += mv * dt;
+  avgN += dt;
+  if(avgN < 60) return;
+  avgMv = avgSum / avgN;
+  avgSum = avgN = 0;
+  if(avgMv >= 3500) sawBattery = true;
+  // Boards without a USB sense pin (Heltec) guess USB from the voltage: act only after a real battery was seen,
+  // so a board on USB with an odd reading never warns or turns itself off.
+  if(hardware.usbPower < 0 && !sawBattery && !simulated) return;
+  int pc = batteryPercent(avgMv);
+  if(pc > warned + 5) warned = 100; // charged meanwhile (or a reading recovered): warn again next time
+  if(pc <= Empty && !offAt) {
+    offAt = millis() + OffDelayMs;
+    pendingAlert = -1;
+  } else if(pc <= WarnLow && warned > WarnLow) {
+    warned = WarnLow;
+    pendingAlert = WarnLow;
+  } else if(pc <= WarnHigh && warned > WarnHigh) {
+    warned = WarnHigh;
+    pendingAlert = WarnHigh;
+  }
+}
 // Typical currents in mA, from datasheet-order figures for these parts; not measured on our boards.
 #if defined(MM_COMPACT)
 constexpr uint16_t Ma[UseCount] = {22, 18, 0, 25, 10, 10, 90, 5, 250, 3}; // Heltec V4: SX1262 + PA, L76K-class GPS, OLED
@@ -90,6 +138,7 @@ void account(uint32_t dt, bool usb, bool screen, bool ble, bool link, bool wifi,
     if(usb) usbFromMv = hardware.batteryMv;
     onUsb = usb;
   }
+  guard(dt, usb);
   periodS += dt;
   if(hardware.batteryMv) {
     mvSum += hardware.batteryMv * dt;
@@ -158,8 +207,47 @@ void begin() {
   onUsb = usbNow();
   usbFromMv = hardware.batteryMv;
 }
+int lastAlert = 0;
+uint32_t lastAlertAt = 0;
+int alert() {
+  int a = pendingAlert;
+  pendingAlert = 0;
+  if(a) {
+    lastAlert = a;
+    lastAlertAt = millis();
+  }
+  return a;
+}
+String simulate(const String& arg) {
+  if(arg == "off") {
+    simulated = 0;
+    avgSum = avgN = 0;
+    if(offAt) {
+      offAt = 0;
+      pendingAlert = 1;
+    }
+    warned = 100;
+    return "OK battery simulation off";
+  }
+  long mv = arg.toInt();
+  if(mv < 2500 || mv > 4500) return "ERR battery simulate 2500..4500|off";
+  simulated = mv;
+  avgSum = avgN = 0;
+  return "OK the low-battery guard sees " + String(mv) + " mV on battery; it acts on the next minute's average";
+}
+uint32_t offIn() { return offAt ? max<int32_t>(0, int32_t(offAt - millis())) / 1000 : 0; }
+String guardJson() {
+  return "{\"off_in\":" + String(offIn()) + ",\"average_mv\":" + String(avgMv) + ",\"simulated\":" + String(simulated) + ",\"last_alert\":" + String(lastAlert) + ",\"alert_age\":" + String(lastAlertAt ? (millis() - lastAlertAt) / 1000 : 0) + "}";
+}
 void tick() {
   uint32_t now = millis();
+#if !defined(MM_UI_PREVIEW)
+  if(offAt && int32_t(now - offAt) >= 0 && !powerOffPending()) {
+    offAt = 0;
+    meshRadio.event = "Battery empty: turning off";
+    powerOff(); // flushes the delayed writes (this log too) and sleeps; USB or RESET brings it back
+  }
+#endif
   if(now - lastTick < 1000) return;
   uint32_t dt = (now - lastTick) / 1000;
   lastTick += dt * 1000;

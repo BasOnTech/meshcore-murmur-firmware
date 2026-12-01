@@ -25,6 +25,13 @@ Sample sample(unsigned i);       // 0 = the oldest
 uint32_t newestAge();            // seconds since the newest sample
 // %/h over the latest stretch on battery (at least an hour of the last 6), NAN when there is too little.
 float drainPerHour();
+// Low battery, both boards: the minute's average below 20 % and 10 % warns once each; at 3 % the board announces
+// it turns off and does so 30 s later unless USB power comes (the UI shows these). Boards without a USB sense pin
+// act only after a healthy battery (>= 3.5 V) was seen since boot.
+int alert();     // once: 20 or 10 (a warning), -1 (empty: turning off soon), 1 (USB came: not turning off), 0 none
+uint32_t offIn(); // seconds until the power-off, 0: none pending
+String guardJson(); // "battery guard": the countdown, the minute's average and the last alert (checks)
+String simulate(const String& arg); // "battery simulate MV|off" (USB): the guard alone sees MV as on battery
 void begin();
 void tick(); // main loop: accounts once a second
 void flush(); // power off

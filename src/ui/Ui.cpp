@@ -1355,6 +1355,7 @@ String uiStatus() {
   if(page == RolePick) d["boot_pick"] = bootPick;
   if(page == Radio) d["radio_preset"] = settingValue(draft, RowPreset);
   d["locked"] = locked;
+  if(toast.length() && millis() - toastAt < 5000) d["toast"] = toast; // the notice on screen (checks)
   if(pickOpen) d["pick"] = pick.kind == PickPreset ? "preset" : pick.kind == PickRegion ? "region" : pick.kind == PickScope ? "scope" : "nodes";
   d["selected"] = selected;
   if(page == PeopleView) {
@@ -1787,6 +1788,14 @@ void uiTick() {
     }
   }
 
+  // Low battery (apps/BatteryLog.cpp): lit, a beep and the warning, on any page.
+  if(int a = battlog::alert()) {
+    wakeOnly = false;
+    hardware.brightness(config.brightness);
+    lastInput = now;
+    hardware.beep();
+    notice(a == -1 ? t("Battery empty: turning off in 30 s") : a == 1 ? t("On USB power: staying on") : t("Battery low: ") + String(a) + "%", a == 1 ? ok : a == -1 ? bad : warn);
+  }
   if(powerOffPending()) {
     static bool shown = false;
     if(!shown) {

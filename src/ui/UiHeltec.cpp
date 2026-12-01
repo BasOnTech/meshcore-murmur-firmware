@@ -3,6 +3,7 @@
 #include "hw/Hardware.h"
 #include "mesh/MeshRadio.h"
 #include "mesh/Remote.h"
+#include "apps/BatteryLog.h"
 #include "apps/Radar.h"
 #include "games/chess/ChessNet.h"
 #include "games/chess/ChessTour.h"
@@ -2556,6 +2557,16 @@ void uiTick() {
       }
       lastInput = now;
     }
+  }
+  // Low battery (apps/BatteryLog.cpp): lit, a beep and the warning.
+  if(int a = battlog::alert()) {
+    if(screenOff) {
+      screenOff = false;
+      hardware.brightness(config.brightness);
+    }
+    lastInput = now;
+    hardware.beep();
+    notice(a == -1 ? t("Battery empty: off in 30 s") : a == 1 ? t("On USB: staying on") : t("Battery low: ") + String(a) + "%");
   }
   // Game news: a popup (none while counting or rolling), the LED and the screen awake. News of the game on the
   // screen updates the board instead of covering it (show false).

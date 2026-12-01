@@ -627,6 +627,8 @@ String executeCommand(const String& input) {
   }
   if(line == "status") return statusJson();
   if(line == "battery log") return battlog::json();
+  if(line.startsWith("battery simulate ")) return battlog::simulate(line.substring(17));
+  if(line == "battery guard") return battlog::guardJson();
 #if !defined(MM_COMPACT)
   if(line == "spectrum") return spectrum::json();
 #endif
