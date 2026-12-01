@@ -3,11 +3,12 @@
 // The screen's apps and folders in the chosen order (config.apps): IDs separated by spaces, "-" before an ID
 // hides it; "{NAME" opens a folder (its apps follow, "}" closes it), "-{NAME" hides the folder with its apps.
 // A folder name has "_" for its spaces; "games" is the folder of the games, named in the interface language.
-// IDs the text does not name (apps new in this firmware) follow in the default place: a game goes to the games
-// folder when there is one, anything else to the end. Settings stay at the top level, shown and always the last item
-// of the menu (settingsLast), whatever the text says: the way to everything else, in one fixed place.
+// IDs the text does not name (apps new in this firmware) follow in the default place: a game (the quick counter counts
+// as one) goes to the games folder when there is one, anything else to the end. Settings stay at the top level, shown
+// and always the last item of the menu (settingsLast), whatever the text says: the way to everything else, in one
+// fixed place. The default puts the games folder just above it.
 namespace {
-const char* const GameIds[] = {"chess", "checkers", "sea", "pet", "dice", "solitaire"};
+const char* const GameIds[] = {"people", "chess", "checkers", "sea", "pet", "dice", "solitaire"};
 const char GamesFolder[] = "games";
 int appIndex(const char* id, size_t n) {
   for(uint8_t i = 0; i < uiAppCount; i++)
@@ -25,7 +26,8 @@ int gamesFolder(const AppMenu& m) {
     if(!strcmp(m.folder[f].name, GamesFolder)) return f;
   return -1;
 }
-// Without a saved order: the default of this interface with its games in the games folder (where the first one is).
+// Without a saved order: the default of this interface with its games in the games folder, after the other apps
+// (settingsLast then puts Settings below it).
 void defaults(AppMenu& m) {
   m = AppMenu();
   int games = -1;
@@ -37,11 +39,11 @@ void defaults(AppMenu& m) {
     if(games < 0) {
       games = m.folders++;
       strcpy(m.folder[games].name, GamesFolder);
-      m.top[m.topCount++] = uint8_t(AppFolder | games);
     }
     auto& f = m.folder[games];
     f.apps[f.count++] = i;
   }
+  if(games >= 0) m.top[m.topCount++] = uint8_t(AppFolder | games);
 }
 // Settings as the menu's last entry: also after apps new in this firmware, which a saved order does not name.
 void settingsLast(AppMenu& m) {
@@ -138,9 +140,8 @@ bool appsParse(const char* text, AppMenu& m, bool strict) {
   settingsLast(m);
   return true;
 }
-String appsText(const char* text) {
-  AppMenu m;
-  appsParse(text, m, false);
+namespace {
+String textOf(const AppMenu& m) {
   String s;
   for(uint8_t k = 0; k < m.topCount; k++) {
     uint8_t e = m.top[k];
@@ -162,6 +163,12 @@ String appsText(const char* text) {
     s += '}';
   }
   return s;
+}
+} // namespace
+String appsText(const char* text) {
+  AppMenu m;
+  appsParse(text, m, false);
+  return textOf(m);
 }
 // 0.24.0 changed the default order. A saved order that is only an old default (nothing hidden; quick, people and
 // wardrive, which came later, anywhere in it) is not a choice: it goes back to the default, any other order stays.
@@ -237,6 +244,36 @@ void appsAddGames(char* text, size_t cap) {
     }
     s += '}';
   }
+  if(s.length() < cap) strlcpy(text, s.c_str(), cap);
+}
+// After 1.1.0 the quick counter joined the games folder (at its front), and the folder moved just above Settings. A saved order
+// gets both once; its other entries, their order and hidden marks stay.
+void appsCounterToGames(char* text, size_t cap) {
+  if(!*text) return;
+  AppMenu m;
+  appsParse(text, m, false);
+  int games = gamesFolder(m);
+  if(games < 0) return;
+  int people = appIndex("people", 6);
+  auto& f = m.folder[games];
+  for(uint8_t k = 0; people >= 0 && k < m.topCount; k++)
+    if(m.top[k] == people && f.count < AppsMax) {
+      memmove(m.top + k, m.top + k + 1, m.topCount - k - 1);
+      m.topCount--;
+      memmove(f.apps + 1, f.apps, f.count);
+      f.apps[0] = uint8_t(people);
+      f.count++;
+      break;
+    }
+  for(uint8_t k = 0; k < m.topCount; k++)
+    if(m.top[k] == uint8_t(AppFolder | games)) {
+      uint8_t e = m.top[k];
+      memmove(m.top + k, m.top + k + 1, m.topCount - k - 1);
+      m.top[m.topCount - 1] = e;
+      break;
+    }
+  settingsLast(m);
+  String s = textOf(m);
   if(s.length() < cap) strlcpy(text, s.c_str(), cap);
 }
 const AppMenu& appsMenu() {

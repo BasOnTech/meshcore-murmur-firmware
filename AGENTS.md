@@ -361,7 +361,8 @@ Rules from earlier releases that still apply to the M9 and Heltec:
 - Home menu: Settings is always the last item of the top level, on both boards, whatever the saved `apps` order
   says (`settingsLast` in `src/core/Apps.cpp`, run after the apps a saved order does not name are appended); the web
   page's app editor keeps it last (no move buttons, nothing moves below it). A new app therefore lands just above
-  Settings.
+  Settings. The default puts the Games folder second last, with the quick counter (`people`, in `GameIds`) at its
+  front; saved orders got both once (NVS `apps4`, `appsCounterToGames`). The web home has the same arrangement.
 - Character sheet (`src/games/dice/Dice.h`, `drawDiceBlock` in `src/games/dice/UiDice.inc`): blocks (stat, gauge,
   marks, ability, note, header; up to 64) with formulas referencing block codes (`@dex`, `@dex!`); one
   `/meshmesh/sheetN.bin` per character, only the current one in memory; `dice.bin` version 3 (version 2 is read). The

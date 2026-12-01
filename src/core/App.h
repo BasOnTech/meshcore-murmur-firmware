@@ -39,6 +39,7 @@ int appsFolderOf(uint8_t app);     // the folder holding an app, or -1
 String appsFolderName(uint8_t folder); // as shown: spaces, the games folder in the interface language
 bool appsOldDefault(const char* text); // the saved order is only a default before 0.24.0 (Config::load resets it once)
 void appsAddGames(char* text, size_t cap); // 0.33.0: the games of an order saved before go to the games folder (once)
+void appsCounterToGames(char* text, size_t cap); // the quick counter into the games folder, the folder above Settings (once)
 String executeCommand(const String& line);
 // Role changes restart the device; the restart waits for the reply to leave over USB, Wi-Fi or BLE.
 const char* roleName(uint8_t role);

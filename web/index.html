@@ -512,7 +512,7 @@ function faults(){return moduleStates().filter((s,i)=>!s&&!absent(i)&&!(extGps()
 function eventLabel(v){if(v.startsWith('New message from '))return L`Message from ${v.slice(17)}`;if(v.startsWith('Delivered to '))return L`Delivered: ${v.slice(13)}`;return {'Queued: waiting for delivery':L('Waiting for confirmation'),'Queued: broadcast':L('Message to the public chat is being sent'),'No delivery ACK':L('The recipient did not confirm delivery'),'Settings saved':L('Settings saved')}[v]||(/^Radio TX error|^TX failed/.test(v)?L('Radio transmission error'):v)}
 
 // Pages: a hash per screen; BACK goes where the device's BACK key would.
-const PAGES={home:['Murmur'],chats:[L('Chats'),'home'],chat:[null,'chats'],addch:[L('New channel'),'chats'],join:[L('Channel from link'),'chats'],chinfo:[L('Channel'),'chats'],alerts:[L('Notifications'),'chats'],msg:[L('Packet path'),'chats'],map:[L('Map'),'home'],library:[L('Saved maps'),'map'],nodes:[L('Nodes'),'home'],node:[null,'nodes'],nav:[L('Navigation'),'home'],connect:[L('Connections'),'home'],radar:[L('Radar'),'home'],homing:[L('Bearing'),'radar'],motion:[L('Motion (CSI)'),'home'],modules:[L('Modules'),'home'],settings:[L('Settings'),'home'],radio:[L('Radio'),'settings'],device:[L('Screen'),'settings'],apps:[L('Apps'),'settings'],help:[L('Keys'),'settings'],role:[L('Operating mode'),'settings'],backup:[L('Backup'),'settings'],server:[L('Repeater'),'home'],games:[L('Games'),'home'],game:[L('Solitaire'),'games'],chess:[L('Chess'),'games'],board:[null,'chess'],checkers:[L('Checkers'),'games'],sea:[L('Sea battle'),'games'],duel:[null,'games'],pet:[L('Pet'),'games'],dice:[L('Dice'),'games'],quick:[L('Quick Send'),'home'],people:[L('Quick counter'),'home'],wardrive:[L('Wardrive'),'home']};
+const PAGES={home:['Murmur'],chats:[L('Chats'),'home'],chat:[null,'chats'],addch:[L('New channel'),'chats'],join:[L('Channel from link'),'chats'],chinfo:[L('Channel'),'chats'],alerts:[L('Notifications'),'chats'],msg:[L('Packet path'),'chats'],map:[L('Map'),'home'],library:[L('Saved maps'),'map'],nodes:[L('Nodes'),'home'],node:[null,'nodes'],nav:[L('Navigation'),'home'],connect:[L('Connections'),'home'],radar:[L('Radar'),'home'],homing:[L('Bearing'),'radar'],motion:[L('Motion (CSI)'),'home'],modules:[L('Modules'),'home'],settings:[L('Settings'),'home'],radio:[L('Radio'),'settings'],device:[L('Screen'),'settings'],apps:[L('Apps'),'settings'],help:[L('Keys'),'settings'],role:[L('Operating mode'),'settings'],backup:[L('Backup'),'settings'],server:[L('Repeater'),'home'],games:[L('Games'),'home'],game:[L('Solitaire'),'games'],chess:[L('Chess'),'games'],board:[null,'chess'],checkers:[L('Checkers'),'games'],sea:[L('Sea battle'),'games'],duel:[null,'games'],pet:[L('Pet'),'games'],dice:[L('Dice'),'games'],quick:[L('Quick Send'),'home'],people:[L('Quick counter'),'games'],wardrive:[L('Wardrive'),'home']};
 const RADAR_PAGES=['radar','homing','motion'];
 function go(target){if(location.hash==='#'+target)show();else location.hash='#'+target}
 function show(){
@@ -601,10 +601,9 @@ function renderHome(){
   ['map','pin','ok',L('Map'),!mapInfo.available?L('No SD card'):mapInfo.name||L('No maps yet')],
   ['radar','radar','acc',L('Radar'),noWifi()?'BLE, LoRa':'Wi-Fi, BLE, LoRa'],
   ...(status.wardrive?[['wardrive','tower',wdData&&(wdData.passive||wdData.ping||wdData.nets)?'ok':'muted',L('Wardrive'),wdData&&(wdData.passive||wdData.ping||wdData.nets)?plural(wdData.points,'{n} point','{n} points'):L('Network coverage map')]]:[]),
-  ...(status.people_counter?[['people','tally','ok',L('Quick counter'),tallyTile()]]:[]),
-  gamesTile(),
   ['connect','wifi','info',L('Connectivity'),links],
   ['modules','pulse',f?'bad':'ok',L('Modules'),f?plural(f,'{n} error','{n} errors'):L('All good')],
+  gamesTile(),
   ['settings','gear','muted',L('Settings'),L('Radio, screen')]];
  $('tiles').innerHTML=tilesHtml(tiles)}
 // Tiles of the home and games pages: [page, icon, colour, name, detail, badge].
@@ -2161,12 +2160,13 @@ function duelState(g){
  return (r==='won'?L('Win'):r==='lost'?L('Loss'):L('Draw'))+why}
 function duelTone(g){if(g.state==='over')return g.result==='won'?'ok':g.result==='lost'?'bad':'muted';return duelNeeds(g)?'acc':'muted'}
 function duelTileText(k){const w=duelWaiting(k),n=duel?duel.games.filter(g=>g.kind===k&&g.state!=='over').length:0;return w?plural(w,'{n} awaiting move','{n} awaiting move'):n?plural(n,'{n} game','{n} games'):L('With contacts')}
-// The games page: chess, checkers and sea battle with contacts, the pet, dice and solitaire (those this board has).
+// The games page: the quick counter, chess, checkers and sea battle with contacts, the pet, dice and solitaire (those
+// this board has), as in the device's games folder (src/core/Apps.cpp).
 function gameTiles(){
- const t=[];if(hasModule('chess'))t.push(['chess','chess','',L('Chess'),chessTileText(),chess.waiting]);
+ const t=status.people_counter?[['people','tally','ok',L('Quick counter'),tallyTile()]]:[];if(hasModule('chess'))t.push(['chess','chess','',L('Chess'),chessTileText(),chess.waiting]);
  for(const k of ['checkers','sea'])if(duelHas(k))t.push([k,DUEL_KINDS[k][1],DUEL_KINDS[k][2],DUEL_KINDS[k][0],duelTileText(k),duelWaiting(k)]);
  return [...t,...petTile(),...diceTile(),['game','cards','warn',L('Solitaire'),gameDetail()]]}
-function gamesTile(){const w=gamesWaiting(),n=gameTiles().length;return ['games','games','violet',L('Games'),w?plural(w,'{n} awaiting move','{n} awaiting move'):plural(n,'{n} game','{n} games'),w]}
+function gamesTile(){const w=gamesWaiting(),n=gameTiles().filter(t=>t[0]!=='people').length;return ['games','games','violet',L('Games'),w?plural(w,'{n} awaiting move','{n} awaiting move'):plural(n,'{n} game','{n} games'),w]}
 function renderGames(){$('gameTiles').innerHTML=tilesHtml(gameTiles());
  $('gamesNote').textContent=duelHas('checkers')||duelHas('sea')?L('Chess, checkers and sea battle are games with chat contacts over MeshCore direct messages. Checkers and sea battle have no rating or points, just play; the opponent needs Murmur.'):''}
 

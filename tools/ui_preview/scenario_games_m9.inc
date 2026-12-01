@@ -36,7 +36,8 @@
  key(13);must(has("\"page\":\"folder\""),"folder opens");shot("m9-folder");
  key(0x86);{char want[24];snprintf(want,sizeof want,"\"selected\":%d,",games);must(has("\"page\":\"home\"")&&has(want),"BACK: the folder's tile");}
  // Checkers: the list from the folder, a new game with Heltec V4 as White.
- key(13);key(0xb6);key(13);must(has("\"page\":\"checkers\"")&&has("\"from_folder\":0"),"checkers from the folder");shot("m9-checkers-empty");
+ key(13);{uint8_t in[AppEntriesMax];unsigned n=appsShown(in,top[games]&~AppFolder);for(unsigned j=0;j<n&&strcmp(uiApps[in[j]],"checkers");j++)key(0xb6);} // checkers' place in the folder
+ key(13);must(has("\"page\":\"checkers\"")&&has("\"from_folder\":0"),"checkers from the folder");shot("m9-checkers-empty");
  key(13);must(has("\"page\":\"duel_pick\""),"contact choice");key(0xb7);must(has("\"duel_color\":0"),"White chosen");for(int k=0;k<pickRow(peerId(0));k++)key(0xb6);shot("m9-checkers-pick");
  key(13);Duel* g1=shown();must(g1&&has("\"page\":\"checkers_board\"")&&g1->state==Duel::Inviting&&g1->mine==checkers::White,"invitation");must(lastSent().find(" new w")!=std::string::npos,"the invitation is sent");shot("m9-checkers-inviting");
  say(g1,"yes");tick();must(g1->state==Duel::Playing&&g1->myTurn(),"accepted");

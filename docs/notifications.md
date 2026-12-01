@@ -48,7 +48,8 @@ Since 0.24.0 the "People counter" is the "Quick counter": up to 8 cards, each wi
 0–999999 (people, laps, sets). A card without a name shows as "Counter N". The open card is shared by the screen,
 the page and the app; the manual count of earlier versions becomes the first card. Values are saved 2 s after the
 last press (`/meshmesh/tally`); adding, renaming and deleting are saved at once. The last card cannot be deleted.
-The module works in images without Dice too.
+The module works in images without Dice too. It sits in the Games folder of the menu (and the games page of the web
+page).
 
 - M9: the page opens straight on a card — OK/up +1, down −1, left/right turn the cards, and past the last one is "New counter". N or a hold names it, C colours it, R twice resets it to 0,
   DEL twice deletes it, B and W show the BLE and Wi-Fi estimate under the card.

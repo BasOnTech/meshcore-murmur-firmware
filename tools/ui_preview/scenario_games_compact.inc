@@ -21,13 +21,14 @@
   // The games folder: a screen of the cycle with its apps; a hold (OK) enters it, clicks go through its apps and
   // after the last one back to the folder screen.
   go("folder",false);must(has("\"in_folder\":false"),"the folder screen");snap("folder-games");
-  key(enter);must(has("\"page\":\"chess\"")&&has("\"in_folder\":true"),"a hold enters the folder: its first app");snap("folder-enter");
-  key(next);must(has("\"page\":\"checkers\""),"a click: the next app of the folder");snap("checkers-list");
+  key(enter);must(has("\"page\":\"people\"")&&has("\"in_folder\":true")&&has("\"app_open\":false"),"a hold enters the folder: its first app, the counter, closed");
+  key(next);must(has("\"page\":\"chess\""),"a click: the next app of the folder");snap("folder-enter");
+  key(next);must(has("\"page\":\"checkers\""),"then checkers");snap("checkers-list");
   key(next);must(has("\"page\":\"sea\""),"then sea battle");snap("sea-list");
   for(int i=0;i<6&&!has("\"page\":\"folder\"");i++)key(next);must(has("\"page\":\"folder\""),"after the last app: the folder screen");
   key(next);must(!has("\"page\":\"folder\"")&&!has("\"in_folder\":true"),"a click on the folder screen: the next screen");
   // Double click back (when switched on): from an app of the folder to the folder screen.
-  config.doubleBack=true;home();go("folder",false);key(enter);key(next);must(has("\"page\":\"checkers\""),"checkers again");
+  config.doubleBack=true;home();go("folder",false);key(enter);key(next);key(next);must(has("\"page\":\"checkers\""),"checkers again");
   uiKey(13);fakeMillis+=200;uiKey(13);tick();must(has("\"page\":\"folder\""),"double click: the folder screen");config.doubleBack=false;
   // Hidden folder: its apps leave the cycle; a folder of the user's own, named with spaces.
   strlcpy(config.apps,"chats {Мои_игры sea checkers} nodes -{games chess pet dice}",sizeof config.apps);home();

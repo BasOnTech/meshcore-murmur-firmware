@@ -94,6 +94,13 @@ void Config::load() {
     if(strcmp(was, apps)) p.putString("apps", apps);
     p.putBool("apps3", true);
   } // 0.33.0: the games folder
+  if(!p.isKey("apps4")) {
+    char was[sizeof apps];
+    strlcpy(was, apps, sizeof was);
+    appsCounterToGames(apps, sizeof apps);
+    if(strcmp(was, apps)) p.putString("apps", apps);
+    p.putBool("apps4", true);
+  } // the quick counter in the games folder, the folder just above Settings
   strlcpy(region, p.getString("region", "").c_str(), sizeof region);
   strlcpy(preset, p.getString("preset", "Netherlands").c_str(), sizeof preset);
   if(!region[0]) memset(regionKey, 0, 16);

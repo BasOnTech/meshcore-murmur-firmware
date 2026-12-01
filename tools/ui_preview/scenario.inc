@@ -11,7 +11,12 @@ static void tile(const char* id){
 static void scenario(){
  // Settings is always the menu's last item: also when a saved order puts it elsewhere or leaves new apps unnamed.
  {AppMenu m;appsParse("chats settings map {games chess}",m,false);uint8_t last=m.top[m.topCount-1];if((last&AppFolder)||strcmp(uiApps[last],"settings")){fprintf(stderr,"Settings is not the last menu item\n");exit(1);}
-  appsParse("",m,false);last=m.top[m.topCount-1];if((last&AppFolder)||strcmp(uiApps[last],"settings")){fprintf(stderr,"Settings is not last in the default menu\n");exit(1);}}
+  appsParse("",m,false);last=m.top[m.topCount-1];if((last&AppFolder)||strcmp(uiApps[last],"settings")){fprintf(stderr,"Settings is not last in the default menu\n");exit(1);}
+  // The default: the quick counter in the games folder, the folder just above Settings; a saved order moves there once.
+  uint8_t before=m.top[m.topCount-2];if(!(before&AppFolder)||strcmp(m.folder[before&~AppFolder].name,"games")||strcmp(uiApps[m.folder[before&~AppFolder].apps[0]],"people")){fprintf(stderr,"default: games folder not above Settings or counter not in it\n");exit(1);}
+  char t[sizeof config.apps]="chats -people {games chess -pet} nodes settings radar";appsCounterToGames(t,sizeof t);
+  if(strncmp(t,"chats nodes radar ",18)||!strstr(t," {games -people chess -pet")||strcmp(strchr(t,'}'),"} settings")){fprintf(stderr,"counter migration: %s\n",t);exit(1);}
+  char u[64]="chats people nodes";appsCounterToGames(u,sizeof u);if(strcmp(u,"chats people nodes")){fprintf(stderr,"no folder, unchanged: %s\n",u);exit(1);}}
 #if   defined(MM_HELTEC_V4)
  auto expect=[](const char* what,const char* part){if(uiStatus().indexOf(part)<0){printf("FAIL %s: %s\n",what,uiStatus().c_str());exit(1);}};
  shot("heltec-role");for(int i=0;i<5;i++)tick(); // the boot choice times out
