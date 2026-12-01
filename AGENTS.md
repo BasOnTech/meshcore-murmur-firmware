@@ -358,6 +358,10 @@ Rules from earlier releases that still apply to the M9 and Heltec:
   `renderPeople`/`tallyAct`): up to 8 cards, the open card is shared by the screen and the page. The app id and
   commands stay `people`. The default order is `uiApps`; never reorder a user's saved `apps`. `path_hash` defaults to
   2 (boards with 1 switch once, NVS `path_hash2`); the repeater and room take the same setting.
+- Home menu: Settings is always the last item of the top level, on both boards, whatever the saved `apps` order
+  says (`settingsLast` in `src/core/Apps.cpp`, run after the apps a saved order does not name are appended); the web
+  page's app editor keeps it last (no move buttons, nothing moves below it). A new app therefore lands just above
+  Settings.
 - Character sheet (`src/games/dice/Dice.h`, `drawDiceBlock` in `src/games/dice/UiDice.inc`): blocks (stat, gauge,
   marks, ability, note, header; up to 64) with formulas referencing block codes (`@dex`, `@dex!`); one
   `/meshmesh/sheetN.bin` per character, only the current one in memory; `dice.bin` version 3 (version 2 is read). The

@@ -4,7 +4,8 @@
 // hides it; "{NAME" opens a folder (its apps follow, "}" closes it), "-{NAME" hides the folder with its apps.
 // A folder name has "_" for its spaces; "games" is the folder of the games, named in the interface language.
 // IDs the text does not name (apps new in this firmware) follow in the default place: a game goes to the games
-// folder when there is one, anything else to the end. Settings stay at the top and shown: the way to everything else.
+// folder when there is one, anything else to the end. Settings stay at the top level, shown and always the last item
+// of the menu (settingsLast), whatever the text says: the way to everything else, in one fixed place.
 namespace {
 const char* const GameIds[] = {"chess", "checkers", "sea", "pet", "dice", "solitaire"};
 const char GamesFolder[] = "games";
@@ -42,6 +43,16 @@ void defaults(AppMenu& m) {
     f.apps[f.count++] = i;
   }
 }
+// Settings as the menu's last entry: also after apps new in this firmware, which a saved order does not name.
+void settingsLast(AppMenu& m) {
+  for(uint8_t k = 0; k + 1 < m.topCount; k++)
+    if(!(m.top[k] & AppFolder) && isSettings(m.top[k])) {
+      uint8_t s = m.top[k];
+      memmove(m.top + k, m.top + k + 1, m.topCount - k - 1);
+      m.top[m.topCount - 1] = s;
+      return;
+    }
+}
 bool validName(const char* p, size_t n) {
   if(!n || n >= FolderNameMax) return false;
   for(size_t i = 0; i < n; i++)
@@ -52,6 +63,7 @@ bool validName(const char* p, size_t n) {
 bool appsParse(const char* text, AppMenu& m, bool strict) {
   if(!*text) {
     defaults(m);
+    settingsLast(m);
     return true;
   }
   m = AppMenu();
@@ -123,6 +135,7 @@ bool appsParse(const char* text, AppMenu& m, bool strict) {
         f.apps[f.count++] = i;
       } else m.top[m.topCount++] = i;
     }
+  settingsLast(m);
   return true;
 }
 String appsText(const char* text) {

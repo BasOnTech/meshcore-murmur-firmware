@@ -9,6 +9,9 @@ static void tile(const char* id){
  for(unsigned i=0;i<n&&f>=0;i++)if(o[i]==(AppFolder|f)){pick(i);key(13);uint8_t in[AppEntriesMax];unsigned m=appsShown(in,f);for(unsigned j=0;j<m;j++)if(in[j]==app){pick(j);return;}}
  printf("FAIL no home tile %s\n",id);exit(1);}
 static void scenario(){
+ // Settings is always the menu's last item: also when a saved order puts it elsewhere or leaves new apps unnamed.
+ {AppMenu m;appsParse("chats settings map {games chess}",m,false);uint8_t last=m.top[m.topCount-1];if((last&AppFolder)||strcmp(uiApps[last],"settings")){fprintf(stderr,"Settings is not the last menu item\n");exit(1);}
+  appsParse("",m,false);last=m.top[m.topCount-1];if((last&AppFolder)||strcmp(uiApps[last],"settings")){fprintf(stderr,"Settings is not last in the default menu\n");exit(1);}}
 #if   defined(MM_HELTEC_V4)
  auto expect=[](const char* what,const char* part){if(uiStatus().indexOf(part)<0){printf("FAIL %s: %s\n",what,uiStatus().c_str());exit(1);}};
  shot("heltec-role");for(int i=0;i<5;i++)tick(); // the boot choice times out
@@ -454,16 +457,17 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
   dicer.useCharacter(0);key('1');
 #endif
   config.dimAfter=dim;config.autoLock=lock;printf("dice checks passed\n");}
-// Apps in the chosen order ("apps" setting): hidden ones get no tile and no click.
+// Apps in the chosen order ("apps" setting): hidden ones get no tile and no click; Settings comes last even when the
+// setting names it first.
  {auto page=[](const char* want){std::string w=std::string("\"page\":\"")+want+"\"";if(uiStatus().indexOf(w.c_str())<0){printf("FAIL apps order, want %s: %s\n",want,uiStatus().c_str());exit(1);}};
   strlcpy(config.apps,"settings -chats -nodes map -dice -quick -people",sizeof config.apps);
 #if defined(MM_HELTEC_V4)
   const int next=
    13;
-  for(int i=0;i<4&&uiStatus().indexOf("\"page\":\"home\"")<0;i++)key(0x86);page("home");shot("heltec-apps-home");key(next);page("settings");key(next);page("gps"); // the apps the setting does not name follow in the default order
+  for(int i=0;i<4&&uiStatus().indexOf("\"page\":\"home\"")<0;i++)key(0x86);page("home");shot("heltec-apps-home");key(next);page("gps"); // the apps the setting does not name follow in the default order, Settings last
   for(int i=0;i<14&&uiStatus().indexOf("\"page\":\"home\"")<0;i++){key(next);if(uiStatus().indexOf("\"page\":\"messages\"")>=0||uiStatus().indexOf("\"page\":\"nodes\"")>=0){printf("FAIL hidden page shown\n");exit(1);}}page("home");
 #else
-  key(0x82);shot("home-apps");key(13);page("settings");key(0x82);key(0xb6);key(13);page("map");key(0x82);
+  key(0x82);shot("home-apps");key(13);page("map");key(0x82);key(0xb5);key(13);page("settings");key(0x82);
 #endif
   config.apps[0]=0;printf("apps order checks passed\n");}
 #if defined(MM_ONE_BUTTON)
