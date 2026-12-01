@@ -309,7 +309,7 @@ void drawNodesMenu() {
   }
   selected = constrain(selected, 0, nodesMenuRows - 1);
   for(int i = 0; i < nodesMenuRows; i++) {
-    int y = 25 + i * 25;
+    int y = 25 + i * 25 + (i == NodesErase ? buttonGap : 0);
     bool focus = selected == i;
     target(8, y, 304, 23, i);
     if(i == NodesErase) {

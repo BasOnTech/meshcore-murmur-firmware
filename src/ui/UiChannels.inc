@@ -524,9 +524,9 @@ void drawChatMenu() {
   int rows = chatMenuRows(), first = max(0, selected - 6);
   selected = constrain(selected, 0, rows - 1);
   for(int i = first; i < rows && i < first + 7; i++) {
-    int y = 25 + (i - first) * 25;
-    bool focus = selected == i;
     ChatMenuRow row = chatMenuRow(i);
+    int y = 25 + (i - first) * 25 + (row == MenuErase ? buttonGap : 0);
+    bool focus = selected == i;
     target(8, y, 304, 23, i);
     listRow(y, 23, focus);
     if(row == MenuErase) {

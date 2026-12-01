@@ -159,7 +159,7 @@ void drawEditor() {
   int rows = settingRows(), first = max(0, selected - 6);
   bool changed = draftChanged();
   for(int i = first; i < rows && i < first + 7; i++) {
-    int y = 25 + (i - first) * 23;
+    int y = 25 + (i - first) * 23 + (i == rows - 1 ? buttonGap : 0);
     bool focus = selected == i;
     target(8, y, 304, 21, i);
     if(i == rows - 1) {

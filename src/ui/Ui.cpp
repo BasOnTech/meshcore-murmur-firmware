@@ -153,6 +153,7 @@ uint16_t textPrimary, textMuted, textSubtle, iconPrimary, iconMuted, iconSubtle,
 uint16_t secondary, secondaryDeep, tertiary, info, ok, okDeep, warn, warnDeep, alert, bad, badDeep;
 uint16_t avatarHues[8];
 uint8_t radiusDialog, radiusCard, radiusRow, radiusRowCompact, radiusField, radiusWell, radiusToast, radiusOverlay, radiusKey, radiusPill, radiusBar, radiusStripe;
+const int buttonGap = 8; // the space above a menu's closing button (Save, Erase...): set apart from the rows above it
 void applyTheme(const Theme& t) {
   theme = &t;
   surfacePage = rgb(t.surfacePage), surfaceBar = rgb(t.surfaceBar), surfaceCard = rgb(t.surfaceCard), surfaceFocus = rgb(t.surfaceFocus), surfaceSubbar = rgb(t.surfaceSubbar), surfaceWell = rgb(t.surfaceWell), border = rgb(t.border), gridLine = rgb(t.gridLine);
