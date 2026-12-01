@@ -1,4 +1,5 @@
 #include "mesh/QuickSend.h"
+#include "mesh/Position.h"
 #include "mesh/MeshRadio.h"
 #include "hw/Hardware.h"
 #include "core/BlobStore.h"
@@ -65,7 +66,7 @@ String send(unsigned index, uint64_t to) {
   String text = state.text[index];
   if(state.gps) {
     if(!hardware.clockTrusted || hardware.clockConflict || !hardware.gpsFix() || !(hardware.gpsTime() || hardware.gpsHeld())) return "ERR trusted GPS position unavailable";
-    text += " @" + String(hardware.gps.location.lat(), 5) + "," + String(hardware.gps.location.lng(), 5);
+    text += " @" + position::text(hardware.gps.location.lat(), hardware.gps.location.lng()); // at the owner's precision
   }
   if(!text.length() || text.length() > meshRadio.messageLimit(to)) return "ERR quick text exceeds recipient UTF-8 byte limit";
   return meshRadio.sendMessage(text, to) ? "OK quick message queued" : "ERR quick send: queue full or radio offline";

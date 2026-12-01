@@ -23,6 +23,7 @@
 #include "ui/Notifications.h"
 #include "mesh/ChannelPolicy.h"
 #include "mesh/QuickSend.h"
+#include "mesh/Position.h"
 #include "apps/People.h"
 #include "apps/Wardrive.h"
 #include "apps/BatteryLog.h"
@@ -371,6 +372,8 @@ String configJson(bool includeKey) {
   d["auto_lock"] = config.autoLock;
   d["dim_after"] = config.dimAfter;
   d["lock_details"] = config.lockDetails;
+  d["pos_advert"] = config.posAdvert;
+  d["pos_precision"] = position::Codes[config.posPrecision < 4 ? config.posPrecision : 0];
   d["notify_led"] = config.notifyLed;
   d["notify_wake"] = config.notifyWake;
   d["notify_popup"] = config.notifyPopup;
@@ -495,7 +498,13 @@ String applySettings(JsonObjectConst v) {
         return "ERR lang: " + all;
       }
       next.lang = l;
-    } else if(name == "relay" || name == "gps" || name == "sound" || name == "quiet" || name == "battery_volts" || name == "lock_details" || name == "notify_failed" || name == "double_back") {
+    } else if(name == "pos_precision") { // the grid of every position we send (mesh/Position.h)
+      int k = -1;
+      for(int i = 0; i < 4; i++)
+        if(value.is<const char*>() && value.as<String>() == position::Codes[i]) k = i;
+      if(k < 0) return "ERR pos_precision: exact|100m|1km|5km";
+      next.posPrecision = k;
+    } else if(name == "relay" || name == "gps" || name == "sound" || name == "quiet" || name == "battery_volts" || name == "lock_details" || name == "notify_failed" || name == "double_back" || name == "pos_advert") {
       if(!value.is<bool>()) return "ERR boolean required";
       bool n = value.as<bool>();
       if(name == "double_back") next.doubleBack = n;
@@ -506,6 +515,7 @@ String applySettings(JsonObjectConst v) {
       if(name == "quiet") next.quiet = n;
       if(name == "battery_volts") next.batteryVolts = n;
       if(name == "lock_details") next.lockDetails = n;
+      if(name == "pos_advert") next.posAdvert = n;
     } else return "ERR unknown setting: " + name;
   }
   if(!next.valid()) return "ERR invalid settings; 868 MHz range is 863..870";

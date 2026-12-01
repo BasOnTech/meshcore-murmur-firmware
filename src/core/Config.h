@@ -35,6 +35,11 @@ struct Config {
   uint32_t blePin = 0; // pairing PIN, made once: a restart (e.g. a USB-UART reset) keeps it
   bool bleOn = false;  // Bluetooth on after boot: the last choice; off on a new install
   bool lockDetails = true; // the locked screen names chess opponents, moves and message senders
+  // Privacy of our position (mesh/Position.h, docs/privacy.md): announcing adverts carry it only with posAdvert
+  // ("Share position" always does); every position sent goes at posPrecision (position::Precision: exact,
+  // 100 m, 1 km, 5 km grid cells).
+  bool posAdvert = false;
+  uint8_t posPrecision = 0;
   uint8_t notifyLed = 1, notifyPopup = 1;
 #if defined(MM_COMPACT)
   uint8_t notifyWake = 1;

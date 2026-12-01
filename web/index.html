@@ -1593,6 +1593,8 @@ function fields(page){const h=heltec();return page==='radio'?[
  ...config.double_back===undefined?[]:[{k:'double_back',n:L('Double click — back'),h:L('As in stock MeshCore; a single click acts 0.4 s later'),t:'sw'}],
  ...h||config.lock_details===undefined?[]:[{k:'lock_details',n:L('Lock screen'),h:L('Chess opponent and move, message sender'),t:'sel',o:[[true,L('Detailed')],[false,L('Hidden')]]}],
  ...absent(5)?[]:[{k:'gps',n:extGps()?L('External GPS'):L('GPS receiver'),h:L('Receiver power'),t:'sw'}],
+ ...config.pos_advert===undefined?[]:[{k:'pos_advert',n:L('Position in adverts'),h:L('Off: only Send position tells others where you are'),t:'sw'},
+ {k:'pos_precision',n:L('Position precision'),h:L('Grid for every position sent: adverts, quick send, wardrive pings'),t:'sel',o:[['exact',L('Exact')],['100m',L('About 100 m')],['1km',L('About 1 km')],['5km',L('About 5 km')]]}],
  {k:'utc_offset',n:L('UTC offset'),h:L('Local time, 15-minute steps'),t:'sel',o:utcOptions()},
  {k:'battery_volts',n:L('Battery in status bar'),h:L('Node battery level: on the board screen and in this page\'s status bar'),t:'sel',o:[[false,L('Percent')],[true,L('Volts')]]}]}
 document.addEventListener('change',async e=>{const k=e.target.dataset.chpolicy;if(!k)return;try{await chanDo({action:'policy',channel:e.target.dataset.channel,[k]:Number(e.target.value)});await loadChans();render()}catch(error){notify(error.message,'bad')}});

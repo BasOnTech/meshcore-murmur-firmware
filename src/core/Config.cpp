@@ -56,6 +56,9 @@ void Config::load() {
   autoLock = p.getUShort("lock", 90);
   dimAfter = p.getUShort("dim", 30);
   lockDetails = p.getBool("lock_txt", true);
+  posAdvert = p.getBool("pos_adv", false);
+  posPrecision = p.getUChar("pos_prec", 0);
+  if(posPrecision > 3) posPrecision = 0;
   notifyLed = p.getUChar("n_led", notifyLed);
   if(notifyLed > 2) notifyLed = 1;
   notifyWake = p.getUChar("n_wake", notifyWake);
@@ -194,6 +197,8 @@ bool Config::save() {
   p.putUShort("lock", autoLock);
   p.putUShort("dim", dimAfter);
   p.putBool("lock_txt", lockDetails);
+  p.putBool("pos_adv", posAdvert);
+  p.putUChar("pos_prec", posPrecision);
   p.putShort("utc_offset", utcOffset);
   p.putBool("quiet", quiet);
   p.putUShort("quiet_from", quietFrom);

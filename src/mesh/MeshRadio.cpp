@@ -1,5 +1,6 @@
 #include "mesh/Blocklist.h"
 #include "mesh/PacketLog.h"
+#include "mesh/Position.h"
 #include "mesh/MeshRadio.h"
 #include "ui/Notifications.h"
 #include "mesh/ChannelPolicy.h"
@@ -805,11 +806,14 @@ class MeshCoreBackend : public BaseChatMesh {
     p.end();
     return saved;
   }
-  bool advertise(bool requirePosition = false, bool zeroHop = false) {
+  // withPosition: the advert carries our position (at the owner's precision, mesh/Position.h) when GPS has a fix.
+  bool advertise(bool withPosition, bool zeroHop = false) {
     if(!identitySaved || !config.bootCounter) return false;
-    if(requirePosition && !hardware.gpsFix()) return false;
     coreRtc.setCurrentTime(coreRtc.getCurrentTimeUnique());
-    auto* pkt = config.gps && hardware.gpsFix() ? createSelfAdvert(config.name, hardware.gps.location.lat(), hardware.gps.location.lng()) : createSelfAdvert(config.name);
+    double lat = hardware.gps.location.lat(), lon = hardware.gps.location.lng();
+    bool located = withPosition && config.gps && hardware.gpsFix();
+    if(located) position::shared(lat, lon);
+    auto* pkt = located ? createSelfAdvert(config.name, lat, lon) : createSelfAdvert(config.name);
     if(!pkt) return false;
     uint32_t stamp = meshmesh::get32(pkt->payload + 32);
     Preferences p;
@@ -1173,14 +1177,15 @@ bool MeshRadio::startRadio(bool quiet) {
   }
   return ready;
 }
-bool MeshRadio::sendHello() { return ready && (core ? core->advertise() : meshServer.advertise()); }
+// An announcement carries our position only when the owner lets adverts carry it (config.posAdvert).
+bool MeshRadio::sendHello() { return ready && (core ? core->advertise(config.posAdvert) : meshServer.advertise()); }
 bool MeshRadio::sendPosition() {
   if(!config.gps || !hardware.gpsFix()) {
     event = "GPS: waiting for fix";
     dirty = true;
     return false;
   }
-  return sendHello();
+  return ready && (core ? core->advertise(true) : meshServer.advertise()); // "Share position": always with it
 }
 bool MeshRadio::sendMessage(const String& text, uint64_t destination) { return queue(text, destination, false); }
 uint32_t MeshRadio::sendGame(const String& text, uint64_t destination) { return channels::isChannel(destination) ? 0 : queue(text, destination, true); }

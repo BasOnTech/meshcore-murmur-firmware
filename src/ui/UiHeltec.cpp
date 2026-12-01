@@ -2,6 +2,7 @@
 #include <new>
 #include "hw/Hardware.h"
 #include "mesh/MeshRadio.h"
+#include "mesh/Position.h"
 #include "mesh/Remote.h"
 #include "apps/BatteryLog.h"
 #include "apps/Radar.h"
@@ -797,6 +798,8 @@ enum Act { ActFormat,
            ActResetPath,
            ActGps,
            ActPosition,
+           ActPosAdvert,
+           ActPosPrecision,
            ActWifi,
            ActBle,
            ActLanguage,
@@ -1007,6 +1010,8 @@ unsigned actions(Act* out) {
   case Gps:
     out[n++] = ActGps;
     out[n++] = ActPosition;
+    out[n++] = ActPosAdvert;
+    out[n++] = ActPosPrecision;
     break;
   case Wifi: out[n++] = ActWifi; break;
   case Ble: out[n++] = ActBle; break;
@@ -1061,7 +1066,7 @@ bool keepsMenu(Act a) {
 #if MM_DICE
   if(a >= ActDiceRoll && a <= ActDiceExit) return diceKeeps(a);
 #endif
-  return (a == ActPeopleDelete && tallyArmed) || a == ActFormat || a == ActPowerOff || a == ActSound || a == ActNextSignal || a == ActOlder || a == ActNewer || a == ActNextNode || a == ActChessNext || a == ActDuelNext || a == ActLanguage || a == ActBattery || a == ActDoubleBack || a == ActScreen || a == ActContrast || a == ActPetDeath || a == ActPetRelease;
+  return (a == ActPeopleDelete && tallyArmed) || a == ActFormat || a == ActPowerOff || a == ActSound || a == ActNextSignal || a == ActOlder || a == ActNewer || a == ActNextNode || a == ActChessNext || a == ActDuelNext || a == ActLanguage || a == ActBattery || a == ActPosAdvert || a == ActPosPrecision || a == ActDoubleBack || a == ActScreen || a == ActContrast || a == ActPetDeath || a == ActPetRelease;
 }
 String flag(bool value) { return value ? t("On") : t("Off"); }
 String actName(Act a) {
@@ -1147,6 +1152,11 @@ String actName(Act a) {
   case ActTrace: return t("Trace route");
   case ActGps: return config.gps ? t("Turn GPS off") : t("Turn GPS on");
   case ActPosition: return t("Share position");
+  case ActPosAdvert: return config.posAdvert ? t("Adverts: with position") : t("Adverts: no position");
+  case ActPosPrecision: {
+    const char* cells[] = {"", "100 m", "1 km", "5 km"};
+    return config.posPrecision && config.posPrecision < position::PrecisionCount ? t("Precision: about ") + String(cells[config.posPrecision]) : t("Precision: exact");
+  }
   case ActWifi: return portalActive() ? t("Turn Wi-Fi off") : t("Turn Wi-Fi on");
   case ActBle: return bleActive() ? t("Turn BLE off") : t("Turn BLE on");
   case ActLanguage: return t("Language: ") + langNames[config.lang < LangCount ? config.lang : 0];
@@ -1399,6 +1409,8 @@ void run(Act a) {
   }
   case ActGps: notice(applyOne("gps", !config.gps).startsWith("OK") ? "GPS: " + String(config.gps ? t("on") : t("off")) : t("Radio busy, retry")); break;
   case ActPosition: notice(meshRadio.sendPosition() ? t("Position shared") : t("Needs a GPS fix")); break;
+  case ActPosAdvert: applyOne("pos_advert", !config.posAdvert); break;
+  case ActPosPrecision: applyOne("pos_precision", position::Codes[(config.posPrecision + 1) % position::PrecisionCount]); break;
   case ActWifi: portalToggle(); break;
   case ActBle: bleToggle(); break;
   case ActSound:

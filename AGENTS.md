@@ -40,6 +40,10 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
   Nodes page) and "Erase all nodes" (two OKs; USB `forget all`; undo for 60 s from a PSRAM copy: the same button or
   USB `forget undo`, `MeshRadio::undoErase`) — `src/ui/UiNodes.inc`, `channels::contactLink`,
   `MeshRadio::removeAllContacts`. QR codes: `channels::qr`; Arduino.h's `bit(b)` macro once broke their format bits.
+- Position privacy: adverts carry our position only with `pos_advert` ("Share position" always does), and every
+  position sent (adverts, quick send, wardrive pings, a server's advert and telemetry) is snapped to a grid cell of
+  `pos_precision` — `src/mesh/Position.h`, `docs/privacy.md`. Owner-facing outputs (screen, web, USB, companion
+  self info) keep the exact fix.
 - Packet log (last 64 RX/TX packets) and airtime vs the EU duty cycle — `src/mesh/PacketLog.cpp`,
   `src/mesh/Airtime.cpp`, M9 Home → Packets and Settings → Radio, USB `packets`/`airtime`, `docs/packets.md`.
 - Battery log (48 h chart, estimated use per function since the last charge; M9 Home → Battery, web Modules,

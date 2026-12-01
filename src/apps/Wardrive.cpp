@@ -1,6 +1,7 @@
 #include "apps/Wardrive.h"
 #include "core/BlobStore.h"
 #include "core/Config.h"
+#include "mesh/Position.h"
 #include "mesh/MeshRadio.h"
 #include "core/App.h"
 #if !defined(MM_UI_PREVIEW)
@@ -257,9 +258,7 @@ bool sendPing() {
   }
   String text = "wardrive";
   if(settings.coords) {
-    char b[40];
-    snprintf(b, sizeof b, " %.5f,%.5f", lat / 1e6, lon / 1e6);
-    text += b;
+    text += " " + position::text(lat / 1e6, lon / 1e6); // the ping goes out at the owner's precision; the log keeps the fix
   }
   uint32_t id = meshRadio.sendProbe(text, channel);
   if(!id) return false;

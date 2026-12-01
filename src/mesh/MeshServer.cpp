@@ -7,6 +7,7 @@
 #include "mesh/PacketLog.h"
 #include "mesh/MeshServer.h"
 #include "core/Config.h"
+#include "mesh/Position.h"
 #include "hw/Hardware.h"
 #include "mesh/MeshRadio.h"
 #include "hw/Board.h"
@@ -104,11 +105,25 @@ class DeviceBoard : public mesh::MainBoard {
   uint8_t getStartupReason() const override { return 0; }
 };
 
-// GPS for the CLI ("gps", "gps setloc", "gps advert share") and for telemetry with location permission.
+// GPS for the CLI ("gps", "gps setloc", "gps advert share") and for telemetry with location permission. Everything
+// here goes to other nodes (admins, the advert), so it is at the owner's precision (mesh/Position.h).
+static void sharedFix(double& lat, double& lon) {
+  lat = hardware.gps.location.lat();
+  lon = hardware.gps.location.lng();
+  position::shared(lat, lon);
+}
 class GpsLocation : public LocationProvider {
  public:
-  long getLatitude() override { return lround(hardware.gps.location.lat() * 1e6); }
-  long getLongitude() override { return lround(hardware.gps.location.lng() * 1e6); }
+  long getLatitude() override {
+    double lat, lon;
+    sharedFix(lat, lon);
+    return lround(lat * 1e6);
+  }
+  long getLongitude() override {
+    double lat, lon;
+    sharedFix(lat, lon);
+    return lround(lon * 1e6);
+  }
   long getAltitude() override { return lround(hardware.gps.altitude.meters() * 1000); }
   long satellitesCount() override { return hardware.gps.satellites.value(); }
   bool isValid() override { return hardware.gpsFix(); }
@@ -125,13 +140,16 @@ class Sensors : public SensorManager {
 
  public:
   bool querySensors(uint8_t permissions, CayenneLPP& telemetry) override {
-    if((permissions & TELEM_PERM_LOCATION) && hardware.gpsFix()) telemetry.addGPS(TELEM_CHANNEL_SELF, hardware.gps.location.lat(), hardware.gps.location.lng(), hardware.gps.altitude.meters());
+    if((permissions & TELEM_PERM_LOCATION) && hardware.gpsFix()) {
+      double lat, lon;
+      sharedFix(lat, lon);
+      telemetry.addGPS(TELEM_CHANNEL_SELF, lat, lon, hardware.gps.altitude.meters());
+    }
     return true;
   }
   void loop() override {
     if(hardware.gpsFix()) {
-      node_lat = hardware.gps.location.lat();
-      node_lon = hardware.gps.location.lng();
+      sharedFix(node_lat, node_lon); // the advert's position with "gps advert share"
       node_altitude = hardware.gps.altitude.meters();
     }
   }

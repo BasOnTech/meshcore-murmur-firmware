@@ -773,7 +773,7 @@ struct CompanionCore {
     }
     case CmdSendAdvert:
       if(!r.ready) err(ErrBadState);
-      else if(d->advertise(false, !(len >= 2 && frame[1] == 1))) ok();
+      else if(d->advertise(config.posAdvert, !(len >= 2 && frame[1] == 1))) ok();
       else err(ErrTableFull);
       return;
     case CmdSetName: {
