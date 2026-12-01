@@ -14,7 +14,7 @@ enum Type : uint8_t { Req, Resp, Msg, Ack, Advert, Chan, ChanData, Anon, Path, T
 enum Route : uint8_t { TransportFlood, Flood, Direct, TransportDirect };
 struct Entry {
   uint32_t at = 0;   // millis()
-  uint32_t unix = 0; // 0: the clock was not set
+  uint32_t epoch = 0; // Unix time; 0: the clock was not set ("unix" is a macro on Linux GCC)
   uint8_t type = 0, route = 0, hops = 0, hashSize = 1, len = 0;
   bool tx = false, toUs = false;
   int8_t snr4 = 0;   // SNR × 4

@@ -92,7 +92,7 @@ void add(const mesh::Packet* p, int len, bool tx, float snr, float rssi) {
   e = Entry{};
   e.at = millis();
   time_t now = time(nullptr);
-  e.unix = now >= 1735689600 ? uint32_t(now) : 0;
+  e.epoch = now >= 1735689600 ? uint32_t(now) : 0;
   e.type = p->getPayloadType();
   e.route = p->getRouteType();
   e.hops = p->getPathHashCount();
@@ -153,7 +153,7 @@ String json(unsigned max) {
     const Entry& e = at(i);
     StaticJsonDocument<384> d;
     d["age_ms"] = millis() - e.at;
-    if(e.unix) d["unix"] = e.unix;
+    if(e.epoch) d["unix"] = e.epoch;
     d["dir"] = e.tx ? "tx" : "rx";
     d["type"] = typeName(e.type);
     d["route"] = flood(e) ? "flood" : "direct";
