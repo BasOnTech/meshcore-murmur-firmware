@@ -115,6 +115,7 @@ class MeshCoreRadioAdapter : public mesh::Radio {
     owner.radioError = owner.radio.startTransmit(bytes, len);
     owner.transmitting = owner.radioError == 0;
     if(owner.transmitting) {
+      owner.txAirMs += owner.radio.getTimeOnAir(len) / 1000;
       memcpy(owner.lastFrame, bytes, len);
       owner.lastFrameSize = len;
     } else owner.startReceiving();

@@ -62,6 +62,7 @@ String portalPassword();
 String connectionCredentials();
 void bleToggle();
 bool bleActive();
+bool bleConnected(); // a phone or computer is connected over BLE
 // The advertised name, "MeshCore-<node name>" as on stock firmware: MeshCore apps find the board by it.
 String bleName();
 void bleRename(); // a new node name: advertised at once

@@ -18,6 +18,8 @@
 #include "games/pet/Pet.h"
 #include "games/dice/Dice.h"
 #include "core/Power.h"
+#include "apps/BatteryLog.h"
+#include <algorithm>
 #include "mesh/Regions.h"
 #include "mesh/RadioPresets.h"
 #include "ui/Notifications.h"
@@ -83,8 +85,9 @@ enum Page { Home,
             CheckersBoard,
             SeaBoard,
             ChatMenu,
-            NodeList };
-const char* pageNames[] = {"home", "threads", "chat", "map", "nodes", "sensors", "settings", "radio", "display", "network", "diagnostics", "help", "library", "node", "radar", "homing", "motion", "solitaire", "internet", "chess", "chess_pick", "chess_board", "role", "server", "channel_add", "channel", "chess_tour", "chess_tour_new", "pet", "dice", "remote", "quick", "people", "wardrive", "folder", "checkers", "sea", "duel_pick", "checkers_board", "sea_board", "chat_menu", "node_list"};
+            NodeList,
+            BatteryView };
+const char* pageNames[] = {"home", "threads", "chat", "map", "nodes", "sensors", "settings", "radio", "display", "network", "diagnostics", "help", "library", "node", "radar", "homing", "motion", "solitaire", "internet", "chess", "chess_pick", "chess_board", "role", "server", "channel_add", "channel", "chess_tour", "chess_tour_new", "pet", "dice", "remote", "quick", "people", "wardrive", "folder", "checkers", "sea", "duel_pick", "checkers_board", "sea_board", "chat_menu", "node_list", "battery"};
 enum Key { Enter = 13,
            Erase = 8,
            KeyMsg = 0x81,
@@ -766,7 +769,7 @@ String chessTitle();
 String tourTitle();
 String duelTileDetail(int kind);
 String duelTitle();
-bool sharedPage(Page p) { return p == Radio || p == Display || p == Sensors || p == Network || p == Diagnostics || p == Help || p == Library; }
+bool sharedPage(Page p) { return p == Radio || p == Display || p == Sensors || p == Network || p == Diagnostics || p == BatteryView || p == Help || p == Library; }
 // Leaving the radar pages keeps the radar running while the web page or the wardrive nets log holds it.
 // A page opened from the menu, the settings, the map or a hotkey goes back there (NetList is Network's own).
 // BACK returns to the menu tile or the settings row that was opened.
@@ -935,6 +938,7 @@ String title() {
   case Display: return t("Screen & device");
   case Network: return t("Connections");
   case Diagnostics: return t("Module health");
+  case BatteryView: return t("Battery");
   case Help: return t("Keys");
   case Library: return t("Saved maps");
   case Scope: return t("Radar: signals");
@@ -1097,6 +1101,7 @@ unsigned moduleStates(bool* state) {
 #include "ui/UiQuick.inc"
 #include "ui/UiNetwork.inc"
 #include "ui/UiSystem.inc"
+#include "ui/UiBattery.inc"
 #include "ui/UiServer.inc"
 #include "ui/UiChannels.inc"
 #include "ui/UiPick.inc"
@@ -1222,6 +1227,7 @@ void draw() {
     case Network: drawNetwork(); break;
     case NetList: drawNetList(); break;
     case Diagnostics: drawDiagnostics(); break;
+    case BatteryView: drawBattery(); break;
     case Help: drawHelp(); break;
     case Scope: drawScope(); break;
     case Homing: drawHoming(); break;
@@ -1628,6 +1634,7 @@ void uiKey(int key) {
   if((page == Nodes || page == NodeList || page == Node) && nodesKey(key)) return;
   if((page == Home || page == Folder) && homeKey(key)) return;
   if(page == Sensors && sensorsKey(key)) return;
+  if(page == BatteryView && batteryKey(key)) return;
   if(page == WardriveView && wardriveKey(key)) return;
   if((page == Scope || page == Motion || page == Homing) && radarKey(key)) return;
   if(key == KeyUp || key == KeyDown) {

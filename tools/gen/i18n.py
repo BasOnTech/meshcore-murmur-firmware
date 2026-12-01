@@ -40,7 +40,7 @@ def interface(main):
 
 FULL = interface('src/ui/Ui.cpp')
 COMPACT = interface('src/ui/UiHeltec.cpp')
-SHARED = ['src/games/chess/ChessNet.cpp', 'src/games/chess/ChessTour.cpp', 'src/games/chess/ChessSync.cpp', 'src/mesh/MeshRadio.cpp', 'src/net/Internet.cpp', 'src/mesh/MeshServer.cpp', 'src/core/App.cpp', 'src/games/pet/Pet.cpp', 'src/games/dice/Dice.cpp', 'src/mesh/QuickSend.cpp', 'src/apps/People.cpp', 'src/games/duel/Duel.cpp', 'src/core/Apps.cpp']
+SHARED = ['src/games/chess/ChessNet.cpp', 'src/games/chess/ChessTour.cpp', 'src/games/chess/ChessSync.cpp', 'src/mesh/MeshRadio.cpp', 'src/net/Internet.cpp', 'src/mesh/MeshServer.cpp', 'src/core/App.cpp', 'src/games/pet/Pet.cpp', 'src/games/dice/Dice.cpp', 'src/mesh/QuickSend.cpp', 'src/apps/People.cpp', 'src/apps/BatteryLog.cpp', 'src/games/duel/Duel.cpp', 'src/core/Apps.cpp']
 
 LIT = r'"(?:[^"\\\n]|\\.)*"'
 TEXT = re.compile(r'(?<![A-Za-z0-9_.>])(?:t|tr|N_)\(\s*(' + LIT + r')\s*\)')

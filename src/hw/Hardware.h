@@ -60,6 +60,11 @@ class Hardware {
   // M9 GPS power saving: while the receiver rests, the last fix stays usable until the next one is due.
   bool gpsHeld() { return gpsHeldUntil && int32_t(millis() - gpsHeldUntil) < 0 && gps.location.isValid() && !clockConflict; }
   bool gpsResting() const { return gpsEnabled && !gpsPowered; }
+#if defined(MM_COMPACT)
+  bool gpsOn() const { return gpsEnabled; } // the Heltec keeps its GPS powered while enabled
+#else
+  bool gpsOn() const { return gpsPowered; }
+#endif
   uint32_t gpsWakes = 0;
   uint32_t clockSyncAt = 0;
   uint32_t clockAge() const { return clockSyncAt ? uint32_t(millis() - clockSyncAt) : UINT32_MAX; }

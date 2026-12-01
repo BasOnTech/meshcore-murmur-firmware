@@ -59,6 +59,29 @@ quickly the receiver gets a fix again after a rest have not been measured.
 LoRa reception remains continuous. MeshMesh current and battery-life gains are unmeasured;
 other firmware's measurements do not establish our results.
 
+## Battery log
+
+`src/apps/BatteryLog.cpp` keeps the battery voltage every 5 minutes for 48 hours (576 points) and, for each
+point, what was on for most of it: USB power, the screen, Bluetooth, Wi-Fi, the GPS and the CPU at 240 MHz.
+It also counts how long each function has been on since the last charge: the counters restart when USB power
+goes away after the battery reached 4.1 V or gained 0.1 V. The log is saved to LittleFS
+(`/meshmesh/battery.0|1`) every hour and on power off; a restart leaves a gap in the line.
+
+- M9: Settings → Battery. The charge over 24 hours (Left/Right: 48), with USB power (green) and screen-on time
+  (blue) under the line, the drain rate and the time left, then the functions sorted by their estimated use
+  (Up/Down scrolls).
+- The device page: Modules → Battery, the same chart and list. USB/BLE: `battery log` (JSON: `mv`, `flags`,
+  `drain`, `since` and `use` with `ma`, `s` and `mah` for each function).
+
+The line is measured; the list is **estimated**. The board has no current sensor, so each function's time on is
+multiplied by a typical current for its parts (the table `Ma` in `BatteryLog.cpp`: processor 22 mA at 80 MHz and
+18 mA more at 240 MHz, M9 backlight 10–60 mA by brightness, GPS 15 mA on the M9 and 25 mA on the Heltec, BLE
+10 mA plus 10 mA with a connection, Wi-Fi 90 mA, LoRa receive 5–6 mA, transmit 120 mA (M9) or 250 mA (Heltec)
+for the packets' time on air, other parts 3–5 mA). These numbers have not been measured on our boards; replace
+them with measurements from a USB power meter when they exist. The drain rate is a straight line through the
+charge of the last stretch on battery (at least an hour, at most 6), so it follows the voltage curve and is
+only a rough guide on the flat middle of a Li-ion cell.
+
 ## Firmware 0.19.0 / Android 0.12.0 settings
 
 [Notifications, quick replies, channel priority and retention, periodic time and counting](notifications.md).

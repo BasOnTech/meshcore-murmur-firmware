@@ -23,6 +23,7 @@
 #include "ui/Notifications.h"
 #include "apps/People.h"
 #include "apps/Wardrive.h"
+#include "apps/BatteryLog.h"
 #include <Wire.h>
 #include <esp_system.h>
 #include <memory>
@@ -164,6 +165,7 @@ void appSetup() {
   quickSend::begin();
   people::begin();
   wardrive::begin();
+  battlog::begin();
   BOOT("navigation");
   navigation.begin();
   BOOT("portal");
@@ -199,6 +201,7 @@ void appLoop() {
   radar.tick();
   people::tick();
   wardrive::tick();
+  battlog::tick();
   notifications::tick();
   creature.tick();
   dicer.tick();

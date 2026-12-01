@@ -237,6 +237,13 @@ void drawIcon(Adafruit_GFX& d, Icon id, int cx, int cy, int s, uint16_t c, uint1
     d.fillCircle(cx, cy, s, c);
     d.fillCircle(cx + h, cy - h, s * 3 / 4, hole);
     break;
+  case IcBattery: { // upright: a terminal on top, a body with two thirds of its charge
+    int w = s, bh = s * 7 / 4, x = cx - w / 2, y = cy - bh / 2 + 1;
+    d.fillRect(cx - w / 4, y - 2, w / 2, 2, c);
+    d.fillRoundRect(x, y, w, bh, max(1, s / 6), c);
+    d.fillRect(x + 2, y + 2, w - 4, bh / 3 - 1, hole);
+    break;
+  }
   case IcKey:
     d.drawCircle(cx - h, cy, max(2, s * 3 / 8), c);
     d.drawFastHLine(cx - h + s * 3 / 8, cy, s + 1, c);

@@ -1,5 +1,5 @@
 // Settings (included by Ui.cpp): the settings menu, the Radio and Screen & device editors and turning off.
-const int settingsCount = 9;
+const int settingsCount = 10;
 // Power off (Power.cpp): the M9 has no button on a GPIO, RESET or the power switch turns it on.
 String powerOnHint() { return t("To turn on: RESET or the power switch"); }
 bool farewell = false; // the board is about to turn off: the last frame
@@ -11,14 +11,21 @@ void drawOff() {
 }
 uint32_t powerArmed = 0; // the first OK on "Turn off" arms it for 5 s
 uint32_t discardArmed = 0; // the first BACK on an unsaved Radio or Display draft arms discarding it for 5 s
+// The Battery row: the drain rate once there is one, else the charge.
+String batteryDetail() {
+  float d = battlog::drainPerHour();
+  String pc = hardware.batteryMv ? String(batteryPercent(hardware.batteryMv)) + "%" : String("--");
+  return isnan(d) ? pc + t(" · chart and use") : pc + t(" · drain ") + String(max(0.0f, d), 1) + t(" %/h");
+}
 void drawSettings() {
-  Icon icons[] = {IcRadio, IcScreen, IcCompass, IcWifi, IcPulse, IcHelp, IcPin, IcTower, IcPower};
-  uint16_t hues[] = {accent, info, warn, info, ok, iconMuted, ok, secondary, bad};
-  String names[] = {t("Radio"), t("Screen & device"), t("GPS & compass"), t("Connections"), t("Module health"), t("Keys & help"), t("Saved maps"), t("Device mode"), t("Turn off")};
+  Icon icons[] = {IcRadio, IcScreen, IcCompass, IcWifi, IcPulse, IcBattery, IcHelp, IcPin, IcTower, IcPower};
+  uint16_t hues[] = {accent, info, warn, info, ok, ok, iconMuted, ok, secondary, bad};
+  String names[] = {t("Radio"), t("Screen & device"), t("GPS & compass"), t("Connections"), t("Module health"), t("Battery"), t("Keys & help"), t("Saved maps"), t("Device mode"), t("Turn off")};
   String details[] = {String(config.frequency, 3) + t(" MHz · SF") + String(config.sf) + " · " + String(config.power) + " dBm",
                       t("Brightness ") + String(config.brightness) + " · " + langNames[config.lang < LangCount ? config.lang : 0],
                       "GPS " + flag(config.gps) + " · " + (navigation.calibrated ? t("compass calibrated") : t("compass not calibrated")),
                       "Wi-Fi " + flag(portalActive()) + " · BLE " + flag(bleActive()), "RX " + String(meshRadio.rxCount) + " · TX " + String(meshRadio.txCount) + " · " + String(meshRadio.relayed) + t(" relayed"),
+                      batteryDetail(),
                       t("What every key does"), maps.title.length() ? maps.title + " · " + count(maps.tileCount, "tile", "tiles") : t("No maps"), config.role == RoleRepeater ? t("MeshCore repeater") : config.role == RoleRoom ? t("MeshCore room server")
                                                                                                                                                                                                                                  : t("Normal: chats, maps, radar"),
                       powerOnHint()};
@@ -279,7 +286,7 @@ void settingsEnter() {
     powerOff();
     return;
   }
-  Page pages[] = {Radio, Display, Sensors, Network, Diagnostics, Help, Library, RolePick};
+  Page pages[] = {Radio, Display, Sensors, Network, Diagnostics, BatteryView, Help, Library, RolePick};
   if(pages[selected] == RolePick) openRolePick(false);
   else change(pages[selected]);
 }

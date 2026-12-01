@@ -25,6 +25,7 @@
 #include "mesh/QuickSend.h"
 #include "apps/People.h"
 #include "apps/Wardrive.h"
+#include "apps/BatteryLog.h"
 #include <LittleFS.h>
 #include <nvs.h>
 #include "core/Storage.h"
@@ -624,6 +625,7 @@ String executeCommand(const String& input) {
     return hardware.setUtc(d["unix"], d["source"] == "phone" ? "phone" : "manual", true) ? "OK UTC clock synchronized" : "ERR clock range 2025..2038";
   }
   if(line == "status") return statusJson();
+  if(line == "battery log") return battlog::json();
   if(line == "role") return String("{\"role\":\"") + roleName(config.role) + "\",\"roles\":[\"normal\",\"repeater\",\"room\"]}";
   if(line.startsWith("role ")) {
     String r = line.substring(5);

@@ -508,9 +508,26 @@ class Handler(BaseHTTPRequestHandler):
             reply = radio_command(body['command'])
         elif url.path == '/api/command' and isinstance(body, dict) and str(body.get('command', '')).startswith('duel'):
             reply = duel_command(body['command'])
+        elif url.path == '/api/command' and isinstance(body, dict) and body.get('command') == 'battery log':
+            reply = json.dumps(battery_log())
         elif url.path == '/api/command' and isinstance(body, dict):
             reply = backup_command(str(body.get('command', '')))
         self.send(400 if reply.startswith('ERR') else 200, reply, 'text/plain')
+
+
+def battery_log():
+    """The battery log of src/apps/BatteryLog.cpp: a night on battery, a charge, then a day with the screen used now and then."""
+    mv, flags, v = [], [], 4020.0
+    for i in range(576):
+        usb, screen = 240 <= i < 276, i % 36 < 4
+        v = min(v + (6.5 if usb else -2.2 if screen else -0.9), 4180.0)
+        mv.append(0 if 300 <= i < 304 else int(v))
+        flags.append((1 if usb else 0) | (2 if screen and not usb else 0) | 4 | 32 | (16 if i % 3 == 0 else 0))
+    s = 14 * 3600
+    use = [('cpu', 22, s), ('cpu_fast', 18, s - 1200), ('screen', 45, 2400), ('gps', 15, 3100), ('ble', 10, s),
+           ('ble_link', 10, 0), ('wifi', 90, 0), ('lora_rx', 6, s), ('lora_tx', 120, 41), ('other', 5, s)]
+    return {'period': 300, 'age': 60, 'unix': int(time.time()), 'since': s, 'drain': 2.4, 'mv': mv, 'flags': flags,
+            'use': [{'id': i, 'ma': ma, 's': t, 'mah': round(ma * t / 3600, 1)} for i, ma, t in use]}
 
 
 def serve(port):

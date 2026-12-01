@@ -175,6 +175,10 @@ String webRadarCommand(const String& line) {
 bool portalActive() { return wifiOn; }
 String portalPassword() { return password; }
 bool bleActive() { return bluetoothOn; }
+bool bleConnected() {
+  NimBLEServer* s = bluetoothOn ? NimBLEDevice::getServer() : nullptr;
+  return s && s->getConnectedCount() > 0;
+}
 uint32_t blePin() { return pinCode; }
 String connectionCredentials() {
   StaticJsonDocument<512> d;

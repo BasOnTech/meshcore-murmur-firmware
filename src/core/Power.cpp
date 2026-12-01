@@ -2,6 +2,7 @@
 #include "core/App.h"
 #include "apps/People.h"
 #include "apps/Wardrive.h"
+#include "apps/BatteryLog.h"
 #include "hw/BoardPins.h"
 #include "mesh/MeshRadio.h"
 #include "apps/Radar.h"
@@ -80,6 +81,7 @@ void powerOffTick() {
   if(meshRadio.busy() && millis() - offAt < 5000) return;
   people::flush();
   wardrive::flush();
+  battlog::flush();
   meshRadio.flush();
   chessNet.flush();
   duels.flush();

@@ -62,7 +62,8 @@ button.row:hover,button.row:focus-visible,.row.sel{background:var(--hi);outline:
 .composer .tobottom{position:absolute;right:6px;bottom:calc(100% + 10px);width:44px;height:44px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--ink);display:grid;place-items:center;font-size:22px;box-shadow:0 2px 10px #0008}.composer .tobottom .pill{position:absolute;top:-8px;right:-4px}
 .newmark{align-self:center;font-size:12px;color:var(--accent);background:var(--card);border-radius:10px;padding:3px 12px;margin:6px 0}
 .composer .count{font-size:11px;color:var(--faint);text-align:right;padding:3px 4px 0}
-.detail{display:flex;justify-content:space-between;gap:16px;padding:10px 4px;border-bottom:1px solid var(--card)}.detail:last-child{border:0}.detail span:first-child{color:var(--dim)}.detail span:last-child{text-align:right;overflow-wrap:anywhere}
+.detail{display:flex;justify-content:space-between;gap:16px;padding:10px 4px;border-bottom:1px solid var(--card)}.detail:last-child{border:0}
+.bhead{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:4px 12px;margin-bottom:4px}.brow{display:grid;grid-template-columns:minmax(0,1fr) 52px 34px 72px;gap:8px;align-items:center;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.brow>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.brow i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}.bbar{height:6px;border-radius:3px;background:var(--hi);overflow:hidden}.bbar b{display:block;height:100%}.detail span:first-child{color:var(--dim)}.detail span:last-child{text-align:right;overflow-wrap:anywhere}
 .head{display:flex;align-items:center;gap:14px;padding:6px 4px 12px}.head .big{font-size:22px;font-weight:700;display:block}
 .mapbox{position:relative;border-radius:10px;overflow:hidden;background:#ecebdc;touch-action:none;user-select:none}.mapbox canvas{display:block;width:100%}
 .chip{position:absolute;background:var(--bar);color:var(--ink);border-radius:4px;padding:2px 7px;font-size:12px;display:flex;align-items:center;gap:5px;white-space:nowrap;pointer-events:none}
@@ -307,7 +308,7 @@ body[data-route=chat] .wrap{padding-bottom:0}#p-chat{display:flex;flex-direction
 <div class="btns" style="margin-top:12px"><button class="btn" data-csi="sensor">Receiver</button><button class="btn" data-csi="beacon">Beacon</button><button class="btn" data-csi="off">Turn off</button></div><button class="btn primary save" id="csiCalibrate">Calibrate (10 s without motion)</button>
 <p class="small faint" style="margin:12px 4px">Two boards 2–5 m apart: one is the beacon, the other the receiver. The receiver sees motion between the boards, but not where people are. A motionless person is barely noticeable.</p></section>
 
-<section class="page" id="p-modules" hidden><div class="mods" id="modList"></div><div class="card" style="margin-top:8px"><div class="cells" id="cells"></div></div><p class="small faint" style="margin:10px 4px" id="bootLine"></p><button class="btn primary save" data-cmd="selftest">Encryption test</button><h3>Firmware</h3><div class="card" style="padding:4px 12px" id="firmware"></div></section>
+<section class="page" id="p-modules" hidden><div class="mods" id="modList"></div><div class="card" style="margin-top:8px"><div class="cells" id="cells"></div></div><p class="small faint" style="margin:10px 4px" id="bootLine"></p><h3>Battery</h3><div class="card pad" id="battCard"></div><button class="btn primary save" data-cmd="selftest">Encryption test</button><h3>Firmware</h3><div class="card" style="padding:4px 12px" id="firmware"></div></section>
 
 <section class="page" id="p-settings" hidden><div class="list" id="settingsList"></div><label class="field" style="margin-top:12px">Page language<select data-pagelang aria-label="Language"></select></label><button class="btn" id="powerOff" style="margin-top:12px;width:100%" hidden>Turn off device</button><p class="small faint" id="powerOffHint" style="margin:10px 4px" hidden></p></section>
 <section class="page" id="p-role" hidden><div class="list" style="gap:8px" id="roleList"></div><button class="btn save" id="roleApply" disabled>Mode not changed</button><p class="small faint" style="margin:10px 4px">Changing the mode restarts the device. Messages, contacts, maps and settings are kept, and the node key stays the same. After the restart the Wi-Fi access point must be turned on again; it will have a new password. On the M9 screen the mode is chosen in the first 5 seconds after power-on.</p></section>
@@ -1327,7 +1328,30 @@ function renderModules(){const s=moduleStates(),names=['LoRa',L('Keyboard'),'SD'
  const up=status.uptime||0,cells=[['RX',status.rx],['TX',status.tx],[L('Relayed'),status.relayed],[L('Rejected'),status.rejected],['RSSI',Math.round(status.rssi||0)+' dBm'],['SNR',Number(status.snr||0).toFixed(1)+' dB'],['RAM',Math.round((status.heap||0)/1024)+' K'],[L('Uptime'),`${up/3600|0}:${two((up/60|0)%60)}:${two(up%60)}`]];
  $('cells').innerHTML=cells.map(([a,b])=>`<div><small>${a}</small><b>${b??'—'}</b></div>`).join('');
  $('bootLine').textContent=L`Boot ${status.boot}`+(heltec()?'':L` · last key: ${keyName(status.last_key)}`)+(status.event?L` · event: ${eventLabel(status.event)}`:'');
- $('firmware').innerHTML=[[L('Firmware'),status.firmware],[L('Board'),boardName()],[L('Node'),status.node],[L('Protocol'),L('MeshCore · Public channel')],[L('Build'),String(status.build_sha256||'').slice(0,16)],[L('Free PSRAM'),Math.round((status.psram||0)/1024)+' K']].map(([a,b])=>`<div class="detail"><span>${a}</span><span class="${a===L('Build')?'mono':''}">${esc(b)}</span></div>`).join('')}
+ $('firmware').innerHTML=[[L('Firmware'),status.firmware],[L('Board'),boardName()],[L('Node'),status.node],[L('Protocol'),L('MeshCore · Public channel')],[L('Build'),String(status.build_sha256||'').slice(0,16)],[L('Free PSRAM'),Math.round((status.psram||0)/1024)+' K']].map(([a,b])=>`<div class="detail"><span>${a}</span><span class="${a===L('Build')?'mono':''}">${esc(b)}</span></div>`).join('');renderBattery()}
+
+// Battery (src/apps/BatteryLog.cpp): the charge every 5 minutes for 48 hours and the use since the last charge.
+// The line is measured; the list is an estimate (time on × a typical current), as on the M9's Battery screen.
+let battLog=null,battAt=0,battHours=24;
+const BATT_USE={cpu:[L('Processor'),'accent'],cpu_fast:[L('Processor at full speed'),'accent'],screen:[L('Screen'),'info'],gps:['GPS','warn'],ble:['Bluetooth','violet'],ble_link:[L('Bluetooth connection'),'violet'],wifi:['Wi-Fi','pink'],lora_rx:[L('LoRa receive'),'ok'],lora_tx:[L('LoRa transmit'),'ok'],other:[L('Other parts'),'faint']};
+function spanText(s){s=s|0;return s<3600?L`${s/60|0} min`:L`${s/3600|0} h ${(s/60|0)%60} min`}
+function renderBattery(){const el=$('battCard');if(!el)return;
+ if(Date.now()-battAt>60000){battAt=Date.now();command('battery log').then(r=>{if(r&&r.mv){battLog=r;renderBattery()}}).catch(()=>{})}
+ const b=battLog;if(!b){setHtml(el,`<p class="small faint">${esc(L('Loading…'))}</p>`);return}
+ const mv=status.battery_mv||0,usb=status.usb_power,pc=batteryPercent(mv),d=b.drain;
+ const rate=usb?L('Charging'):d==null?L('Drain: after an hour on battery'):d<=0.05?L('Drain: none measured'):L`Drain ${d.toFixed(1)} %/h · about ${Math.max(1,Math.round(pc/d))} h left`;
+ const span=battHours*3600/b.period,n=b.mv.length,from=Math.max(0,n-span),X0=26,W=270,T=6,H=80,base=T+H;
+ let path='',pen=false,bands='';
+ for(let i=from;i<n;i++){const x=X0+(span-(n-i))*(W-1)/(span-1),f=b.flags[i],v=b.mv[i];
+  if(f&1)bands+=`<rect x="${x.toFixed(1)}" y="${base+3}" width="${(W/span+.5).toFixed(1)}" height="3" fill="var(--ok)"/>`;else if(f&2)bands+=`<rect x="${x.toFixed(1)}" y="${base+3}" width="${(W/span+.5).toFixed(1)}" height="3" fill="var(--info)"/>`;
+  if(!v){pen=false;continue}const y=base-H*batteryPercent(v)/100;path+=`${pen?'L':'M'}${x.toFixed(1)} ${y.toFixed(1)}`;pen=true}
+ const grid=[0,50,100].map(p=>{const y=base-H*p/100;return `<line x1="${X0}" x2="${X0+W}" y1="${y}" y2="${y}" stroke="var(--grid)"/><text x="${X0-4}" y="${y+3}" text-anchor="end">${p}</text>`}).join('');
+ const axis=`<text x="${X0}" y="104">-${battHours} h</text><text x="${X0+W/2}" y="104" text-anchor="middle">-${battHours/2} h</text><text x="${X0+W}" y="104" text-anchor="end">${esc(L('now'))}</text>`;
+ const svg=`<svg viewBox="0 0 300 108" style="width:100%;font-size:9px;fill:var(--faint)" role="img" aria-label="${esc(L('Battery charge over time'))}">${grid}${bands}<path d="${path}" fill="none" stroke="var(--accent)" stroke-width="1.5"/>${n?'':`<text x="160" y="50" text-anchor="middle">${esc(L('Collecting: a point every 5 minutes'))}</text>`}${axis}</svg>`;
+ const uses=b.use.filter(u=>u.mah>=0.05).sort((a,c)=>c.mah-a.mah),total=uses.reduce((a,u)=>a+u.mah,0);
+ const rows=uses.map(u=>{const[name,c]=BATT_USE[u.id]||[u.id,'faint'],share=total?u.mah/total:0;return `<div class="brow"><span><i style="background:var(--${c})"></i>${esc(name)}</span><span class="bbar"><b style="width:${Math.max(3,share*100)}%;background:var(--${c})"></b></span><span style="text-align:right">${Math.round(share*100)}%</span><span class="faint small" style="text-align:right">${spanText(u.s)}<br>~${u.ma} mA</span></div>`}).join('');
+ setHtml(el,`<div class="bhead"><b>${mv?pc+'%':'—'}</b><span class="dim small">${esc(rate)}</span></div>${svg}<div class="chips" style="margin:6px 0"><button data-batth="24" class="${battHours===24?'on':''}">${esc(L('24 hours'))}</button><button data-batth="48" class="${battHours===48?'on':''}">${esc(L('48 hours'))}</button></div><div class="bhead small"><span class="dim">${esc(L('Use since last charge · estimated'))}</span><span class="faint">${spanText(b.since)}</span></div>${rows||`<p class="small faint">${esc(usb?L('On USB power: nothing used'):L('Nothing counted yet'))}</p>`}`)}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-batth]');if(t){battHours=+t.dataset.batth;renderBattery()}});
 
 // Screen languages of the firmware (src/i18n/I18n.h).
 const SCREEN_LANGS=[['en','English']];
