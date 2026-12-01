@@ -1362,7 +1362,10 @@ String uiStatus() {
   d["page"] = pageNames[page];
   d["role"] = roleName(config.role);
   if(page == RolePick) d["boot_pick"] = bootPick;
-  if(page == Radio) d["radio_preset"] = settingValue(draft, RowPreset);
+  if(page == Radio) {
+    d["radio_preset"] = settingValue(draft, RowPreset);
+    d["radio_region"] = draft.region; // unsaved: a preset with a scope sets it (RadioPresets.h)
+  }
   d["locked"] = locked;
   if(toast.length() && millis() - toastAt < 5000) d["toast"] = toast; // the notice on screen (checks)
   if(pickOpen) d["pick"] = pick.kind == PickPreset ? "preset" : pick.kind == PickRegion ? "region" : pick.kind == PickScope ? "scope" : "nodes";
