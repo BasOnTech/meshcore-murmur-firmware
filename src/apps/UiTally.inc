@@ -64,7 +64,7 @@ void drawTally() {
       d.drawFastVLine(x, 190, 7, k);
     }
   }
-  textCenter(160, 211, t("N: name  C: colour  R: reset  DEL: delete  B: BLE"), textSubtle, small);
+  textCenter(160, 211, t("C: colour  R: reset  DEL: delete  B: BLE"), textSubtle, small);
   if(adding) footer({{"OK", t("Add")}, {"<>", t("Cards")}, {"BACK", t("Back")}});
   else footer({{"OK", "+1"}, {"^v", "-1"}, {"<>", t("Cards")}, {"N", t("Name")}});
 }

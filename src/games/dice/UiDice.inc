@@ -207,7 +207,7 @@ void drawDiceRpg() {
     x += w + 10;
   }
   unsigned saved = dicer.savedCount();
-  textRight(312, 212, t("S: saved ") + String(saved), saved ? accent : textSubtle, small);
+  textRight(312, 212, String(saved) + t(" saved"), saved ? accent : textSubtle, small);
 }
 // Warhammer: ten dice a row; chosen blue, rolled green, under the threshold red.
 void drawDiceGrid() {
@@ -461,7 +461,7 @@ void drawDiceSheet() {
   else if(b.kind == dice::Track && b.formula[0]) detail = t("max = ") + b.formula;
   else if(b.kind == dice::Ability && b.noteLen) detail = dicer.noteText(sheetSel);
   else if(b.kind == dice::Ability && b.formula[0]) detail = b.formula;
-  if(!detail.length()) text(8, 215, t("V: value   E: edit the block   A: new block"), textSubtle, small);
+  if(!detail.length()) text(8, 215, t("V: value   A: new block"), textSubtle, small);
   if(detail.length()) {
     detail.replace("\n", " ");
     text(8, 215, fit(detail, b.kind == dice::Ability && b.noteLen ? 250 : 304, small), textSubtle, small);
@@ -652,10 +652,10 @@ void drawDiceBlock() {
     diceSpot(14, y, 292, 17, TapField, k);
   }
   scrollbar(first, 6, n, 74, 112);
-  uint8_t f = fs[blockField];
-  String hint = fieldCycles(f) ? t("< >: change   DEL twice: delete   A: new block") : t("OK: type   DEL twice: delete   A: new block");
-  if(!dicer.derivedOk(sheetSel) || (b.kind == dice::Ability && b.formula[0] && !dicer.rollFormula(sheetSel).length())) hint = t("The formula does not compute: check the codes");
-  text(18, 208, fit(hint, 288, small), hint.startsWith("<") || hint.startsWith("OK") ? textSubtle : bad, small);
+  // The key bar shows the field keys (^v, < >, OK); this line adds only the keys it has no room for.
+  bool broken = !dicer.derivedOk(sheetSel) || (b.kind == dice::Ability && b.formula[0] && !dicer.rollFormula(sheetSel).length());
+  String hint = broken ? t("The formula does not compute: check the codes") : t("DEL twice: delete   A: new block");
+  text(18, 208, fit(hint, 288, small), broken ? bad : textSubtle, small);
 }
 // A new block after the chosen one (a stat; the kind is the first row).
 void diceNewBlock() {
@@ -826,7 +826,7 @@ void drawDiceHeroes() {
     if(i == s.character) textRight(300, y + 14, count(dicer.sheet.count, "block", "blocks") + " · " + t("now"), ok, small);
     diceSpot(14, y, 292, 20, TapHeroRow, i);
   }
-  text(18, 208, t("A: new  N: name  S: send  DEL: delete"), textSubtle, small);
+  text(18, 208, t("A: new  N: name  DEL: delete"), textSubtle, small);
 }
 // A new character: an empty sheet or a template.
 String diceTemplateName(int i) { return i == dice::DndTemplate ? String("D&D 5e") : i == dice::RetTemplate ? t("R.E.T. (Mind, Emotions, Body)")
