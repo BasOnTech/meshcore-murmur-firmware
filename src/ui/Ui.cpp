@@ -46,7 +46,7 @@ uint8_t u8g2_IsGlyph(u8g2_font_t* u8g2, uint16_t encoding);
 int8_t u8g2_GetGlyphWidth(u8g2_font_t* u8g2, uint16_t encoding);
 // The home tiles, in drawHome() order; the chosen order and the hidden ones: config.apps (App.h).
 // The default: messages, places, tools, games, then the device itself.
-const char* const uiApps[] = {"chats", "quick", "nodes", "nav", "map", "radar", "spectrum", "packets", "wardrive", "people", "chess", "checkers", "sea", "pet", "dice", "solitaire", "connect", "health", "battery", "settings"};
+const char* const uiApps[] = {"chats", "quick", "nodes", "nav", "map", "radar", "spectrum", "packets", "wardrive", "people", "chess", "checkers", "sea", "pet", "dice", "solitaire", "connect", "health", "battery", "help", "settings"};
 const uint8_t uiAppCount = sizeof uiApps / sizeof *uiApps;
 namespace {
 enum Page { Home,
@@ -1695,7 +1695,7 @@ void uiKey(int key) {
     openNodesMenu();
     return;
   }
-  if(key == KeyAt) return; // MNU opens a page's own menu (a chat, the map, Nodes) and does nothing elsewhere; Module health is in Settings
+  if(key == KeyAt) return; // MNU opens a page's own menu (a chat, the map, Nodes) and does nothing elsewhere
   if(page == NodesMenu) {
     nodesMenuKey(key);
     return;

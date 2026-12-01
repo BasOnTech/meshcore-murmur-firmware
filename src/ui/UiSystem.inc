@@ -62,7 +62,7 @@ void drawHelp() {
     textCenter(10 + kw / 2, y + 11, keys[i].key, textPrimary, small);
     text(max(50, kw + 16), y + 12, fit(keys[i].action, 258), i % 2 ? textMuted : textPrimary);
   }
-  footer({{"BACK", t("Settings")}});
+  footer({{"BACK", t("Back")}});
 }
 const ChessMatch* lockChess();
 void drawLockChess(int y);

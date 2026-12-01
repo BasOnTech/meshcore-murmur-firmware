@@ -145,7 +145,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:22: t(\"What every key does\"), maps.title.length() ? maps.title + \" · \" + count(maps.tileCount, \"tile\", \"tiles\") : t(\"No maps\"), config.role == RoleRepeater ? t(\"MeshCore repeater\") : config.role == RoleRoom ? t(\"MeshCore roo"
+   "src/ui/UiSettings.inc:22: maps.title.length() ? maps.title + \" · \" + count(maps.tileCount, \"tile\", \"tiles\") : t(\"No maps\"), config.role == RoleRepeater ? t(\"MeshCore repeater\") : config.role == RoleRoom ? t(\"MeshCore room server\")"
   ]
  },
  "02d2b8aa": {
@@ -1294,7 +1294,7 @@
   ],
   "where": [
    "src/ui/Ui.cpp:982: case RolePick: return t(\"Device mode\");",
-   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Module health\"), t(\"Keys & help\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};",
+   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};",
    "src/ui/UiServer.inc:110: case RowMode: return t(\"Device mode\");"
   ]
  },
@@ -1495,7 +1495,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:124: if(meshRadio.ready) snprintf(radio, sizeof radio, \"%.3f%s%d · BW %.1f · CR 4/%d\", config.frequency, tr(\" MHz · SF\"), int(config.sf), config.bandwidth, int(config.cr));",
+   "src/ui/UiHome.inc:125: if(meshRadio.ready) snprintf(radio, sizeof radio, \"%.3f%s%d · BW %.1f · CR 4/%d\", config.frequency, tr(\" MHz · SF\"), int(config.sf), config.bandwidth, int(config.cr));",
    "src/ui/UiSettings.inc:18: String details[] = {String(config.frequency, 3) + t(\" MHz · SF\") + String(config.sf) + \" · \" + String(config.power) + \" dBm\",",
    "src/ui/UiServer.inc:140: text(50, 54, fit(meshRadio.ready ? String(config.frequency, 3) + t(\" MHz · SF\") + String(config.sf) + \" · \" + String(config.power) + \" dBm\" : t(\"Radio error \") + String(meshRadio.radioError), 170, small), meshRadio.ready"
   ]
@@ -1581,7 +1581,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:125: else snprintf(radio, sizeof radio, \"%s%d\", tr(\"Radio error \"), int(meshRadio.radioError));",
+   "src/ui/UiHome.inc:126: else snprintf(radio, sizeof radio, \"%s%d\", tr(\"Radio error \"), int(meshRadio.radioError));",
    "src/ui/UiServer.inc:140: text(50, 54, fit(meshRadio.ready ? String(config.frequency, 3) + t(\" MHz · SF\") + String(config.sf) + \" · \" + String(config.power) + \" dBm\" : t(\"Radio error \") + String(meshRadio.radioError), 170, small), meshRadio.ready",
    "src/ui/UiHeltec.cpp:1994: } else sayRight(128, 24, t(\"Radio error \") + String(meshRadio.radioError));"
   ]
@@ -1646,7 +1646,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:131: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
+   "src/ui/UiHome.inc:132: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
    "src/ui/UiChat.inc:55: if(channels::isChannel(conversations[selected])) footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Channel\")}, {tr(\"hold GPS\"), t(\"Announce\")}});",
    "src/ui/UiChat.inc:56: else footer({{\"OK\", t(\"Open\")}, {\"^v\", t(\"Select\")}, {tr(\"hold GPS\"), t(\"Announce\")}});"
   ]
@@ -1850,7 +1850,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:141: String head = count(shown, \"app\", \"apps\") + (badge ? \" · \" + String(badge) + t(\" waiting\") : String());"
+   "src/ui/UiHome.inc:142: String head = count(shown, \"app\", \"apps\") + (badge ? \" · \" + String(badge) + t(\" waiting\") : String());"
   ]
  },
  "1a11ab03": {
@@ -2395,7 +2395,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:131: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
+   "src/ui/UiHome.inc:132: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
    "src/ui/UiSystem.inc:14: case KeyHold: return t(\"hold OK\");",
    "src/ui/UiSystem.inc:57: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
   ]
@@ -2582,7 +2582,7 @@
   ],
   "where": [
    "src/ui/Ui.cpp:965: case Library: return t(\"Saved maps\");",
-   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Module health\"), t(\"Keys & help\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};"
+   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};"
   ]
  },
  "226df275": {
@@ -2841,7 +2841,7 @@
   ],
   "where": [
    "src/ui/Ui.cpp:959: case Network: return t(\"Connections\");",
-   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Module health\"), t(\"Keys & help\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};"
+   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};"
   ]
  },
  "25dca54c": {
@@ -3354,7 +3354,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:144: text(x, 39, fit(t(\"Folders and order: web page or app\"), 306 - x, small), textMuted, small);"
+   "src/ui/UiHome.inc:145: text(x, 39, fit(t(\"Folders and order: web page or app\"), 306 - x, small), textMuted, small);"
   ]
  },
  "2c92f88a": {
@@ -4501,7 +4501,7 @@
   ],
   "where": [
    "src/ui/Ui.cpp:957: case Display: return t(\"Screen & device\");",
-   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Module health\"), t(\"Keys & help\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};"
+   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};"
   ]
  },
  "3d7f8e95": {
@@ -4594,7 +4594,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:151: footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
+   "src/ui/UiHome.inc:152: footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
    "src/ui/UiChat.inc:56: else footer({{\"OK\", t(\"Open\")}, {\"^v\", t(\"Select\")}, {tr(\"hold GPS\"), t(\"Announce\")}});",
    "src/ui/UiChat.inc:220: if(chatPicked) footer({{\"OK\", t(\"Options\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
   ]
@@ -5486,7 +5486,7 @@
   ],
   "where": [
    "src/ui/Ui.cpp:955: case Settings: return t(\"Settings\");",
-   "src/ui/UiHome.inc:54: {IcGear, iconMuted, t(\"Settings\"), t(\"Radio, screen\"), 0}};",
+   "src/ui/UiHome.inc:55: {IcGear, iconMuted, t(\"Settings\"), t(\"Radio, screen\"), 0}};",
    "src/ui/UiChat.inc:222: else footer({{\"OK\", t(\"Send\")}, {\"MNU\", t(\"Settings\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
@@ -5871,7 +5871,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:22: t(\"What every key does\"), maps.title.length() ? maps.title + \" · \" + count(maps.tileCount, \"tile\", \"tiles\") : t(\"No maps\"), config.role == RoleRepeater ? t(\"MeshCore repeater\") : config.role == RoleRoom ? t(\"MeshCore roo"
+   "src/ui/UiHome.inc:54: {IcHelp, iconMuted, t(\"Keys & help\"), t(\"What every key does\"), 0},"
   ]
  },
  "4f4c1832": {
@@ -6221,7 +6221,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:151: footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
+   "src/ui/UiHome.inc:152: footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
    "src/ui/UiChat.inc:55: if(channels::isChannel(conversations[selected])) footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Channel\")}, {tr(\"hold GPS\"), t(\"Announce\")}});",
    "src/ui/UiChat.inc:56: else footer({{\"OK\", t(\"Open\")}, {\"^v\", t(\"Select\")}, {tr(\"hold GPS\"), t(\"Announce\")}});"
   ]
@@ -6503,7 +6503,7 @@
   ],
   "where": [
    "src/ui/Ui.cpp:956: case Radio: return t(\"Radio\");",
-   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Module health\"), t(\"Keys & help\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};",
+   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};",
    "src/ui/UiHeltec.cpp:1835: header(t(\"Radio\") + (radioChanged() ? \" *\" : \"\"));"
   ]
  },
@@ -7775,7 +7775,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:54: {IcGear, iconMuted, t(\"Settings\"), t(\"Radio, screen\"), 0}};"
+   "src/ui/UiHome.inc:55: {IcGear, iconMuted, t(\"Settings\"), t(\"Radio, screen\"), 0}};"
   ]
  },
  "67aa3aa5": {
@@ -8209,7 +8209,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:146: textCenter(160, 130, t(\"No apps in this folder\"), textMuted);"
+   "src/ui/UiHome.inc:147: textCenter(160, 130, t(\"No apps in this folder\"), textMuted);"
   ]
  },
  "6e224b45": {
@@ -8449,7 +8449,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:131: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
+   "src/ui/UiHome.inc:132: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
    "src/ui/UiSystem.inc:57: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\"",
    "src/ui/UiSystem.inc:112: if(hardware.micKey) footer({{\"OK\", chess ? t(\"Twice or hold: the game\") : t(\"Twice or hold: unlock\")}, {\"MIC\", t(\"Lock\")}});"
   ]
@@ -8545,15 +8545,6 @@
   "where": [
    "src/ui/Ui.cpp:962: case SpectrumView: return t(\"Spectrum\");",
    "src/ui/UiHome.inc:39: {IcSpectrum, info, t(\"Spectrum\"), t(\"LoRa band, 150-960 MHz\"), 0},"
-  ]
- },
- "7316bebd": {
-  "cells": 8,
-  "families": [
-   "full"
-  ],
-  "where": [
-   "src/ui/UiSettings.inc:21: \"Wi-Fi \" + flag(portalActive()) + \" · BLE \" + flag(bleActive()), \"RX \" + String(meshRadio.rxCount) + \" · TX \" + String(meshRadio.txCount) + \" · \" + String(meshRadio.relayed) + t(\" relayed\"),"
   ]
  },
  "7319a320": {
@@ -8913,7 +8904,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:22: t(\"What every key does\"), maps.title.length() ? maps.title + \" · \" + count(maps.tileCount, \"tile\", \"tiles\") : t(\"No maps\"), config.role == RoleRepeater ? t(\"MeshCore repeater\") : config.role == RoleRoom ? t(\"MeshCore roo"
+   "src/ui/UiSettings.inc:22: maps.title.length() ? maps.title + \" · \" + count(maps.tileCount, \"tile\", \"tiles\") : t(\"No maps\"), config.role == RoleRepeater ? t(\"MeshCore repeater\") : config.role == RoleRoom ? t(\"MeshCore room server\")"
   ]
  },
  "77cc9ec3": {
@@ -9028,8 +9019,7 @@
   ],
   "where": [
    "src/ui/Ui.cpp:960: case Diagnostics: return t(\"Module health\");",
-   "src/ui/UiHome.inc:52: {IcPulse, faults ? bad : ok, t(\"Module health\"), faults ? count(faults, \"fault\", \"faults\") : t(\"All OK\"), 0},",
-   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Module health\"), t(\"Keys & help\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};"
+   "src/ui/UiHome.inc:52: {IcPulse, faults ? bad : ok, t(\"Module health\"), faults ? count(faults, \"fault\", \"faults\") : t(\"All OK\"), 0},"
   ]
  },
  "7a651bcf": {
@@ -9465,7 +9455,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:141: String head = count(shown, \"app\", \"apps\") + (badge ? \" · \" + String(badge) + t(\" waiting\") : String());"
+   "src/ui/UiHome.inc:142: String head = count(shown, \"app\", \"apps\") + (badge ? \" · \" + String(badge) + t(\" waiting\") : String());"
   ]
  },
  "83399cdb": {
@@ -13425,8 +13415,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:147: footer({{\"BACK\", t(\"Back\")}});",
-   "src/ui/UiHome.inc:151: footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
+   "src/ui/UiHome.inc:148: footer({{\"BACK\", t(\"Back\")}});",
+   "src/ui/UiHome.inc:152: footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
    "src/ui/UiChat.inc:220: if(chatPicked) footer({{\"OK\", t(\"Options\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
@@ -13739,7 +13729,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:22: t(\"What every key does\"), maps.title.length() ? maps.title + \" · \" + count(maps.tileCount, \"tile\", \"tiles\") : t(\"No maps\"), config.role == RoleRepeater ? t(\"MeshCore repeater\") : config.role == RoleRoom ? t(\"MeshCore roo",
+   "src/ui/UiSettings.inc:22: maps.title.length() ? maps.title + \" · \" + count(maps.tileCount, \"tile\", \"tiles\") : t(\"No maps\"), config.role == RoleRepeater ? t(\"MeshCore repeater\") : config.role == RoleRoom ? t(\"MeshCore room server\")",
    "src/ui/UiServer.inc:23: String roleTitle(int role) { return role == RoleRepeater ? t(\"MeshCore repeater\") : role == RoleRoom ? t(\"MeshCore room server\")"
   ]
  },
@@ -13786,7 +13776,7 @@
   ],
   "where": [
    "src/ui/Ui.cpp:538: if(!strcmp(k, tr(\"hold GPS\"))) return KeyGps; // touching \"hold GPS Announce\" announces",
-   "src/ui/UiHome.inc:131: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
+   "src/ui/UiHome.inc:132: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
    "src/ui/UiChat.inc:55: if(channels::isChannel(conversations[selected])) footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Channel\")}, {tr(\"hold GPS\"), t(\"Announce\")}});"
   ]
  },
@@ -13986,7 +13976,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Module health\"), t(\"Keys & help\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};"
+   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};"
   ]
  },
  "cd064dd4": {
@@ -15207,7 +15197,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Module health\"), t(\"Keys & help\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};"
+   "src/ui/UiHome.inc:54: {IcHelp, iconMuted, t(\"Keys & help\"), t(\"What every key does\"), 0},"
   ]
  },
  "ddf7e6a7": {
@@ -15367,7 +15357,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:131: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
+   "src/ui/UiHome.inc:132: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
    "src/ui/UiNetwork.inc:237: footer({{\"OK\", selected == 0 ? t(\"On/off\") : t(\"Connect\")}, {\"DEL\", saved ? t(\"Forget\") : t(\"Rescan\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
@@ -17296,7 +17286,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:22: t(\"What every key does\"), maps.title.length() ? maps.title + \" · \" + count(maps.tileCount, \"tile\", \"tiles\") : t(\"No maps\"), config.role == RoleRepeater ? t(\"MeshCore repeater\") : config.role == RoleRoom ? t(\"MeshCore roo",
+   "src/ui/UiSettings.inc:22: maps.title.length() ? maps.title + \" · \" + count(maps.tileCount, \"tile\", \"tiles\") : t(\"No maps\"), config.role == RoleRepeater ? t(\"MeshCore repeater\") : config.role == RoleRoom ? t(\"MeshCore room server\")",
    "src/ui/UiServer.inc:23: String roleTitle(int role) { return role == RoleRepeater ? t(\"MeshCore repeater\") : role == RoleRoom ? t(\"MeshCore room server\")"
   ]
  },
