@@ -1316,11 +1316,14 @@ void drawFlock(int cx, int cy) {
     seed = seed * 1664525 + 1013904223;
     return (seed >> 8) / 16777216.f;
   };
-  auto bird = [&](float x, float y, float faint) { d.drawPixel(int(x), int(y), mix(theme->textPrimary, theme->surfacePage, constrain(.1f + .75f * faint, 0.f, 1.f))); };
+  // Drawn around (cx, cy), then stretched sideways so the flock crosses the whole screen, edge to edge.
+  constexpr float stretch = 1.3f;
+  auto sx = [&](float x) { return 160 + (x - cx - 20) * stretch; };
+  auto bird = [&](float x, float y, float faint) { d.drawPixel(int(sx(x)), int(y), mix(theme->textPrimary, theme->surfacePage, constrain(.1f + .75f * faint, 0.f, 1.f))); };
   struct Lobe {
     float x, y, rx, ry, tilt, bands, phase;
     int birds;
-  } lobes[] = {{-38, 4, 62, 30, -.28f, 9, 0, 760}, {66, -8, 34, 20, .45f, 7, 1.7f, 330}};
+  } lobes[] = {{-38, 4, 62, 30, -.28f, 9, 0, 990}, {66, -8, 34, 20, .45f, 7, 1.7f, 430}};
   for(auto& l : lobes) {
     float c = cosf(l.tilt), s = sinf(l.tilt);
     for(int n = 0; n < l.birds;) {
@@ -1334,12 +1337,12 @@ void drawFlock(int cx, int cy) {
       bird(cx + l.x + px * c - py * s, cy + l.y + px * s + py * c, sqrtf(r));
     }
   }
-  for(int n = 0; n < 120; n++) { // the neck between the lobes
+  for(int n = 0; n < 160; n++) { // the neck between the lobes
     float t = rnd();
     bird(cx + 18 + 34 * t + (rnd() - .5f) * 6, cy - 2 - 10 * sinf(float(M_PI) * t) + (rnd() - .5f) * (4 + 6 * t), .3f + .4f * rnd());
   }
   for(int k = 0; k < 9; k++) { // strays ahead of the flock
-    int x = cx + 104 + int(30 * rnd()), y = cy - 30 + int(36 * rnd());
+    int x = int(sx(cx + 104 + 30 * rnd())), y = cy - 30 + int(36 * rnd());
     uint16_t c = mix(theme->textPrimary, theme->surfacePage, .3f + .35f * rnd());
     d.drawPixel(x - 1, y - 1, c);
     d.drawPixel(x, y, c);
