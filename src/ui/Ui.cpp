@@ -920,6 +920,8 @@ String typeText(uint8_t type) {
   }
   return t("Node");
 }
+// An RGB565 colour at a share of its brightness: a map dot's rim in its own hue, darker.
+uint16_t darker(uint16_t c, float f = .6f) { return uint16_t(int(((c >> 11) & 31) * f) << 11 | int(((c >> 5) & 63) * f) << 5 | int((c & 31) * f)); }
 uint16_t typeColor(uint8_t type) { return type == 2 ? secondary : type == 3 ? warn
                                                                 : type == 4 ? info
                                                                             : accent; }

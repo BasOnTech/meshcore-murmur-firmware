@@ -38,8 +38,9 @@ void drawMap() {
       auto& p = meshRadio.peers[i];
       int x, y;
       if(!p.position || !point(p.latitude, p.longitude, x, y)) continue;
-      d.fillCircle(x, y, 6, surfaceBar);
-      d.fillCircle(x, y, 4, typeColor(p.type));
+      uint16_t hue = typeColor(p.type); // a small dot, its rim the same hue darker (it reads on light and dark tiles)
+      d.fillCircle(x, y, 4, darker(hue));
+      d.fillCircle(x, y, 3, hue);
       at[i][0] = x;
       at[i][1] = y;
       order[shown++] = i;
@@ -49,8 +50,8 @@ void drawMap() {
       return fa != fb ? fa : int32_t(meshRadio.peers[a].seen - meshRadio.peers[b].seen) > 0;
     }); // the chosen node first, then the most recently heard
     if(shown && meshRadio.peers[order[0]].id == mapFocus) {
-      d.drawCircle(at[order[0]][0], at[order[0]][1], 8, accent);
-      d.drawCircle(at[order[0]][0], at[order[0]][1], 9, accent);
+      d.drawCircle(at[order[0]][0], at[order[0]][1], 6, accent);
+      d.drawCircle(at[order[0]][0], at[order[0]][1], 7, accent);
     }
     struct Box {
       int16_t x0, y0, x1, y1;
@@ -71,14 +72,14 @@ void drawMap() {
         // below right, below left.
         for(int spot = 0; spot < 4; spot++) {
           bool right = !(spot & 1), above = spot < 2;
-          int lx = right ? x + 5 : x - 5 - w, ty = above ? y - 16 : y + 5;
+          int lx = right ? x + 4 : x - 4 - w, ty = above ? y - 15 : y + 4;
           if(lx < 2 || lx + w > 316 || ty < 22 || ty + 11 > 219) continue;
           Box b{int16_t(lx), int16_t(ty), int16_t(lx + w), int16_t(ty + 11)};
           bool free = true, focus = p.id == mapFocus; // the chosen node's name goes in its first spot regardless
           for(unsigned j = 0; j < labels && free && !focus; j++) free = b.x0 >= placed[j].x1 + 2 || placed[j].x0 >= b.x1 + 2 || b.y0 >= placed[j].y1 + 1 || placed[j].y0 >= b.y1 + 1;
           for(unsigned j = 0; j < shown && free && !focus; j++) { // nor over another node's dot
             int dx = at[order[j]][0], dy = at[order[j]][1];
-            free = j == k || b.x0 >= dx + 6 || dx - 6 >= b.x1 || b.y0 >= dy + 6 || dy - 6 >= b.y1;
+            free = j == k || b.x0 >= dx + 5 || dx - 5 >= b.x1 || b.y0 >= dy + 5 || dy - 5 >= b.y1;
           }
           if(!free) continue;
           placed[labels++] = b;
