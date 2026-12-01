@@ -26,7 +26,7 @@ void drawSettings() {
   int first = menuFirst(settingsCount, shown);
   for(int i = first; i < settingsCount && i < first + shown; i++) menuRow(24 + (i - first) * tileRowH, i, icons[i], hues[i], names[i], details[i]);
   scrollbar(first, shown, settingsCount, 24, shown * tileRowH - 1);
-  footer({{"OK", t("Open")}, {"^v", t("Select")}, {"BACK", t("Menu")}});
+  footer({{"OK", t("Open")}, {"^v", t("Select")}, {"BACK", t("Back")}});
 }
 int settingRows() { return 15; } // Radio: the name, the preset, 8 values, the region, its search, the previous profile and the airtime; Display: 14 values; then Save
 // Radio row 0: the device name, the name the mesh sees in our adverts (OK types it). Row 1: the regional preset

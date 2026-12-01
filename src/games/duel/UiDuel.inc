@@ -147,8 +147,8 @@ void drawDuelList() {
     for(unsigned k = 0; k < n; k++) textCenter(160, 100 + k * 16, rows[k], textSubtle);
   }
   bool over = selected > 0 && duelRows[selected - 1]->state == Duel::Over;
-  if(over) footer({{"OK", t("Open")}, {"DEL", duelRemoveArmed ? t("Sure?") : t("Remove")}, {"BACK", t("Menu")}});
-  else footer({{"OK", selected ? t("Open") : t("Choose")}, {"^v", t("Select")}, {"BACK", t("Menu")}});
+  if(over) footer({{"OK", t("Open")}, {"DEL", duelRemoveArmed ? t("Sure?") : t("Remove")}, {"BACK", t("Back")}});
+  else footer({{"OK", selected ? t("Open") : t("Choose")}, {"^v", t("Select")}, {"BACK", t("Back")}});
 }
 // The contact to play with: chat contacts, the most recently heard first (as chess); checkers also takes the colour.
 void drawDuelPick() {

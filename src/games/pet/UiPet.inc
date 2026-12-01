@@ -110,7 +110,7 @@ void drawPetEmpty() {
       text(x + 12, y, fit(String(gr.name) + " · " + t("Lv ") + String(gr.level), w - 12, small), textMuted, small);
     }
   }
-  footer({{"OK", t("Start a pet")}, {"BACK", t("Menu")}});
+  footer({{"OK", t("Start a pet")}, {"BACK", t("Back")}});
 }
 uint32_t releaseArmed = 0;
 void drawPet() {
@@ -148,7 +148,7 @@ void drawPet() {
     String rows[6];
     unsigned n = wrap(t("It will feed on the radio: packets, messages and ACKs. Pet it, feed it snacks, keep it company."), rows, 6, w, small);
     for(unsigned i = 0; i < n; i++) text(x, 126 + i * 12, rows[i], textSubtle, small);
-    footer({{"OK", t("Knock")}, {"N", t("Name")}, {"BACK", t("Menu")}});
+    footer({{"OK", t("Knock")}, {"N", t("Name")}, {"BACK", t("Back")}});
     return;
   }
   if(dead) {
@@ -162,7 +162,7 @@ void drawPet() {
       text(x + 14, y, fit(String(gr.name) + " · " + t("Lv ") + String(gr.level), w - 14, small), textPrimary, small);
       text(x + 14, y + 10, fit(creature.ageText(gr.age), w - 14, small), textSubtle, small);
     }
-    footer({{"OK", t("New egg")}, {"D", s.mortal ? t("Death: on") : t("Death: off")}, {"BACK", t("Menu")}});
+    footer({{"OK", t("New egg")}, {"D", s.mortal ? t("Death: on") : t("Death: off")}, {"BACK", t("Back")}});
     return;
   }
   pet::Mood m = creature.mood();

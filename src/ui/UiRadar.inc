@@ -129,7 +129,7 @@ void drawScope() {
   if(!state.length() && people) state = count(people, "phone/watch nearby", "phones/watches nearby");
   if(!radar.count) textCenter(252, 110, state.length() ? state : t("No signals yet"), radar.wifi == Radar::WifiReady ? textMuted : warn, small);
   else if(state.length()) text(194, 212, fit(state, 120, small), radar.wifi == Radar::WifiReady && radar.ble != Radar::BleFailed && radar.ble != Radar::BleBusy ? textMuted : warn, small);
-  footer({{"OK", t("Home in")}, {"<>", t("Motion")}, {"^v", t("Select")}, {"BACK", t("Menu")}});
+  footer({{"OK", t("Home in")}, {"<>", t("Motion")}, {"^v", t("Select")}, {"BACK", t("Back")}});
 }
 void drawHoming() {
   auto& d = g();
@@ -278,8 +278,8 @@ void drawMotion() {
     if(!n) textCenter(160, 175, t("Walk between the boards to see the trace"), textSubtle, small);
     text(12, 216, fit(t("Calibrate with the area empty and still (10 s)"), 296, small), textSubtle, small);
   } else text(12, 130, fit(t("Place the boards 2-5 m apart; motion between them is sensed"), 296, small), textMuted, small);
-  if(beacon) footer({{"<>", t("Signals")}, {"B", t("Sensor")}, {"BACK", t("Menu")}});
-  else footer({{"OK", t("Calibrate")}, {"<>", t("Signals")}, {"B", t("Beacon")}, {"BACK", t("Menu")}});
+  if(beacon) footer({{"<>", t("Signals")}, {"B", t("Sensor")}, {"BACK", t("Back")}});
+  else footer({{"OK", t("Calibrate")}, {"<>", t("Signals")}, {"B", t("Beacon")}, {"BACK", t("Back")}});
 }
 // The radar pages: ^v pick a signal and <> switch to the motion sensor (and back), B swaps its role; on homing <>
 // resets the peak. OK homes on the signal, calibrates the motion sensor or turns the homing ping on and off.

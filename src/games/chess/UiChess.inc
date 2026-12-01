@@ -261,8 +261,8 @@ void drawChessList() {
     for(unsigned k = 0; k < n; k++) textCenter(160, 116 + k * 16, rows[k], textSubtle);
   }
   bool over = selected > 0 && chessRows[selected - 1]->state == ChessMatch::Over;
-  if(over) footer({{"OK", t("Open")}, {"DEL", chessRemoveArmed ? t("Sure?") : t("Remove")}, {"<>", t("Tabs")}, {"BACK", t("Menu")}});
-  else footer({{"OK", selected ? t("Open") : t("Choose")}, {"<>", t("Tabs")}, {"BACK", t("Menu")}});
+  if(over) footer({{"OK", t("Open")}, {"DEL", chessRemoveArmed ? t("Sure?") : t("Remove")}, {"<>", t("Tabs")}, {"BACK", t("Back")}});
+  else footer({{"OK", selected ? t("Open") : t("Choose")}, {"<>", t("Tabs")}, {"BACK", t("Back")}});
 }
 // Rating tab: my rating and its last changes, then the players with my score against each.
 void drawChessRating() {
@@ -330,7 +330,7 @@ void drawChessRating() {
     textRight(304, ry + 16, "+" + String(p.wins) + " =" + String(p.draws) + " -" + String(p.losses), textMuted, small);
   }
   scrollbar(first, 3, n, 138, 78);
-  footer({{"<>", t("Tabs")}, {"^v", t("Players")}, {"S", t("Sync")}, {"BACK", t("Menu")}});
+  footer({{"<>", t("Tabs")}, {"^v", t("Players")}, {"S", t("Sync")}, {"BACK", t("Back")}});
 }
 void drawChessPick() {
   chessSortPeers();

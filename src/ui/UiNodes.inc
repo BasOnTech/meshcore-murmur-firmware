@@ -99,7 +99,7 @@ void drawPlayMenu(const Peer& p) {
     text(84, y + 14, names[i], textPrimary, bold);
     text(84, y + 26, fit(about[i], 180, small), textMuted, small);
   }
-  footer({{"OK", t("Choose")}, {"^v", t("Select")}, {"BACK", t("Close")}});
+  footer({{"OK", t("Choose")}, {"^v", t("Select")}, {"BACK", t("Back")}});
 }
 void drawNode() {
   Peer* p = focusedPeer();

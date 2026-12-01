@@ -144,11 +144,11 @@ void drawFolder() {
   text(x, 39, fit(t("Folders and order: web page or app"), 306 - x, small), textMuted, small);
   if(!shown) {
     textCenter(160, 130, t("No apps in this folder"), textMuted);
-    footer({{"BACK", t("Menu")}});
+    footer({{"BACK", t("Back")}});
     return;
   }
   drawTiles(order, shown, tiles);
-  footer({{"OK", t("Open")}, {"<>", t("Select")}, {"BACK", t("Menu")}});
+  footer({{"OK", t("Open")}, {"<>", t("Select")}, {"BACK", t("Back")}});
 }
 // Opens an app of the menu (an index into uiApps) from Home or from a folder.
 void openApp(uint8_t app, int folder) {

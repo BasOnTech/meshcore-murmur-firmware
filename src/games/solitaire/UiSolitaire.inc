@@ -628,7 +628,7 @@ void drawGame() {
     textCenter(160, 134, playTime(game.seconds) + " · " + count(game.moves, "move", "moves") + " · " + count(game.score, "point", "points"), textPrimary);
     textCenter(160, 152, t("Won ") + String(gameWins) + t(" of ") + String(gamePlayed) + (gameBest ? t(" · best ") + playTime(gameBest) : String()), textMuted, small);
     textCenter(160, 170, t("N: new game   BACK: menu"), textMuted, small);
-    footer({{"N", t("New game")}, {"DEL", t("Undo")}, {"BACK", t("Menu")}});
+    footer({{"N", t("New game")}, {"DEL", t("Undo")}, {"BACK", t("Back")}});
     return;
   }
   // Hint, held cards and cursor.

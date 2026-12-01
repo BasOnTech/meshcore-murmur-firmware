@@ -115,7 +115,7 @@ void drawTourList() {
     unsigned k = wrap(t("Players get their pairings, games and standings as MeshCore messages. Pairings are automatic: round 1 by lot, then by score."), r, 3, 296);
     for(unsigned i = 0; i < k; i++) textCenter(160, 120 + i * 16, r[i], textSubtle);
   }
-  footer({{"OK", tourSel ? t("Open") : t("Create")}, {"<>", t("Tabs")}, {"BACK", t("Menu")}});
+  footer({{"OK", tourSel ? t("Open") : t("Create")}, {"<>", t("Tabs")}, {"BACK", t("Back")}});
 }
 void tourOpenCard(tour::Tour* T) {
   tourOpen = T;

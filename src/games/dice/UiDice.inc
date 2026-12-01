@@ -910,11 +910,11 @@ void drawDice() {
   switch(diceSheet) {
   case DiceSaved:
     drawDiceSaved();
-    footer({{"OK", t("Roll")}, {"A", t("Add")}, {"^v", t("Select")}, {"BACK", t("Close")}});
+    footer({{"OK", t("Roll")}, {"A", t("Add")}, {"^v", t("Select")}, {"BACK", t("Back")}});
     return;
   case DiceHeroes:
     drawDiceHeroes();
-    footer({{"OK", t("Choose")}, {"^v", t("Select")}, {"S", t("Send")}, {"BACK", t("Close")}});
+    footer({{"OK", t("Choose")}, {"^v", t("Select")}, {"S", t("Send")}, {"BACK", t("Back")}});
     return;
   case DiceTemplates:
     drawDiceTemplates();
@@ -922,11 +922,11 @@ void drawDice() {
     return;
   case DiceSend:
     drawDiceSend();
-    footer({{"OK", t("Send")}, {"^v", t("Select")}, {"BACK", t("Close")}});
+    footer({{"OK", t("Send")}, {"^v", t("Select")}, {"BACK", t("Back")}});
     return;
   case DiceBlock:
     drawDiceBlock();
-    footer({{"^v", t("Field")}, {"<>", t("Change")}, {"OK", t("Type")}, {"BACK", t("Done")}});
+    footer({{"^v", t("Field")}, {"<>", t("Change")}, {"OK", t("Type")}, {"BACK", t("Back")}});
     return;
   case DiceOffer:
     drawDiceOffer();

@@ -65,7 +65,7 @@ void drawTally() {
     }
   }
   textCenter(160, 211, t("N: name  C: colour  R: reset  DEL: delete  B: BLE"), textSubtle, small);
-  if(adding) footer({{"OK", t("Add")}, {"<>", t("Cards")}, {"BACK", t("Exit")}});
+  if(adding) footer({{"OK", t("Add")}, {"<>", t("Cards")}, {"BACK", t("Back")}});
   else footer({{"OK", "+1"}, {"^v", "-1"}, {"<>", t("Cards")}, {"N", t("Name")}});
 }
 // R and DEL ask again within five seconds.
