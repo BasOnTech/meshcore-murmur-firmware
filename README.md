@@ -24,9 +24,10 @@ device, with no internet, no cell network and no servers. The radio layer is
 MeshCore nodes.
 
 <p>
-<img src="site/img/m9-home-en.png" width="32%" alt="Home screen">
-<img src="site/img/m9-chat-en.png" width="32%" alt="Direct chat">
-<img src="site/img/m9-radar-en.png" width="32%" alt="Signal radar">
+<img src="site/img/m9-home-en.png" width="24%" alt="Home screen">
+<img src="site/img/m9-chat-en.png" width="24%" alt="Direct chat">
+<img src="site/img/m9-radar-en.png" width="24%" alt="Signal radar">
+<img src="site/img/m9-spectrum-en.png" width="24%" alt="Spectrum analyser">
 </p>
 
 ## Features
@@ -40,6 +41,7 @@ MeshCore nodes.
 - **Wardriving** — a coverage map of the mesh: packets heard and channel pings with the repeaters that pass them on, logged with a trusted GPS or phone position; Wi-Fi and Bluetooth too on ESP32; export to CSV, GeoJSON, KML and WiGLE. [docs/wardrive.md](docs/wardrive.md)
 - **Nearby nodes** — signal, hops, distance and bearing; contacts, repeaters and rooms.
 - **Signal radar** — Wi-Fi, Bluetooth and LoRa around you, with “warmer / colder” homing.
+- **Spectrum analyser** (M9) — the LoRa radio sweeps the 863–870 MHz band or 150–960 MHz: a live trace with peak hold, a waterfall and your mesh channel marked. The mesh does not receive while it sweeps. [docs/spectrum.md](docs/spectrum.md)
 - **Motion sensor** — two boards detect a person walking between them (Wi-Fi CSI).
 - **Chess** with your contacts over the mesh, and Klondike solitaire on the M9.
 - **Checkers and sea battle** with your contacts over the mesh (0.33.0): Russian draughts and a 10×10 sea battle, each move an acknowledged message, no rating; all games sit in a Games folder of the menu, and folders can be created, renamed, hidden and filled on the web page or in the app. [docs/games.md](docs/games.md)
