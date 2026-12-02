@@ -59,16 +59,16 @@ bool notRepeated(const ChatMessage& m) { return MeshRadio::notRepeated(m); }
 void statusMark(int x, int y, const ChatMessage& m) {
   auto& d = g();
   if(notRepeated(m)) { // the failure mark in the warning colour: sent, but nothing heard back (perhaps out of range)
-    d.fillCircle(x + 3, y - 3, 4, warn);
-    d.drawFastVLine(x + 3, y - 5, 3, onFill);
-    d.drawPixel(x + 3, y - 1, onFill);
+    d.fillCircle(x + 3, y - 4, 4, warn); // centred on the digits (y-7..y-1), like the ticks
+    d.drawFastVLine(x + 3, y - 6, 3, onFill);
+    d.drawPixel(x + 3, y - 2, onFill);
     return;
   }
   switch(m.status) {
   case ChatMessage::Queued:
-    d.drawCircle(x + 3, y - 3, 3, graphicMuted);
-    d.drawFastVLine(x + 3, y - 5, 3, graphicMuted);
-    d.drawFastHLine(x + 3, y - 3, 2, graphicMuted);
+    d.drawCircle(x + 3, y - 4, 3, graphicMuted);
+    d.drawFastVLine(x + 3, y - 6, 3, graphicMuted);
+    d.drawFastHLine(x + 3, y - 4, 2, graphicMuted);
     break;
   case ChatMessage::Sent:
     d.drawLine(x, y - 3, x + 2, y - 1, graphicMuted);
@@ -81,9 +81,9 @@ void statusMark(int x, int y, const ChatMessage& m) {
     }
     break;
   case ChatMessage::Failed:
-    d.fillCircle(x + 3, y - 3, 4, bad);
-    d.drawFastVLine(x + 3, y - 5, 3, graphicPrimary);
-    d.drawPixel(x + 3, y - 1, graphicPrimary);
+    d.fillCircle(x + 3, y - 4, 4, bad);
+    d.drawFastVLine(x + 3, y - 6, 3, graphicPrimary);
+    d.drawPixel(x + 3, y - 2, graphicPrimary);
     break;
   default: break;
   }
