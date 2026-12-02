@@ -727,6 +727,21 @@ String executeCommand(const String& input) {
     return quickSend::command(d.as<JsonObjectConst>());
   }
   if(line == "messages") return messagesJson();
+  // One message off this device (the web page's message page, as the M9's message menu): its source, session and
+  // id as "messages" gives them. A message still being sent stays.
+  if(line.startsWith("message delete ")) {
+    static uint64_t source;
+    static uint32_t session, id;
+    char* end = nullptr;
+    const char* s = line.c_str() + 15;
+    source = strtoull(s, &end, 16);
+    bool ok = end != s && *end == ' ';
+    if(ok) session = strtoul(s = end + 1, &end, 10), ok = end != s && *end == ' ';
+    if(ok) id = strtoul(s = end + 1, &end, 10), ok = end != s && !*end;
+    if(!ok) return "ERR message delete SOURCE SESSION ID";
+    unsigned n = meshRadio.eraseHistory([](const ChatMessage& m, uint64_t) { return m.source == source && m.session == session && m.id == id; }, 0);
+    return n ? "OK message deleted" : "ERR no such message, or it is still being sent";
+  }
   if(line.startsWith("messages ")) return messagesJson(MeshRadio::chatId(line.c_str() + 9)); // one conversation
   if(line == "nodes") return nodesJson();
   if(line == "channels") return channelsJson(true); // USB and a paired BLE client: the private links too
@@ -859,5 +874,5 @@ String executeCommand(const String& input) {
     if(deserializeJson(d, line.substring(4)) || !d.is<JsonObject>()) return "ERR set {JSON object}";
     return applySettings(d.as<JsonObjectConst>());
   }
-  return "Commands: status, role, role normal|repeater|room, server, server secrets, server cli TEXT, server post TEXT, config, key, identity, identity set HEX, contact add {JSON}, connections, messages, quick, quick do {JSON}, people, people do {JSON}, wardrive, wardrive do {JSON}, wardrive log mesh|nets FROM, radar, radar web, radar do {JSON}, set {JSON}, radio try {JSON}|keep|revert|previous, send ALL|NODE_ID|CHANNEL_ID text, sendjson {JSON}, channels, channel do {JSON}, regions, regions find, chess, duel, duel invite NODE_ID checkers|sea, pet, pet adopt|release|cuddle|feed|heal|mortal on|off|name NAME|skip SECONDS, hello, position, resetpath NODE_ID, forget NODE_ID, telemetry NODE_ID [none|all|battery,position,sensors], selftest, wifi, internet, ble, remote, remote login|status|cli|trace NODE_ID [text], recalibrate, fsformat, restart, poweroff";
+  return "Commands: status, role, role normal|repeater|room, server, server secrets, server cli TEXT, server post TEXT, config, key, identity, identity set HEX, contact add {JSON}, connections, messages, message delete SOURCE SESSION ID, quick, quick do {JSON}, people, people do {JSON}, wardrive, wardrive do {JSON}, wardrive log mesh|nets FROM, radar, radar web, radar do {JSON}, set {JSON}, radio try {JSON}|keep|revert|previous, send ALL|NODE_ID|CHANNEL_ID text, sendjson {JSON}, channels, channel do {JSON}, regions, regions find, chess, duel, duel invite NODE_ID checkers|sea, pet, pet adopt|release|cuddle|feed|heal|mortal on|off|name NAME|skip SECONDS, hello, position, resetpath NODE_ID, forget NODE_ID, telemetry NODE_ID [none|all|battery,position,sensors], selftest, wifi, internet, ble, remote, remote login|status|cli|trace NODE_ID [text], recalibrate, fsformat, restart, poweroff";
 }

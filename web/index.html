@@ -1114,9 +1114,27 @@ function renderMsg(){const m=history.find(x=>msgKey(x)===param),el=$('msgCard');
  else if(incoming&&hops===0)h+=`<p class="small muted" style="margin:12px 4px">${L`The packet was heard directly from the sender, without repeaters.`}</p>`;
  if(m.echoes?.length)h+=`<h3>${incoming?L('Other copies'):L('Heard from repeaters')}</h3><div class="list hops">${m.echoes.map(e=>hopRow(e.hash,0,snrText(e.snr)).html).join('')}</div>`;
  else if(m.outgoing&&m.route==='flood'&&m.status>=2)h+=`<p class="small muted" style="margin:12px 4px">${L`The device has not yet heard repeaters repeat this message.`}</p>`;
+ h+=msgActions(m);
  if(incoming&&isChan(to)){if(blocked===null)loadBlocked();h+=`<div class="btns" style="margin-top:10px"><button class="btn" data-blockname="${esc(m.name)}">${blockIndex(null,m.name)>=0?L('Unblock sender'):L('Block sender')}</button></div><p class="small faint" style="margin:6px 4px">${L`Channel posts carry only a name: blocking drops every post under this name on this device.`}</p>`}
  h+=`<p class="small faint" style="margin:12px 4px">${(size>1?L`Repeaters are identified by ${size} bytes of their key among the device contacts (up to 24 nodes); others are shown as unknown.`:L`Repeaters are identified by the first byte of their key among the device contacts (up to 24 nodes); others are shown as unknown.`)}</p>`;
  setHtml(el,h)}
+// A message's actions, as the M9's message menu: reply, copy into the composer or the clipboard, send an own settled
+// message once more as a new one, and delete it from this device (a second tap; one still being sent stays).
+let msgArmed='';
+const msgChat=m=>{const d=dest(m);return isChan(d)||m.outgoing?d:m.source};
+function msgActions(m){const settled=m.status===3||m.status===4||(m.status===2&&isChan(dest(m))),k=msgKey(m),acts=[];
+ if(!m.outgoing)acts.push(['reply',L('Reply'),'primary']);
+ acts.push(['compose',L('Copy into message'),''],['copy',L('Copy text'),'']);
+ if(m.outgoing&&settled)acts.push(['resend',L('Send again'),'']);
+ acts.push(['delete',msgArmed===k?L('Delete?'):L('Delete'),'danger'+(msgArmed===k?' armed':'')]);
+ return `<div class="btns" style="margin-top:10px">${acts.map(([a,t,c])=>`<button class="btn ${c}" data-msgact="${a}">${t}</button>`).join('')}</div>`}
+async function msgAction(a){const m=history.find(x=>msgKey(x)===param);if(!m)return;const k=msgKey(m),chat=msgChat(m);if(a!=='delete')msgArmed='';
+ if(a==='copy'){copyText(m.text,L('Message copied'));return}
+ if(a==='reply'||a==='compose'){go('chat/'+encodeURIComponent(chat));if(a==='reply')startReply(m);else{$('text').value=m.text;autosize();byteCount();$('text').focus()}return}
+ if(a==='resend'){try{await request('/api/send',{to:chat,text:m.text});notify(L('Message queued'),'ok');refreshSoon();go('chat/'+encodeURIComponent(chat))}catch(e){notify(e.message.startsWith('ERR')?L('Not sent: text, queue or radio'):e.message,'bad')}return}
+ if(msgArmed!==k){msgArmed=k;notify(L('Tap again to delete the message from this device'),'warn');renderMsg();return}
+ msgArmed='';try{await command(`message delete ${m.source} ${m.session} ${m.id}`);notify(L('Message deleted'),'ok');await refresh();go('chat/'+encodeURIComponent(chat))}catch(e){notify(e.message.includes('being sent')?L('A message being sent cannot be deleted'):e.message,'bad')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-msgact]');if(b)msgAction(b.dataset.msgact)});
 function renderChanInfo(){const c=chan(param),el=$('chanCard');if(!c){setHtml(el,`<div class="empty">${L`${ic('hash')}Channel not on the device`}</div>`);return}
  const pub=c.kind==='public',stage=deleteArmed===c.id+1?1:deleteArmed===c.id+2?2:0,contacts=peers.filter(p=>p.type===1);
  let h=`<div class="head">${avatar(c.id,c.name,0,52)}<div><span class="big">${esc(c.name)}</span><span class="small muted">${chanKind(c)}</span></div></div><div class="card" style="padding:0 12px">${[[L('Key'),pub?L('known to all nodes'):c.kind==='hashtag'?L('from the channel name'):L('random')],[L('Hash in packets'),c.hash],[L('Messages'),history.filter(m=>matches(m,c.id)).length],['ID',c.id]].map(([a,b])=>`<div class="detail"><span>${a}</span><span>${esc(b)}</span></div>`).join('')}</div><div class="card" style="padding:4px 0;margin-top:10px">${alertRow(c.id)}</div>`;
