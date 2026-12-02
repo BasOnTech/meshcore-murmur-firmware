@@ -8,7 +8,7 @@ USB and the phone over the companion link always keep the exact fix: they belong
 
 | Sender | When it carries the position |
 | --- | --- |
-| Advert on "Announce" (hold GPS on the M9, the Heltec menu, USB `hello`, the automatic announce, the phone app's advert) | only with **Position in adverts** on |
+| Advert on "Announce" (hold GPS on the M9, the Heltec menu, USB `hello`, the automatic announce, a MeshCore app's advert) | only with **Position in adverts** on |
 | "Share position" / "Send position" (Navigation, the Heltec GPS page, the web page, USB `position`) | always: this is the deliberate share |
 | Quick send with "Add GPS position" | when that option is on (` @lat,lon` after the text) |
 | Wardrive ping on `#wardrive` with coordinates | when the wardrive setting adds them |

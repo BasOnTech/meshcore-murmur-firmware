@@ -8,14 +8,14 @@ so channels and QR codes are interchangeable with them.
 
 ## Adding a channel
 
-| Way | M9 | Web page | Android app | Heltec V4 (OLED) |
-|---|---|---|---|---|
-| Hashtag (`#name`) | Chats → “Add a channel” | yes | yes | via the page or the app |
-| Link `meshcore://channel/add?...` | — (no need to type a long link: see invitations) | paste | paste, open from another app | via the page or the app |
-| QR code | shows the QR of its channel | shows the QR | scans with the camera and shows | — |
-| Name and key (32 hex or base64) | yes | yes | yes | via the page or the app |
-| Create a private channel (random key) | yes, then the card with its QR | yes | yes | via the page or the app |
-| Hashtag heard on air | list in “Add a channel” | list | list | “Join: #name” in the Messages menu |
+| Way | M9 | Web page | Heltec V4 (OLED) |
+|---|---|---|---|
+| Hashtag (`#name`) | Chats → “Add a channel” | yes | via the page |
+| Link `meshcore://channel/add?...` | — (no need to type a long link: see invitations) | paste | via the page |
+| QR code | shows the QR of its channel | shows the QR | — |
+| Name and key (32 hex or base64) | yes | yes | via the page |
+| Create a private channel (random key) | yes, then the card with its QR | yes | via the page |
+| Hashtag heard on air | list in “Add a channel” | list | “Join: #name” in the Messages menu |
 | Invitation in a direct message | ← in the chat: “Join” | “Join” button | “Join” button | “Join: name” menu item |
 
 **Hashtag.** The key is the first 16 bytes of SHA-256 of the string `#name`; leading `#` and spaces are
@@ -35,7 +35,7 @@ JavaScript copy is in `web/index.html`), checked bit for bit against python-qrco
 
 **New private channel.** The device's random number generator makes the key; then open the channel card
 and show its QR code or send an invitation. The key of a private channel is shown on the M9 card (QR and
-32 hex), on the page over the device access point and in the app; the page over the home network (plain
+32 hex), on the page over the device access point; the page over the home network (plain
 HTTP) does not get the links of private channels, just as it does not get the node key.
 
 **Heard on air.** Packets of channels this node has not joined cannot be decrypted; only the channel's hash
@@ -78,6 +78,6 @@ is joined again. Public cannot be removed.
 - Channels are not added in the repeater and room server modes.
 - What has been checked on devices: [verification.md](verification.md).
 
-## Firmware 0.19.0 / Android 0.12.0 settings
+## Notifications and retention
 
 [Notifications, quick replies, channel priority and retention, periodic time and counting](notifications.md).

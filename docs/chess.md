@@ -9,7 +9,7 @@ authenticated by a key.
 
 Code: `src/games/chess/Chess.cpp` (rules), `src/games/chess/ChessNet.cpp` (games, commands, storage),
 `src/games/chess/UiChess.inc` (M9 screen), `src/games/chess/UiChessCompact.inc` (128×64 OLED), the “Chess” section of the web page
-(`web/index.html`). You play on the screen of any board that has one, or on the web page and in the app;
+(`web/index.html`). You play on the screen of any board that has one, or on the web page;
 the USB commands `chess ...` exist on every board.
 
 ## The 128×64 screen: one button
@@ -124,7 +124,7 @@ oldest record moves into the players' base and the ratings do not change. Up to 
 **Where it shows.** M9: the title “Chess · ELO 1520”, the “Rating” tab (◂▸): the rating, the
 change over the latest games and a chart, players with their rating and your score; on the challenge
 screen — the opponent's ELO and what a win gives and a loss takes; on the board of a finished game —
-“ELO 1516 (+16)” or the signature state (“their signature”, “signatures”). Web page and app: the
+“ELO 1516 (+16)” or the signature state (“their signature”, “signatures”). Web page: the
 “Games / Rating” tabs, the “Rated / Friendly” switch, the forecast next to contacts, the rating line on the board
 (`GET /api/chess?rating=1`, USB `chess rating`; the `rated`, `sign`, `elo_before`, `elo_after` fields in the
 game list). The Heltec V4 shows the rating change in a pop-up.
@@ -175,8 +175,8 @@ time. If the organiser disappears, the tournament stops — organising is not ha
 **Where it shows.** M9: the “Tournaments” tab (the list, an invitation, gathering players, the
 tournament page with your game of the round, the standings and the games — ◂▸, OK — to the game), the
 tournament strip on the board, pop-ups and a lit screen for a round's pairing and the result. Heltec V4 — a
-pop-up with the news; answering an invitation and the standings are on the web page or in the app, and the
-game can be played on the screen too. Web page and app: the “Tournaments” tab
+pop-up with the news; answering an invitation and the standings are on the web page, and the
+game can be played on the screen too. Web page: the “Tournaments” tab
 with the same actions and a creation form (`GET /api/tour`, USB `tour`).
 
 ## Ledger exchange
@@ -208,11 +208,11 @@ Every finished game with moves is written to the SD card — `/meshmesh/chess/YY
 date, the game number) — on the M9 (the board with a card); when the opponent's rating signature
 arrives the file is written again with the `WhiteElo`/`BlackElo` tags. So a game survives after a new one takes its
 board. The PGN is standard: the seven required tags, moves in English notation (`Qxf7#`), the end of the game as a
-comment (`{checkmate}`), the event — the tournament name or “MeshMesh rated/friendly game”. Web page and app: the
+comment (`{checkmate}`), the event — the tournament name or “MeshMesh rated/friendly game”. Web page: the
 “PGN” button of a game (on any board; the PGN is built from the game on the device) and the “Game archive on the SD
-card” section on the “Games” tab; the text can be copied or saved as a file (in the app — copied). USB:
+card” section on the “Games” tab; the text can be copied or saved as a file. USB:
 `chess pgn NUMBER`, `chess archive` (the list, newest first, up to 60) and `chess archive NAME` — the reply is one
-JSON line (`{"pgn":"…"}`) so USB clients and the app read it. The list is built on the heap: with arrays on the stack
+JSON line (`{"pgn":"…"}`) so USB clients read it. The list is built on the heap: with arrays on the stack
 the SD driver overflowed the main task's stack (an M9 panic on the hardware).
 
 ## M9 screen
@@ -295,11 +295,6 @@ on MeshMesh (M9, Heltec V4) or on the same page.
   The page reports a move while it is open. On the site's `chess/` page (HTTPS) the
   “Background notifications” button turns on system notifications while the tab is in the
   background; a click opens the game.
-- Android app in the background: one notification per game (the opponent's move, a challenge,
-  an accepted challenge, a draw offer, the result), replaced by the next news of that game; a tap
-  opens the board. The text is built from the game list (`/api/chess`), not from the board's message,
-  so it is Russian whatever the screen language. Games are checked as soon as the board receives
-  something, and at least every 32 s.
 
 ## Storage
 

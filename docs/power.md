@@ -4,8 +4,8 @@ Since 0.4.0 every board uses shared event waits (`src/core/Power.cpp`) in normal
 room roles. With the screen off, a ready idle radio and no active radar/CSI or diagnostic probes,
 the application task waits up to 20 ms instead of polling every 2 ms. A LoRa interrupt notifies
 it without waiting for the timeout. Buttons, GPS and USB are serviced between waits. USB/BLE
-commands or buttons retain the fast loop for 1 s, allowing Android's 8 s background polling
-interval to leave idle time. Transmission and queued sends retain the fast loop.
+commands or buttons retain the fast loop for 1 s, so a client that polls every few seconds still
+leaves idle time. Transmission and queued sends retain the fast loop.
 
 This blocks a FreeRTOS task, rather than forcibly powering down the CPU. Other tasks and BLE/Wi-Fi
 continue running. Actual CPU sleep depends on the core, drivers, USB and peripherals. ESP32 keeps
@@ -42,7 +42,7 @@ for results tied to particular images and remaining limitations.
 
 Since 0.8.0 the device can be switched off in software: "Turn off..." in the Settings menu of the
 Heltec V4 (confirm by holding again), the "Turn off" row in the M9 settings (OK twice), the "Turn off the
-device" button in the Settings of the web page and the app, and the USB command `poweroff`. After 1.5 s (the reply leaves; a packet on air gets up to 5 s more)
+device" button in the Settings of the web page, and the USB command `poweroff`. After 1.5 s (the reply leaves; a packet on air gets up to 5 s more)
 the firmware flushes delayed writes (contacts, chess, tournaments, the pet, server logins and posts), shows
 "Device is off" and how to turn it on for 3 s, puts the transceiver to sleep, turns the screen, GPS and
 peripheral supply off and switches off:
@@ -106,6 +106,6 @@ it has seen a healthy battery (3.5 V or more) since boot, so a board on USB with
 USB `battery simulate MV|off` feeds the guard a voltage as if on battery (checks); `battery guard` shows the
 countdown, the minute's average and the last alert. Implemented in `src/apps/BatteryLog.cpp`.
 
-## Firmware 0.19.0 / Android 0.12.0 settings
+## Notifications and retention
 
 [Notifications, quick replies, channel priority and retention, periodic time and counting](notifications.md).

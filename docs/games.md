@@ -9,7 +9,7 @@ created, renamed, hidden and filled with apps.
 Code: `src/games/duel/Checkers.cpp` (draughts rules), `src/games/duel/Sea.cpp` (field, fleet, answers), `src/games/duel/Duel.cpp` (games of both kinds,
 commands, resending, storage in `/meshmesh/duels.0|1`: format `MMD2`, whose move has room for a
 13-square capture chain; an `MMD1` file from 1.2.0 or older is converted once on start), screens — `src/games/duel/UiDuel.inc` (M9),
-`src/games/duel/UiDuelCompact.inc` (Heltec V4, 128×64), the web page and the app — the Checkers and Sea battle sections of
+`src/games/duel/UiDuelCompact.inc` (Heltec V4, 128×64), the web page — the Checkers and Sea battle sections of
 `web/index.html`; folders — `src/core/Apps.cpp`. Up to six games of both kinds run at once (chess has its own six).
 
 ## Checkers
@@ -73,7 +73,7 @@ restart resending begins in a minute.
 ## Where to play
 
 Challenge from a chat node's card (M9: "Play" → chess, checkers or sea battle; Heltec V4: "Checkers:
-invite", "Sea battle: invite" in the node menu), from a game's list ("New game"), on the web page and in the app. A
+invite", "Sea battle: invite" in the node menu), from a game's list ("New game"), on the web page. A
 challenge, an answer, the other player's move and the result arrive as notifications, like chess news; the screen wakes.
 
 **M9.** The Checkers and Sea battle tiles are in the Games folder. The list: a new game (contact, and the
@@ -110,7 +110,7 @@ first shot at you. `GET /api/duel` (the list), `GET /api/duel?id=ID` (the board)
 
 ## App folders
 
-The order of the main menu's apps (the `apps` setting, Settings → Apps on the web page and in the app) can now hold
+The order of the main menu's apps (the `apps` setting, Settings → Apps on the web page) can now hold
 folders. By default every game of the board — chess, checkers, sea battle, pet, dice, solitaire — is in the Games
 folder. On the page you can create a folder, rename it, delete it (its apps return to the main menu), hide it with
 everything in it, move it, and move an app into another folder or back. Settings never go into a folder and are never
@@ -134,6 +134,6 @@ What a folder looks like on the device:
   folder's apps and after the last one returns to the folder screen; a double click (when enabled) goes to the folder
   screen.
 
-The web page and the app arrange their own sections differently: the Games tile of the home page opens every game of the
+The web page arranges its own sections differently: the Games tile of the home page opens every game of the
 board. A limit: over BLE a command is at most 255 bytes, so the page does not save an order longer than 240 bytes
 (a Cyrillic letter takes 2 bytes).

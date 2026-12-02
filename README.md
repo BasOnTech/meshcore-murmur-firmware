@@ -34,31 +34,32 @@ MeshCore nodes.
 
 ## Features
 
-- **Chats** — direct and public messages, ✓✓ delivery receipts, retries, route shown per message; about 300 common emoji drawn on the screens, in colour on colour screens (0.32.0).
+- **Chats** — direct and public messages, ✓✓ delivery receipts, retries, route shown per message; reply, copy, resend or delete a message; a mark when no repeater passed a post on; about 300 common emoji drawn on the screens, in colour on colour screens (0.32.0).
 - **Channels** — up to 8 MeshCore channels: join by #hashtag, `meshcore://` link or QR code, name and key;
   create a private one, invite contacts by direct message, find channels heard on air. [docs/channels.md](docs/channels.md)
 - **Regions** — MeshCore flood scope: a default region and one per channel, a search of the regions nearby repeaters serve; repeaters set up with the `region` commands. [docs/regions.md](docs/regions.md)
-- **Backup** — settings, channels with keys, contacts, Quick Send, counters, character sheets and, optionally, the node key in one JSON file from the device page or the app; a restore shows what will change and writes only what you tick, to the same or another board (0.30.0). [docs/backup.md](docs/backup.md)
-- **Offline maps** — OpenStreetMap with relief and contour lines, kept on the phone (app) or the device SD card; nodes, direct links and GPS on the map, with any board.
-- **Wardriving** — a coverage map of the mesh: packets heard and channel pings with the repeaters that pass them on, logged with a trusted GPS or phone position; Wi-Fi and Bluetooth too on ESP32; export to CSV, GeoJSON, KML and WiGLE. [docs/wardrive.md](docs/wardrive.md)
-- **Nearby nodes** — signal, hops, distance and bearing; contacts, repeaters and rooms.
+- **Backup** — settings, channels with keys, contacts, Quick Send, counters, character sheets and, optionally, the node key in one JSON file from the device web page; a restore shows what will change and writes only what you tick, to the same or another board (0.30.0). [docs/backup.md](docs/backup.md)
+- **Offline maps** — OpenStreetMap with relief and contour lines on the M9's SD card, missing tiles fetched over home Wi-Fi; nodes, direct links and GPS on the map; the web page draws a node map for either board.
+- **Wardriving** — a coverage map of the mesh: packets heard and channel pings with the repeaters that pass them on, logged with a trusted GPS position; Wi-Fi and Bluetooth too; export to CSV, GeoJSON, KML and WiGLE. [docs/wardrive.md](docs/wardrive.md)
+- **Nearby nodes** — signal, hops, distance and bearing; contacts, repeaters and rooms. Your own contact QR for the MeshCore app, and "Erase all nodes" with a minute to undo it.
 - **Signal radar** — Wi-Fi, Bluetooth and LoRa around you, with “warmer / colder” homing.
 - **Packet log and airtime** — every packet heard and sent (type, route, hops, SNR, who) and our share of the hour against the EU duty cycle. [docs/packets.md](docs/packets.md)
 - **Blocking** — drop a node's messages and adverts, or a channel sender's posts, on this device. [docs/blocking.md](docs/blocking.md)
-- **Low battery** — warnings at 20 % and 10 %, and a safe automatic power-off at 3 %. [docs/power.md](docs/power.md)
+- **Battery** — a 48-hour charge chart with an estimate of what used the battery; warnings at 20 % and 10 %, and a safe automatic power-off at 3 %. [docs/power.md](docs/power.md)
+- **Position privacy** — adverts carry your position only if you turn it on, every position sent can be rounded to a 100 m, 1 km or 5 km cell, and contacts get telemetry only when you allow it. [docs/privacy.md](docs/privacy.md)
 - **Spectrum analyser** (M9) — the LoRa radio sweeps the 863–870 MHz band or 150–960 MHz: a live trace with peak hold, a waterfall and your mesh channel marked. The mesh does not receive while it sweeps. [docs/spectrum.md](docs/spectrum.md)
 - **Motion sensor** — two boards detect a person walking between them (Wi-Fi CSI).
 - **Chess** with your contacts over the mesh, and Klondike solitaire on the M9.
-- **Checkers and sea battle** with your contacts over the mesh (0.33.0): Russian draughts and a 10×10 sea battle, each move an acknowledged message, no rating; all games sit in a Games folder of the menu, and folders can be created, renamed, hidden and filled on the web page or in the app. [docs/games.md](docs/games.md)
+- **Checkers and sea battle** with your contacts over the mesh (0.33.0): Russian draughts and a 10×10 sea battle, each move an acknowledged message, no rating; all games sit in a Games folder of the menu, and folders can be created, renamed, hidden and filled on the web page. [docs/games.md](docs/games.md)
 - **Mesh pet** — a Tamagotchi-like pixel creature on every board that feeds on radio traffic, grows up and can die of hunger or loneliness. [docs/pet.md](docs/pet.md)
-- **Dice** — the DIC3R dice roller on every board: RPG pools and formulas (2d6+1, d20, d66, d%), a Warhammer grid with a success threshold and a character sheet of blocks (stats, tracks, marks, abilities that roll and spend) with D&D 5e and R.E.T. templates, built on the web page or in the app and sent to a contact over the mesh; the same on the screen, the web page and the app. [docs/dice.md](docs/dice.md)
+- **Dice** — the DIC3R dice roller on every board: RPG pools and formulas (2d6+1, d20, d66, d%), a Warhammer grid with a success threshold and a character sheet of blocks (stats, tracks, marks, abilities that roll and spend) with D&D 5e and R.E.T. templates, built on the web page and sent to a contact over the mesh; the same on the screen and the web page. [docs/dice.md](docs/dice.md)
 - **Chess without MeshMesh on your device**: [the chess page](https://basontech.github.io/meshcore-murmur-firmware/chess/) plays through a
   board running the official MeshCore Companion firmware, over USB (Web Serial) or Bluetooth (Web Bluetooth), in Chrome or Edge.
 - **Repeater and room server modes** — chosen at boot (M9 screen, Heltec button) or in Settings,
   on the web page, over USB: the device becomes a stock-compatible MeshCore repeater or room server
   with admin login and remote CLI from the MeshCore app; key, contacts and history stay.
   [docs/repeater.md](docs/repeater.md)
-- **MeshCore apps** — the stock MeshCore apps connect over Bluetooth or USB and work with the board's chats, contacts and channels (chess stays in the MeshMesh app). [docs/companion.md](docs/companion.md)
+- **MeshCore apps** — the stock MeshCore apps connect over Bluetooth or USB and work with the board's chats, contacts and channels (chess, the pet and the dice stay on the board's screen and web page). [docs/companion.md](docs/companion.md)
 - **GPS and compass**, position sharing, lock screen.
 - **Web interface** over the device's own Wi-Fi access point or the home Wi-Fi it joins (M9).
 - **Device UI in English** (Dutch is planned); the web interface too.
@@ -108,7 +109,9 @@ with the `hex0xColor.include` glob setting.
 ## Documentation
 
 Detailed documentation: [channels](docs/channels.md), [regions](docs/regions.md), [backup](docs/backup.md), [MeshCore compatibility](docs/meshcore-migration.md),
-[repeater and room modes](docs/repeater.md),
+[repeater and room modes](docs/repeater.md), [notifications, quick send and the quick counter](docs/notifications.md),
+[privacy](docs/privacy.md), [blocking](docs/blocking.md), [packet log and airtime](docs/packets.md), [power and battery](docs/power.md),
+[spectrum analyser](docs/spectrum.md), [checkers, sea battle and folders](docs/games.md), [wardriving](docs/wardrive.md), [MeshCore apps](docs/companion.md),
 [chess protocol](docs/chess.md), [mesh pet](docs/pet.md), [dice](docs/dice.md), [map format](docs/maps-format.md), [comparison with MeshCore](docs/feature-parity.md),
 [hardware verification](docs/verification.md).
 
@@ -121,27 +124,3 @@ third repeater. Not implemented: voice, route planning, OTA updates.
 [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors; the M9's built-in base map is drawn from
 [Natural Earth](https://www.naturalearthdata.com) (public domain). The radar idea follows
 the RSSI tracker and radar HUDs by [Stevee87](https://github.com/Stevee87).
-
-Release 0.4.0: [event waits on every board](docs/power.md) and [independent firmware/Android versions and publishing](docs/releases.md). Battery-life gains have not been measured.
-
-Firmware 0.4.1 reduces history-export memory use and reports allocation failures explicitly; Android remains 0.4.0.
-
-Firmware 0.26.0: the sheet's block builder on the M9 and T-Deck screens (E edits a block, A adds one); every board adds a ready D&D 5e and R.E.T. character once.
-
-Firmware 0.25.0 and Android 0.18.0: the [character sheet](docs/dice.md#the-character-sheet) replaces the dice counters (they become its tracks); D&D 5e and R.E.T. templates, formulas between blocks, sending a sheet to a contact; the nRF52 libraries are built for size (`-Os`).
-
-Firmware 0.8.1: switching off also writes the dice counters changed in the last two seconds.
-
-Firmware and Android 0.8.0: switch the device off from the Settings menu on its screen, the web page, the app or the USB command `poweroff`; it saves its data, shows "Device is off" and how to turn it on, then enters deep sleep (ESP32), a soft off (nRF52: everything off, the CPU waits for the button) or is cut off by its PMU (T-Beam). Holding the button for about a second, RESET or the power switch turns it on, depending on the board ([docs/power.md](docs/power.md#power-off)).
-
-Firmware and Android 0.7.0: [dice](docs/dice.md) — the DIC3R roller (RPG pools and formulas, a Warhammer grid with a success threshold, counters, characters) on every board, the web page and the app; on the T114 and GAT562 chess, the pet and the dice are [optional modules](docs/gat562.md#modules-chosen-before-installing) chosen when building (`tools/nrf52.py package ENV --without …`). Dice checked on the M9 by the owner; the module images not yet on a board.
-
-Firmware and Android 0.6.0: reply to a chat message by swiping it from right to left, as in Telegram (double-click on a computer); a channel reply starts with the `@[Name]` mention, a direct one with a short `> …` quote. Checked in the Android emulator's Chrome with test data, not with a board.
-
-Firmware 0.5.1: the Heltec V3 build uses the DIO flash driver, matching its image header (a user's V3 did not keep writes with the QIO driver libraries; not yet verified there); `flashstatus` names the driver mode and `flashprobe` also writes through the ROM functions, as esptool does.
-
-Firmware 0.4.3: when the LittleFS partition does not keep writes (as on a user's Heltec V3), `fsformat` puts the storage into the free OTA slot; the USB commands `flashstatus` and `flashprobe` show the flash chip and where writes stop staying.
-
-Firmware 0.4.2: messages recorded before the clock is set get their exact time once it is set; a spoofed GPS date earlier than the firmware build, or one contradicting the phone/NTP time, is rejected. Android 0.4.1 does not repeat message notifications after that.
-
-[Notifications, quick send, channel retention, periodic NTP and quick counter](docs/notifications.md).

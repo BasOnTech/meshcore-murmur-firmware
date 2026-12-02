@@ -1,6 +1,6 @@
 # Wardriving: a coverage map of the mesh
 
-Added in firmware 0.20.0 and Android 0.13.0. Build and hardware results are in [verification.md](verification.md).
+Added in firmware 0.20.0. Build and hardware results are in [verification.md](verification.md).
 
 Wardriving is a drive or walk with a node that logs what it hears and where. In MeshMesh it is first of all a
 MeshCore coverage map: where the mesh can be heard, through which repeater, and where the dead spots are. Logging
@@ -12,7 +12,7 @@ Logging needs a trusted position:
 
 - a GPS fix of the board accepted by `gpsFix` (a date not before the build, no conflict with the phone/NTP clock,
   HDOP 5 or less);
-- or the phone's position from the app, at most 30 s old (accuracy 50 m or better).
+- or a position given over USB or BLE with `fix`, at most 30 s old (accuracy 50 m or better).
 
 A spoofed GPS (a fix dated 8 July 2026, see `AGENTS.md`) is rejected, so such points never reach the log. Without a
 position, received packets are only counted (`no_fix`).
@@ -44,7 +44,7 @@ and `wd-nets.old` the Wi-Fi and BLE records. A full file becomes the previous on
 deleted, so the last 4096–8192 mesh points and 2048–4096 Wi-Fi/BLE records are kept. Records wait in RAM for up to 16 or 30 s; power off (`poweroff`) and stopping wardriving write them at once.
 A file cut in the middle of a write becomes the previous one: its whole records stay readable.
 
-The log never goes on air and is not uploaded anywhere. Export it from the web page or the app. Files with Wi-Fi
+The log never goes on air and is not uploaded anywhere. Export it from the web page. Files with Wi-Fi
 addresses, network names and your track are personal data: do not publish them needlessly.
 
 ## Screens
@@ -56,19 +56,15 @@ addresses, network names and your track are personal data: do not publish them n
 - **Heltec V4 (one button).** The "Wardrive" screen in the app list; a hold opens the menu: start/stop, ping
   now, repeaters heard, Wi-Fi/BLE.
 
-## Web page and app
+## Web page
 
 The "Wardrive" section: state, position, counters, repeaters, settings, export to CSV, GeoJSON and KML (mesh points)
 and a CSV for WiGLE (Wi-Fi and BLE, WigleWifi-1.4 format). "On the map" opens the map with the points; without an SD
 card they are drawn on a blank background.
 
-The Android app can send the phone's position: "Send the phone's position" asks for precise location and sends a
-fresh fix to the board every 5 s (`fix`). While it is on, the app's service also runs as a location service, so the
-position keeps coming with the screen off.
-
 ## Commands
 
-USB, BLE and HTTP (`/api/wardrive`, `/api/wardrive/log`; the app turns them into the same commands):
+USB, BLE and HTTP (`/api/wardrive`, `/api/wardrive/log`):
 
 ```text
 wardrive                                   state and settings (JSON)

@@ -3,7 +3,7 @@
 Starting with this version, the stock MeshCore apps can connect to a board running MeshMesh: MeshCore,
 MeshCore Open and other clients of the companion protocol, for example the `meshcore` Python library.
 The app works with the board's own chats, contacts and channels. Chess, the pet, the dice, maps and
-the radar stay in the MeshMesh app, on the web page and on the screen.
+the radar stay on the board's screen and web page.
 
 ## Connecting
 
@@ -11,10 +11,9 @@ A newly installed board starts with Bluetooth off to save power: turn it on once
 Heltec: the Bluetooth page, hold; the device web page: the Bluetooth LE card; USB: `ble`). It then stays on across restarts until you turn it off. A board
 updated from an earlier version keeps Bluetooth as it was. The board's Bluetooth advertises as stock firmware does: the Nordic UART
 service (`6E400001-B5A3-F393-E0A9-E50E24DCCA9E`) and the name `MeshCore-<node name> XXXX` (the name is cut to 15 bytes, XXXX are the first 4 hex digits of the
-node key: boards with the same name differ in the list of devices; on the mesh the node keeps its plain name). MeshCore apps find the board by this name. The MeshMesh app finds it by the `MM` mark in the
-manufacturer data (company ID 0xFFFF, "no company") and connects to its own service `7a9e0001-…`, which
-answers as before. The MeshMesh app before 0.9.0 looks for the `7a9e0001-…` service in the advert and does
-not find a board with the new firmware: it has to be updated. One phone connects at a time.
+node key: boards with the same name differ in the list of devices; on the mesh the node keeps its plain name). MeshCore apps find the board by this name. The advert also carries the `MM` mark in the manufacturer data
+(company ID 0xFFFF, "no company"), and the board's own service `7a9e0001-…` still answers. One phone connects at a
+time.
 
 Pairing is protected by the same PIN shown on the screen. The `MeshCore-…` name is shown in "Connections"
 on the screen and on the web page. The radar counts Bluetooth devices named `MeshCore-` and `MeshMesh ` as

@@ -1,7 +1,7 @@
 # Backup
 
-Since 0.30.0 (app 0.21.0) a board's settings can be saved to one JSON file and written back to the same board
-or moved to another one: Settings → Backup on the device page and in the Android app (Wi-Fi, Bluetooth or USB).
+Since 0.30.0 a board's settings can be saved to one JSON file and written back to the same board
+or moved to another one: Settings → Backup on the device web page.
 The page reads and writes the copy with the board's ordinary commands, so the same is available over USB and BLE
 (`tools/hw/device.py`).
 
@@ -19,9 +19,9 @@ The page reads and writes the copy with the board's ordinary commands, so the sa
 - **Quick counter**: cards (name, value, colour), the open card, the device counting settings.
 - **Character sheets** (dice module): the `MMS1~…` text of each character.
 
-Not included: messages (the app keeps their archive), maps, the wardrive log (it has its own export), the pet,
+Not included: messages, maps, the wardrive log (it has its own export), the pet,
 chess and rating, the Wi-Fi access point password (new at every start) and the BLE PIN, notification settings the
-browser or the app keeps itself. In the repeater or room mode the copy holds the settings and the node key, without
+browser keeps itself. In the repeater or room mode the copy holds the settings and the node key, without
 channels and contacts.
 
 The file holds the channel keys and, if ticked, the node key as plain text: with them one can read your direct

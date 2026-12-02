@@ -2,8 +2,8 @@
 
 Dice for tabletop games: the DIC3R app brought into MeshMesh. Three modes: **RPG** (a dice pool and
 formulas), **Warhammer** (a grid of dice with a success threshold) and the **character sheet** (since 0.25.0,
-in place of the separate counters). The device keeps it all, so the screen, the web page and the Android app
-show the same: a roll from the phone appears on the board's screen at once and the other way round. The
+in place of the separate counters). The device keeps it all, so the screen and the web page
+show the same: a roll from the page appears on the board's screen at once and the other way round. The
 hardware random number generator rolls the dice, without modulo bias. Rolls are not sent over the radio; a
 sheet can be sent to a contact (below).
 
@@ -124,7 +124,7 @@ dice. In RPG and Warhammer a short press repeats the roll, a hold opens the menu
 through the blocks (the OLED shows the chosen block large); the
 menu has the block's action ("Roll: Dexterity", "Mark", "Use"), "Count with button", ±5,
 the previous and next block, "Add counter", the character, the mode; a sheet sent by a contact adds "Accept
-sheet" and "Decline the sheet". Blocks and templates are easier to make on the web page or in the app.
+sheet" and "Decline the sheet". Blocks and templates are easier to make on the web page.
 
 **Count with button** (Heltec V4). The item counts the chosen block's value (a track, a stat
 without a formula, marks): click +1, hold (0.8 s) −1, holding on to 5 s leaves (that hold's −1 is taken back).
@@ -136,7 +136,7 @@ a grid (a tap on a stat or an ability rolls, ± buttons, a tap on a track's numb
 marks), "Builder" (↑ ↓ ✎ ✕ on each block; the block form: kind, name, code, width, colour, shape, rule, value
 or formula, maximum, roll, cost, description; "Add a block"; "Template"), "Send" (contacts) and "Text" (the
 sheet's line and adding a character from a line). A sheet sent by a contact shows on top with "Accept" and
-"Decline". The page asks the device every 2 s (3 s in the app) and fetches the sheet only when its number
+"Decline". The page asks the device every 2 s and fetches the sheet only when its number
 (`sheet.rev`) changes.
 
 ## The `dice` command

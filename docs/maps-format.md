@@ -95,16 +95,5 @@ the tile is drawn without relief and the page says how many.
 Overpass: overpass-api.de, then the public mirrors maps.mail.ru and overpass.private.coffee when the
 main server answers 429/504 or does not answer.
 
-Phone storage (Android app 0.16.0, `api/MapStore.kt`): areas live in the app's own folders —
-internal memory (`files/maps`) or the phone's removable SD card (`Android/data/…/files/maps`),
-both removed with the app. One folder per area: `area.json` (the package manifest plus id,
-storage, tiles, bytes, saved, complete) and `Z/X_Y.mmt`, the same MMT1 files as on a device SD.
-A tile is validated (coordinates, RLE run count, size) and written to `.part`, then renamed; an
-area is shown only after `finish`; a failed save is deleted, one cut off by closing the app stays
-listed as not fully saved until deleted. The page reads tiles from
-`/phone-maps/tile?z=&x=&y=[&area=]` (served by the WebView) before the device SD; a newer area
-covers older ones. A phone area can be copied to the device SD tile by tile over the current link.
-The 200 MB cache of tiles read from a device SD (`TileStore`) is separate and may be trimmed.
-
-Viewing (page and app): zoom 3–18; a missing zoom shows the nearest loaded parent tile enlarged
+Viewing (the web page): zoom 3–18; a missing zoom shows the nearest loaded parent tile enlarged
 (up to 6 levels). Nodes are drawn without any base map too.

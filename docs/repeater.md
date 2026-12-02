@@ -108,7 +108,7 @@ MeshCore app does (`src/mesh/Remote.h`, `src/mesh/Remote.inc`):
   replies on the page), "Trace". A room's "Room" button opens its chat.
 - **Heltec V4:** the node menu has "Log in" (with the saved password, else as a guest), "Server status"
   and "Trace route"; the answer shows on the node page. CLI commands are not sent from these boards.
-- **Web page and the MeshMesh app:** the node card has a password field, "Login", "Status", a command field for the
+- **Web page:** the node card has a password field, "Login", "Status", a command field for the
   admin, the replies and the trace; answers arrive without reloading the page.
 - **USB:** `remote` (sessions and the trace as JSON), `remote login|status|cli|trace NODE_ID [text]`.
 

@@ -1,10 +1,10 @@
 # Mesh pet
 
 A Tamagotchi-like pixel creature that lives on the device and feeds on the radio. It is optional: new
-firmware has no pet until the owner presses "Start a pet" (on the screen, the web page or in the app, USB
+firmware has no pet until the owner presses "Start a pet" (on the screen, the web page, USB
 `pet adopt`), and the owner can let it go ("Let it go...", `pet release`): it leaves without a grave, the
 memory of earlier pets stays. A pet started before is kept. It lives in the device's firmware; the web
-page and the app show it and control it. It is on both boards:
+page shows it and controls it. It is on both boards:
 the "Pet" tile on the M9, its own screen after "Chess" on the Heltec V4, whose 128×64 OLED draws it in
 outline, like the LCD of a keychain pet. The pet also lives in the
 repeater and room server modes, where the relayed traffic feeds it.
@@ -90,11 +90,11 @@ screen shows a small pet under the clock when no game or unread message takes th
 left, its mood and three bars with signs (bowl, heart, cross) on the right. Holding the button opens
 the menu: "Pet", "Feed", "Heal", "Death: on/off"; at a grave, "New egg".
 
-**Web page and Android app.** A "Pet" tile on the home page and a section with the same creature in the
-colours of its species (the page draws the picture the firmware sends: `/api/pet`, in the app the `pet`
-command over USB or BLE), its words, bars, experience, snacks, friends and age; buttons "Pet", "Feed",
+**Web page.** A "Pet" tile on the home page and a section with the same creature in the
+colours of its species (the page draws the picture the firmware sends: `/api/pet`; over USB or BLE the `pet`
+command), its words, bars, experience, snacks, friends and age; buttons "Pet", "Feed",
 "Heal", "Name", "Death on/off", "Let it go..." (confirmed by a second press), "New egg" at a grave and
-"Start a pet" without one; the memory below. The page refreshes it every 1.2 s (2 s in the app).
+"Start a pet" without one; the memory below. The page refreshes it every 1.2 s.
 
 It says things like "New friend: …", "A message, how tasty", "Hungry: the air is empty", "Write to
 someone?", and moves its mouth while talking. Moods: happy, calm, hungry, lonely, asleep, ill, eating.
