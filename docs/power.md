@@ -16,7 +16,10 @@ light sleep, but does not block task waits. Light-sleep IRQ handling is unchange
 Bluetooth is off on a new install. The Bluetooth controller starts once per boot and is never
 deinitialised (`src/net/Portal.cpp`), so with it running the CPU stays at 240 MHz even with the screen
 dark. Switching Bluetooth off at runtime stops advertising and connections but saves the 80 MHz drop only
-after the next restart. The choice (NVS `ble_on`) survives restarts; a board updated from a version that
+after the next restart. Until then the board says so (`bleRestartSaves()`): a warning notice when it is turned
+off and "Off · restart to save battery" on the M9 Connections row, "Restart to save battery" on the Heltec
+Bluetooth page, the web page's Connections card and notice (`status.ble_restart`), and the USB `ble` reply
+`OK BLE off; restart to save battery`. The choice (NVS `ble_on`) survives restarts; a board updated from a version that
 had Bluetooth on by default keeps it on.
 
 `status` fields `idle_waits`, `idle_wait_ms` and `idle_radio_events` count task waits, their elapsed

@@ -35,7 +35,7 @@ String Config::keyHex() const{return String("00");}bool Config::setKey(const Str
 bool Config::quietNow() const{time_t at=time(nullptr);if(!quiet||quietFrom==quietUntil||at<1700000000)return false;unsigned m=(at+utcOffset*60)/60%1440;return quietFrom<quietUntil?m>=quietFrom&&m<quietUntil:m>=quietFrom||m<quietUntil;} // as Config.cpp
 static bool wifiOn=false,bleOn=false;
 bool portalActive(){return wifiOn;}String portalPassword(){return "k7pm3xq9rt4w";}void portalToggle(){wifiOn=!wifiOn;}
-bool bleActive(){return bleOn;}void bleToggle(){bleOn=!bleOn;}uint32_t blePin(){return 123456;}
+bool bleEver=false;bool bleActive(){return bleOn;}void bleToggle(){bleOn=!bleOn;bleEver|=bleOn;}bool bleRestartSaves(){return !bleOn&&bleEver;}uint32_t blePin(){return 123456;}
 // Repeater and room sessions (src/mesh/Remote.inc): fake answers, set up with the nodes below.
 namespace remote{Session sessions[MaxSessions];Trace trace;
 Session* find(uint64_t id){for(auto& x:sessions)if(x.id&&x.id==id)return &x;return nullptr;}

@@ -143,7 +143,7 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
  tile("connect");key(13);key(13);shot("wifi-ap");key(0xb7);shot("wifi-qr");key(0xb7);shot("wifi-qr-page");key(0x86);key(0xb6);key(13);shot("internet");key(13);key(0xb6);key(13);tile("health");key(13);if(uiStatus().indexOf("\"page\":\"diagnostics\"")<0){fprintf(stderr,"Home did not open Module health: %s\n",uiStatus().c_str());exit(1);}shot("diagnostics");tile("help");key(13);if(uiStatus().indexOf("\"page\":\"help\"")<0){fprintf(stderr,"Home did not open Keys & help: %s\n",uiStatus().c_str());exit(1);}shot("help");key(13);shot("help-layout");key(0x86);key(13);shot("help-layout");key(0x86);
  // Connections with Bluetooth on: the MeshCore- name the phone apps see, then off again.
  key(0x90);for(int i=0;i<3;i++)key(0xb6);key(13);key(0xb6);key(0xb6);key(13);
- if(!bleActive()||uiStatus().indexOf("\"page\":\"network\"")<0){printf("FAIL Bluetooth on: %s\n",uiStatus().c_str());exit(1);}shot("network-ble");key(13);key(0x86);key(0x86);
+ if(!bleActive()||uiStatus().indexOf("\"page\":\"network\"")<0){printf("FAIL Bluetooth on: %s\n",uiStatus().c_str());exit(1);}shot("network-ble");key(13);if(uiStatus().indexOf("Restart to save battery")<0){fprintf(stderr,"No restart notice after Bluetooth off: %s\n",uiStatus().c_str());exit(1);}shot("network-ble-off");key(0x86);key(0x86);
  key(0x88);shot("locked");
  // Two OK presses within a second unlock as the hold does; one OK, or two far apart, do not.
  key(13);if(uiStatus().indexOf("\"locked\":true")<0){printf("FAIL one OK unlocked\n");exit(1);} // key() ticks 1 s

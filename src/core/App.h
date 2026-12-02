@@ -63,6 +63,7 @@ String portalPassword();
 String connectionCredentials();
 void bleToggle();
 bool bleActive();
+bool bleRestartSaves(); // Bluetooth off, its controller still up: a restart saves battery
 bool bleConnected(); // a phone or computer is connected over BLE
 // The advertised name, "MeshCore-<node name>" as on stock firmware: MeshCore apps find the board by it.
 String bleName();

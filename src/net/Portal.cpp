@@ -175,6 +175,9 @@ String webRadarCommand(const String& line) {
 bool portalActive() { return wifiOn; }
 String portalPassword() { return password; }
 bool bleActive() { return bluetoothOn; }
+// Off, but the controller started this boot keeps running (it is never deinitialised, see bleToggle): the CPU
+// stays at 240 MHz until a restart, which then leaves Bluetooth off (config.bleOn) and saves the power.
+bool bleRestartSaves() { return !bluetoothOn && NimBLEDevice::getInitialized(); }
 bool bleConnected() {
   NimBLEServer* s = bluetoothOn ? NimBLEDevice::getServer() : nullptr;
   return s && s->getConnectedCount() > 0;

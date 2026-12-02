@@ -158,6 +158,7 @@ String statusJson() {
   d["wifi"] = portalActive();
   d["internet"] = internet.online();
   d["ble"] = bleActive();
+  d["ble_restart"] = bleRestartSaves();
   d["companion"] = companion::connected();
   String s;
   serializeJson(d, s);
@@ -749,7 +750,7 @@ String executeCommand(const String& input) {
   if(line == "remote" || line.startsWith("remote ")) return remote::usbCommand(line);
   if(line == "ble") {
     bleToggle();
-    return bleActive() ? "OK BLE on" : "OK BLE off";
+    return bleActive() ? "OK BLE on" : bleRestartSaves() ? "OK BLE off; restart to save battery" : "OK BLE off";
   }
   if(line == "restart") {
     restartAt = millis() + 1000;

@@ -108,7 +108,7 @@ void drawNetwork() {
     icon(IcKey, 291 - pw, y + 44, 6, iconMuted, selected == 1 ? surfaceFocus : surfaceCard);
   } // the password, whole
   y += ih + 6;
-  cardAt(2, 38, IcBle, "Bluetooth LE", ble ? bleName() : t("Off"), ble);
+  cardAt(2, 38, IcBle, "Bluetooth LE", ble ? bleName() : bleRestartSaves() ? t("Off · restart to save battery") : t("Off"), ble);
   toggle(274, y + 11, ble);
   if(ble) textRight(266, y + 17, "PIN " + String(blePin()), accent, bold);
   y += 44;
@@ -243,6 +243,9 @@ void networkEnter() {
     if(config.role != RoleNormal) notice(t("Internet over Wi-Fi is off in this mode"), warn);
     else change(NetList);
   }
-  if(selected == 2) bleToggle();
+  if(selected == 2) {
+    bleToggle();
+    if(bleRestartSaves()) notice(t("Bluetooth off. Restart to save battery"), warn);
+  }
   if(selected == 3) notice(t("Public key: ") + meshRadio.publicKeyText().substring(0, 16));
 }

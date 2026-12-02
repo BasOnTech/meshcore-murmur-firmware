@@ -1412,7 +1412,10 @@ void run(Act a) {
   case ActPosAdvert: applyOne("pos_advert", !config.posAdvert); break;
   case ActPosPrecision: applyOne("pos_precision", position::Codes[(config.posPrecision + 1) % position::PrecisionCount]); break;
   case ActWifi: portalToggle(); break;
-  case ActBle: bleToggle(); break;
+  case ActBle:
+    bleToggle();
+    if(bleRestartSaves()) notice(t("BLE off: restart saves battery"));
+    break;
   case ActSound:
     applyOne("sound", !config.sound);
     hardware.beep();
@@ -2148,7 +2151,7 @@ void draw() {
       say(0, 37, "PIN " + String(blePin()), bold);
     } else {
       say(0, 27, t("Bluetooth off"));
-      say(0, 41, t("Secure pairing"), small);
+      say(0, 41, bleRestartSaves() ? t("Restart to save battery") : t("Secure pairing"), small);
     }
     break;
   case Settings:
