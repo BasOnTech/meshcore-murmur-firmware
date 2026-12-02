@@ -25,6 +25,12 @@ void* bigAlloc(size_t size) {
 #endif
 }
 }
+bool MeshRadio::notRepeated(const ChatMessage& m) {
+  if(!m.outgoing || !channels::isChannel(m.destination) || m.status != ChatMessage::Sent || m.heard) return false;
+  uint32_t now = time(nullptr);
+  if(m.timestamp && clockSet()) return now < m.timestamp || now - m.timestamp >= 30;
+  return !m.uptime || upSeconds() - m.uptime >= 30; // read back from storage (no age in this boot): old
+}
 uint64_t MeshRadio::conversationOf(const ChatMessage& m) const { return channels::isChannel(m.destination) || m.outgoing ? m.destination : m.source; }
 bool MeshRadio::historyReady() {
   if(history.slots) return true;

@@ -2011,7 +2011,9 @@ void draw() {
       String who = m->outgoing ? t("You") : String(m->name);
       if(channels::isChannel(m->destination)) who += channelTag(m->destination);
       const char* states[] = {"", tr("queued"), tr("sent"), tr("delivered"), tr("no ACK")};
-      String route = meshRadio.routeText(*m, true), st = m->outgoing ? String(states[m->status]) + (route.length() ? " " + route : String()) : (route.length() ? route + " " : String()) + clockText(m->timestamp);
+      // Not passed on by any repeater (a channel post, or every attempt of a direct message): out of range?
+      bool alone = MeshRadio::notRepeated(*m) || (m->outgoing && m->status == ChatMessage::Failed && !m->heard && !channels::isChannel(m->destination));
+      String route = meshRadio.routeText(*m, true), st = m->outgoing ? String(alone ? tr("no repeat") : states[m->status]) + (route.length() ? " " + route : String()) : (route.length() ? route + " " : String()) + clockText(m->timestamp);
       say(0, 23, clipped(who, 20 - chars(st)), bold);
       sayRight(128, 22, st);
       textLines(messageText(*m), 36, 2);

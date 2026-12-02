@@ -55,8 +55,15 @@ void drawThreads() {
   if(channels::isChannel(conversations[selected])) footer({{"OK", t("Open")}, {"<>", t("Channel")}, {tr("hold GPS"), t("Announce")}});
   else footer({{"OK", t("Open")}, {"^v", t("Select")}, {tr("hold GPS"), t("Announce")}});
 }
+bool notRepeated(const ChatMessage& m) { return MeshRadio::notRepeated(m); }
 void statusMark(int x, int y, const ChatMessage& m) {
   auto& d = g();
+  if(notRepeated(m)) { // the sent tick in the warning colour, with a gap: sent, but nobody passed it on
+    d.drawLine(x, y - 3, x + 2, y - 1, warn);
+    d.drawLine(x + 2, y - 1, x + 6, y - 6, warn);
+    d.drawFastHLine(x + 7, y - 1, 2, warn);
+    return;
+  }
   switch(m.status) {
   case ChatMessage::Queued:
     d.drawCircle(x + 3, y - 3, 3, graphicMuted);
@@ -88,6 +95,7 @@ String hopText(const ChatMessage& m) {
   String s;
   if(m.outgoing && channels::isChannel(m.destination)) {
     if(m.heard) s = String(t("heard ")) + String(m.heard) + "×";
+    else if(notRepeated(m)) s = t("no repeat");
   } else if(m.protocol == 2 && m.route != ChatMessage::RouteNone) {
     s = m.hops == 255 ? (m.route == ChatMessage::RouteDirect ? String(t("routed")) : String("flood")) : !m.hops ? String(t("direct"))
                                                                                                                  : count(m.hops, "hop", "hops");
@@ -207,7 +215,7 @@ void drawChat() {
       statusMark(mx - 10, hy, m);
       mx -= 14;
     }
-    if(state.length()) textRight(mx, hy, state, m.status == ChatMessage::Failed ? bad : textSubtle, small);
+    if(state.length()) textRight(mx, hy, state, m.status == ChatMessage::Failed ? bad : notRepeated(m) ? warn : textSubtle, small);
     for(unsigned k = 0; k < n; k++) text(textX, hy + 15 + k * pitch, lines[k]);
   }
   // The subtitle and the composer sit on bars of their own; messages scrolled past the edges go under them (the status

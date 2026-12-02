@@ -114,6 +114,9 @@ class MeshRadio {
   void historyClear();        // every message out of RAM (checks; the stored history stays)
   uint32_t historyVersion() const { return historyGeneration; } // changes with every added, changed or removed message
   uint64_t conversationOf(const ChatMessage& m) const; // a channel's ID, or the other node of a direct chat
+  // Our channel post that no repeater passed on: channels have no ACK, so the board listens for a repeater sending
+  // its packet again; 30 s (the window notifications wait too) without one: nothing in range relayed it.
+  static bool notRepeated(const ChatMessage& m);
   static uint64_t chatId(const char* text) { return !strcmp(text, "ALL") ? meshmesh::Broadcast : strtoull(text, nullptr, 16); } // as idText() writes it
   // History indices in time order (out: a buffer of the history's own, valid until the next call), their count:
   // the newest `recent` messages, the newest of every older conversation and all of conversation `chat`

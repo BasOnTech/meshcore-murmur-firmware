@@ -89,6 +89,32 @@ static void scenario(){
   for(auto& l:lines){ChatMessage m=base;m.timestamp=time(nullptr)-ago[&l-lines];m.uptime=0;m.outgoing=l[0][0]=='o';m.source=m.outgoing?meshRadio.nodeId:to;m.destination=m.outgoing?to:meshRadio.nodeId;strcpy(m.name,m.outgoing?"M9":"John T-Deck");strcpy(m.text,l[1]);m.status=m.outgoing?ChatMessage::Delivered:ChatMessage::Received;m.id=900+(&l-lines);if(ChatMessage* s=meshRadio.historyPush())*s=m;}
   config.mergeMessages=true;key(0xb6);shot("chat-merged");config.mergeMessages=false;key(0xb6);shot("chat-unmerged");
   meshRadio.eraseHistory([](const ChatMessage& m,uint64_t){return m.id>=900&&m.id<906;},0);}
+ // A message nobody passed on (out of range?): a failed direct message without repeats says so in Details; our
+ // channel post without a repeat after 30 s gets an orange tick and "no repeat".
+ {auto must=[](bool ok,const char* why){if(!ok){printf("FAIL no repeat: %s: %s\n",why,uiStatus().c_str());exit(1);}};
+  String st=uiStatus();int at=st.indexOf("\"recipient\":\"")+13;String toHex=st.substring(at,at+16);uint64_t to=strtoull(toHex.c_str(),nullptr,16);
+  ChatMessage base=meshRadio.history[meshRadio.historyCount-1];
+  ChatMessage m=base;m.outgoing=true;m.source=meshRadio.nodeId;m.destination=to;m.session=config.bootCounter;m.status=ChatMessage::Failed;m.heard=0;m.tries=3;m.route=ChatMessage::RouteFlood;m.timestamp=time(nullptr)-120;m.uptime=0;m.id=910;strcpy(m.name,"M9");strcpy(m.text,"Are you at the station?");
+  if(ChatMessage* s=meshRadio.historyPush())*s=m;
+  key(0xb6);shot("chat-failed-alone");key(0xb5);key(13);
+  for(int i=0;i<4&&uiStatus().indexOf("\"menu_row\":\"info\"")<0;i++)key(0xb6);
+  key(13);must(uiStatus().indexOf("\"message_info\":true")>=0,"Details open");shot("message-info-alone");
+  for(int i=0;i<4&&(uiStatus().indexOf("\"page\":\"chat\"")<0||uiStatus().indexOf("\"chat_pick\"")>=0);i++)key(0x86);
+  must(uiStatus().indexOf("\"page\":\"chat\"")>=0,"back in the chat");
+  meshRadio.eraseHistory([](const ChatMessage& m,uint64_t){return m.id==910;},0);
+  ChatMessage c=base;c.outgoing=true;c.source=meshRadio.nodeId;c.destination=meshmesh::Broadcast;c.status=ChatMessage::Sent;c.heard=0;c.timestamp=time(nullptr)-60;c.uptime=0;
+  must(MeshRadio::notRepeated(c),"a post a minute old without a repeat");
+  c.heard=1;must(!MeshRadio::notRepeated(c),"a post a repeater passed on");c.heard=0;
+  c.timestamp=time(nullptr)-5;must(!MeshRadio::notRepeated(c),"a post still waiting for its repeat");
+  c.timestamp=0;must(MeshRadio::notRepeated(c),"a post read back after a restart");
+  // The channel post on screen: to Public, the post, back to this chat.
+  key(0x86);key(13); // the chat list starts on its first row, Public
+  must(uiStatus().indexOf("\"recipient\":\"ALL\"")>=0||uiStatus().indexOf("\"page\":\"chat\"")>=0,"Public open");
+  c.timestamp=time(nullptr)-60;c.id=911;strcpy(c.name,"M9");strcpy(c.text,"Anyone near the harbour?");if(ChatMessage* s=meshRadio.historyPush())*s=c;
+  key(0xb6);shot("chat-norepeat");
+  meshRadio.eraseHistory([](const ChatMessage& m,uint64_t){return m.id==911;},0);
+  for(int row=0;row<20&&uiStatus().indexOf("\"recipient\":\""+toHex)<0;row++){key(0x86);for(int i=0;i<row;i++)key(0xb6);key(13);}
+  must(uiStatus().indexOf("\"recipient\":\""+toHex)>=0&&uiStatus().indexOf("\"page\":\"chat\"")>=0,"back in the direct chat");}
  // MNU in a direct chat: Block (first row) blocks the contact, OK again unblocks; BACK returns to the chat.
  key(0x83);if(uiStatus().indexOf("\"menu_row\":\"block\"")<0){fprintf(stderr,"A direct chat's menu has no Block row first: %s\n",uiStatus().c_str());exit(1);}shot("chat-menu-dm");
  key(13);shot("chat-menu-blocked");if(blocklist::count()!=1){fprintf(stderr,"Block did not block the contact\n");exit(1);}key(13);if(blocklist::count()){fprintf(stderr,"OK again did not unblock\n");exit(1);}

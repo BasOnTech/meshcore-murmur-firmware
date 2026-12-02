@@ -733,7 +733,8 @@ String fullTime(uint32_t at) {
 String deliveryText(const ChatMessage& m) {
   switch(m.status) {
   case ChatMessage::Queued: return t("Waiting to send");
-  case ChatMessage::Sent: return channels::isChannel(m.destination) ? t("Sent (channels have no ACK)") : t("Sent, waiting for ACK");
+  case ChatMessage::Sent: return notRepeated(m) ? t("Sent, no repeater passed it on") : channels::isChannel(m.destination) ? t("Sent (channels have no ACK)")
+                                                                                                                       : t("Sent, waiting for ACK");
   case ChatMessage::Delivered: return t("Delivered");
   case ChatMessage::Failed: return t("Not confirmed");
   default: return t("Received");
@@ -742,15 +743,18 @@ String deliveryText(const ChatMessage& m) {
 void drawMessageInfo(const ChatMessage& m) {
   struct Row {
     String name, value;
-  } rows[10];
+  } rows[12];
   int n = 0;
   bool group = channels::isChannel(recipient) || isRoom(recipient);
   rows[n++] = {t("From"), m.outgoing ? String(t("You")) : group && m.name[0] ? String(m.name) : nameOf(m.source)};
   if(!m.outgoing && !channels::isChannel(recipient)) rows[n++] = {t("Node"), meshRadio.idText(m.source)};
   rows[n++] = {t("Time"), fullTime(m.timestamp)};
   rows[n++] = {t("State"), deliveryText(m)};
+  // Why a direct message got no ACK: a repeater passing one of its attempts on shows it left the board's range.
+  if(m.outgoing && m.status == ChatMessage::Failed && !channels::isChannel(m.destination)) rows[n++] = {t("Reason"), m.heard ? t("Passed on, no reply from the node") : t("No repeater heard it: out of range?")};
+  else if(notRepeated(m)) rows[n++] = {t("Reason"), t("No repeater heard it: out of range?")};
   String route = hopText(m);
-  if(route.length()) rows[n++] = {t("Route"), route};
+  if(route.length() && m.status != ChatMessage::Failed && !notRepeated(m)) rows[n++] = {t("Route"), route}; // those say it in State and Reason
   if(m.signal) rows[n++] = {t("Signal"), String(m.snr / 4.0f, 1) + " dB SNR · " + String(m.rssi) + " dBm"};
   if(m.heard) rows[n++] = {m.outgoing ? t("Repeated") : t("Copies heard"), String(m.heard) + "×"};
   uint8_t size = (m.pathLen >> 6) + 1, hops = m.pathLen & 63;
@@ -771,7 +775,7 @@ void drawMessageInfo(const ChatMessage& m) {
     rows[n++] = {t("Repeaters"), echo};
   }
   rows[n++] = {t("Size"), String(strlen(m.text)) + " / " + String(meshRadio.messageLimit(recipient)) + " " + t("bytes")};
-  for(int i = 0; i < n; i++) {
+  for(int i = 0; i < n && i < 10; i++) { // ten rows fit above the key bar
     int y = 25 + i * 18;
     text(12, y + 13, rows[i].name, textMuted, small);
     textRight(308, y + 13, fit(rows[i].value, 210), textPrimary);

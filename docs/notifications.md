@@ -10,7 +10,7 @@ Mentions use `@[node name]`, case-insensitive for Latin and Cyrillic. Optional c
 
 Most supported boards have one controllable LED, so ordinary messages, mentions and failures use different blink rates. They do not have separate green and red outputs. `status.notification_led` reports LED availability.
 
-Optional failure alerts distinguish radio TX failure, missing direct-message ACK and no channel repeat heard within 30 seconds. Missing a repeat does not prove failed delivery. Delivered still requires the appropriate ACK. Compact incoming-message screens have no outer frame. Dice and manual counting do not let pop-ups consume the next button press.
+Optional failure alerts distinguish radio TX failure, missing direct-message ACK and no channel repeat heard within 30 seconds. Independent of the alerts, the messages themselves show it: our channel post that no repeater passed on within 30 seconds gets an orange tick and "no repeat" (M9 chat, Heltec, web page; Details: "Sent, no repeater passed it on"), and a direct message without an ACK says why in Details — "No repeater heard it: out of range?" when none of its three attempts was repeated, otherwise "Passed on, no reply from the node" (`MeshRadio::notRepeated`, the repeat count `heard`). Missing a repeat does not prove failed delivery. Delivered still requires the appropriate ACK. Compact incoming-message screens have no outer frame. Dice and manual counting do not let pop-ups consume the next button press.
 
 Web and Android notification settings separately control incoming banners (all, mentions, off) and action feedback (all, errors, off). Operation errors remain visible in the interface. Android system notifications have separate settings.
 
