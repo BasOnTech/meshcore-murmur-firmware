@@ -809,7 +809,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:158: case 8: return t(\"Chess moves and message senders while locked\");"
+   "src/ui/UiSettings.inc:159: case 8: return t(\"Chess moves and message senders while locked\");"
   ]
  },
  "0c45be08": {
@@ -873,7 +873,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:294: notice(saved ? t(\"Settings saved\") : reply, saved ? ok : bad);",
+   "src/ui/UiSettings.inc:298: notice(saved ? t(\"Settings saved\") : reply, saved ? ok : bad);",
    "src/ui/UiHeltec.cpp:692: notice(saved ? t(\"Settings saved\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")"
   ]
  },
@@ -1377,7 +1377,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:141: case RowRegion: return t(\"Repeaters pass on our floods by it; OK: choose\");"
+   "src/ui/UiSettings.inc:142: case RowRegion: return t(\"Repeaters pass on our floods by it; OK: choose\");"
   ]
  },
  "13d696fc": {
@@ -1422,7 +1422,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:159: case 11: return t(\"No sounds in these hours, even with sounds on\");"
+   "src/ui/UiSettings.inc:160: case 11: return t(\"No sounds in these hours, even with sounds on\");"
   ]
  },
  "1420c279": {
@@ -1906,7 +1906,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:203: textCenter(160, 142, t(\"Type and press OK to send\"), textSubtle, small);"
+   "src/ui/UiChat.inc:226: textCenter(160, 142, t(\"Type and press OK to send\"), textSubtle, small);"
   ]
  },
  "1abf61d8": {
@@ -2544,7 +2544,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:133: case 2: return t(\"1 kHz steps; must match every node\");"
+   "src/ui/UiSettings.inc:134: case 2: return t(\"1 kHz steps; must match every node\");"
   ]
  },
  "2205aa51": {
@@ -3515,7 +3515,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:142: case RowFind: return regions::search.count ? t(\"Found: \") + regionsFound() : t(\"Asks repeaters that hear this device\");"
+   "src/ui/UiSettings.inc:143: case RowFind: return regions::search.count ? t(\"Found: \") + regionsFound() : t(\"Asks repeaters that hear this device\");"
   ]
  },
  "2fe2598e": {
@@ -3812,7 +3812,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:142: case RowFind: return regions::search.count ? t(\"Found: \") + regionsFound() : t(\"Asks repeaters that hear this device\");"
+   "src/ui/UiSettings.inc:143: case RowFind: return regions::search.count ? t(\"Found: \") + regionsFound() : t(\"Asks repeaters that hear this device\");"
   ]
  },
  "33f08bef": {
@@ -3858,7 +3858,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:162: case 14: return t(\"Off: only Share position sends where you are\");"
+   "src/ui/UiSettings.inc:163: case 14: return t(\"Off: only Share position sends where you are\");"
   ]
  },
  "3468032d": {
@@ -3927,7 +3927,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:131: case RowName: return t(\"OK: edit, 1-24 UTF-8 bytes\");"
+   "src/ui/UiSettings.inc:132: case RowName: return t(\"OK: edit, 1-24 UTF-8 bytes\");"
   ]
  },
  "353e0d45": {
@@ -3936,7 +3936,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:220: if(chatPicked) footer({{\"OK\", t(\"Options\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
+   "src/ui/UiChat.inc:243: if(chatPicked) footer({{\"OK\", t(\"Options\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "3553e285": {
@@ -3964,9 +3964,9 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:204: if(page == Radio && selected == RowName) footer({{\"OK\", t(\"Edit name\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Cancel\")}});",
-   "src/ui/UiSettings.inc:205: else if(page == Radio && selected == RowPrev) footer({{\"OK\", config.trial.set() ? t(\"Keep\") : t(\"Return\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Cancel\")}});",
-   "src/ui/UiSettings.inc:206: else if(page == Radio && selected == RowFind) footer({{\"OK\", t(\"Search\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Cancel\")}});"
+   "src/ui/UiSettings.inc:206: if(page == Radio && selected == RowName) footer({{\"OK\", t(\"Edit name\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Cancel\")}});",
+   "src/ui/UiSettings.inc:207: else if(page == Radio && selected == RowPrev) footer({{\"OK\", config.trial.set() ? t(\"Keep\") : t(\"Return\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Cancel\")}});",
+   "src/ui/UiSettings.inc:208: else if(page == Radio && selected == RowFind) footer({{\"OK\", t(\"Search\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Cancel\")}});"
   ]
  },
  "35b3bdb0": {
@@ -3995,7 +3995,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:319: else notice(t(\"Nothing to save\"), graphicMuted);",
+   "src/ui/UiSettings.inc:323: else notice(t(\"Nothing to save\"), graphicMuted);",
    "src/ui/UiHeltec.cpp:675: notice(t(\"Nothing to save\"));"
   ]
  },
@@ -4308,7 +4308,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:333: notice(done ? t(\"Radio settings changed\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")",
+   "src/ui/UiSettings.inc:337: notice(done ? t(\"Radio settings changed\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")",
    "src/ui/UiHeltec.cpp:665: notice(done ? t(\"Radio settings changed\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")"
   ]
  },
@@ -4346,7 +4346,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:145: case RowAir: return airtime::limitPercent() > 0 ? t(\"Our TX share / the EU sub-band's limit; RX: packets heard\") : t(\"Our TX share of the hour; RX: packets heard\");"
+   "src/ui/UiSettings.inc:146: case RowAir: return airtime::limitPercent() > 0 ? t(\"Our TX share / the EU sub-band's limit; RX: packets heard\") : t(\"Our TX share of the hour; RX: packets heard\");"
   ]
  },
  "3acad42a": {
@@ -4596,7 +4596,7 @@
   "where": [
    "src/ui/UiHome.inc:152: footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
    "src/ui/UiChat.inc:56: else footer({{\"OK\", t(\"Open\")}, {\"^v\", t(\"Select\")}, {tr(\"hold GPS\"), t(\"Announce\")}});",
-   "src/ui/UiChat.inc:220: if(chatPicked) footer({{\"OK\", t(\"Options\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
+   "src/ui/UiChat.inc:243: if(chatPicked) footer({{\"OK\", t(\"Options\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "3e8cf26e": {
@@ -4623,7 +4623,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:138: case 7: return t(\"Relay packets with fewer hops than this\");"
+   "src/ui/UiSettings.inc:139: case 7: return t(\"Relay packets with fewer hops than this\");"
   ]
  },
  "3f5b0605": {
@@ -5257,7 +5257,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:155: case 5: return t(\"Receiver power\");"
+   "src/ui/UiSettings.inc:156: case 5: return t(\"Receiver power\");"
   ]
  },
  "487df815": {
@@ -5487,7 +5487,7 @@
   "where": [
    "src/ui/Ui.cpp:1006: case Settings: return t(\"Settings\");",
    "src/ui/UiHome.inc:55: {IcGear, iconMuted, t(\"Settings\"), t(\"Radio, screen\"), 0}};",
-   "src/ui/UiChat.inc:222: else footer({{\"OK\", t(\"Send\")}, {\"MNU\", t(\"Settings\")}, {\"BACK\", t(\"Back\")}});"
+   "src/ui/UiChat.inc:245: else footer({{\"OK\", t(\"Send\")}, {\"MNU\", t(\"Settings\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "4b2d12ac": {
@@ -5731,7 +5731,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:209: else footer({{\"<>\", t(\"Change\")}, {\"OK\", selected == rows - 1 ? t(\"Save\") : t(\"Next value\")}, {\"BACK\", t(\"Cancel\")}});",
+   "src/ui/UiSettings.inc:211: else footer({{\"<>\", t(\"Change\")}, {\"OK\", selected == rows - 1 ? t(\"Save\") : t(\"Next value\")}, {\"BACK\", t(\"Cancel\")}});",
    "src/ui/UiHeltec.cpp:582: case RowSave: return t(\"Save\");"
   ]
  },
@@ -6078,7 +6078,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:143: case RowPrev: return config.trial.set() ? t(\"A restart returns \") + profileText(config.trial) : config.previous.set() ? t(\"OK: return to it\")"
+   "src/ui/UiSettings.inc:144: case RowPrev: return config.trial.set() ? t(\"A restart returns \") + profileText(config.trial) : config.previous.set() ? t(\"OK: return to it\")"
   ]
  },
  "51e7624c": {
@@ -6089,7 +6089,7 @@
   ],
   "where": [
    "src/ui/UiChat.inc:39: : !c                            ? t(\"No messages yet\")",
-   "src/ui/UiChat.inc:202: textCenter(160, 124, t(\"No messages yet\"), textMuted);",
+   "src/ui/UiChat.inc:225: textCenter(160, 124, t(\"No messages yet\"), textMuted);",
    "src/ui/UiHeltec.cpp:2019: say(0, 30, t(\"No messages yet\"));"
   ]
  },
@@ -6127,7 +6127,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:144: : t(\"Kept on a change of frequency, BW, SF or CR\");"
+   "src/ui/UiSettings.inc:145: : t(\"Kept on a change of frequency, BW, SF or CR\");"
   ]
  },
  "5284637e": {
@@ -6393,7 +6393,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:205: else if(page == Radio && selected == RowPrev) footer({{\"OK\", config.trial.set() ? t(\"Keep\") : t(\"Return\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Cancel\")}});"
+   "src/ui/UiSettings.inc:207: else if(page == Radio && selected == RowPrev) footer({{\"OK\", config.trial.set() ? t(\"Keep\") : t(\"Return\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Cancel\")}});"
   ]
  },
  "5561fd0b": {
@@ -6744,7 +6744,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:161: case 13: return t(\"Local time, 30 minute steps; may pass midnight\");"
+   "src/ui/UiSettings.inc:162: case 13: return t(\"Local time, 30 minute steps; may pass midnight\");"
   ]
  },
  "593f6860": {
@@ -7098,7 +7098,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:157: case 7: return t(\"Status bar: charge estimate or measured voltage\");"
+   "src/ui/UiSettings.inc:158: case 7: return t(\"Status bar: charge estimate or measured voltage\");"
   ]
  },
  "5ddb609c": {
@@ -7335,7 +7335,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:182: textCenter(160, y + 15, changed ? t(\"Save changes\") : t(\"No changes\"), changed ? (focus ? onFill : textPrimary) : textMuted, bold);"
+   "src/ui/UiSettings.inc:184: textCenter(160, y + 15, changed ? t(\"Save changes\") : t(\"No changes\"), changed ? (focus ? onFill : textPrimary) : textMuted, bold);"
   ]
  },
  "61fefc0a": {
@@ -7402,7 +7402,7 @@
    "shared"
   ],
   "where": [
-   "src/ui/UiSettings.inc:337: if(config.role != RoleNormal) notice(t(\"Not in this mode\"), warn);",
+   "src/ui/UiSettings.inc:341: if(config.role != RoleNormal) notice(t(\"Not in this mode\"), warn);",
    "src/ui/UiChannels.inc:23: case MeshRadio::ChannelUnavailable: return t(\"Not in this mode\");",
    "src/mesh/MeshRadio.cpp:1148: if(config.role != RoleNormal) return N_(\"Not in this mode\");"
   ]
@@ -8065,7 +8065,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:274: } else notice(t(\"Cannot send: empty, full queue or radio\"), bad);",
+   "src/ui/UiChat.inc:297: } else notice(t(\"Cannot send: empty, full queue or radio\"), bad);",
    "src/ui/UiChannels.inc:872: } else notice(t(\"Cannot send: empty, full queue or radio\"), bad);"
   ]
  },
@@ -8132,7 +8132,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:165: return t(\"Stored in device memory\");"
+   "src/ui/UiSettings.inc:167: return t(\"Stored in device memory\");"
   ]
  },
  "6cf1ba25": {
@@ -8385,7 +8385,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:204: if(page == Radio && selected == RowName) footer({{\"OK\", t(\"Edit name\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Cancel\")}});"
+   "src/ui/UiSettings.inc:206: if(page == Radio && selected == RowName) footer({{\"OK\", t(\"Edit name\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Cancel\")}});"
   ]
  },
  "70272edf": {
@@ -8542,7 +8542,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:273: notice(t(\"Message queued\"));",
+   "src/ui/UiChat.inc:296: notice(t(\"Message queued\"));",
    "src/ui/UiChannels.inc:871: notice(t(\"Message queued\"));"
   ]
  },
@@ -8617,7 +8617,7 @@
   ],
   "where": [
    "src/ui/UiNodes.inc:102: footer({{\"OK\", t(\"Choose\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
-   "src/ui/UiSettings.inc:208: else if(page == Radio && (selected == RowRegion || selected == RowPreset)) footer({{\"OK\", t(\"Choose\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Cancel\")}});",
+   "src/ui/UiSettings.inc:210: else if(page == Radio && (selected == RowRegion || selected == RowPreset)) footer({{\"OK\", t(\"Choose\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Cancel\")}});",
    "src/ui/UiQuick.inc:37: footer({{\"^v\", t(\"Choose\")}, {\"OK\", quickTargets || selected == 0 ? t(\"Select\") : t(\"Send\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
@@ -8792,7 +8792,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:134: case 3: return t(\"62.5 / 125 / 250 / 500 kHz\");"
+   "src/ui/UiSettings.inc:135: case 3: return t(\"62.5 / 125 / 250 / 500 kHz\");"
   ]
  },
  "7610702e": {
@@ -9127,7 +9127,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:139: case 8: return t(\"Forward other nodes' MeshCore packets\");"
+   "src/ui/UiSettings.inc:140: case 8: return t(\"Forward other nodes' MeshCore packets\");"
   ]
  },
  "7d52c557": {
@@ -9202,7 +9202,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:150: case 0: return t(\"Menu language\");"
+   "src/ui/UiSettings.inc:151: case 0: return t(\"Menu language\");"
   ]
  },
  "7ee981db": {
@@ -9444,7 +9444,7 @@
    "shared"
   ],
   "where": [
-   "src/ui/UiSettings.inc:338: else if(!regions::find()) notice(t(\"Radio offline\"), bad);",
+   "src/ui/UiSettings.inc:342: else if(!regions::find()) notice(t(\"Radio offline\"), bad);",
    "src/ui/UiHeltec.cpp:655: if(!regions::find()) notice(t(\"Radio offline\"));",
    "src/mesh/MeshRadio.cpp:1149: if(!ready) return N_(\"Radio offline\");"
   ]
@@ -9716,7 +9716,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:147: return t(\"Applied to the radio when saved\");"
+   "src/ui/UiSettings.inc:148: return t(\"Applied to the radio when saved\");"
   ]
  },
  "86216f46": {
@@ -9959,7 +9959,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:145: case RowAir: return airtime::limitPercent() > 0 ? t(\"Our TX share / the EU sub-band's limit; RX: packets heard\") : t(\"Our TX share of the hour; RX: packets heard\");"
+   "src/ui/UiSettings.inc:146: case RowAir: return airtime::limitPercent() > 0 ? t(\"Our TX share / the EU sub-band's limit; RX: packets heard\") : t(\"Our TX share of the hour; RX: packets heard\");"
   ]
  },
  "8ad4ac6d": {
@@ -10661,7 +10661,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:135: case 4: return t(\"Higher SF: longer range, slower\");"
+   "src/ui/UiSettings.inc:136: case 4: return t(\"Higher SF: longer range, slower\");"
   ]
  },
  "94439fdb": {
@@ -10770,7 +10770,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:153: case 3: return t(\"0 = off, 30-600 s\");"
+   "src/ui/UiSettings.inc:154: case 3: return t(\"0 = off, 30-600 s\");"
   ]
  },
  "96b60c1c": {
@@ -11344,7 +11344,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:209: else footer({{\"<>\", t(\"Change\")}, {\"OK\", selected == rows - 1 ? t(\"Save\") : t(\"Next value\")}, {\"BACK\", t(\"Cancel\")}});",
+   "src/ui/UiSettings.inc:211: else footer({{\"<>\", t(\"Change\")}, {\"OK\", selected == rows - 1 ? t(\"Save\") : t(\"Next value\")}, {\"BACK\", t(\"Cancel\")}});",
    "src/ui/UiServer.inc:179: if(r == RowAdvert || r == RowFlood) footer({{\"<>\", t(\"Change\")}, {\"^v\", t(\"Select\")}, {tr(\"hold GPS\"), t(\"Advertise\")}, {\"P\", t(\"Pet\")}});",
    "src/ui/UiChannels.inc:624: else footer({{\"<>\", t(\"Change\")}, {\"OK\", t(\"Change\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
   ]
@@ -11410,7 +11410,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:182: textCenter(160, y + 15, changed ? t(\"Save changes\") : t(\"No changes\"), changed ? (focus ? onFill : textPrimary) : textMuted, bold);"
+   "src/ui/UiSettings.inc:184: textCenter(160, y + 15, changed ? t(\"Save changes\") : t(\"No changes\"), changed ? (focus ? onFill : textPrimary) : textMuted, bold);"
   ]
  },
  "a2d00fe8": {
@@ -11931,7 +11931,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:154: case 4: return t(\"0 = off, 10-600 s\");"
+   "src/ui/UiSettings.inc:155: case 4: return t(\"0 = off, 10-600 s\");"
   ]
  },
  "ab6447d9": {
@@ -12065,7 +12065,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:303: notice(t(\"OK again: turn off\"), warn);"
+   "src/ui/UiSettings.inc:307: notice(t(\"OK again: turn off\"), warn);"
   ]
  },
  "ac0db40a": {
@@ -12231,6 +12231,15 @@
    "src/apps/People.cpp:94: return String(tr(\"Counter \")) + String(i + 1);"
   ]
  },
+ "aef2ca89": {
+  "cells": 29,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiSettings.inc:66: const char* names[] = {tr(\"Language\"), tr(\"Brightness\"), tr(\"Sounds\"), tr(\"Auto lock\"), tr(\"Dim screen\"), tr(\"GPS receiver\"), tr(\"UTC offset\"), tr(\"Battery shows\"), tr(\"Lock screen\"), tr(\"Wake on message\"), tr(\"Message p"
+  ]
+ },
  "af34335c": {
   "cells": 8,
   "families": [
@@ -12246,7 +12255,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:137: case 6: return t(\"Radio chip setting, 0-22 dBm\");"
+   "src/ui/UiSettings.inc:138: case 6: return t(\"Radio chip setting, 0-22 dBm\");"
   ]
  },
  "af671227": {
@@ -12293,7 +12302,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:327: notice(t(\"No previous settings\"), graphicMuted);",
+   "src/ui/UiSettings.inc:331: notice(t(\"No previous settings\"), graphicMuted);",
    "src/ui/UiHeltec.cpp:659: notice(t(\"No previous settings\"));"
   ]
  },
@@ -12398,7 +12407,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:152: case 2: return t(\"Tone for messages and ACKs\");"
+   "src/ui/UiSettings.inc:153: case 2: return t(\"Tone for messages and ACKs\");"
   ]
  },
  "b27e31e1": {
@@ -12633,7 +12642,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:178: String name = m.outgoing ? String(t(\"You\")) : group && m.name[0] ? String(m.name) : nameOf(recipient);",
+   "src/ui/UiChat.inc:201: String name = m.outgoing ? String(t(\"You\")) : group && m.name[0] ? String(m.name) : nameOf(recipient);",
    "src/ui/UiChannels.inc:748: rows[n++] = {t(\"From\"), m.outgoing ? String(t(\"You\")) : group && m.name[0] ? String(m.name) : nameOf(m.source)};",
    "src/games/chess/UiChess.inc:494: text(x + 20, 192, t(\"You\"), textPrimary, bold);"
   ]
@@ -13444,7 +13453,7 @@
   "where": [
    "src/ui/UiHome.inc:148: footer({{\"BACK\", t(\"Back\")}});",
    "src/ui/UiHome.inc:152: footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
-   "src/ui/UiChat.inc:220: if(chatPicked) footer({{\"OK\", t(\"Options\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
+   "src/ui/UiChat.inc:243: if(chatPicked) footer({{\"OK\", t(\"Options\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "c2a756ef": {
@@ -13477,6 +13486,15 @@
    "src/games/dice/UiDice.inc:950: else footer({{\"<>\", t(\"Select\")}, {\"+/-\", \"±1\"}, {\"E\", t(\"Edit\")}, {\"P\", t(\"Character\")}});"
   ]
  },
+ "c2c9ba35": {
+  "cells": 45,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiSettings.inc:165: case 16: return t(\"A sender's messages in a row share one header\");"
+  ]
+ },
  "c31ec050": {
   "cells": 8,
   "families": [
@@ -13492,7 +13510,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:209: else footer({{\"<>\", t(\"Change\")}, {\"OK\", selected == rows - 1 ? t(\"Save\") : t(\"Next value\")}, {\"BACK\", t(\"Cancel\")}});"
+   "src/ui/UiSettings.inc:211: else footer({{\"<>\", t(\"Change\")}, {\"OK\", selected == rows - 1 ? t(\"Save\") : t(\"Next value\")}, {\"BACK\", t(\"Cancel\")}});"
   ]
  },
  "c4149a8e": {
@@ -13608,7 +13626,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:136: case 5: return t(\"Error correction 4/5 to 4/8\");"
+   "src/ui/UiSettings.inc:137: case 5: return t(\"Error correction 4/5 to 4/8\");"
   ]
  },
  "c56450a8": {
@@ -13690,7 +13708,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:206: else if(page == Radio && selected == RowFind) footer({{\"OK\", t(\"Search\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Cancel\")}});"
+   "src/ui/UiSettings.inc:208: else if(page == Radio && selected == RowFind) footer({{\"OK\", t(\"Search\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Cancel\")}});"
   ]
  },
  "c6787629": {
@@ -13946,7 +13964,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:205: else if(page == Radio && selected == RowPrev) footer({{\"OK\", config.trial.set() ? t(\"Keep\") : t(\"Return\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Cancel\")}});"
+   "src/ui/UiSettings.inc:207: else if(page == Radio && selected == RowPrev) footer({{\"OK\", config.trial.set() ? t(\"Keep\") : t(\"Return\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Cancel\")}});"
   ]
  },
  "cc5a0219": {
@@ -14465,7 +14483,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:143: case RowPrev: return config.trial.set() ? t(\"A restart returns \") + profileText(config.trial) : config.previous.set() ? t(\"OK: return to it\")"
+   "src/ui/UiSettings.inc:144: case RowPrev: return config.trial.set() ? t(\"A restart returns \") + profileText(config.trial) : config.previous.set() ? t(\"OK: return to it\")"
   ]
  },
  "d2a11f6b": {
@@ -14538,7 +14556,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:296: else notice(t(\"UTF-8 byte limit: \") + String(meshRadio.messageLimit(recipient)), warn);",
+   "src/ui/UiChat.inc:319: else notice(t(\"UTF-8 byte limit: \") + String(meshRadio.messageLimit(recipient)), warn);",
    "src/ui/UiChannels.inc:833: notice(t(\"UTF-8 byte limit: \") + String(meshRadio.messageLimit(recipient)), warn);"
   ]
  },
@@ -14548,7 +14566,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:163: case 15: return t(\"Grid for adverts, quick send and wardrive pings\");"
+   "src/ui/UiSettings.inc:164: case 15: return t(\"Grid for adverts, quick send and wardrive pings\");"
   ]
  },
  "d417e9fb": {
@@ -15065,7 +15083,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:333: notice(done ? t(\"Radio settings changed\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")",
+   "src/ui/UiSettings.inc:337: notice(done ? t(\"Radio settings changed\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")",
    "src/ui/UiHeltec.cpp:665: notice(done ? t(\"Radio settings changed\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")",
    "src/ui/UiHeltec.cpp:692: notice(saved ? t(\"Settings saved\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")"
   ]
@@ -16438,7 +16456,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:156: case 6: return t(\"Local time, 15 minute steps\");"
+   "src/ui/UiSettings.inc:157: case 6: return t(\"Local time, 15 minute steps\");"
   ]
  },
  "edb4989b": {
@@ -16567,7 +16585,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:132: case RowPreset: return t(\"MeshCore regional settings: frequency, BW, SF, CR\");"
+   "src/ui/UiSettings.inc:133: case RowPreset: return t(\"MeshCore regional settings: frequency, BW, SF, CR\");"
   ]
  },
  "f0c1e2bf": {
@@ -16667,8 +16685,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:221: else if(left.length()) footer({{\"OK\", t(\"Send\")}, {\"<\", left}, {\"BACK\", t(\"Back\")}});",
-   "src/ui/UiChat.inc:222: else footer({{\"OK\", t(\"Send\")}, {\"MNU\", t(\"Settings\")}, {\"BACK\", t(\"Back\")}});",
+   "src/ui/UiChat.inc:244: else if(left.length()) footer({{\"OK\", t(\"Send\")}, {\"<\", left}, {\"BACK\", t(\"Back\")}});",
+   "src/ui/UiChat.inc:245: else footer({{\"OK\", t(\"Send\")}, {\"MNU\", t(\"Settings\")}, {\"BACK\", t(\"Back\")}});",
    "src/ui/UiQuick.inc:37: footer({{\"^v\", t(\"Choose\")}, {\"OK\", quickTargets || selected == 0 ? t(\"Select\") : t(\"Send\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
@@ -16910,7 +16928,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:214: text(20, boxY + 15, t(\"Message...\"), textSubtle);"
+   "src/ui/UiChat.inc:237: text(20, boxY + 15, t(\"Message...\"), textSubtle);"
   ]
  },
  "f5910557": {
@@ -17175,7 +17193,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:140: case 9: return t(\"Per hop in our floods; older MeshCore drops 2-3\");"
+   "src/ui/UiSettings.inc:141: case 9: return t(\"Per hop in our floods; older MeshCore drops 2-3\");"
   ]
  },
  "fa990075": {

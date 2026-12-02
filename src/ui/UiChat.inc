@@ -145,11 +145,24 @@ void drawChat() {
   // Full-width messages: a header (author left; hops, ticks and time right) over the text, a rule between them;
   // ours are marked by an accent stripe. They scroll by pixels: chatOffset is how far the view is above the newest.
   const int top = 41, textX = 10, right = 312, pitch = 15, gap = 7; // pitch: the body's line height, 2 px over the font for legibility
+  // Merge messages (config.mergeMessages): a message right after one of the same sender, within 5 minutes of it,
+  // continues it, without a header or a rule and close under it; our own keeps its ticks at the end of its first
+  // line. A message without a clock time compares its second of this boot; a gap that cannot be told is not merged.
+  const int mergedGap = 2;
+  bool cont[64] = {};
+  auto close = [](const ChatMessage& a, const ChatMessage& b) {
+    if(a.timestamp && b.timestamp) return (a.timestamp > b.timestamp ? a.timestamp - b.timestamp : b.timestamp - a.timestamp) <= 300;
+    if(!a.timestamp && !b.timestamp && a.uptime && b.uptime) return (a.uptime > b.uptime ? a.uptime - b.uptime : b.uptime - a.uptime) <= 300;
+    return false;
+  };
+  auto sameSender = [&](const ChatMessage& a, const ChatMessage& b) { return a.outgoing == b.outgoing && (a.outgoing || (a.source == b.source && !strcmp(a.name, b.name))) && close(a, b); };
+  auto textWidth = [&](int j) { return right - textX - (cont[j] && meshRadio.history[indices[j]].outgoing ? 16 : 0); };
   int heights[64], content = 0;
   for(int j = 0; j < total; j++) {
+    cont[j] = config.mergeMessages && j && sameSender(meshRadio.history[indices[j]], meshRadio.history[indices[j - 1]]);
     String lines[7];
-    heights[j] = 11 + wrap(bubbleText(meshRadio.history[indices[j]]), lines, 7, right - textX) * pitch;
-    content += heights[j] + (j ? gap : 0);
+    heights[j] = (cont[j] ? 0 : 11) + wrap(bubbleText(meshRadio.history[indices[j]]), lines, 7, textWidth(j)) * pitch;
+    content += heights[j] + (j ? (cont[j] ? mergedGap : gap) : 0);
   }
   int floor = boxY - 5, view = floor - top - 8, range = max(0, content - view); // 4 px clear of the bars at either end
   // The view follows the picked message: all of it in view, its top if it is taller than the view.
@@ -157,7 +170,7 @@ void drawChat() {
   if(chatPicked && pick < 0) chatPicked = false; // erased, or gone from the history
   if(pick >= 0) {
     int below = 0; // from the newest message's bottom to the picked one's
-    for(int j = total - 1; j > pick; j--) below += heights[j] + gap;
+    for(int j = total - 1; j > pick; j--) below += heights[j] + (cont[j] ? mergedGap : gap);
     chatOffset = max(min(chatOffset, below), below + heights[pick] - view);
   }
   chatOffset = constrain(chatOffset, 0, range);
@@ -165,15 +178,25 @@ void drawChat() {
   bool group = channels::isChannel(recipient) || isRoom(recipient); // a channel or room post names its author
   for(int j = total - 1; j >= 0 && bottom > 21; j--) {
     int h = heights[j], y = bottom - h, hy = y + 8;
-    bottom = y - gap;
+    bottom = y - (cont[j] ? mergedGap : gap);
     if(y > floor) continue; // under the composer
     auto& m = meshRadio.history[indices[j]];
     String lines[7];
-    unsigned n = wrap(bubbleText(m), lines, 7, right - textX);
+    unsigned n = wrap(bubbleText(m), lines, 7, textWidth(j));
+    if(cont[j]) { // no header: the text from the top, our ticks beside its first line
+      if(j == pick) d.fillRoundRect(2, y - 3, 316, h + 5, radiusRowCompact, surfaceFocus);
+      if(j != total - 1 && !cont[j + 1]) d.drawFastHLine(4, y + h + 3, right - 4, gridLine);
+      if(m.outgoing) {
+        d.fillRoundRect(4, y - mergedGap, 2, h + mergedGap, radiusStripe, accent); // the stripe runs on from the one above
+        statusMark(right - 10, y + 12, m);
+      }
+      for(unsigned k = 0; k < n; k++) text(textX, y + 12 + k * pitch, lines[k]);
+      continue;
+    }
     String when = timeText(m.timestamp), state = hopText(m);
     int metaW = measure(when, small) + (m.outgoing ? 14 : 0) + (state.length() ? measure(state, small) + 4 : 0);
     if(j == pick) d.fillRoundRect(2, y - 3, 316, h + 5, radiusRowCompact, surfaceFocus);
-    if(j != total - 1) d.drawFastHLine(4, y + h + 3, right - 4, gridLine);
+    if(j != total - 1 && !cont[j + 1]) d.drawFastHLine(4, y + h + 3, right - 4, gridLine);
     if(m.outgoing) d.fillRoundRect(4, y, 2, h, radiusStripe, accent);
     String name = m.outgoing ? String(t("You")) : group && m.name[0] ? String(m.name) : nameOf(recipient);
     text(textX, hy, fit(name, right - textX - metaW - 8, small), m.outgoing ? accent : avatarHues[(m.source ^ m.source >> 17 ^ m.source >> 41) % 8] | 0x4208, small);

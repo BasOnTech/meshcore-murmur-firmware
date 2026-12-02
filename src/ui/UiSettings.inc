@@ -28,16 +28,16 @@ void drawSettings() {
   scrollbar(first, shown, settingsCount, 24, shown * tileRowH - 1);
   footer({{"OK", t("Open")}, {"^v", t("Select")}, {"BACK", t("Back")}});
 }
-// Screen & device and GPS edit the fields 0-15 below (one draft of the config, saved whole): a row of either page
+// Screen & device and GPS edit the fields 0-16 below (one draft of the config, saved whole): a row of either page
 // is a field number. GPS: the receiver, our position in adverts and its precision (mesh/Position.h).
-const int8_t displayFields[] = {0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13}, gpsFields[] = {5, 14, 15};
+const int8_t displayFields[] = {0, 1, 2, 3, 4, 6, 7, 8, 9, 10, 11, 12, 13, 16}, gpsFields[] = {5, 14, 15};
 int field(int row) {
   if(page == GpsSettings) return row >= 0 && row < 3 ? gpsFields[row] : -1;
-  return row >= 0 && row < 13 ? displayFields[row] : -1;
+  return row >= 0 && row < int(sizeof displayFields) ? displayFields[row] : -1;
 }
 // Radio: the name, the preset, 8 values, the region, its search, the previous profile and the airtime; Screen &
-// device: 13 values; GPS: 3; then Save.
-int settingRows() { return page == Radio ? 15 : page == GpsSettings ? 4 : 14; }
+// device: 14 values; GPS: 3; then Save.
+int settingRows() { return page == Radio ? 15 : page == GpsSettings ? 4 : int(sizeof displayFields) + 1; }
 // Radio row 0: the device name, the name the mesh sees in our adverts (OK types it). Row 1: the regional preset
 // (RadioPresets.h); OK lists them (UiPick.inc); a preset sets frequency, BW, SF, CR and the path hash it gives.
 // Rows 10 and 11: the default region of our floods (OK lists the regions found and "Type a region") and the search;
@@ -63,7 +63,7 @@ String settingName(int i) {
     if(i == RowAir) return t("Airtime, 1 h");
     return i < 12 ? names[i] : "";
   }
-  const char* names[] = {tr("Language"), tr("Brightness"), tr("Sounds"), tr("Auto lock"), tr("Dim screen"), tr("GPS receiver"), tr("UTC offset"), tr("Battery shows"), tr("Lock screen"), tr("Wake on message"), tr("Message popup"), tr("Quiet hours"), tr("Quiet from"), tr("Quiet until"), tr("Position in adverts"), tr("Position precision")};
+  const char* names[] = {tr("Language"), tr("Brightness"), tr("Sounds"), tr("Auto lock"), tr("Dim screen"), tr("GPS receiver"), tr("UTC offset"), tr("Battery shows"), tr("Lock screen"), tr("Wake on message"), tr("Message popup"), tr("Quiet hours"), tr("Quiet from"), tr("Quiet until"), tr("Position in adverts"), tr("Position precision"), tr("Merge messages of same sender")};
   i = field(i);
   return i >= 0 ? names[i] : "";
 }
@@ -122,6 +122,7 @@ String settingValue(const Config& c, int i) {
   case 13: return minuteText(c.quietUntil);
   case 14: return flag(c.posAdvert);
   case 15: return precisionText(c.posPrecision);
+  case 16: return flag(c.mergeMessages);
   }
   return "";
 }
@@ -161,6 +162,7 @@ String settingHint(int i) {
   case 13: return t("Local time, 30 minute steps; may pass midnight");
   case 14: return t("Off: only Share position sends where you are");
   case 15: return t("Grid for adverts, quick send and wardrive pings");
+  case 16: return t("A sender's messages in a row share one header");
   }
   return t("Stored in device memory");
 }
@@ -247,6 +249,7 @@ void alter(int dir) {
     case 13: draft.quietUntil = (draft.quietUntil + dir * 30 + 1440) % 1440; break;
     case 14: draft.posAdvert = !draft.posAdvert; break;
     case 15: draft.posPrecision = (draft.posPrecision + dir + position::PrecisionCount) % position::PrecisionCount; break;
+    case 16: draft.mergeMessages = !draft.mergeMessages; break;
     }
   dirty = true;
 }
@@ -287,6 +290,7 @@ void saveDraft() {
     d["quiet_from"] = draft.quietFrom;
     d["quiet_until"] = draft.quietUntil;
     d["pos_advert"] = draft.posAdvert;
+    d["merge_messages"] = draft.mergeMessages;
     d["pos_precision"] = position::Codes[draft.posPrecision < position::PrecisionCount ? draft.posPrecision : 0];
   }
   String reply = applySettings(d.as<JsonObjectConst>());

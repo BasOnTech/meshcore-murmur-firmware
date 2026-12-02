@@ -382,6 +382,7 @@ String configJson(bool includeKey) {
   d["dim_after"] = config.dimAfter;
   d["lock_details"] = config.lockDetails;
   d["pos_advert"] = config.posAdvert;
+  d["merge_messages"] = config.mergeMessages;
   d["pos_precision"] = position::Codes[config.posPrecision < 4 ? config.posPrecision : 0];
   d["notify_led"] = config.notifyLed;
   d["notify_wake"] = config.notifyWake;
@@ -513,7 +514,7 @@ String applySettings(JsonObjectConst v) {
         if(value.is<const char*>() && value.as<String>() == position::Codes[i]) k = i;
       if(k < 0) return "ERR pos_precision: exact|100m|1km|5km";
       next.posPrecision = k;
-    } else if(name == "relay" || name == "gps" || name == "sound" || name == "quiet" || name == "battery_volts" || name == "lock_details" || name == "notify_failed" || name == "double_back" || name == "pos_advert") {
+    } else if(name == "relay" || name == "gps" || name == "sound" || name == "quiet" || name == "battery_volts" || name == "lock_details" || name == "notify_failed" || name == "double_back" || name == "pos_advert" || name == "merge_messages") {
       if(!value.is<bool>()) return "ERR boolean required";
       bool n = value.as<bool>();
       if(name == "double_back") next.doubleBack = n;
@@ -525,6 +526,7 @@ String applySettings(JsonObjectConst v) {
       if(name == "battery_volts") next.batteryVolts = n;
       if(name == "lock_details") next.lockDetails = n;
       if(name == "pos_advert") next.posAdvert = n;
+      if(name == "merge_messages") next.mergeMessages = n;
     } else return "ERR unknown setting: " + name;
   }
   if(!next.valid()) return "ERR invalid settings; 868 MHz range is 863..870";

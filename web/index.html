@@ -1592,6 +1592,7 @@ function fields(page){const h=heltec();return page==='radio'?[
  {k:'dim_after',n:L('Screen off, s'),h:L('0 = off, 10–600 s'),t:'num',min:0,max:600,step:10},
  ...config.double_back===undefined?[]:[{k:'double_back',n:L('Double click — back'),h:L('As in stock MeshCore; a single click acts 0.4 s later'),t:'sw'}],
  ...h||config.lock_details===undefined?[]:[{k:'lock_details',n:L('Lock screen'),h:L('Chess opponent and move, message sender'),t:'sel',o:[[true,L('Detailed')],[false,L('Hidden')]]}],
+ ...h||config.merge_messages===undefined?[]:[{k:'merge_messages',n:L('Merge messages of same sender'),h:L('On the board screen: a sender\'s messages in a row share one header'),t:'sw'}],
  ...absent(5)?[]:[{k:'gps',n:extGps()?L('External GPS'):L('GPS receiver'),h:L('Receiver power'),t:'sw'}],
  ...config.pos_advert===undefined?[]:[{k:'pos_advert',n:L('Position in adverts'),h:L('Off: only Send position tells others where you are'),t:'sw'},
  {k:'pos_precision',n:L('Position precision'),h:L('Grid for every position sent: adverts, quick send, wardrive pings'),t:'sel',o:[['exact',L('Exact')],['100m',L('About 100 m')],['1km',L('About 1 km')],['5km',L('About 5 km')]]}],
