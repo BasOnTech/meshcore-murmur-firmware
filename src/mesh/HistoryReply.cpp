@@ -1,22 +1,33 @@
 #include "mesh/HistoryReply.h"
 #include "mesh/HistoryJson.h"
 #include <new>
-bool HistoryReply::begin() {
-  for(auto& block : blocks) block.reset();
+#if !defined(MM_UI_PREVIEW)
+#include <esp_heap_caps.h>
+#endif
+void HistoryReply::release() {
+  for(unsigned i = 0; rows && i < count; i++) rows[i].~ChatMessage();
+  free(rows);
+  rows = nullptr;
+}
+bool HistoryReply::begin(uint64_t chat, bool only) {
+  release();
   row = "";
-  count = meshRadio.historyCount;
-  index = offset = 0;
+  count = index = offset = 0;
   valid = true;
   phase = Done;
-  if(count > 64) return false;
-  for(unsigned i = 0; i < count; i += BlockSize) {
-    blocks[i / BlockSize].reset(new(std::nothrow) Block);
-    if(!blocks[i / BlockSize]) {
-      for(auto& block : blocks) block.reset();
-      return false;
-    }
-    for(unsigned j = 0; j < BlockSize && i + j < count; j++) blocks[i / BlockSize]->messages[j] = meshRadio.history[i + j];
+  const uint16_t* picked;
+  unsigned n = meshRadio.historySelect(picked, chat, only && chat ? 0 : 128);
+  if(n) {
+#if defined(MM_UI_PREVIEW)
+    rows = static_cast<ChatMessage*>(malloc(sizeof(ChatMessage) * n));
+#else
+    rows = static_cast<ChatMessage*>(heap_caps_malloc(sizeof(ChatMessage) * n, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+    if(!rows) rows = static_cast<ChatMessage*>(malloc(sizeof(ChatMessage) * n));
+#endif
+    if(!rows) return false;
+    for(unsigned i = 0; i < n; i++) new(&rows[i]) ChatMessage(meshRadio.history[picked[i]]);
   }
+  count = n;
   phase = Open;
   return true;
 }
@@ -31,7 +42,7 @@ const uint8_t* HistoryReply::peek(size_t& size) {
   case Record:
     if(!row.length()) {
       StaticJsonDocument<1024> d;
-      historyJsonRecord(d, blocks[index / BlockSize]->messages[index % BlockSize]);
+      historyJsonRecord(d, rows[index]);
       size_t bytes = measureJson(d);
       if(d.overflowed() || !row.reserve(bytes)) {
         valid = false;

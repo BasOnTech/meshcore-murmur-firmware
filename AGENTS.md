@@ -298,7 +298,10 @@ after CSI this caused an M9 panic while loading a map.
 
 Power results in `docs/verification.md` are tied to particular images: do not carry them over to other images by
 version number alone. History is serialised one entry at a time; running out of memory returns an explicit error, and
-`status.history_count` lets you check completeness. After switching from repeater to normal mode, the hardware test
+`status.messages_listed` (the length of a plain `messages` reply) lets you check completeness. Every conversation
+keeps up to 64 messages of its own in PSRAM slots (48 conversations on the M9, 24 on the Heltec,
+`src/mesh/History.cpp`); `history[i]` reads them in time order through an index, and `historyPush()` /
+`historyClear()` are the only ways to add raw rows (checks). After switching from repeater to normal mode, the hardware test
 waits for an advert of type CHAT, not just the key.
 
 ## Radar and Wi-Fi CSI

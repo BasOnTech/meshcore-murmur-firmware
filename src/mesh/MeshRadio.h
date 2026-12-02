@@ -21,6 +21,17 @@ class MeshCoreRadioAdapter;
 struct CompanionCore;
 struct RemoteAccess;
 struct RegionAccess;
+// The message history (mesh/History.cpp): every conversation (a channel, or a direct chat with one node) keeps
+// up to HistoryPerChat messages of its own, never pushed out by another conversation's traffic; the board has
+// room for MM_HISTORY_CHATS full conversations. When that room is full, the direct chat whose messages are
+// oldest gives up its oldest one; channels (8 x 64 always fit) only replace their own.
+#if !defined(MM_HISTORY_CHATS)
+#if defined(MM_COMPACT)
+#define MM_HISTORY_CHATS 24 // 1536 messages, 0.44 MB of PSRAM
+#else
+#define MM_HISTORY_CHATS 48 // 3072 messages, 0.88 MB of PSRAM
+#endif
+#endif
 struct ChatMessage {
   uint64_t source = 0, destination = meshmesh::Broadcast;
   uint32_t session = 0, id = 0, timestamp = 0;
@@ -89,9 +100,25 @@ class MeshRadio {
   uint32_t received = 0, delivered = 0; // chat messages received and delivery ACKs since boot (the pet counts them)
   float lastRssi = 0, lastSnr = 0;
   uint32_t lastRxAt = 0;
-  // On the heap, to keep static DRAM (dram0) free.
-  ChatMessage* const history = new ChatMessage[64];
+  // Messages stay in their slot (PSRAM, allocated in begin()); history[i] reads them in time order, 0 the oldest,
+  // through an index of slot numbers, so removing one moves 2 bytes a row. A pointer to a message stays valid
+  // until that message is removed.
+  static constexpr unsigned HistoryPerChat = 64, HistoryCap = HistoryPerChat * MM_HISTORY_CHATS;
+  struct HistoryIndex {
+    ChatMessage* slots = nullptr;
+    uint16_t* order = nullptr;
+    ChatMessage& operator[](unsigned i) const { return slots[order[i]]; }
+  } history;
   unsigned historyCount = 0;
+  ChatMessage* historyPush(); // a slot at the end (the newest), cleared; nullptr: full or no memory
+  void historyClear();        // every message out of RAM (checks; the stored history stays)
+  uint32_t historyVersion() const { return historyGeneration; } // changes with every added, changed or removed message
+  uint64_t conversationOf(const ChatMessage& m) const; // a channel's ID, or the other node of a direct chat
+  static uint64_t chatId(const char* text) { return !strcmp(text, "ALL") ? meshmesh::Broadcast : strtoull(text, nullptr, 16); } // as idText() writes it
+  // History indices in time order (out: a buffer of the history's own, valid until the next call), their count:
+  // the newest `recent` messages, the newest of every older conversation and all of conversation `chat`
+  // (0: none). recent 0 with a chat: only that conversation.
+  unsigned historySelect(const uint16_t*& out, uint64_t chat, unsigned recent = 128);
   Peer* const peers = new Peer[MAX_CONTACTS];
   unsigned peerCount = 0;
   // Group channels: [0] is Public; the others are kept in NVS. Removing one keeps its history, joining it again shows it.
@@ -160,6 +187,7 @@ class MeshRadio {
   void cancelPending();
   void restoreHistory();
   void trimHistory();
+  void compactHistory() { compactRequested = true; } // rewrite the stored history from RAM (checks)
   // Erases the messages of one chat (match: whether a message belongs to id) but those still being sent; the count erased.
   unsigned eraseHistory(bool (*match)(const ChatMessage&, uint64_t), uint64_t id);
   static bool clockSet();
@@ -225,7 +253,22 @@ class MeshRadio {
   void stampLate();
   unsigned unstamped = 0;
   bool historyProtected(const ChatMessage& m) const;
-  void historyErase(unsigned index);
+  // compact: rewrite the stored history without it (a deletion); a row given up for room needs none, the per-chat
+  // limits drop it again when the log is read back.
+  void historyErase(unsigned index, bool compact = true);
+  uint32_t historyDeleted = 0; // explicit deletions: a compaction already under way starts again
+  bool historyReady(); // the slots and their index, allocated once
+  uint16_t* historyFree = nullptr;
+  unsigned historyFreeCount = 0;
+  // Working space of historySelect and trimHistory, in PSRAM with the slots (static arrays would take internal RAM).
+  struct HistoryChat {
+    uint64_t id;
+    uint16_t rows, limit;
+  };
+  static constexpr unsigned HistoryChats = MAX_CONTACTS + channels::Max + 8; // the conversations a pass can tell apart
+  uint16_t* historyPicked = nullptr;
+  uint8_t* historyTake = nullptr;
+  HistoryChat* historyChats = nullptr;
   void compactHistoryTick();
   uint32_t historyGeneration = 0;
   bool compactRequested = false;

@@ -1,29 +1,79 @@
 #include "mesh/MeshRadio.h"
 #include <time.h>
+#include <new>
+#include <utility>
+#if !defined(MM_UI_PREVIEW)
+#include <esp_heap_caps.h>
+#endif
 static uint32_t upSeconds() { return uint32_t(millis() / 1000) + 1; }
 namespace {
-unsigned retainedLimit(const MeshRadio& radio, const ChatMessage& m) {
-  auto* c = radio.channel(m.destination);
-  return c ? (c->policy.deviceLimit ? c->policy.deviceLimit : c->policy.priority == 0 ? 16
-                                                                                      : 64)
-           : 64;
+// What one conversation keeps: a channel's device limit, 16 for an automatic low-priority channel, otherwise
+// HistoryPerChat.
+unsigned retainedLimit(const MeshRadio& radio, uint64_t conversation) {
+  auto* c = radio.channel(conversation);
+  unsigned n = c ? (c->policy.deviceLimit ? c->policy.deviceLimit : c->policy.priority == 0 ? 16
+                                                                                            : MeshRadio::HistoryPerChat)
+                 : MeshRadio::HistoryPerChat;
+  return n < MeshRadio::HistoryPerChat ? n : MeshRadio::HistoryPerChat;
 }
-unsigned historyPriority(const MeshRadio& radio, const ChatMessage& m) {
-  auto* c = radio.channel(m.destination);
-  return c ? c->policy.priority : 1;
+void* bigAlloc(size_t size) {
+#if defined(MM_UI_PREVIEW)
+  return malloc(size);
+#else
+  void* p = heap_caps_malloc(size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  return p ? p : malloc(size);
+#endif
 }
+}
+uint64_t MeshRadio::conversationOf(const ChatMessage& m) const { return channels::isChannel(m.destination) || m.outgoing ? m.destination : m.source; }
+bool MeshRadio::historyReady() {
+  if(history.slots) return true;
+  auto* slots = static_cast<ChatMessage*>(bigAlloc(sizeof(ChatMessage) * HistoryCap));
+  auto* order = static_cast<uint16_t*>(bigAlloc(sizeof(uint16_t) * HistoryCap));
+  auto* spare = static_cast<uint16_t*>(bigAlloc(sizeof(uint16_t) * HistoryCap));
+  auto* picked = static_cast<uint16_t*>(bigAlloc(sizeof(uint16_t) * HistoryCap));
+  auto* take = static_cast<uint8_t*>(bigAlloc(HistoryCap));
+  auto* chats = static_cast<HistoryChat*>(bigAlloc(sizeof(HistoryChat) * HistoryChats));
+  if(!slots || !order || !spare || !picked || !take || !chats) {
+    for(void* p : {(void*)slots, (void*)order, (void*)spare, (void*)picked, (void*)take, (void*)chats}) free(p);
+    return false;
+  }
+  historyPicked = picked;
+  historyTake = take;
+  historyChats = chats;
+  for(unsigned i = 0; i < HistoryCap; i++) {
+    new(&slots[i]) ChatMessage();
+    spare[i] = uint16_t(HistoryCap - 1 - i); // slot 0 is handed out first
+  }
+  history.slots = slots;
+  history.order = order;
+  historyFree = spare;
+  historyFreeCount = HistoryCap;
+  return true;
+}
+ChatMessage* MeshRadio::historyPush() {
+  if(!historyReady() || !historyFreeCount || historyCount >= HistoryCap) return nullptr;
+  uint16_t slot = historyFree[--historyFreeCount];
+  history.slots[slot] = ChatMessage();
+  history.order[historyCount++] = slot;
+  historyGeneration++;
+  return &history.slots[slot];
+}
+void MeshRadio::historyClear() {
+  while(historyCount) historyErase(historyCount - 1, false);
 }
 bool MeshRadio::historyProtected(const ChatMessage& m) const {
   for(const auto& p : pending)
     if(p.active && !p.message.game && p.message.source == m.source && p.message.session == m.session && p.message.id == m.id) return true;
   return false;
 }
-void MeshRadio::historyErase(unsigned index) {
+void MeshRadio::historyErase(unsigned index, bool compact) {
   if(index >= historyCount) return;
-  memmove(history + index, history + index + 1, (historyCount - index - 1) * sizeof(ChatMessage));
+  historyFree[historyFreeCount++] = history.order[index];
+  memmove(history.order + index, history.order + index + 1, (historyCount - index - 1) * sizeof(uint16_t));
   historyCount--;
   historyGeneration++;
-  compactRequested = true;
+  if(compact) compactRequested = true;
 }
 unsigned MeshRadio::eraseHistory(bool (*match)(const ChatMessage&, uint64_t), uint64_t id) {
   unsigned n = 0;
@@ -32,62 +82,100 @@ unsigned MeshRadio::eraseHistory(bool (*match)(const ChatMessage&, uint64_t), ui
       historyErase(i);
       n++;
     } else i++;
-  if(n) dirty = true;
+  if(n) {
+    historyDeleted++;
+    dirty = true;
+  }
   return n;
 }
+// After a policy change and on start: every conversation down to its limit, its oldest rows first. One pass from
+// the newest counts each conversation's rows (a small table: the conversations on the board).
 void MeshRadio::trimHistory() {
-  for(unsigned i = 0; i < historyCount;) {
-    unsigned n = 0;
-    for(unsigned j = i; j < historyCount; j++)
-      if(history[j].destination == history[i].destination) n++;
-    if(n > retainedLimit(*this, history[i]) && !historyProtected(history[i])) historyErase(i);
-    else i++;
+  if(!historyReady()) return;
+  HistoryChat* seen = historyChats;
+  unsigned conversations = 0, removed = 0;
+  for(int i = int(historyCount) - 1; i >= 0; i--) {
+    uint64_t id = conversationOf(history[i]);
+    HistoryChat* s = nullptr;
+    for(unsigned k = 0; k < conversations && !s; k++)
+      if(seen[k].id == id) s = &seen[k];
+    if(!s) {
+      if(conversations >= HistoryChats) continue; // more conversations than contacts: left as they are
+      s = &seen[conversations++];
+      *s = {id, 0, uint16_t(retainedLimit(*this, id))};
+    }
+    if(++s->rows > s->limit && !historyProtected(history[i])) {
+      historyErase(unsigned(i), false);
+      removed++;
+    }
   }
-  compactRequested = true;
-  dirty = true;
+  // The stored history is rewritten only when rows went (a lowered limit): on start nothing usually does, the
+  // limits already applied while the log was read, and a full rewrite per boot would only wear the card.
+  if(removed) {
+    compactRequested = true;
+    dirty = true;
+  }
 }
 void MeshRadio::addMessage(const ChatMessage& m, bool save) {
   if(save && !m.outgoing && !m.game) received++;
-  unsigned n = 0, old = 64;
+  if(!historyReady()) return;
+  uint64_t chat = conversationOf(m);
+  // Its own conversation first: at its limit the oldest message that is not being sent makes room.
+  unsigned rows = 0, own = HistoryCap;
   for(unsigned i = 0; i < historyCount; i++)
-    if(history[i].destination == m.destination) {
-      n++;
-      if(old == 64 && !historyProtected(history[i])) old = i;
+    if(conversationOf(history[i]) == chat) {
+      rows++;
+      if(own == HistoryCap && !historyProtected(history[i])) own = i;
     }
-  if(n >= retainedLimit(*this, m)) {
-    if(old == 64) return;
-    historyErase(old);
+  if(rows >= retainedLimit(*this, chat)) {
+    if(own == HistoryCap) return;
+    historyErase(own, false);
   }
-  if(historyCount == 64) {
-    // A bounded channel gets its requested depth before recycling its own rows.
-    // Without this, a new low-priority channel can stay invisible in a full history.
-    bool filling = retainedLimit(*this, m) < 64 && n < retainedLimit(*this, m);
-    // The row given up: the lowest priority, and among equals the oldest row of the conversation holding the most
-    // rows. A busy channel (Public) recycles its own messages instead of pushing a quiet chat's out of the history.
-    unsigned victim = 64, priority = 3, most = 0;
-    for(unsigned i = 0; i < historyCount; i++)
-      if(!historyProtected(history[i]) && (!filling || history[i].destination != m.destination)) {
-        unsigned rank = historyPriority(*this, history[i]);
-        if(rank > priority) continue;
-        unsigned rows = 0;
-        for(unsigned j = 0; j < historyCount; j++) rows += history[j].destination == history[i].destination;
-        if(victim == 64 || rank < priority || rows > most) { // the first row seen of a conversation is its oldest
-          victim = i;
-          priority = rank;
-          most = rows;
-        }
+  // The board's room full: the oldest message of a direct chat (the quietest one gives up first); a channel only
+  // when no direct chat has any, and never this conversation.
+  if(historyCount >= HistoryCap) {
+    unsigned victim = HistoryCap;
+    for(unsigned pass = 0; pass < 2 && victim == HistoryCap; pass++)
+      for(unsigned i = 0; i < historyCount; i++) {
+        const ChatMessage& h = history[i];
+        uint64_t other = conversationOf(h);
+        if(other == chat || historyProtected(h) || (pass == 0 && channels::isChannel(other))) continue;
+        victim = i;
+        break;
       }
-    if(victim == 64) return;
-    historyErase(victim);
+    if(victim == HistoryCap) return;
+    historyErase(victim, false);
   }
-  ChatMessage& added = history[historyCount++];
-  added = m;
-  historyGeneration++;
+  ChatMessage* added = historyPush();
+  if(!added) return;
+  *added = m;
   if(save && !clockSet()) {
-    added.timestamp = 0;
-    added.uptime = upSeconds();
+    added->timestamp = 0;
+    added->uptime = upSeconds();
     unstamped++;
   }
-  if(save) persist(added);
+  if(save) persist(*added);
   dirty = true;
+}
+unsigned MeshRadio::historySelect(const uint16_t*& out, uint64_t chat, unsigned recent) {
+  out = historyPicked;
+  if(!historyReady()) return 0;
+  uint8_t* take = historyTake;
+  HistoryChat* known = historyChats;
+  unsigned from = historyCount > recent ? historyCount - recent : 0, knownCount = 0;
+  auto remember = [&](uint64_t id) {
+    for(unsigned k = 0; k < knownCount; k++)
+      if(known[k].id == id) return false;
+    if(knownCount < HistoryChats) known[knownCount++].id = id;
+    return true;
+  };
+  for(int i = int(historyCount) - 1; i >= 0; i--) {
+    uint64_t id = conversationOf(history[i]);
+    bool newest = remember(id); // the first seen from the end is that conversation's newest
+    take[i] = (chat && id == chat) || (recent && (unsigned(i) >= from || newest));
+  }
+  unsigned n = 0;
+  for(unsigned i = 0; i < historyCount; i++)
+    if(take[i]) historyPicked[n++] = uint16_t(i);
+  return n;
 }

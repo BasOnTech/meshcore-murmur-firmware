@@ -357,12 +357,32 @@ class MeshCoreBackend : public BaseChatMesh {
   // A full table makes room for a new node: MeshCore overwrites the contact heard longest ago that
   // is not a favourite. Favourites here are chat nodes and any node with chat history or a chess game.
   uint32_t protectedAt = 0;
-  bool keep(uint64_t id, uint8_t type) {
-    if(type == ADV_TYPE_CHAT) return true;
-    for(unsigned i = 0; i < owner.historyCount; i++) {
-      auto& m = owner.history[i];
-      if(m.source == id || m.destination == id) return true;
+  // The nodes with chat history, gathered again only when the history changes (it holds thousands of messages).
+  uint64_t talked[MAX_CONTACTS + 8];
+  unsigned talkedCount = 0;
+  uint32_t talkedVersion = ~0u;
+  bool hasHistory(uint64_t id) {
+    if(talkedVersion != owner.historyVersion()) {
+      talkedVersion = owner.historyVersion();
+      talkedCount = 0;
+      uint64_t last = 0;
+      for(unsigned i = 0; i < owner.historyCount; i++) {
+        const auto& m = owner.history[i];
+        for(uint64_t node : {m.source, m.destination}) {
+          if(node == last || channels::isChannel(node) || node == meshmesh::Broadcast) continue;
+          last = node;
+          bool known = false;
+          for(unsigned k = 0; k < talkedCount && !known; k++) known = talked[k] == node;
+          if(!known && talkedCount < sizeof talked / sizeof *talked) talked[talkedCount++] = node;
+        }
+      }
     }
+    for(unsigned k = 0; k < talkedCount; k++)
+      if(talked[k] == id) return true;
+    return false;
+  }
+  bool keep(uint64_t id, uint8_t type) {
+    if(type == ADV_TYPE_CHAT || hasHistory(id)) return true;
     for(auto& g : chessNet.matches)
       if(g.state != ChessMatch::Free && g.peer == id) return true;
     if(duels.playsWith(id)) return true;

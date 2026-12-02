@@ -8,8 +8,9 @@ static constexpr size_t historySegment = 12 * 1024;
 static HistoryFs* historyFs() { return hardware.fsOk ? &LittleFS : nullptr; }
 #else
 #include <SD.h>
+#include <esp_heap_caps.h>
 using HistoryFs = fs::FS;
-static constexpr size_t historySegment = 256 * 1024;
+static constexpr size_t historySegment = MeshRadio::HistoryCap * 400; // about one full history of rows: 1.2 MB on the M9, 0.6 MB on the Heltec
 static HistoryFs* historyFs() { return hardware.sdOk ? static_cast<fs::FS*>(&SD) : hardware.fsOk ? static_cast<fs::FS*>(&LittleFS)
                                                                                                  : nullptr; }
 #endif
@@ -73,46 +74,64 @@ bool completedHistory(HistoryFs* fs) {
       valid = !f.available() && d["mm_commit"].as<unsigned>() == n && d["crc"].as<uint32_t>() == crc;
       break;
     }
-    if(!d.containsKey("source") || ++n > 64) break;
+    if(!d.containsKey("source") || ++n > 4 * MeshRadio::HistoryCap) break;
     crc = rowChecksum(crc, row);
   }
   f.close();
   return valid;
 }
 }
+// Compaction: the whole history written anew to history.next.jsonl, one row per main-loop pass, then committed in
+// place of the log. It writes the slots as they were ordered when it started (a copy of the order: rows given up
+// meanwhile do not shift it); messages saved meanwhile go into both files; an explicit deletion starts it again.
+namespace {
+File next;
+uint32_t nextCrc = 0, nextDeleted = 0;
+unsigned nextIndex = 0, nextRows = 0, planCount = 0;
+uint16_t* plan = nullptr;
+bool writeNext(const String& row) {
+  if(next.print(row) != row.length() || next.write(uint8_t('\n')) != 1) return false;
+  nextCrc = rowChecksum(nextCrc, row);
+  nextRows++;
+  return true;
+}
+}
 void MeshRadio::compactHistoryTick() {
-  static File next;
-  static uint32_t generation = 0, crc = 0;
-  static unsigned index = 0;
   HistoryFs* fs = historyFs();
   if(!fs || !compactRequested) return;
   if(snapshotReady) {
     if(commitSnapshot(fs)) compactRequested = false;
     return;
   }
-  if(next && generation != historyGeneration) {
+  if(next && nextDeleted != historyDeleted) {
     next.close();
     fs->remove("/meshmesh/history.next.jsonl");
   }
   if(!next) {
+#if defined(MM_UI_PREVIEW)
+    if(!plan) plan = static_cast<uint16_t*>(malloc(sizeof(uint16_t) * HistoryCap));
+#else
+    if(!plan) plan = static_cast<uint16_t*>(heap_caps_malloc(sizeof(uint16_t) * HistoryCap, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+#endif
+    if(!plan) return;
     next = fs->open("/meshmesh/history.next.jsonl", FILE_WRITE);
     if(!next) return;
-    generation = historyGeneration;
-    index = 0;
-    crc = 2166136261u;
+    nextDeleted = historyDeleted;
+    nextIndex = nextRows = 0;
+    nextCrc = 2166136261u;
+    planCount = historyCount;
+    if(planCount) memcpy(plan, history.order, planCount * sizeof(uint16_t));
   }
-  if(index < historyCount) {
-    String row = historyRow(*this, history[index]);
-    if(next.print(row) != row.length() || next.write(uint8_t('\n')) != 1) {
+  if(nextIndex < planCount) {
+    if(!writeNext(historyRow(*this, history.slots[plan[nextIndex]]))) {
       next.close();
       fs->remove("/meshmesh/history.next.jsonl");
       return;
     }
-    crc = rowChecksum(crc, row);
-    index++;
+    nextIndex++;
     return;
   }
-  String end = "{\"mm_commit\":" + String(index) + ",\"crc\":" + String(crc) + "}";
+  String end = "{\"mm_commit\":" + String(nextRows) + ",\"crc\":" + String(nextCrc) + "}";
   bool written = next.print(end) == end.length() && next.write(uint8_t('\n')) == 1;
   next.close();
   if(!written) {
@@ -132,16 +151,23 @@ void MeshRadio::persist(const ChatMessage& m) {
     f = fs->open("/meshmesh/history.jsonl", FILE_APPEND);
   }
   if(!f) return;
-  // Bound the log: retain one previous segment; never touch other apps' files.
-  if(f.size() > historySegment) {
+  // Bound the log: past a segment a compaction replaces it with the history as it is; only if that keeps failing
+  // (four segments) is the oldest part set aside. Other apps' files are never touched.
+  if(f.size() > historySegment) compactRequested = true;
+  if(f.size() > 4 * historySegment) {
     f.close();
     fs->remove("/meshmesh/history.previous.jsonl");
     fs->rename("/meshmesh/history.jsonl", "/meshmesh/history.previous.jsonl");
     f = fs->open("/meshmesh/history.jsonl", FILE_APPEND);
+    if(!f) return;
   }
   String row = historyRow(*this, m);
   f.println(row);
   f.close();
+  if(next && !writeNext(row)) { // a compaction under way gets it too; failing, it starts again
+    next.close();
+    fs->remove("/meshmesh/history.next.jsonl");
+  }
   historyGeneration++;
 }
 void MeshRadio::restoreHistory() {
@@ -173,8 +199,8 @@ void MeshRadio::restoreHistory() {
       strlcpy(m.text, d["text"] | "", sizeof(m.text));
       pathRead(d.as<JsonObjectConst>(), m);
       bool found = false;
-      for(unsigned i = 0; i < historyCount; i++)
-        if(history[i].protocol == m.protocol && history[i].source == m.source && history[i].session == m.session && history[i].id == m.id) {
+      for(int i = int(historyCount) - 1; i >= 0; i--) // a later row of the same message (its status) is usually recent
+        if(history[i].id == m.id && history[i].source == m.source && history[i].session == m.session && history[i].protocol == m.protocol) {
           history[i].status = m.status;
           if(m.route) {
             history[i].route = m.route;

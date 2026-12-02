@@ -49,7 +49,7 @@ radar with RSSI-based bearing (WadaMesh has none); since 0.16.0 — the packet p
 and the app: tapping the time under a message shows the repeaters it came through (by the path hashes,
 named and placed from the contacts), SNR/RSSI, the sender's and reception time, the number of copies
 heard, and for your own messages the repeaters that repeated them, with SNR. The device keeps this for
-the 64 messages of the history and across restarts; a packet on a known (direct) route arrives without
+the 64 messages each conversation keeps and across restarts; a packet on a known (direct) route arrives without
 the list of repeaters, only its hop count is known.
 
 Missing compared with WadaMesh:

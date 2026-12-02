@@ -599,7 +599,20 @@ bool belongs(const ChatMessage& m, uint64_t id) { return channels::isChannel(id)
 // Chats: the joined channels (Public first), "add a channel" (ID 0), then direct conversations, newest first.
 // A left channel's messages stay in the history but out of the list.
 unsigned channelRows = 1;
+// The list and the unread count are kept until the history, the channels or a read mark change: the history holds
+// thousands of messages and the status bar asks for the count every frame.
+uint32_t readVersion = 0; // a read mark or a message's seen flag changed
+uint64_t channelSignature() {
+  uint64_t s = meshRadio.channelCount;
+  for(unsigned i = 0; i < meshRadio.channelCount; i++) s = s * 1099511628211ull ^ meshRadio.channelList[i].id;
+  return s;
+}
 void threads() {
+  static uint32_t version = ~0u;
+  static uint64_t signature = 0;
+  if(version == meshRadio.historyVersion() && signature == channelSignature()) return;
+  version = meshRadio.historyVersion();
+  signature = channelSignature();
   conversationCount = 0;
   for(unsigned i = 0; i < meshRadio.channelCount; i++) conversations[conversationCount++] = meshRadio.channelList[i].id;
   conversations[conversationCount++] = 0;
@@ -693,11 +706,18 @@ unsigned unread(uint64_t id) {
   return n;
 }
 unsigned unreadTotal() {
+  static uint32_t version = ~0u, read = ~0u;
+  static uint64_t signature = 0;
+  static unsigned total = 0;
+  if(version == meshRadio.historyVersion() && read == readVersion && signature == channelSignature()) return total;
   threads();
-  unsigned n = 0;
+  version = meshRadio.historyVersion();
+  read = readVersion;
+  signature = channelSignature();
+  total = 0;
   for(unsigned i = 0; i < conversationCount; i++)
-    if(conversations[i]) n += unread(conversations[i]);
-  return n;
+    if(conversations[i]) total += unread(conversations[i]);
+  return total;
 }
 void markRead() {
   uint32_t at = 0;
@@ -705,12 +725,14 @@ void markRead() {
     auto& m = meshRadio.history[i];
     if(belongs(m, recipient) && !m.outgoing) {
       at = max(at, m.timestamp);
+      if(!m.seen) readVersion++;
       m.seen = true;
     }
   }
   if(at <= readAt(recipient)) return;
   for(unsigned i = 0; i < markCount; i++)
     if(marks[i].id == recipient) marks[i].at = at;
+  readVersion++;
   Preferences p;
   String key = readKey(recipient);
   if(saveMarks()) {

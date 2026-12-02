@@ -91,7 +91,9 @@ def main():
                                 and m['source'] == before[1-receiver_index]['node']]
                     new = read(receiver, 'status')
                     assert len(received) == 1 and received[0]['destination'] == before[receiver_index]['node']
-                    if 'history_count' in new:
+                    if 'messages_listed' in new:  # since the per-conversation history: the newest and one per chat
+                        assert len(history) == new['messages_listed'], 'Incomplete history response'
+                    elif 'history_count' in new:
                         assert len(history) == new['history_count'], 'Incomplete history response'
                     assert new['idle_waits'] > old['idle_waits'] and new['idle_radio_events'] > old['idle_radio_events']
                     assert new['rx'] > old['rx'] and new['tx'] > old['tx']

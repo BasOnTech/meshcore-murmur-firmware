@@ -148,7 +148,7 @@ int main(int argc,char** argv){
   strcpy(r.reply[0],"> Amsterdam RPT-1");strcpy(r.reply[1],"v1.17.1-meshmesh (Build: Oct  8 2026)");r.replies=2;
   auto& tr=remote::trace;tr.id=peerId(1);tr.state=remote::Done;tr.hops=1;tr.hashes[0]=uint8_t(peerId(1)>>56);tr.snr[0]=49;tr.snr[1]=34;}
  time_t now=time(nullptr);
- auto add=[&](uint64_t src,uint64_t dst,const char* name,const char* text,bool out,ChatMessage::Status st,int ago){ChatMessage m;m.source=src;m.destination=dst;strcpy(m.name,name);strcpy(m.text,text);m.outgoing=out;m.status=st;m.timestamp=now-ago;m.id=++nextId;meshRadio.history[meshRadio.historyCount++]=m;};
+ auto add=[&](uint64_t src,uint64_t dst,const char* name,const char* text,bool out,ChatMessage::Status st,int ago){ChatMessage m;m.source=src;m.destination=dst;strcpy(m.name,name);strcpy(m.text,text);m.outgoing=out;m.status=st;m.timestamp=now-ago;m.id=++nextId;if(ChatMessage* s=meshRadio.historyPush())*s=m;};
  // How the last added message travelled: hop count (255 unknown), route, repeats heard
  auto via=[&](uint8_t hops,ChatMessage::Route r,uint8_t heard=0){auto& m=meshRadio.history[meshRadio.historyCount-1];m.hops=hops;m.route=r;m.heard=heard;};
  uint64_t B=meshmesh::Broadcast;

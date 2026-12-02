@@ -85,6 +85,10 @@ String statusJson() {
   d["slow_ms"] = powerSlowMs();
   d["heap_max_block"] = ESP.getMaxAllocHeap(); // the largest internal-RAM allocation: what a board without PSRAM can still answer
   d["history_count"] = meshRadio.historyCount;
+  { // the length of a plain "messages" reply: the newest and the newest of every older conversation
+    const uint16_t* picked;
+    d["messages_listed"] = meshRadio.historySelect(picked, 0);
+  }
   d["idle_waits"] = powerIdleWaits();
   d["idle_wait_ms"] = powerIdleMs();
   d["idle_radio_events"] = powerRadioEvents();
@@ -165,13 +169,16 @@ String statusJson() {
   serializeJson(d, s);
   return s;
 }
-String messagesJson() {
+// The newest messages and the newest of every older conversation, or only one conversation's (chat): as HistoryReply.
+String messagesJson(uint64_t chat) {
   // Do not reserve a 32 KB JSON pool in addition to the serialized history.
   // Measure first so allocation failure is an explicit error, never a misleading empty array.
+  const uint16_t* picked;
+  unsigned n = meshRadio.historySelect(picked, chat, chat ? 0 : 128);
   StaticJsonDocument<1024> d;
-  auto record = [&](unsigned i) { historyJsonRecord(d, meshRadio.history[i]); };
+  auto record = [&](unsigned i) { historyJsonRecord(d, meshRadio.history[picked[i]]); };
   size_t bytes = 2;
-  for(unsigned i = 0; i < meshRadio.historyCount; i++) {
+  for(unsigned i = 0; i < n; i++) {
     record(i);
     if(d.overflowed()) return "ERR history JSON capacity";
     bytes += measureJson(d) + (i ? 1 : 0);
@@ -179,7 +186,7 @@ String messagesJson() {
   String s;
   if(!s.reserve(bytes)) return "ERR history response memory";
   s += '[';
-  for(unsigned i = 0; i < meshRadio.historyCount; i++) {
+  for(unsigned i = 0; i < n; i++) {
     record(i);
     if(i) s += ',';
     serializeJson(d, s);
@@ -716,6 +723,7 @@ String executeCommand(const String& input) {
     return quickSend::command(d.as<JsonObjectConst>());
   }
   if(line == "messages") return messagesJson();
+  if(line.startsWith("messages ")) return messagesJson(MeshRadio::chatId(line.c_str() + 9)); // one conversation
   if(line == "nodes") return nodesJson();
   if(line == "channels") return channelsJson(true); // USB and a paired BLE client: the private links too
   if(line == "regions") return regions::json();

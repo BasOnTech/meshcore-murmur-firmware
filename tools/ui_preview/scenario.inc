@@ -34,7 +34,7 @@ static void scenario(){
   go(n);shot((std::string("heltec-")+n).c_str());if(!strcmp(n,"radar")){key(0xa3);shot("heltec-radar-menu");key(13);key(13);key(0xa3);for(int i=0;i<4;i++)tick();shot("heltec-homing");key(0xa3);key(0xa3);}if(!strcmp(n,"messages")){key(0xa3);shot("heltec-messages-menu");key(13);key(13);key(0xa3);shot("heltec-messages-older");key(13);key(13);key(0xa3);}if(!strcmp(n,"wifi")){key(0xa3);shot("heltec-wifi-on");}
   if(!strcmp(n,"ble")){for(int i=0;i<2&&!bleActive();i++)key(0xa3);if(!bleActive()){printf("FAIL BLE on\n");exit(1);}if(uiStatus().indexOf("\"menu\":true")>=0)key(0x86);shot("heltec-ble-on");for(int i=0;i<2&&bleActive();i++)key(0xa3);if(uiStatus().indexOf("\"menu\":true")>=0)key(0x86);} // the MeshCore- name and the PIN
   key(13);}
- {ChatMessage m;m.source=0xA1B2C3D40000ULL;m.destination=meshRadio.nodeId;strcpy(m.name,"Heltec V4");strcpy(m.text,"How do you copy? 😀 Waiting at the spot in 5 minutes 👍❤️🔥");m.timestamp=time(nullptr);m.id=77;meshRadio.history[meshRadio.historyCount++]=m;notifications::incoming(m);}shot("heltec-popup");
+ {ChatMessage m;m.source=0xA1B2C3D40000ULL;m.destination=meshRadio.nodeId;strcpy(m.name,"Heltec V4");strcpy(m.text,"How do you copy? 😀 Waiting at the spot in 5 minutes 👍❤️🔥");m.timestamp=time(nullptr);m.id=77;if(ChatMessage* s=meshRadio.historyPush())*s=m;notifications::incoming(m);}shot("heltec-popup");
  // Chess with one button: hold on the list opens the game; click steps through the pieces that can move,
  // hold picks one, click steps through its squares (then "Cancel"), hold plays. Each step checks the UI state.
  {auto sayId=[](unsigned id,const char* body){char t[64];snprintf(t,sizeof t,"\xe2\x99\x9f%04X %s",id,body);chessNet.receive(peerId(0),"Heltec V4",t);};
@@ -280,10 +280,10 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
  config.role=RoleRoom;home();tick();tick();shot("heltec-room");config.role=RoleNormal;
  // An invitation to a channel: its card in Messages, "Join" first in the menu; a channel message names its channel.
  {channels::Channel c{};strcpy(c.name,"Fishing");for(int i=0;i<16;i++)c.secret[i]=uint8_t(i*29+3);ChatMessage m;m.source=0xA1B2C3D40000ULL;m.destination=meshRadio.nodeId;strcpy(m.name,"Heltec V4");
-  strcpy(m.text,channels::link(c).c_str());m.timestamp=time(nullptr);m.id=78;meshRadio.history[meshRadio.historyCount++]=m;}
+  strcpy(m.text,channels::link(c).c_str());m.timestamp=time(nullptr);m.id=78;if(ChatMessage* s=meshRadio.historyPush())*s=m;}
  home();key(13);shot("heltec-invite");key(0xa3);shot("heltec-invite-menu");key(0xa3);
  if(!meshRadio.channel(channels::idOf(meshRadio.channelList[meshRadio.channelCount-1].secret))||strcmp(meshRadio.channelList[meshRadio.channelCount-1].name,"Fishing")){printf("FAIL heltec invitation not joined\n");exit(1);}
- {ChatMessage m;m.source=0xA1B2C3D45555ULL;m.destination=meshRadio.channelList[1].id;strcpy(m.name,"Linda");strcpy(m.text,"Is the ice on the canals holding?");m.timestamp=time(nullptr);m.id=79;meshRadio.history[meshRadio.historyCount++]=m;}
+ {ChatMessage m;m.source=0xA1B2C3D45555ULL;m.destination=meshRadio.channelList[1].id;strcpy(m.name,"Linda");strcpy(m.text,"Is the ice on the canals holding?");m.timestamp=time(nullptr);m.id=79;if(ChatMessage* s=meshRadio.historyPush())*s=m;}
  home();key(13);shot("heltec-channel-message");
  // Storage left by another firmware: "Create storage..." heads the home menu, a second hold formats.
  hardware.fsOk=false;home();previewCommands="";key(0xa3);shot("heltec-format-menu");key(0xa3);shot("heltec-format-armed");key(0xa3);
@@ -522,13 +522,13 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
  // Full history: a busy channel recycles its own oldest rows; a quiet private chat keeps its messages.
  {uint64_t pub=0,priv=0;for(unsigned i=0;i<meshRadio.channelCount;i++){if(channels::isPublic(meshRadio.channelList[i].secret))pub=meshRadio.channelList[i].id;if(!strcmp(meshRadio.channelList[i].name,"Friends"))priv=meshRadio.channelList[i].id;}
   auto rows=[](uint64_t to){unsigned n=0;for(unsigned i=0;i<meshRadio.historyCount;i++)n+=meshRadio.history[i].destination==to;return n;};
-  static ChatMessage keep[64];unsigned keptCount=meshRadio.historyCount;memcpy(keep,meshRadio.history,sizeof keep); // the later checks count on this history
+  std::vector<ChatMessage> keep;for(unsigned i=0;i<meshRadio.historyCount;i++)keep.push_back(meshRadio.history[i]); // the later checks count on this history
   meshRadio.sendMessage("see you at the gate",priv); // the preview's sendMessage stores through addMessage
   unsigned before=rows(priv);
   for(int i=0;i<150;i++)meshRadio.sendMessage("public "+String(i),pub);
   if(!pub||!priv||!before||rows(priv)!=before){printf("FAIL busy Public pushed out the private channel: %u of %u private messages left\n",rows(priv),before);exit(1);}
   printf("history fairness: %u private messages kept through 150 public ones\n",before);
-  memcpy(meshRadio.history,keep,sizeof keep);meshRadio.historyCount=keptCount;}
+  meshRadio.historyClear();for(auto& m:keep)if(ChatMessage* s=meshRadio.historyPush())*s=m;}
 #if defined(MM_ONE_BUTTON)
 // Double click = back (config.doubleBack): a click waits for a second one; counting keeps its clicks immediate.
  {auto must=[](bool ok,const char* why){if(!ok){printf("FAIL double click %s: %s\n",why,uiStatus().c_str());exit(1);}};

@@ -246,7 +246,8 @@ void portalBegin() {
   server.on("/api/people", HTTP_POST, [] {if(authorized()){String reply=executeCommand("people do "+server.arg("plain"));server.send(reply.startsWith("ERR")?400:200,"text/plain",reply);} });
   server.on("/api/quick", HTTP_GET, [] {if(authorized())answer(executeCommand("quick")); });
   server.on("/api/quick", HTTP_POST, [] {if(authorized()){String reply=executeCommand("quick do "+server.arg("plain"));answer(reply,!reply.startsWith("ERR"));} });
-  server.on("/api/messages", HTTP_GET, [] {if(!authorized())return;HistoryReply h;if(!h.begin()){server.send(503,"text/plain","ERR history snapshot memory");return;}
+  // ?chat=ID: one conversation's messages; without: the newest messages and the newest of every conversation.
+  server.on("/api/messages", HTTP_GET, [] {if(!authorized())return;HistoryReply h;if(!h.begin(server.hasArg("chat")?MeshRadio::chatId(server.arg("chat").c_str()):0)){server.send(503,"text/plain","ERR history snapshot memory");return;}
     server.setContentLength(CONTENT_LENGTH_UNKNOWN);server.send(200,"application/json","");
     for(size_t n=0;;){const uint8_t* b=h.peek(n);if(!b||!n)break;server.sendContent((const char*)b,n);h.advance(n);}server.sendContent(""); });
   server.on("/api/config", HTTP_GET, [] {if(authorized())answer(configJson()); });
@@ -381,9 +382,9 @@ void portalTick() {
       powerWake();
       String line = cmd.text;
       line.trim();
-      if(line == "messages" && bleTx) {
+      if((line == "messages" || line.startsWith("messages ")) && bleTx) { // "messages ID": one conversation
         bleHistory.reset(new(std::nothrow) HistoryReply);
-        if(!bleHistory || !bleHistory->begin()) {
+        if(!bleHistory || !bleHistory->begin(line.length() > 9 ? MeshRadio::chatId(line.c_str() + 9) : 0, true)) {
           bleHistory.reset();
           bleResponse = "ERR history snapshot memory\n";
         }

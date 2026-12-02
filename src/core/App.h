@@ -3,7 +3,7 @@
 #include <ArduinoJson.h>
 #include "core/Config.h"
 String statusJson();
-String messagesJson();
+String messagesJson(uint64_t chat = 0); // chat 0: the newest and the newest of every conversation (HistoryReply)
 String nodesJson();
 // Joined channels and those heard on air; private keys (in "link") only when secrets is true.
 String channelsJson(bool secrets);

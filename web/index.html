@@ -538,7 +538,7 @@ function leave(prev,next){
 function enter(page,prev){
  deleteArmed='';
  if(page==='chat'){recipient=param||'ALL';$('text').value=drafts.get(recipient)||'';$('messages').dataset.fingerprint='';autosize();
-  const at=readMarks[recipient]||0,n=history.find(m=>matches(m,recipient)&&!m.outgoing&&m.time>at);chatNewKey=n?msgKey(n):'';chatSeenAt=at;chatOpen={pos:chatPos[recipient]};markRead()}
+  const at=readMarks[recipient]||0,n=history.find(m=>matches(m,recipient)&&!m.outgoing&&m.time>at);chatNewKey=n?msgKey(n):'';chatSeenAt=at;chatOpen={pos:chatPos[recipient]};markRead();refreshSoon()} // the board sends all of an open chat's messages, the poll only the newest
  if(RADAR_PAGES.includes(page))startRadar();
  if(page==='addch'){if(['tag','link','key','new','air'].includes(param))chTab=param;$('chScan').hidden=!(window.MeshNative&&typeof MeshNative.scanQr==='function')}
  if(page==='addch'||page==='chinfo')loadChans().then(()=>route===page&&render());
@@ -1839,7 +1839,7 @@ async function roomPost(){const t=$('roomText').value.trim();if(!t)return;if(byt
 // One refused poll is not a logout: a busy board can lose a request's headers (Authorization among them).
 let authFails=0;
 async function refresh(){if(refreshing||uploading||!auth||companion)return;refreshing=true;refreshAgain=false;const started=Date.now();try{
- const got=[];for(const path of ['/api/status','/api/messages','/api/nodes','/api/config','/api/navigation','/api/maps'])got.push(await request(path));
+ const got=[];for(const path of ['/api/status','/api/messages'+(route==='chat'?'?chat='+encodeURIComponent(recipient):''),'/api/nodes','/api/config','/api/navigation','/api/maps'])got.push(await request(path)); // an open chat: all its messages
  const obj=v=>v&&typeof v==='object'&&!Array.isArray(v);if(!obj(got[0])||!Array.isArray(got[1])||!Array.isArray(got[2])||!obj(got[3]))throw Error(L('unexpected reply, retrying')); // a mixed-up answer must not replace the data
  [status,history,peers,config,navInfo,mapInfo]=got;outbox=outbox.filter(m=>!m.okAt||m.okAt>started);fetchedAt=Date.now();clockBase={unix:status.unix_time,at:Date.now()};
  // In the app the phone's clock sets an unset device clock once, so new messages get their reception time.

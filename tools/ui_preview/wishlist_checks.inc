@@ -12,27 +12,45 @@ static void wishlistChecks(){
  must(notifications::mentioned("@[ИГОРЬ] приём","Игорь","")&&!notifications::mentioned("Игорь пришёл","Игорь",""),"Cyrillic explicit mention");
  must(notifications::mentioned("Еду в КАЗАНЬ","Игорь","самара, Казань"),"configured words fold case");
  must(!notifications::enabled(0,true)&&notifications::enabled(2,true)&&!notifications::enabled(2,false),"notification modes");
- unsigned savedCount=meshRadio.historyCount;std::vector<ChatMessage> history(meshRadio.history,meshRadio.history+savedCount);
+ std::vector<ChatMessage> history;for(unsigned i=0;i<meshRadio.historyCount;i++)history.push_back(meshRadio.history[i]);
  auto originalPolicy=meshRadio.channelList[0].policy;meshRadio.channelList[0].policy.priority=0;meshRadio.channelList[0].policy.deviceLimit=8;
- meshRadio.historyCount=0;for(unsigned i=0;i<20;i++)meshRadio.sendMessage("retention "+String(i));
+ meshRadio.historyClear();for(unsigned i=0;i<20;i++)meshRadio.sendMessage("retention "+String(i));
  must(meshRadio.historyCount==8&&String(meshRadio.history[0].text)=="retention 12","per-channel cap removes oldest rows");
- meshRadio.historyCount=64;for(unsigned i=0;i<64;i++){meshRadio.history[i]={};meshRadio.history[i].destination=peerId(0);meshRadio.history[i].id=i;}
+ // Every conversation keeps up to 64 of its own; another conversation's traffic never pushes them out.
+ meshRadio.historyClear();for(unsigned i=0;i<100;i++)meshRadio.sendMessage("direct "+String(i),peerId(0));
+ must(meshRadio.historyCount==64&&String(meshRadio.history[0].text)=="direct 36","a direct chat keeps its newest 64");
  for(unsigned i=0;i<20;i++)meshRadio.sendMessage("low priority "+String(i));
- unsigned low=0;for(unsigned i=0;i<64;i++)if(meshRadio.history[i].destination==meshmesh::Broadcast)low++;
- must(meshRadio.historyCount==64&&low==8&&meshRadio.history[0].id==8&&String(meshRadio.history[63].text)=="low priority 19","full history grants the bounded channel its eight rows");
- meshRadio.sendMessage("ordinary chat",peerId(0));low=0;for(unsigned i=0;i<64;i++)if(meshRadio.history[i].destination==meshmesh::Broadcast)low++;
- must(low==7&&meshRadio.history[0].id==8,"ordinary traffic evicts the oldest low-priority row first");
- {HistoryReply reply;must(reply.begin(),"stream snapshot allocated");String expected=meshRadio.history[63].text;strcpy(meshRadio.history[63].text,"changed after snapshot");String output;
+ unsigned low=0,direct=0;for(unsigned i=0;i<meshRadio.historyCount;i++){low+=meshRadio.history[i].destination==meshmesh::Broadcast;direct+=meshRadio.history[i].destination==peerId(0);}
+ must(meshRadio.historyCount==72&&low==8&&direct==64,"a busy bounded channel keeps its eight and leaves the direct chat its 64");
+ // The board's room full: the oldest direct message gives up its slot; a channel keeps its own.
+ meshRadio.historyClear();
+ for(unsigned c=0;c<MM_HISTORY_CHATS;c++)for(unsigned i=0;i<64;i++){ChatMessage* s=meshRadio.historyPush();must(s,"a free slot");s->source=meshRadio.nodeId;s->destination=0x10000+c;s->outgoing=true;s->id=c*64+i;}
+ must(meshRadio.historyCount==MeshRadio::HistoryCap,"the board's room fills");
+ meshRadio.sendMessage("channel on a full board");
+ must(meshRadio.historyCount==MeshRadio::HistoryCap&&meshRadio.history[0].id==1&&String(meshRadio.history[MeshRadio::HistoryCap-1].text)=="channel on a full board","a full board takes the oldest direct message");
+ meshRadio.sendMessage("one more",0x10000+5);
+ unsigned five=0;for(unsigned i=0;i<meshRadio.historyCount;i++)five+=meshRadio.history[i].destination==0x10000+5;
+ must(meshRadio.historyCount==MeshRadio::HistoryCap&&five==64,"a full direct chat replaces its own oldest");
+ // The web page's selection: the newest, the newest of each older conversation, and one chat in full.
+ {const uint16_t* pick;unsigned n=meshRadio.historySelect(pick,0);
+  must(n>=128&&n<=128+MM_HISTORY_CHATS+1&&pick[n-1]==meshRadio.historyCount-1,"default selection: newest plus one per conversation");
+  unsigned m=meshRadio.historySelect(pick,0x10000+3,0);bool all=m==64;for(unsigned i=0;i<m&&all;i++)all=meshRadio.history[pick[i]].destination==0x10000+3;
+  must(all,"one conversation alone");}
+ meshRadio.historyClear();for(unsigned i=0;i<10;i++)meshRadio.sendMessage("snapshot "+String(i));
+ {HistoryReply reply;must(reply.begin(),"stream snapshot allocated");String expected=meshRadio.history[7].text;strcpy(meshRadio.history[7].text,"changed after snapshot");String output;
   while(!reply.finished()){size_t size=0;const uint8_t* bytes=reply.peek(size);must(size&&bytes&&reply.okay(),"stream prepared");size=std::min(size,size_t(7));for(size_t i=0;i<size;i++)output+=char(bytes[i]);reply.advance(size);}
-  DynamicJsonDocument decoded(65536);must(!deserializeJson(decoded,output)&&decoded.as<JsonArray>().size()==64&&decoded[63]["text"]==expected,"partial writes keep a complete immutable snapshot");}
+  DynamicJsonDocument decoded(65536);must(!deserializeJson(decoded,output)&&decoded.as<JsonArray>().size()==8&&decoded[7]["text"]==expected,"partial writes keep a complete immutable snapshot");}
  // The same production compactor survives both a partial file and a failed rename.
  previewFs::files().erase("/meshmesh/history.jsonl");previewFs::files().erase("/meshmesh/history.previous.jsonl");previewFs::files().erase("/meshmesh/history.next.jsonl");
- meshRadio.historyCount=0;nextId=0;for(unsigned i=0;i<20;i++)meshRadio.sendMessage("storage check");
- must(meshRadio.historyCount==8,"storage retains cap");meshRadio.trimHistory();for(unsigned i=0;i<4;i++)meshRadio.tick();meshRadio.historyCount=0;meshRadio.restoreHistory();must(meshRadio.historyCount==8&&meshRadio.history[0].id==13,"partial snapshot recovers old complete log");
+ meshRadio.historyClear();nextId=0;for(unsigned i=0;i<20;i++)meshRadio.sendMessage("storage check");
+ must(meshRadio.historyCount==8,"storage retains cap");meshRadio.trimHistory();meshRadio.compactHistory();for(unsigned i=0;i<4;i++)meshRadio.tick();meshRadio.historyClear();meshRadio.restoreHistory();must(meshRadio.historyCount==8&&meshRadio.history[0].id==13,"partial snapshot recovers old complete log");
  for(unsigned i=0;i<8;i++)meshRadio.tick();previewFs::renameFailures=1;meshRadio.tick();
- meshRadio.sendMessage("after rename failure");for(unsigned i=0;i<70;i++)meshRadio.tick();meshRadio.historyCount=0;meshRadio.restoreHistory();must(meshRadio.historyCount==8&&meshRadio.history[0].id==14&&meshRadio.history[7].id==21,"failed commit retries without losing a new message");
+ meshRadio.sendMessage("after rename failure");for(unsigned i=0;i<70;i++)meshRadio.tick();meshRadio.historyClear();meshRadio.restoreHistory();must(meshRadio.historyCount==8&&meshRadio.history[0].id==14&&meshRadio.history[7].id==21,"failed commit retries without losing a new message");
+ // A start whose history is within its limits writes nothing back (no rewrite per boot).
+ for(unsigned i=0;i<200;i++)meshRadio.tick();meshRadio.historyClear();
+ {unsigned long before=previewFs::written;meshRadio.restoreHistory();for(unsigned i=0;i<40;i++)meshRadio.tick();must(previewFs::written==before,"a start within the limits writes nothing back");}
  for(const char* path:{"/meshmesh/history.jsonl","/meshmesh/history.previous.jsonl","/meshmesh/history.next.jsonl"})previewFs::files().erase(path);
- meshRadio.channelList[0].policy=originalPolicy;meshRadio.historyCount=savedCount;std::copy(history.begin(),history.end(),meshRadio.history);
+ meshRadio.channelList[0].policy=originalPolicy;meshRadio.historyClear();for(auto& m:history)if(ChatMessage* s=meshRadio.historyPush())*s=m;
  auto quick=quickSend::state;
  must(runQuick("set",0,"Got it\nOn site").startsWith("OK"),"multiline template saved");quickSend::begin();must(String(quickSend::state.text[0])=="Got it\nOn site","template survives reload");
  must(runQuick("target",-1,nullptr,"1122334455667788").startsWith("ERR"),"missing target rejected");

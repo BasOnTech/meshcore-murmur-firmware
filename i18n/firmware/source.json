@@ -25,7 +25,7 @@
   ],
   "where": [
    "src/ui/UiSettings.inc:61: const char* names[] = {tr(\"Name\"), tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\")",
-   "src/ui/UiHeltec.cpp:571: case RowBw: return t(\"Bandwidth\");"
+   "src/ui/UiHeltec.cpp:572: case RowBw: return t(\"Bandwidth\");"
   ]
  },
  "00bc2303": {
@@ -63,7 +63,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:908: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:930: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "011efbb0": {
@@ -90,7 +90,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1084: case ActPeoplePersonal: return t(\"Phones/watches only: \") + flag(people::settings.personal);"
+   "src/ui/UiHeltec.cpp:1085: case ActPeoplePersonal: return t(\"Phones/watches only: \") + flag(people::settings.personal);"
   ]
  },
  "01516128": {
@@ -158,7 +158,7 @@
   "where": [
    "src/games/duel/UiDuel.inc:86: String seaWord(uint8_t answer) { return answer == sea::AnswerMiss ? t(\"miss\") : answer == sea::AnswerHit                              ? t(\"hit\")",
    "src/games/duel/UiDuelCompact.inc:466: String seaMark(uint8_t m) { return m == sea::Miss ? t(\"miss\") : m == sea::Hit  ? t(\"hit\")",
-   "src/games/duel/Duel.cpp:287: } else what += a == sea::AnswerMiss ? tr(\"miss, your shot\") : a == sea::AnswerHit ? tr(\"hit\")"
+   "src/games/duel/Duel.cpp:288: } else what += a == sea::AnswerMiss ? tr(\"miss, your shot\") : a == sea::AnswerHit ? tr(\"hit\")"
   ]
  },
  "033195e8": {
@@ -169,8 +169,8 @@
   ],
   "where": [
    "src/games/chess/UiChess.inc:92: case ChessMatch::Inviting: return t(\"Challenge sent\");",
-   "src/ui/UiHeltec.cpp:1330: notice(t(\"Challenge sent\"));",
-   "src/ui/UiHeltec.cpp:1355: notice(t(\"Challenge sent\"));"
+   "src/ui/UiHeltec.cpp:1331: notice(t(\"Challenge sent\"));",
+   "src/ui/UiHeltec.cpp:1356: notice(t(\"Challenge sent\"));"
   ]
  },
  "0361dca8": {
@@ -197,8 +197,8 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessTour.cpp:509: if(t.players[p.white].id == me()) news(t, tr(\"Round \") + String(t.round) + tr(\": a bye for you (+1)\"));",
-   "src/games/chess/ChessTour.cpp:727: news(*t, String(t->name) + \": \" + tr(\"round \") + String(round) + tr(\": a bye for you (+1)\"));"
+   "src/games/chess/ChessTour.cpp:510: if(t.players[p.white].id == me()) news(t, tr(\"Round \") + String(t.round) + tr(\": a bye for you (+1)\"));",
+   "src/games/chess/ChessTour.cpp:728: news(*t, String(t->name) + \": \" + tr(\"round \") + String(round) + tr(\": a bye for you (+1)\"));"
   ]
  },
  "03a94e9b": {
@@ -207,7 +207,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:998: case Motion: return t(\"Radar: motion (CSI)\");"
+   "src/ui/Ui.cpp:1020: case Motion: return t(\"Radar: motion (CSI)\");"
   ]
  },
  "03b2124b": {
@@ -263,7 +263,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2567: : t(\"Delivery not confirmed\"));"
+   "src/ui/UiHeltec.cpp:2568: : t(\"Delivery not confirmed\"));"
   ]
  },
  "04943e25": {
@@ -326,7 +326,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1257: String chessTitle() { return chessOpen && chessOpen->state != ChessMatch::Free ? t(\"Chess · \") + chessOpen->name : t(\"Chess\"); }"
+   "src/ui/Ui.cpp:1279: String chessTitle() { return chessOpen && chessOpen->state != ChessMatch::Free ? t(\"Chess · \") + chessOpen->name : t(\"Chess\"); }"
   ]
  },
  "0584ec69": {
@@ -372,7 +372,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1152: case ActTrace: return t(\"Trace route\");"
+   "src/ui/UiHeltec.cpp:1153: case ActTrace: return t(\"Trace route\");"
   ]
  },
  "062fcdf9": {
@@ -408,7 +408,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:765: const char* names[] = {tr(\"Users\"), tr(\"Repeaters\"), tr(\"Rooms\"), tr(\"Sensors\"), tr(\"Other\")};"
+   "src/ui/Ui.cpp:787: const char* names[] = {tr(\"Users\"), tr(\"Repeaters\"), tr(\"Rooms\"), tr(\"Sensors\"), tr(\"Other\")};"
   ]
  },
  "06d1c117": {
@@ -494,7 +494,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2078: : trend < 0 ? t(\"weaker\")"
+   "src/ui/UiHeltec.cpp:2079: : trend < 0 ? t(\"weaker\")"
   ]
  },
  "07e055dc": {
@@ -690,7 +690,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2001: say(0, 43, \"RX \" + String(meshRadio.rxCount) + \"  TX \" + String(meshRadio.txCount) + t(\"  near \") + String(near), small);"
+   "src/ui/UiHeltec.cpp:2002: say(0, 43, \"RX \" + String(meshRadio.rxCount) + \"  TX \" + String(meshRadio.txCount) + t(\"  near \") + String(near), small);"
   ]
  },
  "0ac4d861": {
@@ -708,8 +708,8 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1165: case ActScreen: return t(\"Screen off: \") + (config.dimAfter ? String(config.dimAfter) + t(\" s\") : t(\"never\"));",
-   "src/ui/UiHeltec.cpp:2161: say(0, 36, t(\"Screen off: \") + (config.dimAfter ? String(config.dimAfter) + t(\" s\") : t(\"never\")), small);"
+   "src/ui/UiHeltec.cpp:1166: case ActScreen: return t(\"Screen off: \") + (config.dimAfter ? String(config.dimAfter) + t(\" s\") : t(\"never\"));",
+   "src/ui/UiHeltec.cpp:2162: say(0, 36, t(\"Screen off: \") + (config.dimAfter ? String(config.dimAfter) + t(\" s\") : t(\"never\")), small);"
   ]
  },
  "0ae8097f": {
@@ -827,7 +827,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:647: event = tr(\"Games: cannot save\");"
+   "src/games/duel/Duel.cpp:648: event = tr(\"Games: cannot save\");"
   ]
  },
  "0cbec67f": {
@@ -874,7 +874,7 @@
   ],
   "where": [
    "src/ui/UiSettings.inc:294: notice(saved ? t(\"Settings saved\") : reply, saved ? ok : bad);",
-   "src/ui/UiHeltec.cpp:691: notice(saved ? t(\"Settings saved\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")"
+   "src/ui/UiHeltec.cpp:692: notice(saved ? t(\"Settings saved\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")"
   ]
  },
  "0d2ab044": {
@@ -892,7 +892,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2142: say(0, 27, t(\"Access point off\"));"
+   "src/ui/UiHeltec.cpp:2143: say(0, 27, t(\"Access point off\"));"
   ]
  },
  "0d6af842": {
@@ -901,7 +901,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2019: say(0, 44, t(\"They appear here\"), small);"
+   "src/ui/UiHeltec.cpp:2020: say(0, 44, t(\"They appear here\"), small);"
   ]
  },
  "0d719ca9": {
@@ -910,8 +910,8 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1162: case ActLanguage: return t(\"Language: \") + langNames[config.lang < LangCount ? config.lang : 0];",
-   "src/ui/UiHeltec.cpp:2159: say(0, 20, t(\"Language: \") + langNames[config.lang < LangCount ? config.lang : 0], small);"
+   "src/ui/UiHeltec.cpp:1163: case ActLanguage: return t(\"Language: \") + langNames[config.lang < LangCount ? config.lang : 0];",
+   "src/ui/UiHeltec.cpp:2160: say(0, 20, t(\"Language: \") + langNames[config.lang < LangCount ? config.lang : 0], small);"
   ]
  },
  "0d9777a6": {
@@ -961,7 +961,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:906: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
+   "src/ui/Ui.cpp:928: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
   ]
  },
  "0e77841c": {
@@ -1029,7 +1029,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1850: if(way < 0) return t(\"RESET or power switch\");"
+   "src/ui/UiHeltec.cpp:1851: if(way < 0) return t(\"RESET or power switch\");"
   ]
  },
  "0f6d1e33": {
@@ -1125,7 +1125,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:95: event = String(m.name) + tr(\": no confirmation for 24 h, R resends\");"
+   "src/games/chess/ChessNet.cpp:96: event = String(m.name) + tr(\": no confirmation for 24 h, R resends\");"
   ]
  },
  "108687da": {
@@ -1134,7 +1134,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2216: page == DicePage ? (dicer.s.mode == dice::Sheet ? t(\"click-next hold-menu\") : t(\"click-roll hold-menu\"))"
+   "src/ui/UiHeltec.cpp:2217: page == DicePage ? (dicer.s.mode == dice::Sheet ? t(\"click-next hold-menu\") : t(\"click-roll hold-menu\"))"
   ]
  },
  "10b78d8a": {
@@ -1152,7 +1152,7 @@
    "shared"
   ],
   "where": [
-   "src/net/Internet.cpp:734: case Connecting: return tr(\"Connecting: \") + ssid;"
+   "src/net/Internet.cpp:735: case Connecting: return tr(\"Connecting: \") + ssid;"
   ]
  },
  "10f5d87c": {
@@ -1170,7 +1170,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:337: String bleState() { return radar.ble == Radar::BleBusy ? t(\"BLE busy\") : radar.ble == Radar::BleFailed ? t(\"BLE error\")"
+   "src/ui/UiHeltec.cpp:338: String bleState() { return radar.ble == Radar::BleBusy ? t(\"BLE busy\") : radar.ble == Radar::BleFailed ? t(\"BLE error\")"
   ]
  },
  "114f9980": {
@@ -1206,7 +1206,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:341: news(*g, String(name) + tr(\" invites you: \") + gameName(kind));"
+   "src/games/duel/Duel.cpp:342: news(*g, String(name) + tr(\" invites you: \") + gameName(kind));"
   ]
  },
  "12070be9": {
@@ -1215,7 +1215,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:909: String s = t(\"{weekday}, {month} {day}\");"
+   "src/ui/Ui.cpp:931: String s = t(\"{weekday}, {month} {day}\");"
   ]
  },
  "121c8c1e": {
@@ -1265,7 +1265,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2077: : trend > 0 ? t(\"stronger\")"
+   "src/ui/UiHeltec.cpp:2078: : trend > 0 ? t(\"stronger\")"
   ]
  },
  "129c2249": {
@@ -1274,7 +1274,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2207: say(0, 39, t(\"relayed \") + String(meshRadio.relayed) + t(\"  rejected \") + String(meshRadio.rejected), small);"
+   "src/ui/UiHeltec.cpp:2208: say(0, 39, t(\"relayed \") + String(meshRadio.relayed) + t(\"  rejected \") + String(meshRadio.rejected), small);"
   ]
  },
  "12a760c5": {
@@ -1293,7 +1293,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1011: case RolePick: return t(\"Device mode\");",
+   "src/ui/Ui.cpp:1033: case RolePick: return t(\"Device mode\");",
    "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};",
    "src/ui/UiServer.inc:110: case RowMode: return t(\"Device mode\");"
   ]
@@ -1313,7 +1313,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1111: (mode == 0 ? t(\"off\") : mode == 1 ? t(\"all\")"
+   "src/ui/UiHeltec.cpp:1112: (mode == 0 ? t(\"off\") : mode == 1 ? t(\"all\")"
   ]
  },
  "1337dc0f": {
@@ -1322,7 +1322,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:434: if(m->state == ChessMatch::Over) what += m->won() ? tr(\" · you won\") : m->lost() ? tr(\" · you lost\")"
+   "src/games/chess/ChessNet.cpp:435: if(m->state == ChessMatch::Over) what += m->won() ? tr(\" · you won\") : m->lost() ? tr(\" · you lost\")"
   ]
  },
  "134fc635": {
@@ -1368,7 +1368,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1768: if(config.role == RoleNormal) sayRight(126, 62, t(\"hold: open the game\"), small);"
+   "src/ui/UiHeltec.cpp:1769: if(config.role == RoleNormal) sayRight(126, 62, t(\"hold: open the game\"), small);"
   ]
  },
  "13c98db7": {
@@ -1431,8 +1431,8 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:477: news(*m, tr(\"Draw agreed\"));",
-   "src/games/duel/Duel.cpp:473: news(*g, tr(\"Draw agreed\"));"
+   "src/games/chess/ChessNet.cpp:478: news(*m, tr(\"Draw agreed\"));",
+   "src/games/duel/Duel.cpp:474: news(*g, tr(\"Draw agreed\"));"
   ]
  },
  "1440c15d": {
@@ -1468,7 +1468,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1085: case ActPeopleClear: return t(\"Clear device window\");"
+   "src/ui/UiHeltec.cpp:1086: case ActPeopleClear: return t(\"Clear device window\");"
   ]
  },
  "14ad7c98": {
@@ -1552,7 +1552,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1204: : page == PeopleView   ? String(t(\"Counter name\"))"
+   "src/ui/Ui.cpp:1226: : page == PeopleView   ? String(t(\"Counter name\"))"
   ]
  },
  "15c94e99": {
@@ -1583,7 +1583,7 @@
   "where": [
    "src/ui/UiHome.inc:126: else snprintf(radio, sizeof radio, \"%s%d\", tr(\"Radio error \"), int(meshRadio.radioError));",
    "src/ui/UiServer.inc:140: text(50, 54, fit(meshRadio.ready ? String(config.frequency, 3) + t(\" MHz · SF\") + String(config.sf) + \" · \" + String(config.power) + \" dBm\" : t(\"Radio error \") + String(meshRadio.radioError), 170, small), meshRadio.ready",
-   "src/ui/UiHeltec.cpp:1997: } else sayRight(128, 24, t(\"Radio error \") + String(meshRadio.radioError));"
+   "src/ui/UiHeltec.cpp:1998: } else sayRight(128, 24, t(\"Radio error \") + String(meshRadio.radioError));"
   ]
  },
  "1697d235": {
@@ -1610,7 +1610,7 @@
    "shared"
   ],
   "where": [
-   "src/net/Internet.cpp:736: default: return savedCount() ? tr(\"No saved network in range\") : tr(\"Choose a network\");"
+   "src/net/Internet.cpp:737: default: return savedCount() ? tr(\"No saved network in range\") : tr(\"Choose a network\");"
   ]
  },
  "172ac002": {
@@ -1666,7 +1666,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1426: textCenter(160, 178, t(\"MeshCore firmware\"), textMuted, big);"
+   "src/ui/Ui.cpp:1448: textCenter(160, 178, t(\"MeshCore firmware\"), textMuted, big);"
   ]
  },
  "183ddd99": {
@@ -1675,7 +1675,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:943: case 1: return t(\"Chat node\");"
+   "src/ui/Ui.cpp:965: case 1: return t(\"Chat node\");"
   ]
  },
  "18440e18": {
@@ -1720,7 +1720,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2042: say(0, 51, (metres < 1000 ? String(int(metres)) + t(\" m \") : String(metres / 1000, 1) + t(\" km \")) + dirs[k], small);"
+   "src/ui/UiHeltec.cpp:2043: say(0, 51, (metres < 1000 ? String(int(metres)) + t(\" m \") : String(metres / 1000, 1) + t(\" km \")) + dirs[k], small);"
   ]
  },
  "189f3d01": {
@@ -1767,7 +1767,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1238: : a == ActPeopleClear ? t(\"New device window\")"
+   "src/ui/UiHeltec.cpp:1239: : a == ActPeopleClear ? t(\"New device window\")"
   ]
  },
  "194d1be3": {
@@ -1776,8 +1776,8 @@
    "shared"
   ],
   "where": [
-   "src/mesh/MeshRadio.cpp:1306: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));",
-   "src/mesh/MeshRadio.cpp:1306: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));"
+   "src/mesh/MeshRadio.cpp:1326: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));",
+   "src/mesh/MeshRadio.cpp:1326: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));"
   ]
  },
  "195cfed6": {
@@ -1786,7 +1786,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1198: notice(sent ? t(\"Reply \") + text + t(\" queued\") : t(\"Reply not queued\"));"
+   "src/ui/UiHeltec.cpp:1199: notice(sent ? t(\"Reply \") + text + t(\" queued\") : t(\"Reply not queued\"));"
   ]
  },
  "196122c4": {
@@ -1841,7 +1841,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:895: return channels::parseLink(m.text, name, key) ? t(\"Invitation to channel \") + name : String(m.text);"
+   "src/ui/UiHeltec.cpp:896: return channels::parseLink(m.text, name, key) ? t(\"Invitation to channel \") + name : String(m.text);"
   ]
  },
  "19ede191": {
@@ -1886,7 +1886,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1162: text(56, cy - 4, t(\"New game\"), textPrimary, bold);",
+   "src/ui/Ui.cpp:1184: text(56, cy - 4, t(\"New game\"), textPrimary, bold);",
    "src/games/solitaire/UiSolitaire.inc:445: notice(game.draw == 3 ? t(\"New game: draw 3\") : t(\"New game\"), ok);",
    "src/games/solitaire/UiSolitaire.inc:565: Hint keys[] = {{\"<>\", t(\"Choose a pile\")}, {\"^v\", t(\"In a column: how many cards\")}, {\"OK\", t(\"Take / put; on the stock: turn\")}, {\"SPC\", t(\"Move automatically (or hold OK)\")}, {\"DEL\", t(\"Undo (also U)\")}, {\"P\", t(\"Hint\""
   ]
@@ -1915,7 +1915,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:905: if(!localTime(time(nullptr), v)) return t(\"Clock not set\");",
+   "src/ui/Ui.cpp:927: if(!localTime(time(nullptr), v)) return t(\"Clock not set\");",
    "src/ui/UiNetwork.inc:146: const char* map[] = {N_(\"Wrong password or refused: \"), N_(\"No answer from \"), N_(\"No saved network in range\"), N_(\"Connection lost\"), N_(\"Wi-Fi scan failed\"), N_(\"Wi-Fi scan timed out\"), N_(\"Clock not set\"), N_(\"SSID 1-",
    "src/ui/UiChannels.inc:728: if(!at || !localTime(at, v)) return t(\"Clock not set\");"
   ]
@@ -1981,7 +1981,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:332: case Radar::WifiBusy: return t(\"Wi-Fi busy\");"
+   "src/ui/UiHeltec.cpp:333: case Radar::WifiBusy: return t(\"Wi-Fi busy\");"
   ]
  },
  "1b480018": {
@@ -2008,7 +2008,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:939: return count(p.pathLength & 63, \"hop\", \"hops\");",
+   "src/ui/Ui.cpp:961: return count(p.pathLength & 63, \"hop\", \"hops\");",
    "src/ui/UiChat.inc:93: : count(m.hops, \"hop\", \"hops\");",
    "src/ui/UiPackets.inc:58: String route = packetlog::flood(e) ? t(\"Flood\") + \" · \" + count(e.hops, \"hop\", \"hops\") : String(t(\"Direct\"));"
   ]
@@ -2019,7 +2019,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1185: case ActRadio: return t(\"Radio...\");"
+   "src/ui/UiHeltec.cpp:1186: case ActRadio: return t(\"Radio...\");"
   ]
  },
  "1bce552b": {
@@ -2030,7 +2030,7 @@
   ],
   "where": [
    "src/games/dice/UiDice.inc:878: if(p && p->heard) textRight(300, y + 15, p->hops ? String(p->hops) + t(\" hops\") : t(\"direct\"), textSubtle, small);",
-   "src/ui/UiHeltec.cpp:232: return String(p.pathLength & 63) + t(\" hops\");"
+   "src/ui/UiHeltec.cpp:233: return String(p.pathLength & 63) + t(\" hops\");"
   ]
  },
  "1be7979b": {
@@ -2042,7 +2042,7 @@
   "where": [
    "src/ui/UiRadar.inc:80: case Radar::WifiFailed: return t(\"Wi-Fi error\");",
    "src/ui/UiRadar.inc:222: String blocked = radar.wifi == Radar::WifiBusy ? t(\"Wi-Fi busy: probe\") : radar.wifi == Radar::WifiFailed              ? t(\"Wi-Fi error\")",
-   "src/ui/UiHeltec.cpp:333: case Radar::WifiFailed: return t(\"Wi-Fi error\");"
+   "src/ui/UiHeltec.cpp:334: case Radar::WifiFailed: return t(\"Wi-Fi error\");"
   ]
  },
  "1c09a5b3": {
@@ -2060,7 +2060,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1182: case ActPetRelease: return t(\"Let it go...\");"
+   "src/ui/UiHeltec.cpp:1183: case ActPetRelease: return t(\"Let it go...\");"
   ]
  },
  "1c39df64": {
@@ -2079,9 +2079,9 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1007: case PeopleView: return t(\"Quick counter\");",
+   "src/ui/Ui.cpp:1029: case PeopleView: return t(\"Quick counter\");",
    "src/ui/UiHome.inc:42: {IcTally, tallyHue(people::tally.current), t(\"Quick counter\"), tallyTileDetail(), 0},",
-   "src/ui/UiHeltec.cpp:491: case PeoplePage: return t(\"Quick counter\");"
+   "src/ui/UiHeltec.cpp:492: case PeoplePage: return t(\"Quick counter\");"
   ]
  },
  "1c43d491": {
@@ -2090,7 +2090,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2125: say(0, 23, !config.gps ? t(\"GPS off\") : fix                           ? t(\"Position fix\")"
+   "src/ui/UiHeltec.cpp:2126: say(0, 23, !config.gps ? t(\"GPS off\") : fix                           ? t(\"Position fix\")"
   ]
  },
  "1c70fc20": {
@@ -2135,7 +2135,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessTour.cpp:262: event = tr(\"Tournament: 2-10 players, 1-9 rounds\");"
+   "src/games/chess/ChessTour.cpp:263: event = tr(\"Tournament: 2-10 players, 1-9 rounds\");"
   ]
  },
  "1d87ea26": {
@@ -2144,7 +2144,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:319: case RadarTarget::Audio: return t(\"headphones\");"
+   "src/ui/UiHeltec.cpp:320: case RadarTarget::Audio: return t(\"headphones\");"
   ]
  },
  "1d9e429e": {
@@ -2184,7 +2184,7 @@
   ],
   "where": [
    "src/ui/UiWardrive.inc:6: if(wardrive::settings.passive) s = t(\"Listening\");",
-   "src/ui/UiHeltec.cpp:746: if(wardrive::settings.passive) s = t(\"Listening\");"
+   "src/ui/UiHeltec.cpp:747: if(wardrive::settings.passive) s = t(\"Listening\");"
   ]
  },
  "1dd51b0d": {
@@ -2238,7 +2238,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessTour.cpp:559: news(t, String(t.name) + \": \" + tr(\"results differ in game \") + hex4(game));"
+   "src/games/chess/ChessTour.cpp:560: news(t, String(t.name) + \": \" + tr(\"results differ in game \") + hex4(game));"
   ]
  },
  "1e3add08": {
@@ -2293,7 +2293,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1407: notice(sent ? t(\"Sent, waiting\") : t(\"Not sent\"));",
+   "src/ui/UiHeltec.cpp:1408: notice(sent ? t(\"Sent, waiting\") : t(\"Not sent\"));",
    "src/games/duel/UiDuelCompact.inc:138: notice(t(\"Not sent\"));"
   ]
  },
@@ -2312,7 +2312,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2216: page == DicePage ? (dicer.s.mode == dice::Sheet ? t(\"click-next hold-menu\") : t(\"click-roll hold-menu\"))"
+   "src/ui/UiHeltec.cpp:2217: page == DicePage ? (dicer.s.mode == dice::Sheet ? t(\"click-next hold-menu\") : t(\"click-roll hold-menu\"))"
   ]
  },
  "1ee0cbd7": {
@@ -2321,7 +2321,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2045: say(0, 30, t(\"No nodes heard\"));"
+   "src/ui/UiHeltec.cpp:2046: say(0, 30, t(\"No nodes heard\"));"
   ]
  },
  "1ee59342": {
@@ -2433,7 +2433,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2043: } else if(p->position) say(0, 51, t(\"has GPS position\"), small);"
+   "src/ui/UiHeltec.cpp:2044: } else if(p->position) say(0, 51, t(\"has GPS position\"), small);"
   ]
  },
  "2031e458": {
@@ -2562,7 +2562,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessTour.cpp:996: event = tr(\"Tournament: cannot save\");"
+   "src/games/chess/ChessTour.cpp:997: event = tr(\"Tournament: cannot save\");"
   ]
  },
  "2248ba6a": {
@@ -2581,7 +2581,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:994: case Library: return t(\"Saved maps\");",
+   "src/ui/Ui.cpp:1016: case Library: return t(\"Saved maps\");",
    "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};"
   ]
  },
@@ -2591,8 +2591,8 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:489: news(*m, String(m->name) + tr(\" accepted the draw\"));",
-   "src/games/duel/Duel.cpp:485: news(*g, String(g->name) + tr(\" accepted the draw\"));"
+   "src/games/chess/ChessNet.cpp:490: news(*m, String(m->name) + tr(\" accepted the draw\"));",
+   "src/games/duel/Duel.cpp:486: news(*g, String(g->name) + tr(\" accepted the draw\"));"
   ]
  },
  "228aed48": {
@@ -2628,7 +2628,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:286: what += tr(\"the fleet is sunk, you lost\");"
+   "src/games/duel/Duel.cpp:287: what += tr(\"the fleet is sunk, you lost\");"
   ]
  },
  "22d86644": {
@@ -2730,7 +2730,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessTour.cpp:352: event = tr(\"Tournament: nobody has agreed yet\");"
+   "src/games/chess/ChessTour.cpp:353: event = tr(\"Tournament: nobody has agreed yet\");"
   ]
  },
  "23e607d0": {
@@ -2757,7 +2757,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1806: sayRight(128, 63, rolePickBoot ? t(\"as now in \") + String(left) + t(\"s\") : t(\"click-next hold-choose\"), small);"
+   "src/ui/UiHeltec.cpp:1807: sayRight(128, 63, rolePickBoot ? t(\"as now in \") + String(left) + t(\"s\") : t(\"click-next hold-choose\"), small);"
   ]
  },
  "24366cba": {
@@ -2784,7 +2784,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2207: say(0, 39, t(\"relayed \") + String(meshRadio.relayed) + t(\"  rejected \") + String(meshRadio.rejected), small);"
+   "src/ui/UiHeltec.cpp:2208: say(0, 39, t(\"relayed \") + String(meshRadio.relayed) + t(\"  rejected \") + String(meshRadio.rejected), small);"
   ]
  },
  "252d3cbe": {
@@ -2804,7 +2804,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1115: case ActWrite: return page == Nodes                          ? t(\"Write message...\")"
+   "src/ui/UiHeltec.cpp:1116: case ActWrite: return page == Nodes                          ? t(\"Write message...\")"
   ]
  },
  "25bc8bb3": {
@@ -2822,7 +2822,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1153: case ActGps: return config.gps ? t(\"Turn GPS off\") : t(\"Turn GPS on\");"
+   "src/ui/UiHeltec.cpp:1154: case ActGps: return config.gps ? t(\"Turn GPS off\") : t(\"Turn GPS on\");"
   ]
  },
  "25d966fa": {
@@ -2840,7 +2840,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:988: case Network: return t(\"Connections\");",
+   "src/ui/Ui.cpp:1010: case Network: return t(\"Connections\");",
    "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};"
   ]
  },
@@ -2870,7 +2870,7 @@
   ],
   "where": [
    "src/ui/UiSettings.inc:9: textCenter(160, 138, farewell ? t(\"Device is off\") : t(\"Turning off...\"), textPrimary, bold);",
-   "src/ui/UiHeltec.cpp:1881: say(0, 24, farewell ? t(\"Device is off\") : t(\"Turning off...\"), bold);"
+   "src/ui/UiHeltec.cpp:1882: say(0, 24, farewell ? t(\"Device is off\") : t(\"Turning off...\"), bold);"
   ]
  },
  "26a2a614": {
@@ -2902,8 +2902,8 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessTour.cpp:655: news(*t, String(name) + tr(\" invites you to the tournament \\\"\") + t->name + tr(\"\\\"\"));",
-   "src/games/chess/ChessTour.cpp:666: news(*t, String(t->players[i].name) + (t->players[i].state == Joined ? tr(\" joins \\\"\") : tr(\" declines \\\"\")) + t->name + tr(\"\\\"\"));"
+   "src/games/chess/ChessTour.cpp:656: news(*t, String(name) + tr(\" invites you to the tournament \\\"\") + t->name + tr(\"\\\"\"));",
+   "src/games/chess/ChessTour.cpp:667: news(*t, String(t->players[i].name) + (t->players[i].state == Joined ? tr(\" joins \\\"\") : tr(\" declines \\\"\")) + t->name + tr(\"\\\"\"));"
   ]
  },
  "27178e66": {
@@ -2921,7 +2921,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1851: return t(\"hold \") + MM_BUTTON;"
+   "src/ui/UiHeltec.cpp:1852: return t(\"hold \") + MM_BUTTON;"
   ]
  },
  "2747d3ac": {
@@ -2939,7 +2939,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:765: const char* names[] = {tr(\"Users\"), tr(\"Repeaters\"), tr(\"Rooms\"), tr(\"Sensors\"), tr(\"Other\")};",
+   "src/ui/Ui.cpp:787: const char* names[] = {tr(\"Users\"), tr(\"Repeaters\"), tr(\"Rooms\"), tr(\"Sensors\"), tr(\"Other\")};",
    "src/ui/UiChannels.inc:771: rows[n++] = {t(\"Repeaters\"), echo};"
   ]
  },
@@ -2949,7 +2949,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1160: case ActWifi: return portalActive() ? t(\"Turn Wi-Fi off\") : t(\"Turn Wi-Fi on\");"
+   "src/ui/UiHeltec.cpp:1161: case ActWifi: return portalActive() ? t(\"Turn Wi-Fi off\") : t(\"Turn Wi-Fi on\");"
   ]
  },
  "276d8d02": {
@@ -2989,7 +2989,7 @@
   ],
   "where": [
    "src/games/pet/UiPet.inc:113: footer({{\"OK\", t(\"Start a pet\")}, {\"BACK\", t(\"Back\")}});",
-   "src/ui/UiHeltec.cpp:1181: case ActPetAdopt: return t(\"Start a pet\");"
+   "src/ui/UiHeltec.cpp:1182: case ActPetAdopt: return t(\"Start a pet\");"
   ]
  },
  "27cf3ecf": {
@@ -2998,7 +2998,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:504: event = tr(\"This game is not in this build\");"
+   "src/games/duel/Duel.cpp:505: event = tr(\"This game is not in this build\");"
   ]
  },
  "27d1a714": {
@@ -3025,7 +3025,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:766: if(!r.count) return t(\"Ping: nobody repeated\");"
+   "src/ui/UiHeltec.cpp:767: if(!r.count) return t(\"Ping: nobody repeated\");"
   ]
  },
  "282b6065": {
@@ -3034,7 +3034,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1099: case ActWardrivePing: return t(\"Ping now\");"
+   "src/ui/UiHeltec.cpp:1100: case ActWardrivePing: return t(\"Ping now\");"
   ]
  },
  "28305ffa": {
@@ -3043,7 +3043,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1132: case ActCheckers: return t(\"Checkers: invite\");"
+   "src/ui/UiHeltec.cpp:1133: case ActCheckers: return t(\"Checkers: invite\");"
   ]
  },
  "2849a3fe": {
@@ -3063,7 +3063,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:917: if(s < 60) return t(\"now\");",
+   "src/ui/Ui.cpp:939: if(s < 60) return t(\"now\");",
    "src/ui/UiBattery.inc:72: textRight(cx + cw, base + 15, t(\"now\"), textSubtle, small);",
    "src/ui/UiSpectrum.inc:68: textRight(SpecX - 3, SpecFall + 8, t(\"now\"), textSubtle, small);"
   ]
@@ -3092,7 +3092,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1198: notice(sent ? t(\"Reply \") + text + t(\" queued\") : t(\"Reply not queued\"));"
+   "src/ui/UiHeltec.cpp:1199: notice(sent ? t(\"Reply \") + text + t(\" queued\") : t(\"Reply not queued\"));"
   ]
  },
  "28fa2654": {
@@ -3103,7 +3103,7 @@
   ],
   "where": [
    "src/apps/UiTally.inc:126: notice(t(\"Counter reset\"), graphicMuted);",
-   "src/ui/UiHeltec.cpp:1237: notice(!r.startsWith(\"OK\") ? r : a == ActPeopleReset ? t(\"Counter reset\")"
+   "src/ui/UiHeltec.cpp:1238: notice(!r.startsWith(\"OK\") ? r : a == ActPeopleReset ? t(\"Counter reset\")"
   ]
  },
  "29544306": {
@@ -3112,7 +3112,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:403: : tr(\"ship sunk! shoot again\");"
+   "src/games/duel/Duel.cpp:404: : tr(\"ship sunk! shoot again\");"
   ]
  },
  "29742e5c": {
@@ -3159,8 +3159,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:964: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
-   "src/ui/UiHeltec.cpp:2040: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
+   "src/ui/Ui.cpp:986: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
+   "src/ui/UiHeltec.cpp:2041: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
   ]
  },
  "2a11d3cb": {
@@ -3220,7 +3220,7 @@
   ],
   "where": [
    "src/apps/UiTally.inc:29: textCenter(160, 124, t(\"New counter\"), textPrimary, bold);",
-   "src/ui/UiHeltec.cpp:1077: case ActPeopleAdd: return t(\"New counter\");"
+   "src/ui/UiHeltec.cpp:1078: case ActPeopleAdd: return t(\"New counter\");"
   ]
  },
  "2af57e8a": {
@@ -3232,7 +3232,7 @@
   ],
   "where": [
    "src/games/pet/UiPet.inc:165: footer({{\"OK\", t(\"New egg\")}, {\"D\", s.mortal ? t(\"Death: on\") : t(\"Death: off\")}, {\"BACK\", t(\"Back\")}});",
-   "src/ui/UiHeltec.cpp:1183: case ActPetDeath: return creature.s.mortal ? t(\"Death: on\") : t(\"Death: off\");",
+   "src/ui/UiHeltec.cpp:1184: case ActPetDeath: return creature.s.mortal ? t(\"Death: on\") : t(\"Death: off\");",
    "src/games/pet/Pet.cpp:397: return on ? t(\"Death: on\") : t(\"Death: off\");"
   ]
  },
@@ -3264,7 +3264,7 @@
   ],
   "where": [
    "src/ui/UiSystem.inc:57: footer({{\"OK\", hardware.fsOk ? t(\"Crypto test + sound\") : t(\"Create storage...\")}, {\"BACK\", t(\"Back\")}});",
-   "src/ui/UiHeltec.cpp:1118: case ActFormat: return t(\"Create storage...\");"
+   "src/ui/UiHeltec.cpp:1119: case ActFormat: return t(\"Create storage...\");"
   ]
  },
  "2b6aba6c": {
@@ -3291,7 +3291,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1626: } else notice(t(\"Name: 1-24 UTF-8 bytes\"), bad);"
+   "src/ui/Ui.cpp:1648: } else notice(t(\"Name: 1-24 UTF-8 bytes\"), bad);"
   ]
  },
  "2bf31fdb": {
@@ -3327,7 +3327,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1184: case ActPowerOff: return t(\"Turn off...\");"
+   "src/ui/UiHeltec.cpp:1185: case ActPowerOff: return t(\"Turn off...\");"
   ]
  },
  "2c5a7987": {
@@ -3410,7 +3410,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1407: notice(sent ? t(\"Sent, waiting\") : t(\"Not sent\"));"
+   "src/ui/UiHeltec.cpp:1408: notice(sent ? t(\"Sent, waiting\") : t(\"Not sent\"));"
   ]
  },
  "2d98a640": {
@@ -3526,7 +3526,7 @@
   ],
   "where": [
    "src/ui/UiWardrive.inc:7: if(wardrive::settings.ping) s += String(s.length() ? \" + \" : \"\") + t(\"pings\");",
-   "src/ui/UiHeltec.cpp:747: if(wardrive::settings.ping) s += String(s.length() ? \" + \" : \"\") + t(\"pings\");"
+   "src/ui/UiHeltec.cpp:748: if(wardrive::settings.ping) s += String(s.length() ? \" + \" : \"\") + t(\"pings\");"
   ]
  },
  "2ffcbe05": {
@@ -3535,7 +3535,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:580: case RowPrev: return config.trial.set() ? t(\"Test\") : t(\"Previous\");"
+   "src/ui/UiHeltec.cpp:581: case RowPrev: return config.trial.set() ? t(\"Test\") : t(\"Previous\");"
   ]
  },
  "30025399": {
@@ -3603,8 +3603,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1674: notice(sent ? t(\"Node announced\") : t(\"Announcement failed\"), sent ? ok : bad);",
-   "src/ui/UiHeltec.cpp:1378: case ActAdvert: notice(meshRadio.sendHello() ? t(\"Node announced\") : t(\"Announcement failed\")); break;"
+   "src/ui/Ui.cpp:1696: notice(sent ? t(\"Node announced\") : t(\"Announcement failed\"), sent ? ok : bad);",
+   "src/ui/UiHeltec.cpp:1379: case ActAdvert: notice(meshRadio.sendHello() ? t(\"Node announced\") : t(\"Announcement failed\")); break;"
   ]
  },
  "309e4212": {
@@ -3613,7 +3613,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:537: send(*g, String(head) + (g->mine == checkers::White ? tr(\" · Murmur checkers: you play Black\") : tr(\" · Murmur checkers: you play White\")));"
+   "src/games/duel/Duel.cpp:538: send(*g, String(head) + (g->mine == checkers::White ? tr(\" · Murmur checkers: you play Black\") : tr(\" · Murmur checkers: you play White\")));"
   ]
  },
  "30c3653f": {
@@ -3631,7 +3631,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:767: return t(\"Ping: \") + String(r.count) + t(\" rpt, \") + wdHash(r.hash, r.size) + \" \" + wdSnr(r.snr);"
+   "src/ui/UiHeltec.cpp:768: return t(\"Ping: \") + String(r.count) + t(\" rpt, \") + wdHash(r.hash, r.size) + \" \" + wdSnr(r.snr);"
   ]
  },
  "3187d13a": {
@@ -3767,7 +3767,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1619: if(diceTapOn()) return t(\"click+ hold- 5s:exit\");"
+   "src/ui/UiHeltec.cpp:1620: if(diceTapOn()) return t(\"click+ hold- 5s:exit\");"
   ]
  },
  "3359e032": {
@@ -3776,7 +3776,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessTour.cpp:788: news(*t, String(t->name) + tr(\": cancelled by the organiser\"));"
+   "src/games/chess/ChessTour.cpp:789: news(*t, String(t->name) + tr(\": cancelled by the organiser\"));"
   ]
  },
  "3363fd34": {
@@ -3785,7 +3785,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1117: : t(\"Write to channel...\");"
+   "src/ui/UiHeltec.cpp:1118: : t(\"Write to channel...\");"
   ]
  },
  "3367e86b": {
@@ -3849,7 +3849,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1164: case ActDoubleBack: return config.doubleBack ? t(\"Double click: back\") : t(\"Double click: off\");"
+   "src/ui/UiHeltec.cpp:1165: case ActDoubleBack: return config.doubleBack ? t(\"Double click: back\") : t(\"Double click: off\");"
   ]
  },
  "344f381d": {
@@ -3867,8 +3867,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:948: return t(\"Node\");",
-   "src/ui/Ui.cpp:981: return p ? String(p->name) : t(\"Node\");",
+   "src/ui/Ui.cpp:970: return t(\"Node\");",
+   "src/ui/Ui.cpp:1003: return p ? String(p->name) : t(\"Node\");",
    "src/ui/UiChannels.inc:749: if(!m.outgoing && !channels::isChannel(recipient)) rows[n++] = {t(\"Node\"), meshRadio.idText(m.source)};"
   ]
  },
@@ -3897,7 +3897,7 @@
    "shared"
   ],
   "where": [
-   "src/ui/Ui.cpp:918: if(s < 3600) return String(s / 60) + t(\" min\");",
+   "src/ui/Ui.cpp:940: if(s < 3600) return String(s / 60) + t(\" min\");",
    "src/ui/UiServer.inc:85: String uptimeText(uint32_t s) { return s < 3600 ? String(s / 60) + t(\" min\") : s < 86400 ? String(s / 3600) + t(\" h \") + String(s / 60 % 60) + t(\" min\")",
    "src/ui/UiServer.inc:85: String uptimeText(uint32_t s) { return s < 3600 ? String(s / 60) + t(\" min\") : s < 86400 ? String(s / 3600) + t(\" h \") + String(s / 60 % 60) + t(\" min\")"
   ]
@@ -3908,8 +3908,8 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1086: default: return \"< \" + t(\"Exit\");",
-   "src/ui/UiHeltec.cpp:1637: return \"< \" + t(\"Exit\");"
+   "src/ui/UiHeltec.cpp:1087: default: return \"< \" + t(\"Exit\");",
+   "src/ui/UiHeltec.cpp:1638: return \"< \" + t(\"Exit\");"
   ]
  },
  "34dfb5f5": {
@@ -3975,7 +3975,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:436: else what += g.pos.inCheck() ? tr(\" · check, your move\") : tr(\" · your move\");"
+   "src/games/chess/ChessNet.cpp:437: else what += g.pos.inCheck() ? tr(\" · check, your move\") : tr(\" · your move\");"
   ]
  },
  "35c403f6": {
@@ -3996,7 +3996,7 @@
   ],
   "where": [
    "src/ui/UiSettings.inc:319: else notice(t(\"Nothing to save\"), graphicMuted);",
-   "src/ui/UiHeltec.cpp:674: notice(t(\"Nothing to save\"));"
+   "src/ui/UiHeltec.cpp:675: notice(t(\"Nothing to save\"));"
   ]
  },
  "360571da": {
@@ -4023,7 +4023,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:897: void joinedNotice(MeshRadio::ChannelResult r, const String& name) { notice(r == MeshRadio::ChannelAdded ? t(\"Joined \") + name : r == MeshRadio::ChannelExists ? t(\"Already in \") + name"
+   "src/ui/UiHeltec.cpp:898: void joinedNotice(MeshRadio::ChannelResult r, const String& name) { notice(r == MeshRadio::ChannelAdded ? t(\"Joined \") + name : r == MeshRadio::ChannelExists ? t(\"Already in \") + name"
   ]
  },
  "365bad67": {
@@ -4068,7 +4068,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessTour.cpp:655: news(*t, String(name) + tr(\" invites you to the tournament \\\"\") + t->name + tr(\"\\\"\"));"
+   "src/games/chess/ChessTour.cpp:656: news(*t, String(name) + tr(\" invites you to the tournament \\\"\") + t->name + tr(\"\\\"\"));"
   ]
  },
  "3705efd9": {
@@ -4077,7 +4077,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1078: case ActPeopleDelete: return tallyArmed ? t(\"Hold again: delete\") : t(\"Delete this counter\");"
+   "src/ui/UiHeltec.cpp:1079: case ActPeopleDelete: return tallyArmed ? t(\"Hold again: delete\") : t(\"Delete this counter\");"
   ]
  },
  "3725ed4f": {
@@ -4104,7 +4104,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1393: notice(sent ? t(\"OK queued\") : t(\"Not queued\"));"
+   "src/ui/UiHeltec.cpp:1394: notice(sent ? t(\"OK queued\") : t(\"Not queued\"));"
   ]
  },
  "3792fa0b": {
@@ -4113,7 +4113,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:257: if(tr.state != remote::Done) return t(\"trace: no answer\");"
+   "src/ui/UiHeltec.cpp:258: if(tr.state != remote::Done) return t(\"trace: no answer\");"
   ]
  },
  "37976ee4": {
@@ -4140,7 +4140,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2055: : radar.csiStale       ? t(\"CSI frozen\")"
+   "src/ui/UiHeltec.cpp:2056: : radar.csiStale       ? t(\"CSI frozen\")"
   ]
  },
  "37cc8d2a": {
@@ -4149,7 +4149,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:764: if(wardrive::pinging()) return t(\"Ping: listening...\");"
+   "src/ui/UiHeltec.cpp:765: if(wardrive::pinging()) return t(\"Ping: listening...\");"
   ]
  },
  "37e67bfc": {
@@ -4159,8 +4159,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:964: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
-   "src/ui/UiHeltec.cpp:2040: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
+   "src/ui/Ui.cpp:986: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
+   "src/ui/UiHeltec.cpp:2041: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
   ]
  },
  "37fd327a": {
@@ -4169,7 +4169,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:237: case 3: return t(\"room\");"
+   "src/ui/UiHeltec.cpp:238: case 3: return t(\"room\");"
   ]
  },
  "380d9a0b": {
@@ -4187,9 +4187,9 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:500: case NotifyPage: return t(\"Notifications\");",
-   "src/ui/UiHeltec.cpp:1103: case ActNotify: return t(\"Notifications\");",
-   "src/ui/UiHeltec.cpp:1983: title = t(\"Notifications\");"
+   "src/ui/UiHeltec.cpp:501: case NotifyPage: return t(\"Notifications\");",
+   "src/ui/UiHeltec.cpp:1104: case ActNotify: return t(\"Notifications\");",
+   "src/ui/UiHeltec.cpp:1984: title = t(\"Notifications\");"
   ]
  },
  "383fc4f4": {
@@ -4198,7 +4198,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:210: case ChatMessage::Failed: return stopped ? t(\"not delivered\") : t(\"will resend\");"
+   "src/ui/UiHeltec.cpp:211: case ChatMessage::Failed: return stopped ? t(\"not delivered\") : t(\"will resend\");"
   ]
  },
  "389c8a70": {
@@ -4262,7 +4262,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessTour.cpp:194: event = tr(\"Tournament: message queue full\");"
+   "src/games/chess/ChessTour.cpp:195: event = tr(\"Tournament: message queue full\");"
   ]
  },
  "394c9ce5": {
@@ -4309,7 +4309,7 @@
   ],
   "where": [
    "src/ui/UiSettings.inc:333: notice(done ? t(\"Radio settings changed\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")",
-   "src/ui/UiHeltec.cpp:664: notice(done ? t(\"Radio settings changed\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")"
+   "src/ui/UiHeltec.cpp:665: notice(done ? t(\"Radio settings changed\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")"
   ]
  },
  "3a4fe3be": {
@@ -4328,7 +4328,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:906: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
+   "src/ui/Ui.cpp:928: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
   ]
  },
  "3a9c0bfa": {
@@ -4337,7 +4337,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1471: } else notice(t(\"No beacon heard\"));"
+   "src/ui/UiHeltec.cpp:1472: } else notice(t(\"No beacon heard\"));"
   ]
  },
  "3ac271a0": {
@@ -4373,7 +4373,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1241: text(26, 160, page == Radio ? t(\"As on repeaters: nl, ams...; empty: none\") : t(\"As on repeaters: nl, ams...; empty: default\"), textSubtle, small);"
+   "src/ui/Ui.cpp:1263: text(26, 160, page == Radio ? t(\"As on repeaters: nl, ams...; empty: none\") : t(\"As on repeaters: nl, ams...; empty: default\"), textSubtle, small);"
   ]
  },
  "3b42dfbf": {
@@ -4409,7 +4409,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:908: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:930: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "3c03b18a": {
@@ -4481,7 +4481,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:322: event = String(name) + tr(\": game refused, six games in progress\");"
+   "src/games/duel/Duel.cpp:323: event = String(name) + tr(\": game refused, six games in progress\");"
   ]
  },
  "3d119b57": {
@@ -4490,8 +4490,8 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:457: news(*m, String(m->name) + tr(\" accepted: game on\"));",
-   "src/games/duel/Duel.cpp:452: news(*g, String(g->name) + (kind == Duel::Sea ? tr(\" accepted: your shot\") : tr(\" accepted: game on\")));"
+   "src/games/chess/ChessNet.cpp:458: news(*m, String(m->name) + tr(\" accepted: game on\"));",
+   "src/games/duel/Duel.cpp:453: news(*g, String(g->name) + (kind == Duel::Sea ? tr(\" accepted: your shot\") : tr(\" accepted: game on\")));"
   ]
  },
  "3d1b856b": {
@@ -4500,7 +4500,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:986: case Display: return t(\"Screen & device\");",
+   "src/ui/Ui.cpp:1008: case Display: return t(\"Screen & device\");",
    "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};"
   ]
  },
@@ -4528,8 +4528,8 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2212: else footer(page == FolderPage ? t(\"hold: open\") : appClosed()        ? t(\"hold: open\")",
-   "src/ui/UiHeltec.cpp:2212: else footer(page == FolderPage ? t(\"hold: open\") : appClosed()        ? t(\"hold: open\")",
+   "src/ui/UiHeltec.cpp:2213: else footer(page == FolderPage ? t(\"hold: open\") : appClosed()        ? t(\"hold: open\")",
+   "src/ui/UiHeltec.cpp:2213: else footer(page == FolderPage ? t(\"hold: open\") : appClosed()        ? t(\"hold: open\")",
    "src/games/dice/UiDiceCompact.inc:372: say(0, 44, appOpen ? t(\"Click to roll\") : t(\"hold: open\"), small);"
   ]
  },
@@ -4567,7 +4567,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1411: case ActPosition: notice(meshRadio.sendPosition() ? t(\"Position shared\") : t(\"Needs a GPS fix\")); break;"
+   "src/ui/UiHeltec.cpp:1412: case ActPosition: notice(meshRadio.sendPosition() ? t(\"Position shared\") : t(\"Needs a GPS fix\")); break;"
   ]
  },
  "3e245ecc": {
@@ -4585,7 +4585,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2128: : t(\"No data from GPS\"),"
+   "src/ui/UiHeltec.cpp:2129: : t(\"No data from GPS\"),"
   ]
  },
  "3e892b4d": {
@@ -4605,7 +4605,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:535: send(*m, String(head) + (m->mine == White ? tr(\" · Murmur chess: you play Black\") : tr(\" · Murmur chess: you play White\")));"
+   "src/games/chess/ChessNet.cpp:536: send(*m, String(head) + (m->mine == White ? tr(\" · Murmur chess: you play Black\") : tr(\" · Murmur chess: you play White\")));"
   ]
  },
  "3ea53a3f": {
@@ -4614,7 +4614,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:908: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:930: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "3f328711": {
@@ -4632,7 +4632,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2056: : radar.calibrateUntil ? t(\"calibrating\")"
+   "src/ui/UiHeltec.cpp:2057: : radar.calibrateUntil ? t(\"calibrating\")"
   ]
  },
  "3f609f74": {
@@ -4668,7 +4668,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2585: notice(a == -1 ? t(\"Battery empty: off in 30 s\") : a == 1 ? t(\"On USB: staying on\") : t(\"Battery low: \") + String(a) + \"%\");"
+   "src/ui/UiHeltec.cpp:2586: notice(a == -1 ? t(\"Battery empty: off in 30 s\") : a == 1 ? t(\"On USB: staying on\") : t(\"Battery low: \") + String(a) + \"%\");"
   ]
  },
  "3fb6afa8": {
@@ -4713,7 +4713,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2037: say(0, 42, p->heard ? String(int(p->rssi)) + \" dBm SNR \" + String(p->snr, 1) + \", \" + ago(millis() - p->seen) : t(\"saved, not heard\"), small);"
+   "src/ui/UiHeltec.cpp:2038: say(0, 42, p->heard ? String(int(p->rssi)) + \" dBm SNR \" + String(p->snr, 1) + \", \" + ago(millis() - p->seen) : t(\"saved, not heard\"), small);"
   ]
  },
  "405fae1d": {
@@ -4750,8 +4750,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1000: case ChessList: return t(\"Chess\") + \" · ELO \" + String(rating::book.myElo());",
-   "src/ui/Ui.cpp:1257: String chessTitle() { return chessOpen && chessOpen->state != ChessMatch::Free ? t(\"Chess · \") + chessOpen->name : t(\"Chess\"); }",
+   "src/ui/Ui.cpp:1022: case ChessList: return t(\"Chess\") + \" · ELO \" + String(rating::book.myElo());",
+   "src/ui/Ui.cpp:1279: String chessTitle() { return chessOpen && chessOpen->state != ChessMatch::Free ? t(\"Chess · \") + chessOpen->name : t(\"Chess\"); }",
    "src/ui/UiHome.inc:43: {IcChess, iconPrimary, t(\"Chess\"), chessTileDetail(), chessNet.waiting()},"
   ]
  },
@@ -4844,7 +4844,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1149: return p && remote::saved(p->id) ? t(\"Log in\") : t(\"Log in as guest\");"
+   "src/ui/UiHeltec.cpp:1150: return p && remote::saved(p->id) ? t(\"Log in\") : t(\"Log in as guest\");"
   ]
  },
  "423c5ca7": {
@@ -4863,7 +4863,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:320: case RadarTarget::Personal: return t(\"phone/watch\");"
+   "src/ui/UiHeltec.cpp:321: case RadarTarget::Personal: return t(\"phone/watch\");"
   ]
  },
  "426ea9fc": {
@@ -4944,7 +4944,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1172: case ActCsiBeacon: return radar.csi == Radar::CsiBeacon ? t(\"Stop beacon\") : t(\"CSI beacon: on\");"
+   "src/ui/UiHeltec.cpp:1173: case ActCsiBeacon: return radar.csi == Radar::CsiBeacon ? t(\"Stop beacon\") : t(\"CSI beacon: on\");"
   ]
  },
  "4313a189": {
@@ -4953,8 +4953,8 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:468: news(*m, String(m->name) + tr(\" cancelled the game\"));",
-   "src/games/duel/Duel.cpp:464: news(*g, String(g->name) + tr(\" cancelled the game\"));"
+   "src/games/chess/ChessNet.cpp:469: news(*m, String(m->name) + tr(\" cancelled the game\"));",
+   "src/games/duel/Duel.cpp:465: news(*g, String(g->name) + tr(\" cancelled the game\"));"
   ]
  },
  "431bd64b": {
@@ -4972,7 +4972,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:331: case Radar::WifiPortal: return t(\"Wi-Fi: access point\");"
+   "src/ui/UiHeltec.cpp:332: case Radar::WifiPortal: return t(\"Wi-Fi: access point\");"
   ]
  },
  "43418439": {
@@ -4999,7 +4999,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2042: say(0, 51, (metres < 1000 ? String(int(metres)) + t(\" m \") : String(metres / 1000, 1) + t(\" km \")) + dirs[k], small);"
+   "src/ui/UiHeltec.cpp:2043: say(0, 51, (metres < 1000 ? String(int(metres)) + t(\" m \") : String(metres / 1000, 1) + t(\" km \")) + dirs[k], small);"
   ]
  },
  "43d50db4": {
@@ -5008,8 +5008,8 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1733: footer(t(\"click-next hold-run\"));",
-   "src/ui/UiHeltec.cpp:2219: page == QuickPage ? (quickTargets || !quickIndex || quickIndex > quickSend::Count ? t(\"click-next hold-run\") : t(\"click-next hold-send\"))"
+   "src/ui/UiHeltec.cpp:1734: footer(t(\"click-next hold-run\"));",
+   "src/ui/UiHeltec.cpp:2220: page == QuickPage ? (quickTargets || !quickIndex || quickIndex > quickSend::Count ? t(\"click-next hold-run\") : t(\"click-next hold-send\"))"
   ]
  },
  "43e05f6d": {
@@ -5036,8 +5036,8 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessTour.cpp:597: news(t, String(t.name) + tr(\": finished, your place \") + String(place) + tr(\" of \") + String(n));",
-   "src/games/chess/ChessTour.cpp:781: news(*t, String(t->name) + tr(\": finished, your place \") + String(place) + tr(\" of \") + String(n));"
+   "src/games/chess/ChessTour.cpp:598: news(t, String(t.name) + tr(\": finished, your place \") + String(place) + tr(\" of \") + String(n));",
+   "src/games/chess/ChessTour.cpp:782: news(*t, String(t->name) + tr(\": finished, your place \") + String(place) + tr(\" of \") + String(n));"
   ]
  },
  "445b8620": {
@@ -5046,7 +5046,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1513: notice(valid ? t(\"Encryption: OK\") : t(\"Encryption: ERROR\"));"
+   "src/ui/UiHeltec.cpp:1514: notice(valid ? t(\"Encryption: OK\") : t(\"Encryption: ERROR\"));"
   ]
  },
  "4460f31f": {
@@ -5057,7 +5057,7 @@
   ],
   "where": [
    "src/games/pet/UiPet.inc:151: footer({{\"OK\", t(\"Knock\")}, {\"N\", t(\"Name\")}, {\"BACK\", t(\"Back\")}});",
-   "src/ui/UiHeltec.cpp:1177: case ActPetCuddle: return creature.s.stage == pet::Egg ? t(\"Knock\") : t(\"Pet\");"
+   "src/ui/UiHeltec.cpp:1178: case ActPetCuddle: return creature.s.stage == pet::Egg ? t(\"Knock\") : t(\"Pet\");"
   ]
  },
  "44a07be6": {
@@ -5075,7 +5075,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:976: case Map: return t(\"Map\");",
+   "src/ui/Ui.cpp:998: case Map: return t(\"Map\");",
    "src/ui/UiHome.inc:34: {IcPin, ok, t(\"Map\"), maps.title.length() && maps.available ? maps.title : internet.online() ? t(\"Online map\")",
    "src/ui/UiMap.inc:193: footer({{\"OK\", t(\"Open\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Map\")}});"
   ]
@@ -5095,7 +5095,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1079: case ActPeopleReset: return t(\"Reset to 0\");"
+   "src/ui/UiHeltec.cpp:1080: case ActPeopleReset: return t(\"Reset to 0\");"
   ]
  },
  "44f9bf2d": {
@@ -5203,7 +5203,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:765: if(!r.done) return t(\"No pings yet\");"
+   "src/ui/UiHeltec.cpp:766: if(!r.done) return t(\"No pings yet\");"
   ]
  },
  "470014b9": {
@@ -5284,7 +5284,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1137: case ActRole: return t(\"Device mode...\");"
+   "src/ui/UiHeltec.cpp:1138: case ActRole: return t(\"Device mode...\");"
   ]
  },
  "48ce1413": {
@@ -5295,7 +5295,7 @@
   ],
   "where": [
    "src/ui/UiSensors.inc:98: notice(sent ? t(\"Position shared\") : t(\"Waiting for GPS fix\"), sent ? ok : warn);",
-   "src/ui/UiHeltec.cpp:1411: case ActPosition: notice(meshRadio.sendPosition() ? t(\"Position shared\") : t(\"Needs a GPS fix\")); break;"
+   "src/ui/UiHeltec.cpp:1412: case ActPosition: notice(meshRadio.sendPosition() ? t(\"Position shared\") : t(\"Needs a GPS fix\")); break;"
   ]
  },
  "49031ccd": {
@@ -5306,7 +5306,7 @@
   ],
   "where": [
    "src/ui/UiRadar.inc:130: if(!radar.count) textCenter(252, 110, state.length() ? state : t(\"No signals yet\"), radar.wifi == Radar::WifiReady ? textMuted : warn, small);",
-   "src/ui/UiHeltec.cpp:2103: say(0, 30, beacon ? t(\"Beacon on\") : t(\"No signals yet\"));"
+   "src/ui/UiHeltec.cpp:2104: say(0, 30, beacon ? t(\"Beacon on\") : t(\"No signals yet\"));"
   ]
  },
  "492270a1": {
@@ -5334,7 +5334,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1208: : page == Radio && selected != RowName ? String(t(\"Region\"))",
+   "src/ui/Ui.cpp:1230: : page == Radio && selected != RowName ? String(t(\"Region\"))",
    "src/ui/UiSettings.inc:61: const char* names[] = {tr(\"Name\"), tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\")",
    "src/ui/UiChannels.inc:367: textCenter(cx, ry + 9, t(\"Region\"), textMuted, small);"
   ]
@@ -5385,7 +5385,7 @@
   "where": [
    "src/ui/UiSettings.inc:90: case 9: return count(c.pathHash, \"byte\", \"bytes\");",
    "src/ui/UiPackets.inc:67: rows[n++] = {t(\"Hash size\"), count(e.hashSize, \"byte\", \"bytes\") + t(\" per hop\")};",
-   "src/ui/UiHeltec.cpp:594: case RowHash: return plural(c.pathHash, \"byte\", \"bytes\");"
+   "src/ui/UiHeltec.cpp:595: case RowHash: return plural(c.pathHash, \"byte\", \"bytes\");"
   ]
  },
  "49ecf9e2": {
@@ -5403,7 +5403,7 @@
    "shared"
   ],
   "where": [
-   "src/net/Internet.cpp:731: case Paused: return portalActive() ? tr(\"Paused: access point on\") : radar.active ? tr(\"Paused: radar open\")"
+   "src/net/Internet.cpp:732: case Paused: return portalActive() ? tr(\"Paused: access point on\") : radar.active ? tr(\"Paused: radar open\")"
   ]
  },
  "4a139dc6": {
@@ -5485,7 +5485,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:984: case Settings: return t(\"Settings\");",
+   "src/ui/Ui.cpp:1006: case Settings: return t(\"Settings\");",
    "src/ui/UiHome.inc:55: {IcGear, iconMuted, t(\"Settings\"), t(\"Radio, screen\"), 0}};",
    "src/ui/UiChat.inc:222: else footer({{\"OK\", t(\"Send\")}, {\"MNU\", t(\"Settings\")}, {\"BACK\", t(\"Back\")}});"
   ]
@@ -5496,7 +5496,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1173: case ActCsiSensor: return radar.csi == Radar::CsiSensor ? t(\"CSI motion: off\") : t(\"CSI sensor\");"
+   "src/ui/UiHeltec.cpp:1174: case ActCsiSensor: return radar.csi == Radar::CsiSensor ? t(\"CSI motion: off\") : t(\"CSI sensor\");"
   ]
  },
  "4b2d53dc": {
@@ -5505,7 +5505,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1894: say(0, 40, t(\"admin \") + v.password, small);"
+   "src/ui/UiHeltec.cpp:1895: say(0, 40, t(\"admin \") + v.password, small);"
   ]
  },
  "4b381631": {
@@ -5562,8 +5562,8 @@
   ],
   "where": [
    "src/ui/UiHome.inc:38: {IcRadar, accent, t(\"Radar\"), \"Wi-Fi, BLE, LoRa\", 0},",
-   "src/ui/UiHeltec.cpp:489: case Signals: return t(\"Radar\");",
-   "src/ui/UiHeltec.cpp:2099: title = beacon ? t(\"CSI beacon \") + String(radar.csiRate) + t(\"/s\") : t(\"Radar\") + \" W\" + String(radar.counted(RadarTarget::Wifi)) + \" B\" + String(radar.counted(RadarTarget::Ble)) + \" L\" + String(radar.counted(RadarTarge"
+   "src/ui/UiHeltec.cpp:490: case Signals: return t(\"Radar\");",
+   "src/ui/UiHeltec.cpp:2100: title = beacon ? t(\"CSI beacon \") + String(radar.csiRate) + t(\"/s\") : t(\"Radar\") + \" W\" + String(radar.counted(RadarTarget::Wifi)) + \" B\" + String(radar.counted(RadarTarget::Ble)) + \" L\" + String(radar.counted(RadarTarge"
   ]
  },
  "4bab65fd": {
@@ -5572,7 +5572,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:236: case 2: return t(\"repeater\");"
+   "src/ui/UiHeltec.cpp:237: case 2: return t(\"repeater\");"
   ]
  },
  "4bed4ca3": {
@@ -5590,7 +5590,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1158: return config.posPrecision && config.posPrecision < position::PrecisionCount ? t(\"Precision: about \") + String(cells[config.posPrecision]) : t(\"Precision: exact\");"
+   "src/ui/UiHeltec.cpp:1159: return config.posPrecision && config.posPrecision < position::PrecisionCount ? t(\"Precision: about \") + String(cells[config.posPrecision]) : t(\"Precision: exact\");"
   ]
  },
  "4c494547": {
@@ -5599,7 +5599,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1173: case ActCsiSensor: return radar.csi == Radar::CsiSensor ? t(\"CSI motion: off\") : t(\"CSI sensor\");"
+   "src/ui/UiHeltec.cpp:1174: case ActCsiSensor: return radar.csi == Radar::CsiSensor ? t(\"CSI motion: off\") : t(\"CSI sensor\");"
   ]
  },
  "4c6aa25c": {
@@ -5617,7 +5617,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:537: send(*g, String(head) + (g->mine == checkers::White ? tr(\" · Murmur checkers: you play Black\") : tr(\" · Murmur checkers: you play White\")));"
+   "src/games/duel/Duel.cpp:538: send(*g, String(head) + (g->mine == checkers::White ? tr(\" · Murmur checkers: you play Black\") : tr(\" · Murmur checkers: you play White\")));"
   ]
  },
  "4c80d01f": {
@@ -5645,7 +5645,7 @@
    "shared"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1380: case ActReplyAck: reply(t(\"Got it\")); break;",
+   "src/ui/UiHeltec.cpp:1381: case ActReplyAck: reply(t(\"Got it\")); break;",
    "src/mesh/QuickSend.cpp:15: const char* text[] = {\"OK\", \"ping\", tr(\"Got it\"), tr(\"On my way\"), tr(\"Arrived\"), tr(\"Need help\"), tr(\"Wait for me\"), tr(\"All clear\"), tr(\"Running late\"), tr(\"Battery low\")};"
   ]
  },
@@ -5655,7 +5655,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1123: return t(\"Join \") + name;"
+   "src/ui/UiHeltec.cpp:1124: return t(\"Join \") + name;"
   ]
  },
  "4cb6d87a": {
@@ -5683,9 +5683,9 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1879: if(config.lang != LangEn && (value.startsWith(\"Radio TX error\") || value.startsWith(\"TX failed\"))) return tr(\"Radio TX error\");",
-   "src/ui/Ui.cpp:1902: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
-   "src/ui/UiHeltec.cpp:2566: notice(e.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(e.message.destination) ? t(\"No repeat heard\")"
+   "src/ui/Ui.cpp:1901: if(config.lang != LangEn && (value.startsWith(\"Radio TX error\") || value.startsWith(\"TX failed\"))) return tr(\"Radio TX error\");",
+   "src/ui/Ui.cpp:1924: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
+   "src/ui/UiHeltec.cpp:2567: notice(e.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(e.message.destination) ? t(\"No repeat heard\")"
   ]
  },
  "4cda3fd3": {
@@ -5703,7 +5703,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:721: if(radioEditing) return radioRow == RowFreq ? t(\"click-digit+ hold-next\") : t(\"click-change hold-done\");"
+   "src/ui/UiHeltec.cpp:722: if(radioEditing) return radioRow == RowFreq ? t(\"click-digit+ hold-next\") : t(\"click-change hold-done\");"
   ]
  },
  "4d0f126b": {
@@ -5721,7 +5721,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2076: sayRight(128, 31, wifiLost ? (f.kind == RadarTarget::Ble ? bleState() : wifiState()) : !fresh    ? (radar.samples > 1 ? t(\"lost\") : t(\"no signal\"))"
+   "src/ui/UiHeltec.cpp:2077: sayRight(128, 31, wifiLost ? (f.kind == RadarTarget::Ble ? bleState() : wifiState()) : !fresh    ? (radar.samples > 1 ? t(\"lost\") : t(\"no signal\"))"
   ]
  },
  "4d2d5d68": {
@@ -5732,7 +5732,7 @@
   ],
   "where": [
    "src/ui/UiSettings.inc:209: else footer({{\"<>\", t(\"Change\")}, {\"OK\", selected == rows - 1 ? t(\"Save\") : t(\"Next value\")}, {\"BACK\", t(\"Cancel\")}});",
-   "src/ui/UiHeltec.cpp:581: case RowSave: return t(\"Save\");"
+   "src/ui/UiHeltec.cpp:582: case RowSave: return t(\"Save\");"
   ]
  },
  "4d580639": {
@@ -5750,7 +5750,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1876: if(value == \"Queued: waiting for delivery\") return tr(\"Queued: waiting for delivery\");"
+   "src/ui/Ui.cpp:1898: if(value == \"Queued: waiting for delivery\") return tr(\"Queued: waiting for delivery\");"
   ]
  },
  "4d7ef753": {
@@ -5770,7 +5770,7 @@
   ],
   "where": [
    "src/ui/UiRadar.inc:249: state = t(\"MOTION\");",
-   "src/ui/UiHeltec.cpp:2057: : radar.moving         ? t(\"MOTION\")"
+   "src/ui/UiHeltec.cpp:2058: : radar.moving         ? t(\"MOTION\")"
   ]
  },
  "4dbe556f": {
@@ -5797,7 +5797,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2064: say(0, 52, String(radar.activity * 1000, 1) + t(\" / thr \") + String(threshold * 1000, 1) + (radar.baseline > 0 ? \"\" : \"*\"), small);"
+   "src/ui/UiHeltec.cpp:2065: say(0, 52, String(radar.activity * 1000, 1) + t(\" / thr \") + String(threshold * 1000, 1) + (radar.baseline > 0 ? \"\" : \"*\"), small);"
   ]
  },
  "4e607b29": {
@@ -5862,7 +5862,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2585: notice(a == -1 ? t(\"Battery empty: off in 30 s\") : a == 1 ? t(\"On USB: staying on\") : t(\"Battery low: \") + String(a) + \"%\");"
+   "src/ui/UiHeltec.cpp:2586: notice(a == -1 ? t(\"Battery empty: off in 30 s\") : a == 1 ? t(\"On USB: staying on\") : t(\"Battery low: \") + String(a) + \"%\");"
   ]
  },
  "4f18c10c": {
@@ -5898,7 +5898,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1158: return config.posPrecision && config.posPrecision < position::PrecisionCount ? t(\"Precision: about \") + String(cells[config.posPrecision]) : t(\"Precision: exact\");"
+   "src/ui/UiHeltec.cpp:1159: return config.posPrecision && config.posPrecision < position::PrecisionCount ? t(\"Precision: about \") + String(cells[config.posPrecision]) : t(\"Precision: exact\");"
   ]
  },
  "4fc2312b": {
@@ -5916,7 +5916,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:754: if(!wardrive::position(lat, lon, phone)) return t(\"No position: GPS/phone\");"
+   "src/ui/UiHeltec.cpp:755: if(!wardrive::position(lat, lon, phone)) return t(\"No position: GPS/phone\");"
   ]
  },
  "4feda587": {
@@ -5925,7 +5925,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2208: say(0, 48, t(\"up \") + ago(millis()) + t(\"  boot \") + String(config.bootCounter), small);"
+   "src/ui/UiHeltec.cpp:2209: say(0, 48, t(\"up \") + ago(millis()) + t(\"  boot \") + String(config.bootCounter), small);"
   ]
  },
  "4ff47198": {
@@ -5934,7 +5934,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:999: case NetList: return t(\"Internet over Wi-Fi\");",
+   "src/ui/Ui.cpp:1021: case NetList: return t(\"Internet over Wi-Fi\");",
    "src/ui/UiNetwork.inc:102: cardAt(1, ih, IcWifi, t(\"Internet over Wi-Fi\"), internet.stateText(), internet.online());"
   ]
  },
@@ -6031,7 +6031,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2153: say(0, 27, t(\"Bluetooth off\"));"
+   "src/ui/UiHeltec.cpp:2154: say(0, 27, t(\"Bluetooth off\"));"
   ]
  },
  "517f4378": {
@@ -6090,7 +6090,7 @@
   "where": [
    "src/ui/UiChat.inc:39: : !c                            ? t(\"No messages yet\")",
    "src/ui/UiChat.inc:202: textCenter(160, 124, t(\"No messages yet\"), textMuted);",
-   "src/ui/UiHeltec.cpp:2018: say(0, 30, t(\"No messages yet\"));"
+   "src/ui/UiHeltec.cpp:2019: say(0, 30, t(\"No messages yet\"));"
   ]
  },
  "522116c6": {
@@ -6108,8 +6108,8 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:465: news(*m, String(m->name) + tr(\" declined the game\"));",
-   "src/games/duel/Duel.cpp:461: news(*g, String(g->name) + tr(\" declined the game\"));"
+   "src/games/chess/ChessNet.cpp:466: news(*m, String(m->name) + tr(\" declined the game\"));",
+   "src/games/duel/Duel.cpp:462: news(*g, String(g->name) + tr(\" declined the game\"));"
   ]
  },
  "525ead8b": {
@@ -6118,7 +6118,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2104: say(0, 44, st.length() ? st : beacon ? t(\"hold: switch off\")"
+   "src/ui/UiHeltec.cpp:2105: say(0, 44, st.length() ? st : beacon ? t(\"hold: switch off\")"
   ]
  },
  "5261f68a": {
@@ -6136,7 +6136,7 @@
    "shared"
   ],
   "where": [
-   "src/net/Internet.cpp:731: case Paused: return portalActive() ? tr(\"Paused: access point on\") : radar.active ? tr(\"Paused: radar open\")"
+   "src/net/Internet.cpp:732: case Paused: return portalActive() ? tr(\"Paused: access point on\") : radar.active ? tr(\"Paused: radar open\")"
   ]
  },
  "52c412b7": {
@@ -6172,7 +6172,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1219: if(people::remove(people::tally.current)) notice(t(\"Deleted: \") + gone);"
+   "src/ui/UiHeltec.cpp:1220: if(people::remove(people::tally.current)) notice(t(\"Deleted: \") + gone);"
   ]
  },
  "534e7732": {
@@ -6194,7 +6194,7 @@
   "where": [
    "src/games/chess/UiChess.inc:125: case ChatMessage::Queued: return t(\"sending\");",
    "src/games/duel/UiDuel.inc:67: case ChatMessage::Queued: return t(\"sending\");",
-   "src/ui/UiHeltec.cpp:207: case ChatMessage::Queued: return t(\"sending\");"
+   "src/ui/UiHeltec.cpp:208: case ChatMessage::Queued: return t(\"sending\");"
   ]
  },
  "535eae6d": {
@@ -6241,7 +6241,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1202: : page == ChessTourNew ? String(t(\"Tournament name\"))",
+   "src/ui/Ui.cpp:1224: : page == ChessTourNew ? String(t(\"Tournament name\"))",
    "src/games/chess/UiTour.inc:436: text(18, 66, t(\"Tournament name\"), textMuted, small);"
   ]
  },
@@ -6261,8 +6261,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1902: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
-   "src/ui/UiHeltec.cpp:2566: notice(e.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(e.message.destination) ? t(\"No repeat heard\")"
+   "src/ui/Ui.cpp:1924: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
+   "src/ui/UiHeltec.cpp:2567: notice(e.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(e.message.destination) ? t(\"No repeat heard\")"
   ]
  },
  "542d8f50": {
@@ -6282,7 +6282,7 @@
   ],
   "where": [
    "src/ui/UiChannels.inc:19: case MeshRadio::ChannelFull: return t(\"8 channels at most\");",
-   "src/ui/UiHeltec.cpp:898: : r == MeshRadio::ChannelFull   ? t(\"8 channels at most\")"
+   "src/ui/UiHeltec.cpp:899: : r == MeshRadio::ChannelFull   ? t(\"8 channels at most\")"
   ]
  },
  "543bd3e9": {
@@ -6357,7 +6357,7 @@
   ],
   "where": [
    "src/ui/UiWardrive.inc:63: notice(wardrive::ping() ? t(\"Ping queued\") : !wardrive::position(lat, lon, phone) ? t(\"No position yet\")",
-   "src/ui/UiHeltec.cpp:1282: notice(wardrive::ping() ? t(\"Ping queued\") : !wardrive::position(lat, lon, phone) ? t(\"No position yet\")"
+   "src/ui/UiHeltec.cpp:1283: notice(wardrive::ping() ? t(\"Ping queued\") : !wardrive::position(lat, lon, phone) ? t(\"No position yet\")"
   ]
  },
  "54fba969": {
@@ -6411,7 +6411,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1149: return p && remote::saved(p->id) ? t(\"Log in\") : t(\"Log in as guest\");"
+   "src/ui/UiHeltec.cpp:1150: return p && remote::saved(p->id) ? t(\"Log in\") : t(\"Log in as guest\");"
   ]
  },
  "558a502f": {
@@ -6447,7 +6447,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1211: : t(\"Device name\"),"
+   "src/ui/Ui.cpp:1233: : t(\"Device name\"),"
   ]
  },
  "55edebd2": {
@@ -6474,7 +6474,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1010: case Remote: return t(\"Server and route\");"
+   "src/ui/Ui.cpp:1032: case Remote: return t(\"Server and route\");"
   ]
  },
  "5634cc91": {
@@ -6502,9 +6502,9 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:985: case Radio: return t(\"Radio\");",
+   "src/ui/Ui.cpp:1007: case Radio: return t(\"Radio\");",
    "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Turn off\")};",
-   "src/ui/UiHeltec.cpp:1838: header(t(\"Radio\") + (radioChanged() ? \" *\" : \"\"));"
+   "src/ui/UiHeltec.cpp:1839: header(t(\"Radio\") + (radioChanged() ? \" *\" : \"\"));"
   ]
  },
  "568f4ba4": {
@@ -6523,7 +6523,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1984: say(0, 28, t(\"LED / screen / popup\"), small);"
+   "src/ui/UiHeltec.cpp:1985: say(0, 28, t(\"LED / screen / popup\"), small);"
   ]
  },
  "56bc324a": {
@@ -6532,8 +6532,8 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1165: case ActScreen: return t(\"Screen off: \") + (config.dimAfter ? String(config.dimAfter) + t(\" s\") : t(\"never\"));",
-   "src/ui/UiHeltec.cpp:2161: say(0, 36, t(\"Screen off: \") + (config.dimAfter ? String(config.dimAfter) + t(\" s\") : t(\"never\")), small);"
+   "src/ui/UiHeltec.cpp:1166: case ActScreen: return t(\"Screen off: \") + (config.dimAfter ? String(config.dimAfter) + t(\" s\") : t(\"never\"));",
+   "src/ui/UiHeltec.cpp:2162: say(0, 36, t(\"Screen off: \") + (config.dimAfter ? String(config.dimAfter) + t(\" s\") : t(\"never\")), small);"
   ]
  },
  "56d37efa": {
@@ -6551,7 +6551,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1140: case ActReplyOk: return t(\"Reply: OK\") + String(publicChat ? \" #\" : \"\");"
+   "src/ui/UiHeltec.cpp:1141: case ActReplyOk: return t(\"Reply: OK\") + String(publicChat ? \" #\" : \"\");"
   ]
  },
  "572ce3e5": {
@@ -6606,7 +6606,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1187: case ActClose: return t(\"< Close menu\");"
+   "src/ui/UiHeltec.cpp:1188: case ActClose: return t(\"< Close menu\");"
   ]
  },
  "57ad4761": {
@@ -6624,7 +6624,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2012: const char* states[] = {\"\", tr(\"queued\"), tr(\"sent\"), tr(\"delivered\"), tr(\"no ACK\")};"
+   "src/ui/UiHeltec.cpp:2013: const char* states[] = {\"\", tr(\"queued\"), tr(\"sent\"), tr(\"delivered\"), tr(\"no ACK\")};"
   ]
  },
  "58389a6e": {
@@ -6633,7 +6633,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1209: : regionEditPage()     ? String(t(\"Region of the channel\"))"
+   "src/ui/Ui.cpp:1231: : regionEditPage()     ? String(t(\"Region of the channel\"))"
   ]
  },
  "583f1fe2": {
@@ -6651,7 +6651,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2105: : t(\"Wi-Fi and LoRa\"),"
+   "src/ui/UiHeltec.cpp:2106: : t(\"Wi-Fi and LoRa\"),"
   ]
  },
  "58b577e3": {
@@ -6660,7 +6660,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2093: String st = f.kind == RadarTarget::Lora ? String(radar.samples) + t(\" pkts\") : String(radar.rate) + t(\"/s\");"
+   "src/ui/UiHeltec.cpp:2094: String st = f.kind == RadarTarget::Lora ? String(radar.samples) + t(\" pkts\") : String(radar.rate) + t(\"/s\");"
   ]
  },
  "58d76c8b": {
@@ -6678,7 +6678,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:510: : t(\"Normal\"); }"
+   "src/ui/UiHeltec.cpp:511: : t(\"Normal\"); }"
   ]
  },
  "58e096de": {
@@ -6781,7 +6781,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:331: news(m, String(m.name) + tr(\": signatures differ, the game is not rated\"));"
+   "src/games/chess/ChessNet.cpp:332: news(m, String(m.name) + tr(\": signatures differ, the game is not rated\"));"
   ]
  },
  "59c32085": {
@@ -6790,7 +6790,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:265: return String(s->battery / 1000.0f, 2) + t(\"V up \") + String(s->uptime / 3600) + t(\"h rx \") + String(s->received);"
+   "src/ui/UiHeltec.cpp:266: return String(s->battery / 1000.0f, 2) + t(\"V up \") + String(s->uptime / 3600) + t(\"h rx \") + String(s->received);"
   ]
  },
  "59d32a58": {
@@ -6799,7 +6799,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1210: : pass                 ? fit(t(\"Wi-Fi password: \") + pendingSsid, 268, bold)"
+   "src/ui/Ui.cpp:1232: : pass                 ? fit(t(\"Wi-Fi password: \") + pendingSsid, 268, bold)"
   ]
  },
  "59d4767b": {
@@ -6828,7 +6828,7 @@
   ],
   "where": [
    "src/ui/UiChat.inc:92: s = m.hops == 255 ? (m.route == ChatMessage::RouteDirect ? String(t(\"routed\")) : String(\"flood\")) : !m.hops ? String(t(\"direct\"))",
-   "src/mesh/MeshRadio.cpp:1307: String s = m.route == ChatMessage::RouteDirect                             ? (hops.length() ? hops : String(tr(\"routed\")))"
+   "src/mesh/MeshRadio.cpp:1327: String s = m.route == ChatMessage::RouteDirect                             ? (hops.length() ? hops : String(tr(\"routed\")))"
   ]
  },
  "5a223040": {
@@ -6865,7 +6865,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1163: case ActBattery: return config.batteryVolts ? t(\"Battery: volts\") : t(\"Battery: percent\");"
+   "src/ui/UiHeltec.cpp:1164: case ActBattery: return config.batteryVolts ? t(\"Battery: volts\") : t(\"Battery: percent\");"
   ]
  },
  "5a745d7f": {
@@ -6874,7 +6874,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1110: : t(\"Popup: \")) +"
+   "src/ui/UiHeltec.cpp:1111: : t(\"Popup: \")) +"
   ]
  },
  "5aa9a521": {
@@ -6883,8 +6883,8 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessTour.cpp:530: news(t, String(t.name) + \" · \" + tr(\"round \") + String(t.round) + \": \" + op.name + (white ? tr(\", you play White\") : tr(\", you play Black\")));",
-   "src/games/chess/ChessTour.cpp:757: news(*t, String(t->name) + \" · \" + tr(\"round \") + String(round) + \": \" + op.name + (color == 'w' ? tr(\", you play White\") : tr(\", you play Black\")));"
+   "src/games/chess/ChessTour.cpp:531: news(t, String(t.name) + \" · \" + tr(\"round \") + String(t.round) + \": \" + op.name + (white ? tr(\", you play White\") : tr(\", you play Black\")));",
+   "src/games/chess/ChessTour.cpp:758: news(*t, String(t->name) + \" · \" + tr(\"round \") + String(round) + \": \" + op.name + (color == 'w' ? tr(\", you play White\") : tr(\", you play Black\")));"
   ]
  },
  "5ae235e7": {
@@ -6911,7 +6911,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1203: : page == PetView      ? String(t(\"Pet name\"))"
+   "src/ui/Ui.cpp:1225: : page == PetView      ? String(t(\"Pet name\"))"
   ]
  },
  "5b2dd45f": {
@@ -6920,8 +6920,8 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:480: news(*m, String(m->name) + tr(\" offers a draw\"));",
-   "src/games/duel/Duel.cpp:476: news(*g, String(g->name) + tr(\" offers a draw\"));"
+   "src/games/chess/ChessNet.cpp:481: news(*m, String(m->name) + tr(\" offers a draw\"));",
+   "src/games/duel/Duel.cpp:477: news(*g, String(g->name) + tr(\" offers a draw\"));"
   ]
  },
  "5b61220f": {
@@ -6939,7 +6939,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:89: event = String(g.name) + tr(\": no confirmation for 24 h\");"
+   "src/games/duel/Duel.cpp:90: event = String(g.name) + tr(\": no confirmation for 24 h\");"
   ]
  },
  "5b81c867": {
@@ -6957,7 +6957,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1417: if(bleRestartSaves()) notice(t(\"BLE off: restart saves battery\"));"
+   "src/ui/UiHeltec.cpp:1418: if(bleRestartSaves()) notice(t(\"BLE off: restart saves battery\"));"
   ]
  },
  "5bb68763": {
@@ -6994,8 +6994,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:964: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
-   "src/ui/UiHeltec.cpp:2040: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
+   "src/ui/Ui.cpp:986: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
+   "src/ui/UiHeltec.cpp:2041: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
   ]
  },
  "5c0e81af": {
@@ -7013,7 +7013,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1098: case ActWardriveRun: return wardrive::running() ? t(\"Stop wardrive\") : t(\"Start: listen + ping\");"
+   "src/ui/UiHeltec.cpp:1099: case ActWardriveRun: return wardrive::running() ? t(\"Stop wardrive\") : t(\"Start: listen + ping\");"
   ]
  },
  "5cbe851e": {
@@ -7050,7 +7050,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:995: case Scope: return t(\"Radar: signals\");"
+   "src/ui/Ui.cpp:1017: case Scope: return t(\"Radar: signals\");"
   ]
  },
  "5cf817d2": {
@@ -7107,7 +7107,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:908: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:930: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "5df38a0c": {
@@ -7164,9 +7164,9 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2065: say(30, 62, String(radar.csiRate) + t(\"/s\"), small);",
-   "src/ui/UiHeltec.cpp:2093: String st = f.kind == RadarTarget::Lora ? String(radar.samples) + t(\" pkts\") : String(radar.rate) + t(\"/s\");",
-   "src/ui/UiHeltec.cpp:2099: title = beacon ? t(\"CSI beacon \") + String(radar.csiRate) + t(\"/s\") : t(\"Radar\") + \" W\" + String(radar.counted(RadarTarget::Wifi)) + \" B\" + String(radar.counted(RadarTarget::Ble)) + \" L\" + String(radar.counted(RadarTarge"
+   "src/ui/UiHeltec.cpp:2066: say(30, 62, String(radar.csiRate) + t(\"/s\"), small);",
+   "src/ui/UiHeltec.cpp:2094: String st = f.kind == RadarTarget::Lora ? String(radar.samples) + t(\" pkts\") : String(radar.rate) + t(\"/s\");",
+   "src/ui/UiHeltec.cpp:2100: title = beacon ? t(\"CSI beacon \") + String(radar.csiRate) + t(\"/s\") : t(\"Radar\") + \" W\" + String(radar.counted(RadarTarget::Wifi)) + \" B\" + String(radar.counted(RadarTarget::Ble)) + \" L\" + String(radar.counted(RadarTarge"
   ]
  },
  "5f206781": {
@@ -7186,7 +7186,7 @@
   ],
   "where": [
    "src/ui/UiWardrive.inc:57: else notice(wardrive::running() ? t(\"Wardrive on\") : t(\"Wardrive off\"), wardrive::running() ? ok : graphicMuted);",
-   "src/ui/UiHeltec.cpp:1275: : wardrive::running()  ? t(\"Wardrive on\")"
+   "src/ui/UiHeltec.cpp:1276: : wardrive::running()  ? t(\"Wardrive on\")"
   ]
  },
  "5fb7b228": {
@@ -7195,7 +7195,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:318: case RadarTarget::Watch: return t(\"watch\");"
+   "src/ui/UiHeltec.cpp:319: case RadarTarget::Watch: return t(\"watch\");"
   ]
  },
  "5fc765a7": {
@@ -7215,7 +7215,7 @@
    "shared"
   ],
   "where": [
-   "src/ui/Ui.cpp:938: if(!(p.pathLength & 63)) return t(\"direct\");",
+   "src/ui/Ui.cpp:960: if(!(p.pathLength & 63)) return t(\"direct\");",
    "src/ui/UiChat.inc:92: s = m.hops == 255 ? (m.route == ChatMessage::RouteDirect ? String(t(\"routed\")) : String(\"flood\")) : !m.hops ? String(t(\"direct\"))",
    "src/games/dice/UiDice.inc:878: if(p && p->heard) textRight(300, y + 15, p->hops ? String(p->hops) + t(\" hops\") : t(\"direct\"), textSubtle, small);"
   ]
@@ -7226,7 +7226,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:764: event = tr(\"Chess: a damaged game was dropped\");"
+   "src/games/chess/ChessNet.cpp:765: event = tr(\"Chess: a damaged game was dropped\");"
   ]
  },
  "600f224e": {
@@ -7244,7 +7244,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:993: case Help: return t(\"Keys\");",
+   "src/ui/Ui.cpp:1015: case Help: return t(\"Keys\");",
    "src/games/solitaire/UiSolitaire.inc:648: else footer({{\"OK\", gameCursor == sol::Stock ? t(\"Turn\") : t(\"Take\")}, {\"SPC\", t(\"Auto\")}, {\"H\", t(\"Keys\")}});",
    "src/games/chess/UiChess.inc:565: else if(m.state == ChessMatch::Inviting) footer({failed ? Hint{\"R\", t(\"Resend\")} : Hint{\"DEL\", t(\"Cancel\")}, {\"H\", t(\"Keys\")}, {\"BACK\", t(\"Games\")}});"
   ]
@@ -7273,7 +7273,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2126: : hardware.clockConflict        ? t(\"Old GPS date\")"
+   "src/ui/UiHeltec.cpp:2127: : hardware.clockConflict        ? t(\"Old GPS date\")"
   ]
  },
  "60e47df0": {
@@ -7284,7 +7284,7 @@
   ],
   "where": [
    "src/ui/Ui.cpp:414: String flag(bool v) { return v ? t(\"On\") : t(\"Off\"); }",
-   "src/ui/UiHeltec.cpp:1071: String flag(bool value) { return value ? t(\"On\") : t(\"Off\"); }"
+   "src/ui/UiHeltec.cpp:1072: String flag(bool value) { return value ? t(\"On\") : t(\"Off\"); }"
   ]
  },
  "6126720f": {
@@ -7306,7 +7306,7 @@
   "where": [
    "src/games/chess/UiTour.inc:79: case tour::Running: tourPill(x, y, T.round ? t(\"on\") : t(\"starting\"), ok, okDeep); break;",
    "src/apps/UiTally.inc:144: notice(r.startsWith(\"OK\") ? String(ble ? \"BLE\" : \"Wi-Fi\") + \": \" + (on ? t(\"on\") : t(\"off\")) : r, r.startsWith(\"OK\") ? ok : bad);",
-   "src/ui/UiHeltec.cpp:593: case RowRelay: return c.relay ? t(\"on\") : t(\"off\");"
+   "src/ui/UiHeltec.cpp:594: case RowRelay: return c.relay ? t(\"on\") : t(\"off\");"
   ]
  },
  "61db5b3e": {
@@ -7383,7 +7383,7 @@
   "where": [
    "src/games/chess/UiChess.inc:127: case ChatMessage::Delivered: return t(\"delivered\");",
    "src/games/duel/UiDuel.inc:69: case ChatMessage::Delivered: return t(\"delivered\");",
-   "src/ui/UiHeltec.cpp:209: case ChatMessage::Delivered: return t(\"delivered\");"
+   "src/ui/UiHeltec.cpp:210: case ChatMessage::Delivered: return t(\"delivered\");"
   ]
  },
  "6261af7f": {
@@ -7392,7 +7392,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2012: const char* states[] = {\"\", tr(\"queued\"), tr(\"sent\"), tr(\"delivered\"), tr(\"no ACK\")};"
+   "src/ui/UiHeltec.cpp:2013: const char* states[] = {\"\", tr(\"queued\"), tr(\"sent\"), tr(\"delivered\"), tr(\"no ACK\")};"
   ]
  },
  "62722f4e": {
@@ -7404,7 +7404,7 @@
   "where": [
    "src/ui/UiSettings.inc:337: if(config.role != RoleNormal) notice(t(\"Not in this mode\"), warn);",
    "src/ui/UiChannels.inc:23: case MeshRadio::ChannelUnavailable: return t(\"Not in this mode\");",
-   "src/mesh/MeshRadio.cpp:1128: if(config.role != RoleNormal) return N_(\"Not in this mode\");"
+   "src/mesh/MeshRadio.cpp:1148: if(config.role != RoleNormal) return N_(\"Not in this mode\");"
   ]
  },
  "6290054d": {
@@ -7424,7 +7424,7 @@
   ],
   "where": [
    "src/ui/UiChat.inc:94: if(m.outgoing && m.tries > 1) s += m.status == ChatMessage::Delivered ? String(t(\" · try \")) + String(m.tries) : \" \" + String(m.tries) + \"/3\";",
-   "src/mesh/MeshRadio.cpp:1311: if(m.outgoing && m.tries > 1) s += m.status == ChatMessage::Delivered ? (brief ? \" #\" + String(m.tries) : String(tr(\" · try \")) + m.tries) : \" \" + String(m.tries) + \"/3\";"
+   "src/mesh/MeshRadio.cpp:1331: if(m.outgoing && m.tries > 1) s += m.status == ChatMessage::Delivered ? (brief ? \" #\" + String(m.tries) : String(tr(\" · try \")) + m.tries) : \" \" + String(m.tries) + \"/3\";"
   ]
  },
  "63161433": {
@@ -7460,7 +7460,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:210: case ChatMessage::Failed: return stopped ? t(\"not delivered\") : t(\"will resend\");"
+   "src/ui/UiHeltec.cpp:211: case ChatMessage::Failed: return stopped ? t(\"not delivered\") : t(\"will resend\");"
   ]
  },
  "6391a867": {
@@ -7496,7 +7496,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessTour.cpp:643: event = String(name) + tr(\": tournament invitation, no free place\");"
+   "src/games/chess/ChessTour.cpp:644: event = String(name) + tr(\": tournament invitation, no free place\");"
   ]
  },
  "641b9fc8": {
@@ -7523,7 +7523,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1114: case ActNotifyFailed: return t(\"TX alert: \") + (config.notifyFailed ? t(\"on\") : t(\"off\"));"
+   "src/ui/UiHeltec.cpp:1115: case ActNotifyFailed: return t(\"TX alert: \") + (config.notifyFailed ? t(\"on\") : t(\"off\"));"
   ]
  },
  "64653250": {
@@ -7532,7 +7532,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1427: textCenter(160, 198, \"v\" MESHMM_VERSION + String(t(\" · build \")) + MESHMM_BUILD_TEXT, textSubtle, small);",
+   "src/ui/Ui.cpp:1449: textCenter(160, 198, \"v\" MESHMM_VERSION + String(t(\" · build \")) + MESHMM_BUILD_TEXT, textSubtle, small);",
    "src/ui/UiSystem.inc:56: textRight(310, 207, String(MESHMM_VERSION) + t(\" · build \") + MESHMM_BUILD_TEXT, textSubtle, small);"
   ]
  },
@@ -7572,7 +7572,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:247: case remote::Waiting: return t(\"login: waiting\");"
+   "src/ui/UiHeltec.cpp:248: case remote::Waiting: return t(\"login: waiting\");"
   ]
  },
  "64ac879a": {
@@ -7581,7 +7581,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2213: : page == PeoplePage ? t(\"click +1 hold-menu\")"
+   "src/ui/UiHeltec.cpp:2214: : page == PeoplePage ? t(\"click +1 hold-menu\")"
   ]
  },
  "64c53956": {
@@ -7590,7 +7590,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:966: return (m < 1000 ? String(int(m / 10) * 10) + t(\" m\") : String(m / 1000, m < 10000 ? 1 : 0) + t(\" km\")) + \" \" + dirs[k];",
+   "src/ui/Ui.cpp:988: return (m < 1000 ? String(int(m / 10) * 10) + t(\" m\") : String(m / 1000, m < 10000 ? 1 : 0) + t(\" km\")) + \" \" + dirs[k];",
    "src/ui/UiMap.inc:125: String scaleText = dist >= 1000 ? String(dist / 1000) + t(\" km\") : String(dist) + t(\" m\");",
    "src/ui/UiPick.inc:77: String far = d < 1 ? String(int(d * 1000)) + t(\" m\") : String(d, d < 10 ? 1 : 0) + t(\" km\");"
   ]
@@ -7601,7 +7601,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1893: say(0, 31, room ? t(\"posts \") + String(v.posts) + t(\"  in \") + String(v.clients) : \"RX \" + String(meshRadio.rxCount) + \" TX \" + String(meshRadio.txCount) + t(\" fwd \") + String(meshRadio.relayed), small);"
+   "src/ui/UiHeltec.cpp:1894: say(0, 31, room ? t(\"posts \") + String(v.posts) + t(\"  in \") + String(v.clients) : \"RX \" + String(meshRadio.rxCount) + \" TX \" + String(meshRadio.txCount) + t(\" fwd \") + String(meshRadio.relayed), small);"
   ]
  },
  "64db285b": {
@@ -7637,7 +7637,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:623: return c ? String(c->name) : t(\"Channel\");",
+   "src/ui/Ui.cpp:636: return c ? String(c->name) : t(\"Channel\");",
    "src/ui/UiChat.inc:55: if(channels::isChannel(conversations[selected])) footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Channel\")}, {tr(\"hold GPS\"), t(\"Announce\")}});"
   ]
  },
@@ -7647,7 +7647,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1606: notice(t(\"Password: 8-63 characters\"), bad);"
+   "src/ui/Ui.cpp:1628: notice(t(\"Password: 8-63 characters\"), bad);"
   ]
  },
  "65aa377f": {
@@ -7675,7 +7675,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2054: String state = radar.wifi != Radar::WifiReady ? t(\"no Wi-Fi: AP on?\") : !heard               ? t(\"no beacon\")"
+   "src/ui/UiHeltec.cpp:2055: String state = radar.wifi != Radar::WifiReady ? t(\"no Wi-Fi: AP on?\") : !heard               ? t(\"no beacon\")"
   ]
  },
  "66113b9c": {
@@ -7693,7 +7693,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:908: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:930: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "66631844": {
@@ -7775,7 +7775,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1877: if(value == \"Queued: broadcast\") return tr(\"Queued: broadcast\");"
+   "src/ui/Ui.cpp:1899: if(value == \"Queued: broadcast\") return tr(\"Queued: broadcast\");"
   ]
  },
  "67a31c2c": {
@@ -7869,7 +7869,7 @@
   ],
   "where": [
    "src/ui/UiRadar.inc:208: footer({{\"OK\", radarSound ? t(\"Mute\") : t(\"Sound\")}, {\"<>\", t(\"Reset peak\")}, {\"BACK\", t(\"List\")}});",
-   "src/ui/UiHeltec.cpp:1176: case ActResetPeak: return t(\"Reset peak\");"
+   "src/ui/UiHeltec.cpp:1177: case ActResetPeak: return t(\"Reset peak\");"
   ]
  },
  "692b3757": {
@@ -7878,7 +7878,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1198: notice(sent ? t(\"Reply \") + text + t(\" queued\") : t(\"Reply not queued\"));"
+   "src/ui/UiHeltec.cpp:1199: notice(sent ? t(\"Reply \") + text + t(\" queued\") : t(\"Reply not queued\"));"
   ]
  },
  "6932a93a": {
@@ -7923,7 +7923,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:517: event = tr(\"Six games in progress, finish one\");"
+   "src/games/duel/Duel.cpp:518: event = tr(\"Six games in progress, finish one\");"
   ]
  },
  "698ba244": {
@@ -7942,7 +7942,7 @@
    "shared"
   ],
   "where": [
-   "src/ui/Ui.cpp:919: if(s < 86400) return String(s / 3600) + t(\" h\");",
+   "src/ui/Ui.cpp:941: if(s < 86400) return String(s / 3600) + t(\" h\");",
    "src/ui/UiServer.inc:86: : String(s / 86400) + t(\" d \") + String(s / 3600 % 24) + t(\" h\"); }",
    "src/ui/UiServer.inc:94: case RowFlood: return v.floodAdvertHours ? String(v.floodAdvertHours) + t(\" h\") : t(\"Off\");"
   ]
@@ -7972,8 +7972,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:964: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
-   "src/ui/UiHeltec.cpp:2040: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
+   "src/ui/Ui.cpp:986: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
+   "src/ui/UiHeltec.cpp:2041: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
   ]
  },
  "6a174f66": {
@@ -8000,7 +8000,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2219: page == QuickPage ? (quickTargets || !quickIndex || quickIndex > quickSend::Count ? t(\"click-next hold-run\") : t(\"click-next hold-send\"))"
+   "src/ui/UiHeltec.cpp:2220: page == QuickPage ? (quickTargets || !quickIndex || quickIndex > quickSend::Count ? t(\"click-next hold-run\") : t(\"click-next hold-send\"))"
   ]
  },
  "6ad1d9a1": {
@@ -8009,7 +8009,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2046: say(0, 44, t(\"hold: announce\"), small);"
+   "src/ui/UiHeltec.cpp:2047: say(0, 44, t(\"hold: announce\"), small);"
   ]
  },
  "6b3e96ac": {
@@ -8018,7 +8018,7 @@
    "shared"
   ],
   "where": [
-   "src/net/Internet.cpp:733: case Scanning: return tr(\"Scanning...\");"
+   "src/net/Internet.cpp:734: case Scanning: return tr(\"Scanning...\");"
   ]
  },
  "6b4da599": {
@@ -8047,7 +8047,7 @@
   ],
   "where": [
    "src/ui/UiRadar.inc:309: notice(t(\"Peak reset\"), graphicMuted);",
-   "src/ui/UiHeltec.cpp:1463: notice(t(\"Peak reset\"));"
+   "src/ui/UiHeltec.cpp:1464: notice(t(\"Peak reset\"));"
   ]
  },
  "6c03392d": {
@@ -8103,7 +8103,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:535: send(*m, String(head) + (m->mine == White ? tr(\" · Murmur chess: you play Black\") : tr(\" · Murmur chess: you play White\")));"
+   "src/games/chess/ChessNet.cpp:536: send(*m, String(head) + (m->mine == White ? tr(\" · Murmur chess: you play Black\") : tr(\" · Murmur chess: you play White\")));"
   ]
  },
  "6ceb2d06": {
@@ -8190,7 +8190,7 @@
    "shared"
   ],
   "where": [
-   "src/ui/Ui.cpp:920: return String(s / 86400) + t(\" d\");",
+   "src/ui/Ui.cpp:942: return String(s / 86400) + t(\" d\");",
    "src/games/pet/Pet.cpp:445: return String(v / 86400) + t(\" d\") + (v % 86400 >= 3600 ? \" \" + String(v % 86400 / 3600) + t(\" h\") : String());"
   ]
  },
@@ -8200,7 +8200,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1296: notice(t(\"Hold again: erase\"));"
+   "src/ui/UiHeltec.cpp:1297: notice(t(\"Hold again: erase\"));"
   ]
  },
  "6e16acb3": {
@@ -8245,7 +8245,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:765: const char* names[] = {tr(\"Users\"), tr(\"Repeaters\"), tr(\"Rooms\"), tr(\"Sensors\"), tr(\"Other\")};"
+   "src/ui/Ui.cpp:787: const char* names[] = {tr(\"Users\"), tr(\"Repeaters\"), tr(\"Rooms\"), tr(\"Sensors\"), tr(\"Other\")};"
   ]
  },
  "6e3fab8c": {
@@ -8282,7 +8282,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1001: case ChessPick: return t(\"New chess game\");"
+   "src/ui/Ui.cpp:1023: case ChessPick: return t(\"New chess game\");"
   ]
  },
  "6e8fc273": {
@@ -8300,7 +8300,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1201: text(26, 82, key ? t(\"Network key · 64 hex\") : page == ChannelAdd   ? channelEditTitle()"
+   "src/ui/Ui.cpp:1223: text(26, 82, key ? t(\"Network key · 64 hex\") : page == ChannelAdd   ? channelEditTitle()"
   ]
  },
  "6f2b7a61": {
@@ -8346,9 +8346,9 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1009: case QuickView: return t(\"Quick send\");",
+   "src/ui/Ui.cpp:1031: case QuickView: return t(\"Quick send\");",
    "src/ui/UiHome.inc:29: {IcSend, info, t(\"Quick send\"), quickSend::targetName(), 0},",
-   "src/ui/UiHeltec.cpp:486: case QuickPage: return t(\"Quick send\");"
+   "src/ui/UiHeltec.cpp:487: case QuickPage: return t(\"Quick send\");"
   ]
  },
  "6fb7daa2": {
@@ -8431,7 +8431,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1163: case ActBattery: return config.batteryVolts ? t(\"Battery: volts\") : t(\"Battery: percent\");"
+   "src/ui/UiHeltec.cpp:1164: case ActBattery: return config.batteryVolts ? t(\"Battery: volts\") : t(\"Battery: percent\");"
   ]
  },
  "70a48d8e": {
@@ -8487,7 +8487,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:510: event = gameName(kind) + tr(\": choose a chat contact\");"
+   "src/games/duel/Duel.cpp:511: event = gameName(kind) + tr(\": choose a chat contact\");"
   ]
  },
  "71df82b0": {
@@ -8496,7 +8496,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:264: if(s->status != remote::Done) return s->status == remote::Waiting ? t(\"status: waiting\") : t(\"status: no answer\");"
+   "src/ui/UiHeltec.cpp:265: if(s->status != remote::Done) return s->status == remote::Waiting ? t(\"status: waiting\") : t(\"status: no answer\");"
   ]
  },
  "71ef5835": {
@@ -8533,7 +8533,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessTour.cpp:270: event = tr(\"Tournament: no free place\");"
+   "src/games/chess/ChessTour.cpp:271: event = tr(\"Tournament: no free place\");"
   ]
  },
  "726ab9e5": {
@@ -8561,7 +8561,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:991: case SpectrumView: return t(\"Spectrum\");",
+   "src/ui/Ui.cpp:1013: case SpectrumView: return t(\"Spectrum\");",
    "src/ui/UiHome.inc:39: {IcSpectrum, info, t(\"Spectrum\"), t(\"LoRa band, 150-960 MHz\"), 0},"
   ]
  },
@@ -8589,7 +8589,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1500: notice(t(\"Hold again: turn off\"));"
+   "src/ui/UiHeltec.cpp:1501: notice(t(\"Hold again: turn off\"));"
   ]
  },
  "73713780": {
@@ -8598,7 +8598,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:264: if(s->status != remote::Done) return s->status == remote::Waiting ? t(\"status: waiting\") : t(\"status: no answer\");"
+   "src/ui/UiHeltec.cpp:265: if(s->status != remote::Done) return s->status == remote::Waiting ? t(\"status: waiting\") : t(\"status: no answer\");"
   ]
  },
  "737e061e": {
@@ -8651,7 +8651,7 @@
   ],
   "where": [
    "src/games/pet/UiPet.inc:165: footer({{\"OK\", t(\"New egg\")}, {\"D\", s.mortal ? t(\"Death: on\") : t(\"Death: off\")}, {\"BACK\", t(\"Back\")}});",
-   "src/ui/UiHeltec.cpp:1180: case ActPetEgg: return t(\"New egg\");"
+   "src/ui/UiHeltec.cpp:1181: case ActPetEgg: return t(\"New egg\");"
   ]
  },
  "743d4129": {
@@ -8660,8 +8660,8 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1130: case ActChessOpen: return t(\"Open game\");",
-   "src/ui/UiHeltec.cpp:1134: case ActDuelOpen: return t(\"Open game\");"
+   "src/ui/UiHeltec.cpp:1131: case ActChessOpen: return t(\"Open game\");",
+   "src/ui/UiHeltec.cpp:1135: case ActDuelOpen: return t(\"Open game\");"
   ]
  },
  "74680ff5": {
@@ -8670,8 +8670,8 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1624: return n == 1 ? t(\"hold: \") + actName(acts[0]) : t(\"hold: menu\");",
-   "src/ui/UiHeltec.cpp:1985: say(0, 42, t(\"hold: menu\"), small);",
+   "src/ui/UiHeltec.cpp:1625: return n == 1 ? t(\"hold: \") + actName(acts[0]) : t(\"hold: menu\");",
+   "src/ui/UiHeltec.cpp:1986: say(0, 42, t(\"hold: menu\"), small);",
    "src/games/chess/UiChessCompact.inc:265: say(68, 63, chessCursor < 0 ? (chessHeld < 0 ? t(\"hold: menu\") : t(\"hold: cancel\")) : chessHeld < 0 ? t(\"hold: pick\")"
   ]
  },
@@ -8717,7 +8717,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1100: case ActWardriveView: return wardriveList ? t(\"Show summary\") : t(\"Repeaters heard\");"
+   "src/ui/UiHeltec.cpp:1101: case ActWardriveView: return wardriveList ? t(\"Show summary\") : t(\"Repeaters heard\");"
   ]
  },
  "75661fd3": {
@@ -8738,7 +8738,7 @@
   ],
   "where": [
    "src/ui/UiNetwork.inc:146: const char* map[] = {N_(\"Wrong password or refused: \"), N_(\"No answer from \"), N_(\"No saved network in range\"), N_(\"Connection lost\"), N_(\"Wi-Fi scan failed\"), N_(\"Wi-Fi scan timed out\"), N_(\"Clock not set\"), N_(\"SSID 1-",
-   "src/net/Internet.cpp:736: default: return savedCount() ? tr(\"No saved network in range\") : tr(\"Choose a network\");"
+   "src/net/Internet.cpp:737: default: return savedCount() ? tr(\"No saved network in range\") : tr(\"Choose a network\");"
   ]
  },
  "75a04256": {
@@ -8783,7 +8783,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2160: say(0, 28, t(\"Battery: \") + (config.batteryVolts ? t(\"volts\") : t(\"percent\")), small);"
+   "src/ui/UiHeltec.cpp:2161: say(0, 28, t(\"Battery: \") + (config.batteryVolts ? t(\"volts\") : t(\"percent\")), small);"
   ]
  },
  "7608c344": {
@@ -8846,7 +8846,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:317: case RadarTarget::Phone: return t(\"phone\");"
+   "src/ui/UiHeltec.cpp:318: case RadarTarget::Phone: return t(\"phone\");"
   ]
  },
  "773a0444": {
@@ -8875,7 +8875,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1256: String tourTitle() { return tourOpen && tourOpen->state != tour::Free ? String(tourOpen->name) : t(\"Tournament\"); }",
+   "src/ui/Ui.cpp:1278: String tourTitle() { return tourOpen && tourOpen->state != tour::Free ? String(tourOpen->name) : t(\"Tournament\"); }",
    "src/games/chess/UiChess.inc:512: text(x + 6, 165, fit((T ? String(T->name) : String(t(\"Tournament\"))) + \" · \" + t(\"R\") + String(m.round), w - 10, small), secondary, small);",
    "src/games/chess/UiTour.inc:133: tourName = t(\"Tournament\");"
   ]
@@ -8886,7 +8886,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1283: : t(\"A ping is under way\"));"
+   "src/ui/UiHeltec.cpp:1284: : t(\"A ping is under way\"));"
   ]
  },
  "777dac37": {
@@ -8960,7 +8960,7 @@
   ],
   "where": [
    "src/ui/UiServer.inc:74: notice(done ? t(\"Restarting: \") + roleTitle(selected) : reply, done ? ok : bad);",
-   "src/ui/UiHeltec.cpp:2340: notice(r.startsWith(\"OK\") ? t(\"Restarting: \") + roleShort(roleSel) : r);"
+   "src/ui/UiHeltec.cpp:2341: notice(r.startsWith(\"OK\") ? t(\"Restarting: \") + roleShort(roleSel) : r);"
   ]
  },
  "78c14fb6": {
@@ -8971,7 +8971,7 @@
   ],
   "where": [
    "src/ui/UiRadar.inc:183: textCenter(160, 142, t(\"peak \") + (radar.samples ? String(int(lroundf(radar.peak))) + \" dBm (\" + String(radar.fast - radar.peak, 0) + \")\" : String(\"-\")), textMuted, small);",
-   "src/ui/UiHeltec.cpp:2086: sayRight(128, 41, t(\"peak \") + (radar.samples ? String(int(lroundf(radar.peak))) : String(\"-\")), small);"
+   "src/ui/UiHeltec.cpp:2087: sayRight(128, 41, t(\"peak \") + (radar.samples ? String(int(lroundf(radar.peak))) : String(\"-\")), small);"
   ]
  },
  "78cc37f0": {
@@ -8980,7 +8980,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1445: notice(t(\"Homing started\"));"
+   "src/ui/UiHeltec.cpp:1446: notice(t(\"Homing started\"));"
   ]
  },
  "78fdcc66": {
@@ -8998,7 +8998,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:515: event = tr(\"Chess: six games in progress, finish one\");"
+   "src/games/chess/ChessNet.cpp:516: event = tr(\"Chess: six games in progress, finish one\");"
   ]
  },
  "791bd159": {
@@ -9036,7 +9036,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:989: case Diagnostics: return t(\"Module health\");",
+   "src/ui/Ui.cpp:1011: case Diagnostics: return t(\"Module health\");",
    "src/ui/UiHome.inc:52: {IcPulse, faults ? bad : ok, t(\"Module health\"), faults ? count(faults, \"fault\", \"faults\") : t(\"All OK\"), 0},"
   ]
  },
@@ -9064,7 +9064,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:899: : t(\"Not joined\")); }"
+   "src/ui/UiHeltec.cpp:900: : t(\"Not joined\")); }"
   ]
  },
  "7bc55d8b": {
@@ -9145,7 +9145,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1895: say(0, 49, (room ? t(\"room \") : t(\"guest \")) + (v.guest.length() ? v.guest : t(\"none\")) + (v.forwarding ? \"\" : t(\"  no fwd\")), small);"
+   "src/ui/UiHeltec.cpp:1896: say(0, 49, (room ? t(\"room \") : t(\"guest \")) + (v.guest.length() ? v.guest : t(\"none\")) + (v.forwarding ? \"\" : t(\"  no fwd\")), small);"
   ]
  },
  "7d96597f": {
@@ -9174,7 +9174,7 @@
   ],
   "where": [
    "src/ui/UiRadar.inc:40: default: return t(\"BLE device\");",
-   "src/ui/UiHeltec.cpp:321: default: return t(\"BLE device\");"
+   "src/ui/UiHeltec.cpp:322: default: return t(\"BLE device\");"
   ]
  },
  "7e589173": {
@@ -9229,7 +9229,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1895: say(0, 49, (room ? t(\"room \") : t(\"guest \")) + (v.guest.length() ? v.guest : t(\"none\")) + (v.forwarding ? \"\" : t(\"  no fwd\")), small);"
+   "src/ui/UiHeltec.cpp:1896: say(0, 49, (room ? t(\"room \") : t(\"guest \")) + (v.guest.length() ? v.guest : t(\"none\")) + (v.forwarding ? \"\" : t(\"  no fwd\")), small);"
   ]
  },
  "7f456c0d": {
@@ -9314,7 +9314,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1012: case ChannelAdd: return t(\"Add a channel\");",
+   "src/ui/Ui.cpp:1034: case ChannelAdd: return t(\"Add a channel\");",
    "src/ui/UiChat.inc:22: text(56, y + 18, t(\"Add a channel\"), accent, bold);"
   ]
  },
@@ -9324,7 +9324,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1136: case ActSound: return config.sound ? t(\"Sound: on\") : t(\"Sound: off\");"
+   "src/ui/UiHeltec.cpp:1137: case ActSound: return config.sound ? t(\"Sound: on\") : t(\"Sound: off\");"
   ]
  },
  "80a157c0": {
@@ -9351,7 +9351,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:288: : tr(\"ship sunk\");"
+   "src/games/duel/Duel.cpp:289: : tr(\"ship sunk\");"
   ]
  },
  "81591e72": {
@@ -9360,7 +9360,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1245: : serverPostEdit()   ? t(\"OK: post   BACK: cancel\")"
+   "src/ui/Ui.cpp:1267: : serverPostEdit()   ? t(\"OK: post   BACK: cancel\")"
   ]
  },
  "8178cc38": {
@@ -9387,7 +9387,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1153: case ActGps: return config.gps ? t(\"Turn GPS off\") : t(\"Turn GPS on\");"
+   "src/ui/UiHeltec.cpp:1154: case ActGps: return config.gps ? t(\"Turn GPS off\") : t(\"Turn GPS on\");"
   ]
  },
  "81ef07a9": {
@@ -9433,7 +9433,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1237: text(26, 160, remoteEdit == EditPassword ? t(\"Saved after a successful login\") : t(\"As in the MeshCore app: ver, get name, neighbors...\"), textSubtle, small);"
+   "src/ui/Ui.cpp:1259: text(26, 160, remoteEdit == EditPassword ? t(\"Saved after a successful login\") : t(\"As in the MeshCore app: ver, get name, neighbors...\"), textSubtle, small);"
   ]
  },
  "827c2efb": {
@@ -9445,8 +9445,8 @@
   ],
   "where": [
    "src/ui/UiSettings.inc:338: else if(!regions::find()) notice(t(\"Radio offline\"), bad);",
-   "src/ui/UiHeltec.cpp:654: if(!regions::find()) notice(t(\"Radio offline\"));",
-   "src/mesh/MeshRadio.cpp:1129: if(!ready) return N_(\"Radio offline\");"
+   "src/ui/UiHeltec.cpp:655: if(!regions::find()) notice(t(\"Radio offline\"));",
+   "src/mesh/MeshRadio.cpp:1149: if(!ready) return N_(\"Radio offline\");"
   ]
  },
  "828b51df": {
@@ -9536,7 +9536,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:238: case 4: return t(\"sensor\");"
+   "src/ui/UiHeltec.cpp:239: case 4: return t(\"sensor\");"
   ]
  },
  "83bc231b": {
@@ -9555,7 +9555,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:990: case BatteryView: return t(\"Battery\");",
+   "src/ui/Ui.cpp:1012: case BatteryView: return t(\"Battery\");",
    "src/ui/UiHome.inc:53: {IcBattery, ok, t(\"Battery\"), batteryDetail(), 0},"
   ]
  },
@@ -9567,7 +9567,7 @@
   ],
   "where": [
    "src/ui/UiNodes.inc:202: notice(reset ? t(\"Path reset: next message floods\") : t(\"Path reset failed\"), reset ? ok : bad);",
-   "src/ui/UiHeltec.cpp:1398: notice(p && !meshRadio.busy() && meshRadio.resetPath(p->id) ? t(\"Path reset\") : t(\"Path reset failed\"));"
+   "src/ui/UiHeltec.cpp:1399: notice(p && !meshRadio.busy() && meshRadio.resetPath(p->id) ? t(\"Path reset\") : t(\"Path reset failed\"));"
   ]
  },
  "84397af6": {
@@ -9585,7 +9585,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:337: String bleState() { return radar.ble == Radar::BleBusy ? t(\"BLE busy\") : radar.ble == Radar::BleFailed ? t(\"BLE error\")"
+   "src/ui/UiHeltec.cpp:338: String bleState() { return radar.ble == Radar::BleBusy ? t(\"BLE busy\") : radar.ble == Radar::BleFailed ? t(\"BLE error\")"
   ]
  },
  "845651b2": {
@@ -9624,7 +9624,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1624: return n == 1 ? t(\"hold: \") + actName(acts[0]) : t(\"hold: menu\");"
+   "src/ui/UiHeltec.cpp:1625: return n == 1 ? t(\"hold: \") + actName(acts[0]) : t(\"hold: menu\");"
   ]
  },
  "8476becf": {
@@ -9633,7 +9633,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1375: notice(r.startsWith(\"OK\") ? (meshServer.view().forwarding ? t(\"Forwarding on\") : t(\"Forwarding off\")) : r);"
+   "src/ui/UiHeltec.cpp:1376: notice(r.startsWith(\"OK\") ? (meshServer.view().forwarding ? t(\"Forwarding on\") : t(\"Forwarding off\")) : r);"
   ]
  },
  "8481510c": {
@@ -9651,7 +9651,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:722: return radioRow == RowSave ? t(\"click-next hold-save\") : radioRow == RowCancel ? t(\"click-next hold-leave\")"
+   "src/ui/UiHeltec.cpp:723: return radioRow == RowSave ? t(\"click-next hold-save\") : radioRow == RowCancel ? t(\"click-next hold-leave\")"
   ]
  },
  "84e158a3": {
@@ -9698,7 +9698,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1145: case ActNodeOk: return t(\"Send: OK\");"
+   "src/ui/UiHeltec.cpp:1146: case ActNodeOk: return t(\"Send: OK\");"
   ]
  },
  "8591ea25": {
@@ -9734,7 +9734,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2127: : hardware.gps.passedChecksum() ? t(\"Searching sky\")"
+   "src/ui/UiHeltec.cpp:2128: : hardware.gps.passedChecksum() ? t(\"Searching sky\")"
   ]
  },
  "86b1d2eb": {
@@ -9753,7 +9753,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1174: case ActCalibrate: return t(\"Calibrate (10 s still)\");"
+   "src/ui/UiHeltec.cpp:1175: case ActCalibrate: return t(\"Calibrate (10 s still)\");"
   ]
  },
  "876f1c33": {
@@ -9780,7 +9780,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1109: return (a == ActNotifyLed ? String(\"LED: \") : a == ActNotifyWake ? t(\"Wake: \")"
+   "src/ui/UiHeltec.cpp:1110: return (a == ActNotifyLed ? String(\"LED: \") : a == ActNotifyWake ? t(\"Wake: \")"
   ]
  },
  "87c7093b": {
@@ -9816,7 +9816,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1160: case ActWifi: return portalActive() ? t(\"Turn Wi-Fi off\") : t(\"Turn Wi-Fi on\");"
+   "src/ui/UiHeltec.cpp:1161: case ActWifi: return portalActive() ? t(\"Turn Wi-Fi off\") : t(\"Turn Wi-Fi on\");"
   ]
  },
  "89414ad6": {
@@ -9929,9 +9929,9 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessTour.cpp:530: news(t, String(t.name) + \" · \" + tr(\"round \") + String(t.round) + \": \" + op.name + (white ? tr(\", you play White\") : tr(\", you play Black\")));",
-   "src/games/chess/ChessTour.cpp:727: news(*t, String(t->name) + \": \" + tr(\"round \") + String(round) + tr(\": a bye for you (+1)\"));",
-   "src/games/chess/ChessTour.cpp:757: news(*t, String(t->name) + \" · \" + tr(\"round \") + String(round) + \": \" + op.name + (color == 'w' ? tr(\", you play White\") : tr(\", you play Black\")));"
+   "src/games/chess/ChessTour.cpp:531: news(t, String(t.name) + \" · \" + tr(\"round \") + String(t.round) + \": \" + op.name + (white ? tr(\", you play White\") : tr(\", you play Black\")));",
+   "src/games/chess/ChessTour.cpp:728: news(*t, String(t->name) + \": \" + tr(\"round \") + String(round) + tr(\": a bye for you (+1)\"));",
+   "src/games/chess/ChessTour.cpp:758: news(*t, String(t->name) + \" · \" + tr(\"round \") + String(round) + \": \" + op.name + (color == 'w' ? tr(\", you play White\") : tr(\", you play Black\")));"
   ]
  },
  "8abdb087": {
@@ -9988,7 +9988,7 @@
   ],
   "where": [
    "src/ui/UiWardrive.inc:57: else notice(wardrive::running() ? t(\"Wardrive on\") : t(\"Wardrive off\"), wardrive::running() ? ok : graphicMuted);",
-   "src/ui/UiHeltec.cpp:1276: : t(\"Wardrive off\"));"
+   "src/ui/UiHeltec.cpp:1277: : t(\"Wardrive off\"));"
   ]
  },
  "8b045a36": {
@@ -10088,7 +10088,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:443: if(!g->fair) news(*g, String(g->name) + tr(\": the fleet does not match the answers\"));"
+   "src/games/duel/Duel.cpp:444: if(!g->fair) news(*g, String(g->name) + tr(\": the fleet does not match the answers\"));"
   ]
  },
  "8cade3c1": {
@@ -10127,7 +10127,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1175: case ActStopHoming: return t(\"Stop homing\");"
+   "src/ui/UiHeltec.cpp:1176: case ActStopHoming: return t(\"Stop homing\");"
   ]
  },
  "8d2937a1": {
@@ -10187,7 +10187,7 @@
   ],
   "where": [
    "src/ui/UiSettings.inc:61: const char* names[] = {tr(\"Name\"), tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\")",
-   "src/ui/UiHeltec.cpp:570: case RowFreq: return t(\"Frequency\");"
+   "src/ui/UiHeltec.cpp:571: case RowFreq: return t(\"Frequency\");"
   ]
  },
  "8dce1b4b": {
@@ -10196,7 +10196,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1743: sayRight(126, 62, t(\"click: close\"));"
+   "src/ui/UiHeltec.cpp:1744: sayRight(126, 62, t(\"click: close\"));"
   ]
  },
  "8de5576d": {
@@ -10250,7 +10250,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1237: text(26, 160, remoteEdit == EditPassword ? t(\"Saved after a successful login\") : t(\"As in the MeshCore app: ver, get name, neighbors...\"), textSubtle, small);"
+   "src/ui/Ui.cpp:1259: text(26, 160, remoteEdit == EditPassword ? t(\"Saved after a successful login\") : t(\"As in the MeshCore app: ver, get name, neighbors...\"), textSubtle, small);"
   ]
  },
  "8eb86206": {
@@ -10259,7 +10259,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:992: case PacketView: return t(\"Packets\");",
+   "src/ui/Ui.cpp:1014: case PacketView: return t(\"Packets\");",
    "src/ui/UiHome.inc:40: {IcRadio, ok, t(\"Packets\"), count(packetlog::total(), \"packet\", \"packets\") + t(\" since start\"), 0},"
   ]
  },
@@ -10348,7 +10348,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:721: if(radioEditing) return radioRow == RowFreq ? t(\"click-digit+ hold-next\") : t(\"click-change hold-done\");"
+   "src/ui/UiHeltec.cpp:722: if(radioEditing) return radioRow == RowFreq ? t(\"click-digit+ hold-next\") : t(\"click-change hold-done\");"
   ]
  },
  "8fdccd9b": {
@@ -10357,7 +10357,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:434: if(m->state == ChessMatch::Over) what += m->won() ? tr(\" · you won\") : m->lost() ? tr(\" · you lost\")"
+   "src/games/chess/ChessNet.cpp:435: if(m->state == ChessMatch::Over) what += m->won() ? tr(\" · you won\") : m->lost() ? tr(\" · you lost\")"
   ]
  },
  "9023a2b0": {
@@ -10402,7 +10402,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:765: const char* names[] = {tr(\"Users\"), tr(\"Repeaters\"), tr(\"Rooms\"), tr(\"Sensors\"), tr(\"Other\")};"
+   "src/ui/Ui.cpp:787: const char* names[] = {tr(\"Users\"), tr(\"Repeaters\"), tr(\"Rooms\"), tr(\"Sensors\"), tr(\"Other\")};"
   ]
  },
  "90836dd5": {
@@ -10420,7 +10420,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:932: String snrText(int8_t q) { return String(q / 4.0f, 1) + t(\" dB\"); }"
+   "src/ui/Ui.cpp:954: String snrText(int8_t q) { return String(q / 4.0f, 1) + t(\" dB\"); }"
   ]
  },
  "90a2bdc2": {
@@ -10439,7 +10439,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1100: case ActWardriveView: return wardriveList ? t(\"Show summary\") : t(\"Repeaters heard\");"
+   "src/ui/UiHeltec.cpp:1101: case ActWardriveView: return wardriveList ? t(\"Show summary\") : t(\"Repeaters heard\");"
   ]
  },
  "90cbadfa": {
@@ -10493,7 +10493,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2143: say(0, 41, t(\"Web chat and settings\"), small);"
+   "src/ui/UiHeltec.cpp:2144: say(0, 41, t(\"Web chat and settings\"), small);"
   ]
  },
  "9267e850": {
@@ -10579,7 +10579,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2003: say(0, 52, (mv > 4250 ? t(\"USB power\") : String(mv / 1000.f, 2) + \"V\") + (config.relay ? t(\"  relay on\") : \"\"), small);"
+   "src/ui/UiHeltec.cpp:2004: say(0, 52, (mv > 4250 ? t(\"USB power\") : String(mv / 1000.f, 2) + \"V\") + (config.relay ? t(\"  relay on\") : \"\"), small);"
   ]
  },
  "9316f5d2": {
@@ -10597,7 +10597,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1161: case ActBle: return bleActive() ? t(\"Turn BLE off\") : t(\"Turn BLE on\");"
+   "src/ui/UiHeltec.cpp:1162: case ActBle: return bleActive() ? t(\"Turn BLE off\") : t(\"Turn BLE on\");"
   ]
  },
  "93382782": {
@@ -10652,7 +10652,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1155: case ActPosAdvert: return config.posAdvert ? t(\"Adverts: with position\") : t(\"Adverts: no position\");"
+   "src/ui/UiHeltec.cpp:1156: case ActPosAdvert: return config.posAdvert ? t(\"Adverts: with position\") : t(\"Adverts: no position\");"
   ]
  },
  "943a47cb": {
@@ -10670,7 +10670,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:256: if(tr.state == remote::Waiting) return t(\"trace: waiting\");"
+   "src/ui/UiHeltec.cpp:257: if(tr.state == remote::Waiting) return t(\"trace: waiting\");"
   ]
  },
  "9488e276": {
@@ -10689,7 +10689,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:265: return String(s->battery / 1000.0f, 2) + t(\"V up \") + String(s->uptime / 3600) + t(\"h rx \") + String(s->received);"
+   "src/ui/UiHeltec.cpp:266: return String(s->battery / 1000.0f, 2) + t(\"V up \") + String(s->uptime / 3600) + t(\"h rx \") + String(s->received);"
   ]
  },
  "94c85aa3": {
@@ -10725,7 +10725,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1244: : page == Remote     ? (remoteEdit == EditPassword ? t(\"OK: log in   BACK: cancel\") : t(\"OK: send   BACK: cancel\"))"
+   "src/ui/Ui.cpp:1266: : page == Remote     ? (remoteEdit == EditPassword ? t(\"OK: log in   BACK: cancel\") : t(\"OK: send   BACK: cancel\"))"
   ]
  },
  "957bfc5d": {
@@ -10743,7 +10743,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1172: case ActCsiBeacon: return radar.csi == Radar::CsiBeacon ? t(\"Stop beacon\") : t(\"CSI beacon: on\");"
+   "src/ui/UiHeltec.cpp:1173: case ActCsiBeacon: return radar.csi == Radar::CsiBeacon ? t(\"Stop beacon\") : t(\"CSI beacon: on\");"
   ]
  },
  "967ad824": {
@@ -10752,7 +10752,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1144: case ActNextNode: return t(\"Next node\");"
+   "src/ui/UiHeltec.cpp:1145: case ActNextNode: return t(\"Next node\");"
   ]
  },
  "9685740f": {
@@ -10800,7 +10800,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2154: say(0, 41, bleRestartSaves() ? t(\"Restart to save battery\") : t(\"Secure pairing\"), small);"
+   "src/ui/UiHeltec.cpp:2155: say(0, 41, bleRestartSaves() ? t(\"Restart to save battery\") : t(\"Secure pairing\"), small);"
   ]
  },
  "97e9a0cc": {
@@ -10886,7 +10886,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:908: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:930: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "990de47d": {
@@ -10915,7 +10915,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:402: } else what += ans == sea::AnswerMiss ? tr(\"miss, their shot\") : ans == sea::AnswerHit ? tr(\"hit! shoot again\")"
+   "src/games/duel/Duel.cpp:403: } else what += ans == sea::AnswerMiss ? tr(\"miss, their shot\") : ans == sea::AnswerHit ? tr(\"hit! shoot again\")"
   ]
  },
  "99863551": {
@@ -10942,7 +10942,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:576: case RowRelay: return t(\"Relaying\");"
+   "src/ui/UiHeltec.cpp:577: case RowRelay: return t(\"Relaying\");"
   ]
  },
  "99d1d02f": {
@@ -10978,7 +10978,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:600: return regions::searching() ? String(s.repeaters) + t(\" rpt...\") : s.state == regions::Search::Done ? plural(s.count, \"found\", \"found\")"
+   "src/ui/UiHeltec.cpp:601: return regions::searching() ? String(s.repeaters) + t(\" rpt...\") : s.state == regions::Search::Done ? plural(s.count, \"found\", \"found\")"
   ]
  },
  "99eb4fd7": {
@@ -10987,7 +10987,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:906: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
+   "src/ui/Ui.cpp:928: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
   ]
  },
  "99f30427": {
@@ -11044,7 +11044,7 @@
   ],
   "where": [
    "src/ui/UiPackets.inc:123: String line = (via.length() ? t(\"via \") + via : e.hops ? String() : String(t(\"no repeaters\"))) + \" · \" + String(e.len) + \" B\";",
-   "src/mesh/MeshRadio.cpp:1306: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));"
+   "src/mesh/MeshRadio.cpp:1326: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));"
   ]
  },
  "9abce996": {
@@ -11071,7 +11071,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2012: const char* states[] = {\"\", tr(\"queued\"), tr(\"sent\"), tr(\"delivered\"), tr(\"no ACK\")};"
+   "src/ui/UiHeltec.cpp:2013: const char* states[] = {\"\", tr(\"queued\"), tr(\"sent\"), tr(\"delivered\"), tr(\"no ACK\")};"
   ]
  },
  "9ae82df8": {
@@ -11129,7 +11129,7 @@
   ],
   "where": [
    "src/games/pet/UiPet.inc:165: footer({{\"OK\", t(\"New egg\")}, {\"D\", s.mortal ? t(\"Death: on\") : t(\"Death: off\")}, {\"BACK\", t(\"Back\")}});",
-   "src/ui/UiHeltec.cpp:1183: case ActPetDeath: return creature.s.mortal ? t(\"Death: on\") : t(\"Death: off\");",
+   "src/ui/UiHeltec.cpp:1184: case ActPetDeath: return creature.s.mortal ? t(\"Death: on\") : t(\"Death: off\");",
    "src/games/pet/Pet.cpp:397: return on ? t(\"Death: on\") : t(\"Death: off\");"
   ]
  },
@@ -11166,7 +11166,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:908: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:930: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "9dbda18a": {
@@ -11175,7 +11175,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1141: case ActReplyAck: return t(\"Reply: Got it\");"
+   "src/ui/UiHeltec.cpp:1142: case ActReplyAck: return t(\"Reply: Got it\");"
   ]
  },
  "9dc3aa14": {
@@ -11212,7 +11212,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:723: : t(\"click-next hold-change\");"
+   "src/ui/UiHeltec.cpp:724: : t(\"click-next hold-change\");"
   ]
  },
  "9e3d87eb": {
@@ -11221,7 +11221,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:767: return t(\"Ping: \") + String(r.count) + t(\" rpt, \") + wdHash(r.hash, r.size) + \" \" + wdSnr(r.snr);"
+   "src/ui/UiHeltec.cpp:768: return t(\"Ping: \") + String(r.count) + t(\" rpt, \") + wdHash(r.hash, r.size) + \" \" + wdSnr(r.snr);"
   ]
  },
  "9e55cae3": {
@@ -11249,7 +11249,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1914: notice(a == -1 ? t(\"Battery empty: turning off in 30 s\") : a == 1 ? t(\"On USB power: staying on\") : t(\"Battery low: \") + String(a) + \"%\", a == 1 ? ok : a == -1 ? bad : warn);"
+   "src/ui/Ui.cpp:1936: notice(a == -1 ? t(\"Battery empty: turning off in 30 s\") : a == 1 ? t(\"On USB power: staying on\") : t(\"Battery low: \") + String(a) + \"%\", a == 1 ? ok : a == -1 ? bad : warn);"
   ]
  },
  "9f218ade": {
@@ -11268,8 +11268,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:996: case Homing: return t(\"Homing\");",
-   "src/ui/UiHeltec.cpp:2070: title = t(\"Homing\");"
+   "src/ui/Ui.cpp:1018: case Homing: return t(\"Homing\");",
+   "src/ui/UiHeltec.cpp:2071: title = t(\"Homing\");"
   ]
  },
  "9f8ef6ce": {
@@ -11308,7 +11308,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2079: : t(\"steady\"),"
+   "src/ui/UiHeltec.cpp:2080: : t(\"steady\"),"
   ]
  },
  "a0e6304c": {
@@ -11392,7 +11392,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:240: return t(\"chat\");"
+   "src/ui/UiHeltec.cpp:241: return t(\"chat\");"
   ]
  },
  "a2843f48": {
@@ -11447,7 +11447,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:508: event = tr(\"Chess: choose a chat contact\");"
+   "src/games/chess/ChessNet.cpp:509: event = tr(\"Chess: choose a chat contact\");"
   ]
  },
  "a2ef1a38": {
@@ -11456,7 +11456,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1129: case ActChess: return t(\"Chess: invite\");"
+   "src/ui/UiHeltec.cpp:1130: case ActChess: return t(\"Chess: invite\");"
   ]
  },
  "a2f58a3c": {
@@ -11484,7 +11484,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1004: case ChessTourNew: return t(\"New tournament\");"
+   "src/ui/Ui.cpp:1026: case ChessTourNew: return t(\"New tournament\");"
   ]
  },
  "a34c7a6c": {
@@ -11548,7 +11548,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1653: notice(t(\"Not in this mode: Settings > Device mode\"), warn);"
+   "src/ui/Ui.cpp:1675: notice(t(\"Not in this mode: Settings > Device mode\"), warn);"
   ]
  },
  "a48dd1db": {
@@ -11621,7 +11621,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1133: case ActSea: return t(\"Sea battle: invite\");"
+   "src/ui/UiHeltec.cpp:1134: case ActSea: return t(\"Sea battle: invite\");"
   ]
  },
  "a5e33a14": {
@@ -11659,7 +11659,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:381: else what += tr(\", your move\");"
+   "src/games/duel/Duel.cpp:382: else what += tr(\", your move\");"
   ]
  },
  "a62b09bc": {
@@ -11677,8 +11677,8 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessTour.cpp:532: event = tr(\"Tournament: no free chess board\");",
-   "src/games/chess/ChessTour.cpp:759: event = tr(\"Tournament: no free chess board\");"
+   "src/games/chess/ChessTour.cpp:533: event = tr(\"Tournament: no free chess board\");",
+   "src/games/chess/ChessTour.cpp:760: event = tr(\"Tournament: no free chess board\");"
   ]
  },
  "a6478e7c": {
@@ -11697,7 +11697,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:755: return String(phone ? t(\"Phone \") : \"GPS \") + String(lat / 1e6, 5) + \" \" + String(lon / 1e6, 5);"
+   "src/ui/UiHeltec.cpp:756: return String(phone ? t(\"Phone \") : \"GPS \") + String(lat / 1e6, 5) + \" \" + String(lon / 1e6, 5);"
   ]
  },
  "a689aa91": {
@@ -11970,8 +11970,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1914: notice(a == -1 ? t(\"Battery empty: turning off in 30 s\") : a == 1 ? t(\"On USB power: staying on\") : t(\"Battery low: \") + String(a) + \"%\", a == 1 ? ok : a == -1 ? bad : warn);",
-   "src/ui/UiHeltec.cpp:2585: notice(a == -1 ? t(\"Battery empty: off in 30 s\") : a == 1 ? t(\"On USB: staying on\") : t(\"Battery low: \") + String(a) + \"%\");"
+   "src/ui/Ui.cpp:1936: notice(a == -1 ? t(\"Battery empty: turning off in 30 s\") : a == 1 ? t(\"On USB power: staying on\") : t(\"Battery low: \") + String(a) + \"%\", a == 1 ? ok : a == -1 ? bad : warn);",
+   "src/ui/UiHeltec.cpp:2586: notice(a == -1 ? t(\"Battery empty: off in 30 s\") : a == 1 ? t(\"On USB: staying on\") : t(\"Battery low: \") + String(a) + \"%\");"
   ]
  },
  "ab8776e1": {
@@ -12017,7 +12017,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:323: return r.kind == RadarTarget::Wifi ? t(\"hidden network\") : meshRadio.idText(r.id);"
+   "src/ui/UiHeltec.cpp:324: return r.kind == RadarTarget::Wifi ? t(\"hidden network\") : meshRadio.idText(r.id);"
   ]
  },
  "abf18782": {
@@ -12044,7 +12044,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessTour.cpp:666: news(*t, String(t->players[i].name) + (t->players[i].state == Joined ? tr(\" joins \\\"\") : tr(\" declines \\\"\")) + t->name + tr(\"\\\"\"));"
+   "src/games/chess/ChessTour.cpp:667: news(*t, String(t->players[i].name) + (t->players[i].state == Joined ? tr(\" joins \\\"\") : tr(\" declines \\\"\")) + t->name + tr(\"\\\"\"));"
   ]
  },
  "ac01fa48": {
@@ -12083,7 +12083,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1487: notice(t(\"Hold again: let it go\"));"
+   "src/ui/UiHeltec.cpp:1488: notice(t(\"Hold again: let it go\"));"
   ]
  },
  "ac6652e4": {
@@ -12159,8 +12159,8 @@
   ],
   "where": [
    "src/ui/UiServer.inc:91: case RowGuest: return v.guest.length() ? v.guest : t(\"none\");",
-   "src/ui/UiHeltec.cpp:595: case RowRegion: return c.region[0] ? String(c.region) : String(t(\"none\"));",
-   "src/ui/UiHeltec.cpp:1895: say(0, 49, (room ? t(\"room \") : t(\"guest \")) + (v.guest.length() ? v.guest : t(\"none\")) + (v.forwarding ? \"\" : t(\"  no fwd\")), small);"
+   "src/ui/UiHeltec.cpp:596: case RowRegion: return c.region[0] ? String(c.region) : String(t(\"none\"));",
+   "src/ui/UiHeltec.cpp:1896: say(0, 49, (room ? t(\"room \") : t(\"guest \")) + (v.guest.length() ? v.guest : t(\"none\")) + (v.forwarding ? \"\" : t(\"  no fwd\")), small);"
   ]
  },
  "ade176a3": {
@@ -12216,7 +12216,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:600: return regions::searching() ? String(s.repeaters) + t(\" rpt...\") : s.state == regions::Search::Done ? plural(s.count, \"found\", \"found\")"
+   "src/ui/UiHeltec.cpp:601: return regions::searching() ? String(s.repeaters) + t(\" rpt...\") : s.state == regions::Search::Done ? plural(s.count, \"found\", \"found\")"
   ]
  },
  "aeeeae59": {
@@ -12255,7 +12255,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:230: if(p.pathLength == 255) return t(\"path ?\");"
+   "src/ui/UiHeltec.cpp:231: if(p.pathLength == 255) return t(\"path ?\");"
   ]
  },
  "afa5c9cd": {
@@ -12294,7 +12294,7 @@
   ],
   "where": [
    "src/ui/UiSettings.inc:327: notice(t(\"No previous settings\"), graphicMuted);",
-   "src/ui/UiHeltec.cpp:658: notice(t(\"No previous settings\"));"
+   "src/ui/UiHeltec.cpp:659: notice(t(\"No previous settings\"));"
   ]
  },
  "b04bf8bb": {
@@ -12331,7 +12331,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1164: case ActDoubleBack: return config.doubleBack ? t(\"Double click: back\") : t(\"Double click: off\");"
+   "src/ui/UiHeltec.cpp:1165: case ActDoubleBack: return config.doubleBack ? t(\"Double click: back\") : t(\"Double click: off\");"
   ]
  },
  "b0e0535a": {
@@ -12349,7 +12349,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1613: notice(t(\"Connecting to \") + pendingSsid);",
+   "src/ui/Ui.cpp:1635: notice(t(\"Connecting to \") + pendingSsid);",
    "src/ui/UiNetwork.inc:172: notice(t(\"Connecting to \") + r.ssid);"
   ]
  },
@@ -12361,7 +12361,7 @@
   ],
   "where": [
    "src/ui/UiSystem.inc:132: notice(done ? t(\"Storage created, restart\") : r, done ? ok : bad);",
-   "src/ui/UiHeltec.cpp:1302: notice(r.startsWith(\"OK\") ? t(\"Storage created, restart\") : r);"
+   "src/ui/UiHeltec.cpp:1303: notice(r.startsWith(\"OK\") ? t(\"Storage created, restart\") : r);"
   ]
  },
  "b1aece8d": {
@@ -12425,7 +12425,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:379: if(g->state == Duel::Over) what += g->result == Duel::Won ? tr(\", you won\") : g->result == Duel::Lost ? tr(\", you lost\")"
+   "src/games/duel/Duel.cpp:380: if(g->state == Duel::Over) what += g->result == Duel::Won ? tr(\", you won\") : g->result == Duel::Lost ? tr(\", you lost\")"
   ]
  },
  "b2e48278": {
@@ -12587,7 +12587,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1076: case ActPeopleNext: return t(\"Next: \") + people::name((people::tally.current + 1) % people::tally.count);"
+   "src/ui/UiHeltec.cpp:1077: case ActPeopleNext: return t(\"Next: \") + people::name((people::tally.current + 1) % people::tally.count);"
   ]
  },
  "b56df055": {
@@ -12623,7 +12623,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:937: if(p.pathLength == 255) return t(\"path unknown\");"
+   "src/ui/Ui.cpp:959: if(p.pathLength == 255) return t(\"path unknown\");"
   ]
  },
  "b5bdd13c": {
@@ -12745,7 +12745,7 @@
   ],
   "where": [
    "src/ui/UiSettings.inc:61: const char* names[] = {tr(\"Name\"), tr(\"Preset\"), tr(\"Frequency\"), tr(\"Bandwidth\"), tr(\"Spreading factor\"), tr(\"Coding rate\"), tr(\"TX power\"), tr(\"Relay hop limit\"), tr(\"Relay packets\"), tr(\"Path hash size\"), tr(\"Region\")",
-   "src/ui/UiHeltec.cpp:579: case RowFind: return t(\"Find regions\");"
+   "src/ui/UiHeltec.cpp:580: case RowFind: return t(\"Find regions\");"
   ]
  },
  "b8a018ba": {
@@ -12790,7 +12790,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1470: notice(t(\"Calibrating 10 s\"));"
+   "src/ui/UiHeltec.cpp:1471: notice(t(\"Calibrating 10 s\"));"
   ]
  },
  "b90c5184": {
@@ -12862,7 +12862,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1579: } else notice(t(\"Name: 1-15 UTF-8 bytes\"), bad);"
+   "src/ui/Ui.cpp:1601: } else notice(t(\"Name: 1-15 UTF-8 bytes\"), bad);"
   ]
  },
  "b99537d1": {
@@ -12907,7 +12907,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:429: event = String(g->name) + tr(\": shot not accepted (\") + b + \")\";"
+   "src/games/duel/Duel.cpp:430: event = String(g->name) + tr(\": shot not accepted (\") + b + \")\";"
   ]
  },
  "ba97377b": {
@@ -12918,7 +12918,7 @@
   ],
   "where": [
    "src/games/pet/UiPet.inc:184: footer({{\"OK\", t(\"Pet\")}, {\"F\", t(\"Feed\")}, {\"H\", t(\"Heal\")}, {\"N\", t(\"Name\")}});",
-   "src/ui/UiHeltec.cpp:1179: case ActPetHeal: return t(\"Heal\");"
+   "src/ui/UiHeltec.cpp:1180: case ActPetHeal: return t(\"Heal\");"
   ]
  },
  "ba994464": {
@@ -12955,7 +12955,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:435: : tr(\" · draw\");"
+   "src/games/chess/ChessNet.cpp:436: : tr(\" · draw\");"
   ]
  },
  "bb53d167": {
@@ -12964,7 +12964,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1169: return t(\"Home in: \") + (i >= 0 ? signalName(radar.targets[i]) : String(\"-\"));"
+   "src/ui/UiHeltec.cpp:1170: return t(\"Home in: \") + (i >= 0 ? signalName(radar.targets[i]) : String(\"-\"));"
   ]
  },
  "bb5f80fd": {
@@ -13001,7 +13001,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:452: news(*g, String(g->name) + (kind == Duel::Sea ? tr(\" accepted: your shot\") : tr(\" accepted: game on\")));"
+   "src/games/duel/Duel.cpp:453: news(*g, String(g->name) + (kind == Duel::Sea ? tr(\" accepted: your shot\") : tr(\" accepted: game on\")));"
   ]
  },
  "bc09cf52": {
@@ -13010,7 +13010,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:906: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
+   "src/ui/Ui.cpp:928: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
   ]
  },
  "bc5128a1": {
@@ -13065,7 +13065,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:249: case remote::Refused: return t(\"login refused\");"
+   "src/ui/UiHeltec.cpp:250: case remote::Refused: return t(\"login refused\");"
   ]
  },
  "bd54d12a": {
@@ -13076,7 +13076,7 @@
   ],
   "where": [
    "src/ui/UiSystem.inc:112: : t(\"Radio error\"),",
-   "src/ui/UiHeltec.cpp:1892: else sayRight(128, 20, hardware.fsOk ? t(\"Radio error\") : t(\"No storage\"));"
+   "src/ui/UiHeltec.cpp:1893: else sayRight(128, 20, hardware.fsOk ? t(\"Radio error\") : t(\"No storage\"));"
   ]
  },
  "bd5d84cf": {
@@ -13103,7 +13103,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1138: case ActForward: return meshServer.view().forwarding ? t(\"Forwarding: off\") : t(\"Forwarding: on\");"
+   "src/ui/UiHeltec.cpp:1139: case ActForward: return meshServer.view().forwarding ? t(\"Forwarding: off\") : t(\"Forwarding: on\");"
   ]
  },
  "bdce7edc": {
@@ -13150,7 +13150,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1230: t(\" bytes\"),"
+   "src/ui/Ui.cpp:1252: t(\" bytes\"),"
   ]
  },
  "be821266": {
@@ -13168,7 +13168,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2099: title = beacon ? t(\"CSI beacon \") + String(radar.csiRate) + t(\"/s\") : t(\"Radar\") + \" W\" + String(radar.counted(RadarTarget::Wifi)) + \" B\" + String(radar.counted(RadarTarget::Ble)) + \" L\" + String(radar.counted(RadarTarge"
+   "src/ui/UiHeltec.cpp:2100: title = beacon ? t(\"CSI beacon \") + String(radar.csiRate) + t(\"/s\") : t(\"Radar\") + \" W\" + String(radar.counted(RadarTarget::Wifi)) + \" B\" + String(radar.counted(RadarTarget::Ble)) + \" L\" + String(radar.counted(RadarTarge"
   ]
  },
  "bf10e4fe": {
@@ -13188,7 +13188,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1143: case ActNewer: return t(\"Newer message\");"
+   "src/ui/UiHeltec.cpp:1144: case ActNewer: return t(\"Newer message\");"
   ]
  },
  "bf6837f3": {
@@ -13197,7 +13197,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:381: event = String(name) + tr(\": challenge refused, no free board\");"
+   "src/games/chess/ChessNet.cpp:382: event = String(name) + tr(\": challenge refused, no free board\");"
   ]
  },
  "bfacb4d0": {
@@ -13234,9 +13234,9 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:964: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
+   "src/ui/Ui.cpp:986: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
    "src/ui/UiSensors.inc:17: const char* dirs[] = {tr(\"N\"), tr(\"E\"), tr(\"S\"), tr(\"W\")};",
-   "src/ui/UiHeltec.cpp:2040: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
+   "src/ui/UiHeltec.cpp:2041: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
   ]
  },
  "c06582cf": {
@@ -13263,7 +13263,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:908: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:930: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "c086972e": {
@@ -13272,7 +13272,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1178: case ActPetFeed: return t(\"Feed a snack: \") + String(creature.s.snacks);"
+   "src/ui/UiHeltec.cpp:1179: case ActPetFeed: return t(\"Feed a snack: \") + String(creature.s.snacks);"
   ]
  },
  "c096f354": {
@@ -13377,7 +13377,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:908: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:930: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "c26c8966": {
@@ -13433,7 +13433,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1895: say(0, 49, (room ? t(\"room \") : t(\"guest \")) + (v.guest.length() ? v.guest : t(\"none\")) + (v.forwarding ? \"\" : t(\"  no fwd\")), small);"
+   "src/ui/UiHeltec.cpp:1896: say(0, 49, (room ? t(\"room \") : t(\"guest \")) + (v.guest.length() ? v.guest : t(\"none\")) + (v.forwarding ? \"\" : t(\"  no fwd\")), small);"
   ]
  },
  "c2954bc2": {
@@ -13463,7 +13463,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:347: news(m, tr(\"Rating: \") + String(d->before) + \" > \" + String(d->after) + \" (\" + (diff >= 0 ? \"+\" : \"\") + String(diff) + \")\" + (d->counted ? String() : String(tr(\", over the daily limit\"))));"
+   "src/games/chess/ChessNet.cpp:348: news(m, tr(\"Rating: \") + String(d->before) + \" > \" + String(d->after) + \" (\" + (diff >= 0 ? \"+\" : \"\") + String(diff) + \")\" + (d->counted ? String() : String(tr(\", over the daily limit\"))));"
   ]
  },
  "c2c76cb1": {
@@ -13549,9 +13549,9 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1006: case DiceView: return t(\"Dice\");",
+   "src/ui/Ui.cpp:1028: case DiceView: return t(\"Dice\");",
    "src/ui/UiHome.inc:49: {IcDice, dicer.last() ? warn : iconMuted, t(\"Dice\"), diceTileDetail(), 0},",
-   "src/ui/UiHeltec.cpp:496: case DicePage: return t(\"Dice\");"
+   "src/ui/UiHeltec.cpp:497: case DicePage: return t(\"Dice\");"
   ]
  },
  "c4acae77": {
@@ -13569,7 +13569,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:379: if(g->state == Duel::Over) what += g->result == Duel::Won ? tr(\", you won\") : g->result == Duel::Lost ? tr(\", you lost\")"
+   "src/games/duel/Duel.cpp:380: if(g->state == Duel::Over) what += g->result == Duel::Won ? tr(\", you won\") : g->result == Duel::Lost ? tr(\", you lost\")"
   ]
  },
  "c4e598ca": {
@@ -13581,7 +13581,7 @@
   "where": [
    "src/ui/UiChat.inc:137: String sub = channels::isChannel(recipient) ? (ch && !channels::isPublic(ch->secret) && !channels::isHashtag(*ch) ? t(\"Private channel · senders unverified · no ACK\") : t(\"Open channel · senders unverified · no ACK\")) : ",
    "src/ui/UiRemote.inc:41: return remoteState(s->login, s->admin ? t(\"logged in as admin\") : t(\"logged in\"));",
-   "src/ui/UiHeltec.cpp:248: case remote::Done: return s->admin ? t(\"logged in: admin\") : t(\"logged in\");"
+   "src/ui/UiHeltec.cpp:249: case remote::Done: return s->admin ? t(\"logged in: admin\") : t(\"logged in\");"
   ]
  },
  "c515b220": {
@@ -13644,7 +13644,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1186: case ActSelfTest: return t(\"Encryption test\");"
+   "src/ui/UiHeltec.cpp:1187: case ActSelfTest: return t(\"Encryption test\");"
   ]
  },
  "c5f332cc": {
@@ -13653,8 +13653,8 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:251: event = String(m.name) + tr(\": not confirmed, will resend\");",
-   "src/games/duel/Duel.cpp:225: event = String(g.name) + tr(\": not confirmed, will resend\");"
+   "src/games/chess/ChessNet.cpp:252: event = String(m.name) + tr(\": not confirmed, will resend\");",
+   "src/games/duel/Duel.cpp:226: event = String(g.name) + tr(\": not confirmed, will resend\");"
   ]
  },
  "c61dc487": {
@@ -13672,7 +13672,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:679: event = tr(\"Chess: cannot save games\");"
+   "src/games/chess/ChessNet.cpp:680: event = tr(\"Chess: cannot save games\");"
   ]
  },
  "c641f870": {
@@ -13700,9 +13700,9 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:945: case 3: return t(\"Room server\");",
-   "src/ui/Ui.cpp:1022: case ServerHome: return config.role == RoleRoom ? t(\"Room server\") : t(\"Repeater\");",
-   "src/ui/UiHeltec.cpp:509: String roleShort(int r) { return r == RoleRepeater ? t(\"Repeater\") : r == RoleRoom ? t(\"Room server\")"
+   "src/ui/Ui.cpp:967: case 3: return t(\"Room server\");",
+   "src/ui/Ui.cpp:1044: case ServerHome: return config.role == RoleRoom ? t(\"Room server\") : t(\"Repeater\");",
+   "src/ui/UiHeltec.cpp:510: String roleShort(int r) { return r == RoleRepeater ? t(\"Repeater\") : r == RoleRoom ? t(\"Room server\")"
   ]
  },
  "c67c8f52": {
@@ -13720,7 +13720,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1136: case ActSound: return config.sound ? t(\"Sound: on\") : t(\"Sound: off\");"
+   "src/ui/UiHeltec.cpp:1137: case ActSound: return config.sound ? t(\"Sound: on\") : t(\"Sound: off\");"
   ]
  },
  "c6ca9c03": {
@@ -13747,7 +13747,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:574: case RowPower: return t(\"Power\");"
+   "src/ui/UiHeltec.cpp:575: case RowPower: return t(\"Power\");"
   ]
  },
  "c75117d9": {
@@ -13793,7 +13793,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2058: : t(\"still\");"
+   "src/ui/UiHeltec.cpp:2059: : t(\"still\");"
   ]
  },
  "c88099ec": {
@@ -13822,7 +13822,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1661: notice(t(\"No recipients\"));"
+   "src/ui/UiHeltec.cpp:1662: notice(t(\"No recipients\"));"
   ]
  },
  "c91eb13e": {
@@ -13849,7 +13849,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2103: say(0, 30, beacon ? t(\"Beacon on\") : t(\"No signals yet\"));"
+   "src/ui/UiHeltec.cpp:2104: say(0, 30, beacon ? t(\"Beacon on\") : t(\"No signals yet\"));"
   ]
  },
  "c927d40c": {
@@ -13858,7 +13858,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:334: default: return radar.sweeps ? \"\" : t(\"scanning...\");"
+   "src/ui/UiHeltec.cpp:335: default: return radar.sweeps ? \"\" : t(\"scanning...\");"
   ]
  },
  "c92c25a8": {
@@ -13876,7 +13876,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:946: case 4: return t(\"Sensor\");",
+   "src/ui/Ui.cpp:968: case 4: return t(\"Sensor\");",
    "src/ui/UiRadar.inc:225: text(46, 40, beacon ? t(\"Beacon for another board\") : t(\"Sensor\"), textPrimary, bold);",
    "src/ui/UiRadar.inc:281: if(beacon) footer({{\"<>\", t(\"Signals\")}, {\"B\", t(\"Sensor\")}, {\"BACK\", t(\"Back\")}});"
   ]
@@ -13896,7 +13896,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:575: case RowHops: return t(\"Relay limit\");"
+   "src/ui/UiHeltec.cpp:576: case RowHops: return t(\"Relay limit\");"
   ]
  },
  "cb0c01d1": {
@@ -13906,9 +13906,9 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:964: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
+   "src/ui/Ui.cpp:986: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
    "src/ui/UiSensors.inc:17: const char* dirs[] = {tr(\"N\"), tr(\"E\"), tr(\"S\"), tr(\"W\")};",
-   "src/ui/UiHeltec.cpp:2040: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
+   "src/ui/UiHeltec.cpp:2041: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
   ]
  },
  "cba7fbe8": {
@@ -13919,7 +13919,7 @@
   ],
   "where": [
    "src/ui/UiSettings.inc:9: textCenter(160, 138, farewell ? t(\"Device is off\") : t(\"Turning off...\"), textPrimary, bold);",
-   "src/ui/UiHeltec.cpp:1881: say(0, 24, farewell ? t(\"Device is off\") : t(\"Turning off...\"), bold);"
+   "src/ui/UiHeltec.cpp:1882: say(0, 24, farewell ? t(\"Device is off\") : t(\"Turning off...\"), bold);"
   ]
  },
  "cbe0a25b": {
@@ -13984,7 +13984,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1116: : page == Messages && m && !publicChat ? t(\"Write reply...\")"
+   "src/ui/UiHeltec.cpp:1117: : page == Messages && m && !publicChat ? t(\"Write reply...\")"
   ]
  },
  "ccea1914": {
@@ -14061,7 +14061,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1969: if(!n) say(0, 30, t(\"No repeaters yet\"), small);"
+   "src/ui/UiHeltec.cpp:1970: if(!n) say(0, 30, t(\"No repeaters yet\"), small);"
   ]
  },
  "cddb0230": {
@@ -14108,7 +14108,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1142: case ActOlder: return t(\"Older message\");"
+   "src/ui/UiHeltec.cpp:1143: case ActOlder: return t(\"Older message\");"
   ]
  },
  "ce4cfc47": {
@@ -14127,7 +14127,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1005: case PetView: return t(\"Pet\");",
+   "src/ui/Ui.cpp:1027: case PetView: return t(\"Pet\");",
    "src/ui/UiHome.inc:48: t(\"Pet\"), petTileDetail(), 0},",
    "src/ui/UiServer.inc:179: if(r == RowAdvert || r == RowFlood) footer({{\"<>\", t(\"Change\")}, {\"^v\", t(\"Select\")}, {tr(\"hold GPS\"), t(\"Advertise\")}, {\"P\", t(\"Pet\")}});"
   ]
@@ -14188,7 +14188,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:260: return t(\"SNR \") + r + String(tr.snr[tr.hops] / 4.0f, 0);"
+   "src/ui/UiHeltec.cpp:261: return t(\"SNR \") + r + String(tr.snr[tr.hops] / 4.0f, 0);"
   ]
  },
  "cef86d56": {
@@ -14197,7 +14197,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessTour.cpp:303: event = tr(\"Tournament: choose chat contacts\");"
+   "src/games/chess/ChessTour.cpp:304: event = tr(\"Tournament: choose chat contacts\");"
   ]
  },
  "cf2e8454": {
@@ -14215,7 +14215,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1708: notice(t(\"Unsaved: OK saves, BACK discards\"), warn);"
+   "src/ui/Ui.cpp:1730: notice(t(\"Unsaved: OK saves, BACK discards\"), warn);"
   ]
  },
  "cf9116f2": {
@@ -14224,7 +14224,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1078: case ActPeopleDelete: return tallyArmed ? t(\"Hold again: delete\") : t(\"Delete this counter\");"
+   "src/ui/UiHeltec.cpp:1079: case ActPeopleDelete: return tallyArmed ? t(\"Hold again: delete\") : t(\"Delete this counter\");"
   ]
  },
  "cfa790b1": {
@@ -14251,7 +14251,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:983: case Sensors: return t(\"Navigation\");",
+   "src/ui/Ui.cpp:1005: case Sensors: return t(\"Navigation\");",
    "src/ui/UiHome.inc:31: {IcCompass, warn, t(\"Navigation\"), hardware.gpsFix() ? \"GPS: \" + count(hardware.gps.satellites.value(), \"sat\", \"sats\") : config.gps ? t(\"GPS: searching\")"
   ]
  },
@@ -14261,7 +14261,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:402: } else what += ans == sea::AnswerMiss ? tr(\"miss, their shot\") : ans == sea::AnswerHit ? tr(\"hit! shoot again\")"
+   "src/games/duel/Duel.cpp:403: } else what += ans == sea::AnswerMiss ? tr(\"miss, their shot\") : ans == sea::AnswerHit ? tr(\"hit! shoot again\")"
   ]
  },
  "d0b75382": {
@@ -14279,7 +14279,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:906: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
+   "src/ui/Ui.cpp:928: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
   ]
  },
  "d103edaa": {
@@ -14288,8 +14288,8 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1131: case ActChessNext: return t(\"Next game\");",
-   "src/ui/UiHeltec.cpp:1135: case ActDuelNext: return t(\"Next game\");"
+   "src/ui/UiHeltec.cpp:1132: case ActChessNext: return t(\"Next game\");",
+   "src/ui/UiHeltec.cpp:1136: case ActDuelNext: return t(\"Next game\");"
   ]
  },
  "d10fe264": {
@@ -14384,7 +14384,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1578: notice(t(\"Name saved\"), ok);",
+   "src/ui/Ui.cpp:1600: notice(t(\"Name saved\"), ok);",
    "src/games/dice/UiDice.inc:1035: notice(t(\"Name saved\"), ok);",
    "src/games/dice/UiDice.inc:1077: notice(t(\"Name saved\"), ok);"
   ]
@@ -14415,9 +14415,9 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:964: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
+   "src/ui/Ui.cpp:986: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
    "src/ui/UiSensors.inc:17: const char* dirs[] = {tr(\"N\"), tr(\"E\"), tr(\"S\"), tr(\"W\")};",
-   "src/ui/UiHeltec.cpp:2040: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
+   "src/ui/UiHeltec.cpp:2041: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
   ]
  },
  "d20cf720": {
@@ -14426,7 +14426,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1242: } else if(pass) text(26, 160, t(\"8-63 characters; -> after a letter: capital\"), textSubtle, small);"
+   "src/ui/Ui.cpp:1264: } else if(pass) text(26, 160, t(\"8-63 characters; -> after a letter: capital\"), textSubtle, small);"
   ]
  },
  "d24c9257": {
@@ -14436,9 +14436,9 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1008: case WardriveView: return t(\"Wardrive\");",
+   "src/ui/Ui.cpp:1030: case WardriveView: return t(\"Wardrive\");",
    "src/ui/UiHome.inc:41: {IcTower, wardrive::running() ? ok : iconMuted, t(\"Wardrive\"), wardrive::running() ? count(wardrive::points(), \"point\", \"points\") : t(\"Off\"), 0},",
-   "src/ui/UiHeltec.cpp:490: case WardrivePage: return t(\"Wardrive\");"
+   "src/ui/UiHeltec.cpp:491: case WardrivePage: return t(\"Wardrive\");"
   ]
  },
  "d252c8cb": {
@@ -14447,7 +14447,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:765: const char* names[] = {tr(\"Users\"), tr(\"Repeaters\"), tr(\"Rooms\"), tr(\"Sensors\"), tr(\"Other\")};"
+   "src/ui/Ui.cpp:787: const char* names[] = {tr(\"Users\"), tr(\"Repeaters\"), tr(\"Rooms\"), tr(\"Sensors\"), tr(\"Other\")};"
   ]
  },
  "d283d10c": {
@@ -14456,7 +14456,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1393: notice(sent ? t(\"OK queued\") : t(\"Not queued\"));"
+   "src/ui/UiHeltec.cpp:1394: notice(sent ? t(\"OK queued\") : t(\"Not queued\"));"
   ]
  },
  "d284a6e4": {
@@ -14566,7 +14566,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:577: case RowHash: return t(\"Path hash\");"
+   "src/ui/UiHeltec.cpp:578: case RowHash: return t(\"Path hash\");"
   ]
  },
  "d4460949": {
@@ -14584,7 +14584,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2132: say(0, 51, t(\"Clock \") + clockText(time(nullptr)) + \" \" + (hardware.clockSource == \"unset\" ? t(\"not set\") : hardware.clockSource), small);"
+   "src/ui/UiHeltec.cpp:2133: say(0, 51, t(\"Clock \") + clockText(time(nullptr)) + \" \" + (hardware.clockSource == \"unset\" ? t(\"not set\") : hardware.clockSource), small);"
   ]
  },
  "d46038f6": {
@@ -14632,7 +14632,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2054: String state = radar.wifi != Radar::WifiReady ? t(\"no Wi-Fi: AP on?\") : !heard               ? t(\"no beacon\")"
+   "src/ui/UiHeltec.cpp:2055: String state = radar.wifi != Radar::WifiReady ? t(\"no Wi-Fi: AP on?\") : !heard               ? t(\"no beacon\")"
   ]
  },
  "d5f52f70": {
@@ -14651,9 +14651,9 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:964: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
+   "src/ui/Ui.cpp:986: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};",
    "src/ui/UiSensors.inc:17: const char* dirs[] = {tr(\"N\"), tr(\"E\"), tr(\"S\"), tr(\"W\")};",
-   "src/ui/UiHeltec.cpp:2040: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
+   "src/ui/UiHeltec.cpp:2041: const char* dirs[] = {tr(\"N\"), tr(\"NE\"), tr(\"E\"), tr(\"SE\"), tr(\"S\"), tr(\"SW\"), tr(\"W\"), tr(\"NW\")};"
   ]
  },
  "d699d7bb": {
@@ -14662,7 +14662,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1892: else sayRight(128, 20, hardware.fsOk ? t(\"Radio error\") : t(\"No storage\"));"
+   "src/ui/UiHeltec.cpp:1893: else sayRight(128, 20, hardware.fsOk ? t(\"Radio error\") : t(\"No storage\"));"
   ]
  },
  "d6e380c3": {
@@ -14671,8 +14671,8 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessTour.cpp:530: news(t, String(t.name) + \" · \" + tr(\"round \") + String(t.round) + \": \" + op.name + (white ? tr(\", you play White\") : tr(\", you play Black\")));",
-   "src/games/chess/ChessTour.cpp:757: news(*t, String(t->name) + \" · \" + tr(\"round \") + String(round) + \": \" + op.name + (color == 'w' ? tr(\", you play White\") : tr(\", you play Black\")));"
+   "src/games/chess/ChessTour.cpp:531: news(t, String(t.name) + \" · \" + tr(\"round \") + String(t.round) + \": \" + op.name + (white ? tr(\", you play White\") : tr(\", you play Black\")));",
+   "src/games/chess/ChessTour.cpp:758: news(*t, String(t->name) + \" · \" + tr(\"round \") + String(round) + \": \" + op.name + (color == 'w' ? tr(\", you play White\") : tr(\", you play Black\")));"
   ]
  },
  "d7037fc6": {
@@ -14681,7 +14681,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:402: event = tr(\"Chess: move for an unknown game\");"
+   "src/games/chess/ChessNet.cpp:403: event = tr(\"Chess: move for an unknown game\");"
   ]
  },
  "d70c14b5": {
@@ -14819,7 +14819,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1972: say(0, 20 + i * 9, clipped(wdHash(e.hash, e.size) + \" \" + wdSnr(e.snr) + t(\"dB echo \") + String(e.echoes) + \" rx \" + String(e.rx), 25), small);"
+   "src/ui/UiHeltec.cpp:1973: say(0, 20 + i * 9, clipped(wdHash(e.hash, e.size) + \" \" + wdSnr(e.snr) + t(\"dB echo \") + String(e.echoes) + \" rx \" + String(e.rx), 25), small);"
   ]
  },
  "d8c3957e": {
@@ -14893,7 +14893,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:248: case remote::Done: return s->admin ? t(\"logged in: admin\") : t(\"logged in\");"
+   "src/ui/UiHeltec.cpp:249: case remote::Done: return s->admin ? t(\"logged in: admin\") : t(\"logged in\");"
   ]
  },
  "d97d8ec3": {
@@ -14902,7 +14902,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:966: return (m < 1000 ? String(int(m / 10) * 10) + t(\" m\") : String(m / 1000, m < 10000 ? 1 : 0) + t(\" km\")) + \" \" + dirs[k];",
+   "src/ui/Ui.cpp:988: return (m < 1000 ? String(int(m / 10) * 10) + t(\" m\") : String(m / 1000, m < 10000 ? 1 : 0) + t(\" km\")) + \" \" + dirs[k];",
    "src/ui/UiMap.inc:125: String scaleText = dist >= 1000 ? String(dist / 1000) + t(\" km\") : String(dist) + t(\" m\");",
    "src/ui/UiPick.inc:77: String far = d < 1 ? String(int(d * 1000)) + t(\" m\") : String(d, d < 10 ? 1 : 0) + t(\" km\");"
   ]
@@ -14942,7 +14942,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:287: } else what += a == sea::AnswerMiss ? tr(\"miss, your shot\") : a == sea::AnswerHit ? tr(\"hit\")"
+   "src/games/duel/Duel.cpp:288: } else what += a == sea::AnswerMiss ? tr(\"miss, your shot\") : a == sea::AnswerHit ? tr(\"hit\")"
   ]
  },
  "d9c36d05": {
@@ -14969,8 +14969,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1878: if(value == \"No delivery ACK\") return tr(\"No delivery ACK\");",
-   "src/ui/Ui.cpp:1903: : t(\"No delivery ACK\"),"
+   "src/ui/Ui.cpp:1900: if(value == \"No delivery ACK\") return tr(\"No delivery ACK\");",
+   "src/ui/Ui.cpp:1925: : t(\"No delivery ACK\"),"
   ]
  },
  "da4d03d0": {
@@ -15026,7 +15026,7 @@
   ],
   "where": [
    "src/ui/UiNodes.inc:133: const String names[] = {p->type == 3 ? t(\"Room\") : t(\"Message\"), t(\"On map\"), t(\"Reset path\"), deleteArmed ? t(\"Sure?\") : t(\"Forget\"), t(\"Manage\"), t(\"Trace\"), t(\"Play\")};",
-   "src/ui/UiHeltec.cpp:1146: case ActResetPath: return t(\"Reset path\");"
+   "src/ui/UiHeltec.cpp:1147: case ActResetPath: return t(\"Reset path\");"
   ]
  },
  "db565093": {
@@ -15066,8 +15066,8 @@
   ],
   "where": [
    "src/ui/UiSettings.inc:333: notice(done ? t(\"Radio settings changed\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")",
-   "src/ui/UiHeltec.cpp:664: notice(done ? t(\"Radio settings changed\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")",
-   "src/ui/UiHeltec.cpp:691: notice(saved ? t(\"Settings saved\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")"
+   "src/ui/UiHeltec.cpp:665: notice(done ? t(\"Radio settings changed\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")",
+   "src/ui/UiHeltec.cpp:692: notice(saved ? t(\"Settings saved\") : r.startsWith(\"ERR radio busy\") ? t(\"Radio busy, retry\")"
   ]
  },
  "dbed3588": {
@@ -15096,8 +15096,8 @@
   ],
   "where": [
    "src/ui/UiSettings.inc:83: case 2: return String(c.frequency, 3) + t(\" MHz\");",
-   "src/ui/UiHeltec.cpp:1891: if(meshRadio.ready) sayRight(128, 20, String(config.frequency, 3) + t(\" MHz\"));",
-   "src/ui/UiHeltec.cpp:1995: sayRight(128, 20, String(config.frequency, 3) + t(\" MHz\"));"
+   "src/ui/UiHeltec.cpp:1892: if(meshRadio.ready) sayRight(128, 20, String(config.frequency, 3) + t(\" MHz\"));",
+   "src/ui/UiHeltec.cpp:1996: sayRight(128, 20, String(config.frequency, 3) + t(\" MHz\"));"
   ]
  },
  "dc854a9c": {
@@ -15164,8 +15164,8 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:496: news(*m, String(m->name) + tr(\" resigned: you won\"));",
-   "src/games/duel/Duel.cpp:492: news(*g, String(g->name) + tr(\" resigned: you won\"));"
+   "src/games/chess/ChessNet.cpp:497: news(*m, String(m->name) + tr(\" resigned: you won\"));",
+   "src/games/duel/Duel.cpp:493: news(*g, String(g->name) + tr(\" resigned: you won\"));"
   ]
  },
  "dd7af371": {
@@ -15213,8 +15213,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:977: case Nodes: return t(\"Nodes\");",
-   "src/ui/Ui.cpp:1015: case NodesMenu: return t(\"Nodes\");",
+   "src/ui/Ui.cpp:999: case Nodes: return t(\"Nodes\");",
+   "src/ui/Ui.cpp:1037: case NodesMenu: return t(\"Nodes\");",
    "src/ui/UiHome.inc:30: {IcMesh, secondary, t(\"Nodes\"), String(near) + t(\" of \") + String(total) + t(\" nearby\"), 0},"
   ]
  },
@@ -15233,7 +15233,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1246: : t(\"OK: save   BACK: cancel\"),",
+   "src/ui/Ui.cpp:1268: : t(\"OK: save   BACK: cancel\"),",
    "src/games/dice/UiDice.inc:986: : t(\"OK: save   BACK: cancel\"); }"
   ]
  },
@@ -15253,7 +15253,7 @@
    "shared"
   ],
   "where": [
-   "src/net/Internet.cpp:732: : tr(\"Paused\");"
+   "src/net/Internet.cpp:733: : tr(\"Paused\");"
   ]
  },
  "de5aa601": {
@@ -15262,7 +15262,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:401: what += tr(\"the whole fleet sunk, you won\");"
+   "src/games/duel/Duel.cpp:402: what += tr(\"the whole fleet sunk, you won\");"
   ]
  },
  "dea3a760": {
@@ -15309,7 +15309,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1151: case ActRemoteStatus: return t(\"Server status\");"
+   "src/ui/UiHeltec.cpp:1152: case ActRemoteStatus: return t(\"Server status\");"
   ]
  },
  "dfe4e404": {
@@ -15330,7 +15330,7 @@
   ],
   "where": [
    "src/ui/UiWardrive.inc:63: notice(wardrive::ping() ? t(\"Ping queued\") : !wardrive::position(lat, lon, phone) ? t(\"No position yet\")",
-   "src/ui/UiHeltec.cpp:1282: notice(wardrive::ping() ? t(\"Ping queued\") : !wardrive::position(lat, lon, phone) ? t(\"No position yet\")"
+   "src/ui/UiHeltec.cpp:1283: notice(wardrive::ping() ? t(\"Ping queued\") : !wardrive::position(lat, lon, phone) ? t(\"No position yet\")"
   ]
  },
  "dfeafb34": {
@@ -15443,7 +15443,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:227: return String(s / 86400) + t(\"d\");"
+   "src/ui/UiHeltec.cpp:228: return String(s / 86400) + t(\"d\");"
   ]
  },
  "e125a9a1": {
@@ -15479,7 +15479,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1155: case ActPosAdvert: return config.posAdvert ? t(\"Adverts: with position\") : t(\"Adverts: no position\");"
+   "src/ui/UiHeltec.cpp:1156: case ActPosAdvert: return config.posAdvert ? t(\"Adverts: with position\") : t(\"Adverts: no position\");"
   ]
  },
  "e1bb26d1": {
@@ -15515,7 +15515,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2160: say(0, 28, t(\"Battery: \") + (config.batteryVolts ? t(\"volts\") : t(\"percent\")), small);"
+   "src/ui/UiHeltec.cpp:2161: say(0, 28, t(\"Battery: \") + (config.batteryVolts ? t(\"volts\") : t(\"percent\")), small);"
   ]
  },
  "e2339f44": {
@@ -15535,7 +15535,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2076: sayRight(128, 31, wifiLost ? (f.kind == RadarTarget::Ble ? bleState() : wifiState()) : !fresh    ? (radar.samples > 1 ? t(\"lost\") : t(\"no signal\"))"
+   "src/ui/UiHeltec.cpp:2077: sayRight(128, 31, wifiLost ? (f.kind == RadarTarget::Ble ? bleState() : wifiState()) : !fresh    ? (radar.samples > 1 ? t(\"lost\") : t(\"no signal\"))"
   ]
  },
  "e234f405": {
@@ -15573,7 +15573,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2208: say(0, 48, t(\"up \") + ago(millis()) + t(\"  boot \") + String(config.bootCounter), small);"
+   "src/ui/UiHeltec.cpp:2209: say(0, 48, t(\"up \") + ago(millis()) + t(\"  boot \") + String(config.bootCounter), small);"
   ]
  },
  "e28b0bc0": {
@@ -15600,7 +15600,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1127: return t(\"Join heard \") + (h ? h->name : \"\");"
+   "src/ui/UiHeltec.cpp:1128: return t(\"Join heard \") + (h ? h->name : \"\");"
   ]
  },
  "e2dabf28": {
@@ -15682,7 +15682,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:347: news(m, tr(\"Rating: \") + String(d->before) + \" > \" + String(d->after) + \" (\" + (diff >= 0 ? \"+\" : \"\") + String(diff) + \")\" + (d->counted ? String() : String(tr(\", over the daily limit\"))));"
+   "src/games/chess/ChessNet.cpp:348: news(m, tr(\"Rating: \") + String(d->before) + \" > \" + String(d->after) + \" (\" + (diff >= 0 ? \"+\" : \"\") + String(diff) + \")\" + (d->counted ? String() : String(tr(\", over the daily limit\"))));"
   ]
  },
  "e46d4a2c": {
@@ -15719,7 +15719,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1161: case ActBle: return bleActive() ? t(\"Turn BLE off\") : t(\"Turn BLE on\");"
+   "src/ui/UiHeltec.cpp:1162: case ActBle: return bleActive() ? t(\"Turn BLE off\") : t(\"Turn BLE on\");"
   ]
  },
  "e4e04923": {
@@ -15746,7 +15746,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1875: if(value.startsWith(\"Delivered to \")) return tr(\"Delivered to \") + value.substring(13);",
+   "src/ui/Ui.cpp:1897: if(value.startsWith(\"Delivered to \")) return tr(\"Delivered to \") + value.substring(13);",
    "src/games/dice/UiDice.inc:884: String st = o.done ? t(\"Delivered to \") + o.name : o.failed ? t(\"Not delivered to \") + o.name"
   ]
  },
@@ -15783,8 +15783,8 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1166: case ActContrast: return t(\"Contrast: \") + String(config.brightness);",
-   "src/ui/UiHeltec.cpp:2162: say(0, 44, t(\"Contrast: \") + String(config.brightness), small);"
+   "src/ui/UiHeltec.cpp:1167: case ActContrast: return t(\"Contrast: \") + String(config.brightness);",
+   "src/ui/UiHeltec.cpp:2163: say(0, 44, t(\"Contrast: \") + String(config.brightness), small);"
   ]
  },
  "e5764e73": {
@@ -15906,7 +15906,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1139: case ActAdvert: return t(\"Announce node\");"
+   "src/ui/UiHeltec.cpp:1140: case ActAdvert: return t(\"Announce node\");"
   ]
  },
  "e6b7424d": {
@@ -15942,7 +15942,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:722: return radioRow == RowSave ? t(\"click-next hold-save\") : radioRow == RowCancel ? t(\"click-next hold-leave\")"
+   "src/ui/UiHeltec.cpp:723: return radioRow == RowSave ? t(\"click-next hold-save\") : radioRow == RowCancel ? t(\"click-next hold-leave\")"
   ]
  },
  "e72e316b": {
@@ -15970,8 +15970,8 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:503: return t(\"Modules\");",
-   "src/ui/UiHeltec.cpp:2202: title = t(\"Modules\");"
+   "src/ui/UiHeltec.cpp:504: return t(\"Modules\");",
+   "src/ui/UiHeltec.cpp:2203: title = t(\"Modules\");"
   ]
  },
  "e76e2340": {
@@ -15999,9 +15999,9 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1674: notice(sent ? t(\"Node announced\") : t(\"Announcement failed\"), sent ? ok : bad);",
+   "src/ui/Ui.cpp:1696: notice(sent ? t(\"Node announced\") : t(\"Announcement failed\"), sent ? ok : bad);",
    "src/ui/UiServer.inc:239: notice(sent ? t(\"Announced to the network\") : t(\"Announcement failed\"), sent ? ok : bad);",
-   "src/ui/UiHeltec.cpp:1378: case ActAdvert: notice(meshRadio.sendHello() ? t(\"Node announced\") : t(\"Announcement failed\")); break;"
+   "src/ui/UiHeltec.cpp:1379: case ActAdvert: notice(meshRadio.sendHello() ? t(\"Node announced\") : t(\"Announcement failed\")); break;"
   ]
  },
  "e7b88fcb": {
@@ -16010,7 +16010,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1375: notice(r.startsWith(\"OK\") ? (meshServer.view().forwarding ? t(\"Forwarding on\") : t(\"Forwarding off\")) : r);"
+   "src/ui/UiHeltec.cpp:1376: notice(r.startsWith(\"OK\") ? (meshServer.view().forwarding ? t(\"Forwarding on\") : t(\"Forwarding off\")) : r);"
   ]
  },
  "e80c2f78": {
@@ -16031,7 +16031,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:906: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
+   "src/ui/Ui.cpp:928: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
   ]
  },
  "e84a8faf": {
@@ -16058,7 +16058,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2052: title = t(\"Motion CSI\");"
+   "src/ui/UiHeltec.cpp:2053: title = t(\"Motion CSI\");"
   ]
  },
  "e8cf231f": {
@@ -16076,7 +16076,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:908: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:930: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "e93b00f4": {
@@ -16094,7 +16094,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1914: notice(a == -1 ? t(\"Battery empty: turning off in 30 s\") : a == 1 ? t(\"On USB power: staying on\") : t(\"Battery low: \") + String(a) + \"%\", a == 1 ? ok : a == -1 ? bad : warn);"
+   "src/ui/Ui.cpp:1936: notice(a == -1 ? t(\"Battery empty: turning off in 30 s\") : a == 1 ? t(\"On USB power: staying on\") : t(\"Battery low: \") + String(a) + \"%\", a == 1 ? ok : a == -1 ? bad : warn);"
   ]
  },
  "e981917d": {
@@ -16103,7 +16103,7 @@
    "shared"
   ],
   "where": [
-   "src/mesh/MeshRadio.cpp:1130: if(busy() || radioIrq) return N_(\"Sending, one moment\");"
+   "src/mesh/MeshRadio.cpp:1150: if(busy() || radioIrq) return N_(\"Sending, one moment\");"
   ]
  },
  "e99aa76f": {
@@ -16148,7 +16148,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1893: say(0, 31, room ? t(\"posts \") + String(v.posts) + t(\"  in \") + String(v.clients) : \"RX \" + String(meshRadio.rxCount) + \" TX \" + String(meshRadio.txCount) + t(\" fwd \") + String(meshRadio.relayed), small);"
+   "src/ui/UiHeltec.cpp:1894: say(0, 31, room ? t(\"posts \") + String(v.posts) + t(\"  in \") + String(v.clients) : \"RX \" + String(meshRadio.rxCount) + \" TX \" + String(meshRadio.txCount) + t(\" fwd \") + String(meshRadio.relayed), small);"
   ]
  },
  "e9e74223": {
@@ -16202,7 +16202,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:580: case RowPrev: return config.trial.set() ? t(\"Test\") : t(\"Previous\");"
+   "src/ui/UiHeltec.cpp:581: case RowPrev: return config.trial.set() ? t(\"Test\") : t(\"Previous\");"
   ]
  },
  "eb145888": {
@@ -16249,7 +16249,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1098: case ActWardriveRun: return wardrive::running() ? t(\"Stop wardrive\") : t(\"Start: listen + ping\");"
+   "src/ui/UiHeltec.cpp:1099: case ActWardriveRun: return wardrive::running() ? t(\"Stop wardrive\") : t(\"Start: listen + ping\");"
   ]
  },
  "eb97922c": {
@@ -16285,7 +16285,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1171: case ActNextSignal: return t(\"Next signal\");"
+   "src/ui/UiHeltec.cpp:1172: case ActNextSignal: return t(\"Next signal\");"
   ]
  },
  "ec266ec8": {
@@ -16321,7 +16321,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:897: void joinedNotice(MeshRadio::ChannelResult r, const String& name) { notice(r == MeshRadio::ChannelAdded ? t(\"Joined \") + name : r == MeshRadio::ChannelExists ? t(\"Already in \") + name"
+   "src/ui/UiHeltec.cpp:898: void joinedNotice(MeshRadio::ChannelResult r, const String& name) { notice(r == MeshRadio::ChannelAdded ? t(\"Joined \") + name : r == MeshRadio::ChannelExists ? t(\"Already in \") + name"
   ]
  },
  "ec7340b0": {
@@ -16352,9 +16352,9 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:944: case 2: return t(\"Repeater\");",
-   "src/ui/Ui.cpp:1022: case ServerHome: return config.role == RoleRoom ? t(\"Room server\") : t(\"Repeater\");",
-   "src/ui/UiHeltec.cpp:509: String roleShort(int r) { return r == RoleRepeater ? t(\"Repeater\") : r == RoleRoom ? t(\"Room server\")"
+   "src/ui/Ui.cpp:966: case 2: return t(\"Repeater\");",
+   "src/ui/Ui.cpp:1044: case ServerHome: return config.role == RoleRoom ? t(\"Room server\") : t(\"Repeater\");",
+   "src/ui/UiHeltec.cpp:510: String roleShort(int r) { return r == RoleRepeater ? t(\"Repeater\") : r == RoleRoom ? t(\"Room server\")"
   ]
  },
  "ecc55d87": {
@@ -16390,7 +16390,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:908: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:930: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "ed0c3757": {
@@ -16429,7 +16429,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessTour.cpp:666: news(*t, String(t->players[i].name) + (t->players[i].state == Joined ? tr(\" joins \\\"\") : tr(\" declines \\\"\")) + t->name + tr(\"\\\"\"));"
+   "src/games/chess/ChessTour.cpp:667: news(*t, String(t->players[i].name) + (t->players[i].state == Joined ? tr(\" joins \\\"\") : tr(\" declines \\\"\")) + t->name + tr(\"\\\"\"));"
   ]
  },
  "ed88bd72": {
@@ -16465,7 +16465,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:596: case RowPrev: return config.trial.set() ? t(\"keep\") : config.previous.set() ? String(config.previous.frequency, 3) + \"/\" + String(config.previous.sf)"
+   "src/ui/UiHeltec.cpp:597: case RowPrev: return config.trial.set() ? t(\"keep\") : config.previous.set() ? String(config.previous.frequency, 3) + \"/\" + String(config.previous.sf)"
   ]
  },
  "ee9f0444": {
@@ -16474,7 +16474,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2003: say(0, 52, (mv > 4250 ? t(\"USB power\") : String(mv / 1000.f, 2) + \"V\") + (config.relay ? t(\"  relay on\") : \"\"), small);"
+   "src/ui/UiHeltec.cpp:2004: say(0, 52, (mv > 4250 ? t(\"USB power\") : String(mv / 1000.f, 2) + \"V\") + (config.relay ? t(\"  relay on\") : \"\"), small);"
   ]
  },
  "eee66114": {
@@ -16493,7 +16493,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:347: event = gameName(kind) + tr(\": a move of an unknown game\");"
+   "src/games/duel/Duel.cpp:348: event = gameName(kind) + tr(\": a move of an unknown game\");"
   ]
  },
  "ef7ee013": {
@@ -16502,7 +16502,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1597: notice(t(\"Region: letters, digits, '-'\"), bad);",
+   "src/ui/Ui.cpp:1619: notice(t(\"Region: letters, digits, '-'\"), bad);",
    "src/ui/UiChannels.inc:383: } else notice(t(\"Region: letters, digits, '-'\"), bad);",
    "src/ui/UiChannels.inc:423: notice(t(\"Region: letters, digits, '-'\"), bad);"
   ]
@@ -16522,7 +16522,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1806: sayRight(128, 63, rolePickBoot ? t(\"as now in \") + String(left) + t(\"s\") : t(\"click-next hold-choose\"), small);"
+   "src/ui/UiHeltec.cpp:1807: sayRight(128, 63, rolePickBoot ? t(\"as now in \") + String(left) + t(\"s\") : t(\"click-next hold-choose\"), small);"
   ]
  },
  "f04caa33": {
@@ -16558,7 +16558,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1893: say(0, 31, room ? t(\"posts \") + String(v.posts) + t(\"  in \") + String(v.clients) : \"RX \" + String(meshRadio.rxCount) + \" TX \" + String(meshRadio.txCount) + t(\" fwd \") + String(meshRadio.relayed), small);"
+   "src/ui/UiHeltec.cpp:1894: say(0, 31, room ? t(\"posts \") + String(v.posts) + t(\"  in \") + String(v.clients) : \"RX \" + String(meshRadio.rxCount) + \" TX \" + String(meshRadio.txCount) + t(\" fwd \") + String(meshRadio.relayed), small);"
   ]
  },
  "f0b87eb8": {
@@ -16594,7 +16594,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1513: notice(valid ? t(\"Encryption: OK\") : t(\"Encryption: ERROR\"));"
+   "src/ui/UiHeltec.cpp:1514: notice(valid ? t(\"Encryption: OK\") : t(\"Encryption: ERROR\"));"
   ]
  },
  "f195b069": {
@@ -16621,7 +16621,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2160: say(0, 28, t(\"Battery: \") + (config.batteryVolts ? t(\"volts\") : t(\"percent\")), small);"
+   "src/ui/UiHeltec.cpp:2161: say(0, 28, t(\"Battery: \") + (config.batteryVolts ? t(\"volts\") : t(\"percent\")), small);"
   ]
  },
  "f1fe9ddb": {
@@ -16691,7 +16691,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1241: text(26, 160, page == Radio ? t(\"As on repeaters: nl, ams...; empty: none\") : t(\"As on repeaters: nl, ams...; empty: default\"), textSubtle, small);"
+   "src/ui/Ui.cpp:1263: text(26, 160, page == Radio ? t(\"As on repeaters: nl, ams...; empty: none\") : t(\"As on repeaters: nl, ams...; empty: default\"), textSubtle, small);"
   ]
  },
  "f30cdd4c": {
@@ -16709,8 +16709,8 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:422: event = String(m->name) + tr(\": move not accepted (\") + b + \")\";",
-   "src/games/duel/Duel.cpp:367: event = String(g->name) + tr(\": move not accepted (\") + b + \")\";"
+   "src/games/chess/ChessNet.cpp:423: event = String(m->name) + tr(\": move not accepted (\") + b + \")\";",
+   "src/games/duel/Duel.cpp:368: event = String(g->name) + tr(\": move not accepted (\") + b + \")\";"
   ]
  },
  "f3358db1": {
@@ -16719,7 +16719,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:208: case ChatMessage::Sent: return t(\"no ACK yet\");"
+   "src/ui/UiHeltec.cpp:209: case ChatMessage::Sent: return t(\"no ACK yet\");"
   ]
  },
  "f3446e72": {
@@ -16746,8 +16746,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1874: if(value.startsWith(\"New message from \")) return tr(\"New message from \") + value.substring(17);",
-   "src/ui/Ui.cpp:1899: if(notifications::enabled(notifications::mode(notification.message, config.notifyPopup, 2), notification.mention) && page != DiceView && page != PeopleView) notice(t(\"New message from \") + notification.message.name, acce"
+   "src/ui/Ui.cpp:1896: if(value.startsWith(\"New message from \")) return tr(\"New message from \") + value.substring(17);",
+   "src/ui/Ui.cpp:1921: if(notifications::enabled(notifications::mode(notification.message, config.notifyPopup, 2), notification.mention) && page != DiceView && page != PeopleView) notice(t(\"New message from \") + notification.message.name, acce"
   ]
  },
  "f3c339a3": {
@@ -16756,7 +16756,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:396: news(*m, String(name) + tr(\" challenges you to chess\"));"
+   "src/games/chess/ChessNet.cpp:397: news(*m, String(name) + tr(\" challenges you to chess\"));"
   ]
  },
  "f3cc217f": {
@@ -16819,7 +16819,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:380: : tr(\", draw\");"
+   "src/games/duel/Duel.cpp:381: : tr(\", draw\");"
   ]
  },
  "f476e036": {
@@ -16837,7 +16837,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1882: say(0, 44, t(\"To turn on:\"), small);"
+   "src/ui/UiHeltec.cpp:1883: say(0, 44, t(\"To turn on:\"), small);"
   ]
  },
  "f496171f": {
@@ -16846,7 +16846,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:1244: : page == Remote     ? (remoteEdit == EditPassword ? t(\"OK: log in   BACK: cancel\") : t(\"OK: send   BACK: cancel\"))"
+   "src/ui/Ui.cpp:1266: : page == Remote     ? (remoteEdit == EditPassword ? t(\"OK: log in   BACK: cancel\") : t(\"OK: send   BACK: cancel\"))"
   ]
  },
  "f4c7c7b2": {
@@ -16883,7 +16883,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2154: say(0, 41, bleRestartSaves() ? t(\"Restart to save battery\") : t(\"Secure pairing\"), small);"
+   "src/ui/UiHeltec.cpp:2155: say(0, 41, bleRestartSaves() ? t(\"Restart to save battery\") : t(\"Secure pairing\"), small);"
   ]
  },
  "f526d670": {
@@ -16901,7 +16901,7 @@
    "shared"
   ],
   "where": [
-   "src/games/chess/ChessNet.cpp:436: else what += g.pos.inCheck() ? tr(\" · check, your move\") : tr(\" · your move\");"
+   "src/games/chess/ChessNet.cpp:437: else what += g.pos.inCheck() ? tr(\" · check, your move\") : tr(\" · your move\");"
   ]
  },
  "f574869a": {
@@ -16951,8 +16951,8 @@
   ],
   "where": [
    "src/ui/UiPackets.inc:14: return s < 60 ? String(s) + t(\"s\") : s < 3600 ? String(s / 60) + t(\"m\") : String(s / 3600) + t(\"h\");",
-   "src/ui/UiHeltec.cpp:224: if(s < 60) return String(s) + t(\"s\");",
-   "src/ui/UiHeltec.cpp:1806: sayRight(128, 63, rolePickBoot ? t(\"as now in \") + String(left) + t(\"s\") : t(\"click-next hold-choose\"), small);"
+   "src/ui/UiHeltec.cpp:225: if(s < 60) return String(s) + t(\"s\");",
+   "src/ui/UiHeltec.cpp:1807: sayRight(128, 63, rolePickBoot ? t(\"as now in \") + String(left) + t(\"s\") : t(\"click-next hold-choose\"), small);"
   ]
  },
  "f6109c61": {
@@ -16961,7 +16961,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1138: case ActForward: return meshServer.view().forwarding ? t(\"Forwarding: off\") : t(\"Forwarding: on\");"
+   "src/ui/UiHeltec.cpp:1139: case ActForward: return meshServer.view().forwarding ? t(\"Forwarding: off\") : t(\"Forwarding: on\");"
   ]
  },
  "f6365cee": {
@@ -17008,7 +17008,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:2130: say(0, 33, t(\"Satellites \") + String(hardware.gps.satellites.value()) + \"  NMEA \" + String(hardware.gps.passedChecksum()), small);"
+   "src/ui/UiHeltec.cpp:2131: say(0, 33, t(\"Satellites \") + String(hardware.gps.satellites.value()) + \"  NMEA \" + String(hardware.gps.passedChecksum()), small);"
   ]
  },
  "f6fc9277": {
@@ -17027,7 +17027,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1082: case ActPeopleWindow: return t(\"Window: \") + String(people::settings.window) + \"s\";"
+   "src/ui/UiHeltec.cpp:1083: case ActPeopleWindow: return t(\"Window: \") + String(people::settings.window) + \"s\";"
   ]
  },
  "f75f3ec6": {
@@ -17074,8 +17074,8 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:485: case Messages: return t(\"Messages\");",
-   "src/ui/UiHeltec.cpp:2008: title = t(\"Messages\") + (m ? \" \" + String(meshRadio.historyCount - messageOffset) + \"/\" + String(meshRadio.historyCount) : \"\");"
+   "src/ui/UiHeltec.cpp:486: case Messages: return t(\"Messages\");",
+   "src/ui/UiHeltec.cpp:2009: title = t(\"Messages\") + (m ? \" \" + String(meshRadio.historyCount - messageOffset) + \"/\" + String(meshRadio.historyCount) : \"\");"
   ]
  },
  "f8684178": {
@@ -17111,7 +17111,7 @@
    "shared"
   ],
   "where": [
-   "src/games/duel/Duel.cpp:542: send(*g, String(head) + tr(\" · Murmur sea battle\"));"
+   "src/games/duel/Duel.cpp:543: send(*g, String(head) + tr(\" · Murmur sea battle\"));"
   ]
  },
  "f9176921": {
@@ -17138,7 +17138,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:250: default: return t(\"login: no answer\");"
+   "src/ui/UiHeltec.cpp:251: default: return t(\"login: no answer\");"
   ]
  },
  "fa0f5fe6": {
@@ -17184,7 +17184,7 @@
    "compact"
   ],
   "where": [
-   "src/ui/UiHeltec.cpp:1398: notice(p && !meshRadio.busy() && meshRadio.resetPath(p->id) ? t(\"Path reset\") : t(\"Path reset failed\"));"
+   "src/ui/UiHeltec.cpp:1399: notice(p && !meshRadio.busy() && meshRadio.resetPath(p->id) ? t(\"Path reset\") : t(\"Path reset failed\"));"
   ]
  },
  "faa0c1ab": {
@@ -17267,7 +17267,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:908: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
+   "src/ui/Ui.cpp:930: const char* months[] = {tr(\"January\"), tr(\"February\"), tr(\"March\"), tr(\"April\"), tr(\"May\"), tr(\"June\"), tr(\"July\"), tr(\"August\"), tr(\"September\"), tr(\"October\"), tr(\"November\"), tr(\"December\")};"
   ]
  },
  "fccfe8a5": {
@@ -17382,7 +17382,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:974: case Threads: return t(\"Chats\");",
+   "src/ui/Ui.cpp:996: case Threads: return t(\"Chats\");",
    "src/ui/UiHome.inc:28: {IcChat, accent, t(\"Chats\"), unreadCount ? String() : count(meshRadio.historyCount, \"message\", \"messages\"), unreadCount},",
    "src/ui/UiSystem.inc:60: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
   ]
@@ -17414,7 +17414,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:906: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
+   "src/ui/Ui.cpp:928: const char* days[] = {tr(\"Sunday\"), tr(\"Monday\"), tr(\"Tuesday\"), tr(\"Wednesday\"), tr(\"Thursday\"), tr(\"Friday\"), tr(\"Saturday\")};"
   ]
  },
  "fe9c4343": {
@@ -17470,7 +17470,7 @@
   ],
   "where": [
    "src/ui/UiSensors.inc:65: String actions[] = {t(\"Share position\"), navigation.calibrating ? t(\"Finish calibration\") : t(\"Calibrate compass\")};",
-   "src/ui/UiHeltec.cpp:1154: case ActPosition: return t(\"Share position\");"
+   "src/ui/UiHeltec.cpp:1155: case ActPosition: return t(\"Share position\");"
   ]
  },
  "ff0d3bbf": {
@@ -17520,7 +17520,7 @@
   ],
   "where": [
    "src/ui/UiSensors.inc:58: row(t(\"Clock\"), (hardware.clockSource == \"unset\" ? t(\"not set\") : hardware.clockSource == \"manual\" ? t(\"manual\")",
-   "src/ui/UiHeltec.cpp:2132: say(0, 51, t(\"Clock \") + clockText(time(nullptr)) + \" \" + (hardware.clockSource == \"unset\" ? t(\"not set\") : hardware.clockSource), small);"
+   "src/ui/UiHeltec.cpp:2133: say(0, 51, t(\"Clock \") + clockText(time(nullptr)) + \" \" + (hardware.clockSource == \"unset\" ? t(\"not set\") : hardware.clockSource), small);"
   ]
  },
  "ffb0ff72": {
