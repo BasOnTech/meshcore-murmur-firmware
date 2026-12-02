@@ -48,6 +48,7 @@ enum Page { Home,
             FolderPage,
             PageCount };
 const char* pageNames[] = {"home", "messages", "nodes", "chess", "pet", "dice", "radar", "gps", "wifi", "ble", "settings", "modules", "notifications", "quick", "people", "wardrive", "checkers", "sea", "folder"};
+static_assert(sizeof pageNames / sizeof *pageNames == PageCount, "a name for every page");
 unsigned quickIndex = 0, quickTargetIndex = 0;
 bool quickTargets = false, quickReply = false;
 uint64_t quickReplyTo = 0;

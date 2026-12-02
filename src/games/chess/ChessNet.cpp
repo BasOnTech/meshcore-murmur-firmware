@@ -1,4 +1,5 @@
 #include "games/chess/ChessNet.h"
+#include "core/Names.h"
 #include "games/chess/ChessRating.h"
 #include "games/chess/ChessTour.h"
 #include "games/chess/ChessSync.h"
@@ -874,7 +875,7 @@ String ChessNet::json() const {
     o["id"] = id;
     o["peer"] = meshRadio.idText(m.peer);
     o["name"] = m.name;
-    o["state"] = states[m.state];
+    o["state"] = nameAt(states, m.state);
     o["color"] = m.mine == White ? "white" : "black";
     o["plies"] = m.game.plies;
     o["fen"] = fen;
@@ -886,8 +887,8 @@ String ChessNet::json() const {
       o["last_san"] = san;
     }
     o["my_turn"] = m.myTurn();
-    o["result"] = results[m.result];
-    o["reason"] = reasons[m.reason];
+    o["result"] = nameAt(results, m.result);
+    o["reason"] = nameAt(reasons, m.reason); // loaded games keep result and reason unchecked
     o["draw_offer"] = m.drawOffer == ChessMatch::OfferedByMe ? "mine" : m.drawOffer == ChessMatch::OfferedToMe ? "theirs"
                                                                                                                : "";
     o["unseen"] = m.unseen;

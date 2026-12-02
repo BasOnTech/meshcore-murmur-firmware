@@ -1,4 +1,5 @@
 #include "net/Internet.h"
+#include "core/Names.h"
 Internet internet;
 #include "core/App.h"
 #include "hw/Hardware.h"
@@ -741,7 +742,7 @@ String Internet::info() {
   static const char* names[] = {"off", "no_network", "scanning", "connecting", "online", "paused"};
   DynamicJsonDocument d(1536);
   d["enabled"] = enabled;
-  d["state"] = names[state];
+  d["state"] = nameAt(names, state);
   d["online"] = online();
   d["ssid"] = ssid;
   d["error"] = error;

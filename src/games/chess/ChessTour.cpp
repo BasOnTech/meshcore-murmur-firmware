@@ -1,4 +1,5 @@
 #include "games/chess/ChessTour.h"
+#include "core/Names.h"
 #include "games/chess/ChessNet.h"
 #include "games/chess/ChessRating.h"
 #include "mesh/MeshRadio.h"
@@ -872,7 +873,7 @@ String Net::json() const {
     JsonObject o = list.createNestedObject();
     o["id"] = hex4(t.id);
     o["name"] = t.name;
-    o["state"] = states[t.state];
+    o["state"] = nameAt(states, t.state);
     o["organizer"] = meshRadio.idText(t.organizer);
     o["organizer_name"] = t.organising() ? config.name : t.nameOf(t.organizer);
     o["mine"] = t.organising();
@@ -915,7 +916,7 @@ String Net::json() const {
         uint64_t op = opponent(t, *p);
         g["opponent"] = t.nameOf(op);
       }
-      g["result"] = results[p->result < 6 ? p->result : 0];
+      g["result"] = nameAt(results, p->result);
     }
     if(t.organising() && t.round) {
       JsonArray pr = o.createNestedArray("pairs");
@@ -928,7 +929,7 @@ String Net::json() const {
           x["black"] = t.players[p.black].name;
           x["game"] = hex4(p.game);
         }
-        x["result"] = results[p.result < 6 ? p.result : 0];
+        x["result"] = nameAt(results, p.result);
       }
     }
   }

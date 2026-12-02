@@ -1,4 +1,5 @@
 #include "games/duel/Duel.h"
+#include "core/Names.h"
 #include "core/Config.h"
 #include "mesh/MeshRadio.h"
 #include "hw/Hardware.h"
@@ -695,9 +696,9 @@ void common(JsonObject o, const Duel& g, int32_t retry) {
   o["kind"] = g.kind == Duel::Sea ? "sea" : "checkers";
   o["peer"] = meshRadio.idText(g.peer);
   o["name"] = g.name;
-  o["state"] = states[g.state];
-  o["result"] = results[g.result];
-  o["reason"] = reasons[g.reason];
+  o["state"] = nameAt(states, g.state);
+  o["result"] = nameAt(results, g.result);
+  o["reason"] = nameAt(reasons, g.reason); // loaded games keep result and reason unchecked
   o["my_turn"] = g.myTurn();
   o["unseen"] = g.unseen;
   o["out_status"] = g.link();
