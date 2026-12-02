@@ -256,9 +256,9 @@ footer a{color:var(--dim)}
    </div>
    <a class="news" href="#changes" id="news" hidden><b class="t"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16v-5a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/></svg></b><span id="newsText"></span><i>→</i></a>
    <div class="facts">
-    <div><b>14</b><span data-i18n="facts.boards"></span></div>
+    <div><b>2</b><span data-i18n="facts.boards"></span></div>
     <div><b>MeshCore</b><span data-i18n="facts.radio"></span></div>
-    <div><b>2</b><span data-i18n="facts.ui"></span></div>
+    <div><b>EN</b><span data-i18n="facts.ui"></span></div>
     <div><b>MIT</b><span data-i18n="facts.license"></span></div>
    </div>
   </div>
@@ -468,10 +468,17 @@ const ICONS={
  tally:'<path d="M5 5v14M9.7 5v14M14.3 5v14M19 5v14M2.5 16.5l19-9"/>',
  route:'<circle cx="5" cy="18" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="19" cy="15" r="2"/><path d="M6.2 16.3 10.8 7.7M13.4 7.6l4.4 5.8"/>',
  backup:'<path d="M12 3v11"/><path d="m7.5 9.5 4.5 4.5 4.5-4.5"/><path d="M4 15v3a3 3 0 0 0 3 3h10a3 3 0 0 0 3-3v-3"/>',
+ shield:'<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>',
+ battery:'<rect x="2.5" y="7" width="17" height="10" rx="2"/><path d="M21.5 10.5v3M6 10.5v3"/>',
+ block:'<circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/>',
  tower:'<path d="M12 10 7 21M12 10l5 11M12 10v11M9 16h6"/><circle cx="12" cy="7.5" r="1.6"/><path d="M8.6 4a5 5 0 0 0 0 7M15.4 4a5 5 0 0 1 0 7"/>'
 };
 // Each feature: icon, colour, screenshots (img/<name>-<lang>.png, the device page img/web-<name>-<lang>.webp); texts f.<id>.t, f.<id>.d and shot.<name>.
 const FEATURES=[
+ {id:'privacy',ic:'shield',c:'#4cc26b',shots:['m9-gps-precision','m9-node-telemetry']},
+ {id:'packets',ic:'pulse',c:'#38bdf8',shots:['m9-packets','m9-packets-info','m9-radio-airtime']},
+ {id:'battery',ic:'battery',c:'#e9b13b',shots:['m9-battery-48h','m9-battery','m9-poweroff','heltec-poweroff']},
+ {id:'blocking',ic:'block',c:'#e5564d',shots:['m9-chat-menu-blocked']},
  {id:'spectrum',ic:'spectrum',c:'#38bdf8',shots:['m9-spectrum','m9-spectrum-full']},
  {id:'games',ic:'chess',c:'#e9b13b',shots:['m9-checkers','m9-sea-mid','heltec-checkers-move','heltec-sea-hunt','m9-home-folder','m9-folder','m9-checkers-chain','m9-sea-lost']},
  {id:'emoji',ic:'chat',c:'#e9b13b',shots:['m9-chat','heltec-popup','m9-threads']},
@@ -488,22 +495,22 @@ const FEATURES=[
  {id:'chess',ic:'chess',c:'#4cc26b',shots:['m9-chess-italian','m9-chess-promotion','m9-locked-chess','heltec-chess-piece','heltec-chess-move','heltec-chess-gamemenu','heltec-chess-list','m9-chess-rating','m9-chess-pick-rated','m9-chess-rated-result','m9-tour-final','m9-tour-new-players','m9-tour-invite','web-chess-companion-board','web-chess-companion-list','web-chess-companion-connect']},
  {id:'channels',ic:'hash',c:'#1fc2ae',shots:['m9-threads-channels','m9-channel-private','m9-channel-add','m9-chat-invite','heltec-invite-menu']},
  {id:'modes',ic:'tower',c:'#a78bfa',shots:['m9-role-boot','m9-repeater','m9-room','m9-room-post','heltec-role','heltec-repeater','heltec-room']},
- {id:'chats',ic:'chat',c:'#1fc2ae',shots:['m9-threads','m9-chat','m9-chat-public','heltec-messages','heltec-popup']},
+ {id:'chats',ic:'chat',c:'#1fc2ae',shots:['m9-threads','m9-chat','m9-chat-public','m9-chat-pick','m9-message-menu','m9-message-info','m9-chat-merged','m9-chat-norepeat','m9-chat-failed-alone','heltec-messages','heltec-popup']},
  {id:'maps',ic:'map',c:'#4f9df7',shots:['m9-map','m9-library']},
- {id:'nodes',ic:'nodes',c:'#a78bfa',shots:['m9-nodes','m9-node','heltec-nodes']},
+ {id:'nodes',ic:'nodes',c:'#a78bfa',shots:['m9-nodes','m9-node','m9-nodes-menu','m9-nodes-my-qr','m9-nodes-undo','heltec-nodes']},
  {id:'radar',ic:'radar',c:'#f472b6',shots:['m9-radar','m9-homing','heltec-radar','heltec-homing']},
  {id:'motion',ic:'motion',c:'#e9b13b',shots:['m9-motion']},
  {id:'solitaire',ic:'cards',c:'#e5564d',shots:['m9-solitaire-played']},
- {id:'gps',ic:'compass',c:'#4f9df7',shots:['m9-sensors','heltec-gps']},
+ {id:'gps',ic:'compass',c:'#4f9df7',shots:['m9-sensors','m9-gps-settings','heltec-gps']},
  {id:'screen',ic:'keyboard',c:'#1fc2ae',shots:['m9-home','m9-locked']},
- {id:'settings',ic:'sliders',c:'#8d99a6',shots:['m9-settings','m9-radio','m9-diagnostics','heltec-settings']},
+ {id:'settings',ic:'sliders',c:'#8d99a6',shots:['m9-settings','m9-radio','m9-radio-test','m9-diagnostics','heltec-settings']},
  {id:'oneButton',ic:'oled',c:'#e4e9ee',oled:true,shots:['heltec-home','heltec-messages-menu','heltec-wifi-on']},
  {id:'phone',ic:'phone',c:'#4f9df7',phone:true,shots:['web-home','web-chat','web-channel-qr','web-channel-add','web-public','web-nodes','web-map','web-radar','web-homing','web-motion','web-board','web-radio','web-desktop']}
 ];
 const HERO=['m9-home','m9-chat','m9-map','m9-radar','m9-chess-italian','m9-motion'];
 const OLED=['heltec-home','heltec-messages','heltec-nodes','heltec-radar','heltec-gps','heltec-popup'];
 // Documents: the overview and the details, in English (docs/).
-const DOCS=[['README.md','doc.readme'],['docs/channels.md','doc.channels'],['docs/regions.md','doc.regions'],['docs/wardrive.md','doc.wardrive'],['docs/meshcore-migration.md','doc.migration'],['docs/companion.md','doc.companion'],['docs/repeater.md','doc.repeater'],['docs/pet.md','doc.pet'],['docs/dice.md','doc.dice'],['docs/chess.md','doc.chess'],['docs/games.md','doc.games'],['docs/maps-format.md','doc.maps'],['docs/feature-parity.md','doc.parity'],['docs/verification.md','doc.verification']];
+const DOCS=[['README.md','doc.readme'],['docs/channels.md','doc.channels'],['docs/regions.md','doc.regions'],['docs/notifications.md','doc.notifications'],['docs/privacy.md','doc.privacy'],['docs/blocking.md','doc.blocking'],['docs/packets.md','doc.packets'],['docs/power.md','doc.power'],['docs/backup.md','doc.backup'],['docs/spectrum.md','doc.spectrum'],['docs/wardrive.md','doc.wardrive'],['docs/meshcore-migration.md','doc.migration'],['docs/companion.md','doc.companion'],['docs/repeater.md','doc.repeater'],['docs/pet.md','doc.pet'],['docs/dice.md','doc.dice'],['docs/chess.md','doc.chess'],['docs/games.md','doc.games'],['docs/maps-format.md','doc.maps'],['docs/feature-parity.md','doc.parity'],['docs/verification.md','doc.verification']];
 function docPath(path){
  if(path==='README.md')return lang==='en'?path:`README.${lang}.md`;
  return path;
