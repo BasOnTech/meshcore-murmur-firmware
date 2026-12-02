@@ -153,8 +153,8 @@ esp-web-install-button{display:inline-block}
 .releases{display:grid;gap:16px;margin-top:36px;max-width:880px}
 .rel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:22px 24px}
 .rh{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
-.rh b{font-size:19px}
-.rh small,.rel li small{color:var(--faint);font:500 12.5px "JetBrains Mono",monospace;white-space:nowrap}
+.rh b,.rel .fold b{font-size:19px}
+.rh small,.rel .fold small,.rel li small{color:var(--faint);font:500 12.5px "JetBrains Mono",monospace;white-space:nowrap}
 .rel ul{list-style:none;margin:0;padding:0}
 .rel li{display:flex;gap:12px;align-items:baseline;padding:8px 0;border-top:1px solid var(--line);color:var(--dim);font-size:15px}
 .rel li:first-child{border-top:0}
@@ -165,6 +165,12 @@ esp-web-install-button{display:inline-block}
 .kind.perf{background:rgba(233,177,59,.12);color:var(--warn)}
 .rel .brk{color:var(--warn);font-weight:600}
 .rel .more{margin-top:10px;background:none;border:0;padding:0;color:var(--accent);font:inherit;font-size:15px;cursor:pointer}
+.rel.folded{padding-block:16px}
+.rel .fold{display:flex;align-items:center;gap:12px;flex-wrap:wrap;width:100%;background:none;border:0;padding:0;margin:0;color:inherit;font:inherit;text-align:start;cursor:pointer}
+.rel .fold::after{content:"";flex:none;width:7px;height:7px;margin-inline-start:auto;border:solid var(--faint);border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.rel .fold[aria-expanded="true"]{margin-bottom:10px}
+.rel .fold[aria-expanded="true"]::after{transform:rotate(-135deg) translate(-2px,0)}
+.rel .fold .count{color:var(--faint);font-size:14px}
 .chosen .ver{display:block;color:var(--ink);font:500 13px "JetBrains Mono",monospace;margin-top:2px}
 /* docs */
 .docs{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:40px}
@@ -655,22 +661,31 @@ function renderVersion(){
  document.getElementById('news').hidden=false;
 }
 fetch('firmware/boards.json').then(r=>r.json()).then(j=>{VERSION=j.version;BUILD=j.build;BUILD_DATE=j.date;BOARDS=j.boards;board=pickBoard();renderVersion();renderBoards()}).catch(()=>{document.getElementById('boards').innerHTML=`<p class="unsup">${L('boards.publishing')}</p>`});
-// changelog.json (tools/site/changelog.py): newest version first; a long one shows its first changes until opened.
-let CHANGES=null;const opened=new Set();
+// changelog.json (tools/site/changelog.py): newest version first. The latest version (with its newer builds) is open
+// and a long one shows its first changes until opened; older versions are folded to their header until clicked.
+let CHANGES=null;const opened=new Set(),unfolded=new Set();
 function renderChanges(){
  const box=document.getElementById('releases');
  if(!CHANGES){box.innerHTML=`<p class="unsup">${L('boards.publishing')}</p>`;return}
  const kinds={feat:'changes.new',fix:'changes.fixed',perf:'changes.faster'};
+ const item=c=>`<li><span class="kind ${c.kind}">${L(kinds[c.kind])}</span><span>${c.breaking?`<span class="brk">${L('changes.breaking')}</span> `:''}${esc(c.text)}</span><small>${fmt('changes.build',{n:c.build})}</small></li>`;
  box.innerHTML=CHANGES.releases.map((r,i)=>{
-  const all=opened.has(i)||r.changes.length<=10,items=all?r.changes:r.changes.slice(0,8);
   const title=r.later?fmt('changes.later',{v:esc(r.version)}):'Murmur '+esc(r.version);
   const when=r.date?`<small>${fdate(r.date)} · ${fmt('changes.build',{n:r.build})}</small>`:'';
+  if(r.version!==CHANGES.releases[0].version){ // an older version: its header, the changes once clicked
+   const open=unfolded.has(i),count=fmt(r.changes.length===1?'changes.one':'changes.count',{n:r.changes.length});
+   return `<div class="rel${open?'':' folded'}"><button class="fold" data-fold="${i}" aria-expanded="${open}"><b>${title}</b>${when}<span class="count">${count}</span></button>`
+    +(open?`<ul>${r.changes.map(item).join('')}</ul>`:'')+'</div>';
+  }
+  const all=opened.has(i)||r.changes.length<=10,items=all?r.changes:r.changes.slice(0,8);
   const latest=i===0?`<span class="tag ok">${L('changes.latest')}</span>`:'';
-  return `<div class="rel"><div class="rh"><b>${title}</b>${when}${latest}</div><ul>${items.map(c=>`<li><span class="kind ${c.kind}">${L(kinds[c.kind])}</span><span>${c.breaking?`<span class="brk">${L('changes.breaking')}</span> `:''}${esc(c.text)}</span><small>${fmt('changes.build',{n:c.build})}</small></li>`).join('')}</ul>`
+  return `<div class="rel"><div class="rh"><b>${title}</b>${when}${latest}</div><ul>${items.map(item).join('')}</ul>`
    +(all?'':`<button class="more" data-rel="${i}">${fmt('changes.more',{n:r.changes.length})}</button>`)+'</div>';
  }).join('');
 }
-document.getElementById('releases').addEventListener('click',e=>{const b=e.target.closest('[data-rel]');if(b){opened.add(+b.dataset.rel);renderChanges()}});
+document.getElementById('releases').addEventListener('click',e=>{
+ const f=e.target.closest('[data-fold]');if(f){const i=+f.dataset.fold;unfolded.has(i)?unfolded.delete(i):unfolded.add(i);renderChanges();return}
+ const b=e.target.closest('[data-rel]');if(b){opened.add(+b.dataset.rel);renderChanges()}});
 fetch('changelog.json').then(r=>r.json()).then(j=>{CHANGES=j;renderChanges()}).catch(()=>renderChanges());
 setLang(pickLang(),false).then(heroStart);
 setTimeout(()=>document.documentElement.classList.remove('loading'),2500); // never stay hidden

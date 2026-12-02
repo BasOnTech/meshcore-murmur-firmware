@@ -280,6 +280,8 @@
  "changes.faster": "Faster",
  "changes.breaking": "Breaking:",
  "changes.more": "Show all {n} changes",
+ "changes.one": "1 change",
+ "changes.count": "{n} changes",
  "f.privacy.t": "Position privacy",
  "f.privacy.d": "Adverts leave your position out unless you turn it on; “Share position” is the deliberate way to send it. Every position sent — shares, quick send, wardrive pings, telemetry — can be rounded to a 100 m, 1 km or 5 km grid cell. Contacts get no telemetry until you allow it, per contact: battery, position, sensors. Your own screen and web page keep the exact fix.",
  "f.packets.t": "Packet log and airtime",
