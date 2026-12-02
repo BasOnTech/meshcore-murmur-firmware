@@ -577,7 +577,7 @@ function hud(){
  if(status.busy)h+=`<span class="acc" title="${L('Transmitting')}">${ic('up')}</span>`;
  h+=status.radio?bars(status.rx_age!=null&&status.rx_age<600?Math.max(1,snrLevel(status.snr)):0):`<b class="bad" title="${L('Radio error')}">✕</b>`;
  const mv=status.battery_mv||0,ext=mv>4250,p=batteryPercent(mv),c=!mv?'var(--faint)':ext?'var(--accent)':p<=15?'var(--bad)':p<=30?'var(--warn)':'var(--ok)';
- h+=`<span class="clock" id="clock">${clockText()}</span><span class="batt">${mv&&(config.battery_volts||!ext)?`<span class="pct">${config.battery_volts?(mv/1000).toFixed(2)+'V':p+'%'}</span>`:''}<i>${ext?`<svg class="ic" style="position:absolute;left:4px;top:-1px;font-size:10px;color:var(--accent)"><use href="#i-bolt"/></svg>`:mv?`<b style="width:${Math.max(1,15*p/100)}px;background:${c}"></b>`:''}</i></span>`;
+ h+=`<span class="clock" id="clock">${clockText()}</span><span class="batt">${mv&&(config.battery_volts||!ext||!heltec())?`<span class="pct">${config.battery_volts?(mv/1000).toFixed(2)+'V':p+'%'}</span>`:''}<i>${ext?`<svg class="ic" style="position:absolute;left:4px;top:-1px;font-size:10px;color:var(--accent)"><use href="#i-bolt"/></svg>`:mv?`<b style="width:${Math.max(1,15*p/100)}px;background:${c}"></b>`:''}</i></span>`;
  $('icons').innerHTML=h}
 
 // No storage (a foreign or broken partition): nothing is saved and sending is off, so the home and settings pages say so and offer "fsformat".
