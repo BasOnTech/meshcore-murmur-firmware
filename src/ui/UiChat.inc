@@ -58,10 +58,10 @@ void drawThreads() {
 bool notRepeated(const ChatMessage& m) { return MeshRadio::notRepeated(m); }
 void statusMark(int x, int y, const ChatMessage& m) {
   auto& d = g();
-  if(notRepeated(m)) { // the sent tick in the warning colour, with a gap: sent, but nobody passed it on
-    d.drawLine(x, y - 3, x + 2, y - 1, warn);
-    d.drawLine(x + 2, y - 1, x + 6, y - 6, warn);
-    d.drawFastHLine(x + 7, y - 1, 2, warn);
+  if(notRepeated(m)) { // the failure mark in the warning colour: sent, but nothing heard back (perhaps out of range)
+    d.fillCircle(x + 3, y - 3, 4, warn);
+    d.drawFastVLine(x + 3, y - 5, 3, onFill);
+    d.drawPixel(x + 3, y - 1, onFill);
     return;
   }
   switch(m.status) {
