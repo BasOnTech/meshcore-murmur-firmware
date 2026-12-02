@@ -248,6 +248,15 @@ void powerTick(bool usbIdle) {
   } else waitForRadio(usbIdle);
 }
 uint8_t powerMhz() { return getCpuFrequencyMhz(); }
+const char* powerHeldBy() { // inUse() without the screen and recent input
+  if(esp_bt_controller_get_status() != ESP_BT_CONTROLLER_STATUS_IDLE || bleProbeActive()) return "BLE";
+  if(radar.active || radar.csi != Radar::CsiOff) return "radar";
+#if !defined(MM_COMPACT)
+  if(internet.state != Internet::Off) return "web";
+#endif
+  if(WiFi.getMode() != WIFI_OFF || portalActive() || wifiProbeActive()) return "Wi-Fi";
+  return nullptr;
+}
 uint32_t powerSleeps() { return sleeps; }
 uint32_t powerSleptMs() { return uint32_t(sleptUs / 1000); }
 uint32_t powerSlowMs() { return uint32_t(slowMs + (getCpuFrequencyMhz() == Slow ? millis() - slowAt : 0)); }

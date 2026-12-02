@@ -10,6 +10,9 @@
 void powerWake();             // input arrived: full clock now, no light sleep for a while
 void powerTick(bool usbIdle); // end of each loop pass; usbIdle: no USB output or baud change pending
 uint8_t powerMhz();
+// What keeps the full clock once the screen is off and the keys are left alone: "BLE" (the Bluetooth controller,
+// up until a restart), "Wi-Fi", "radar", "web" (internet over Wi-Fi), or nullptr: the board drops to 80 MHz.
+const char* powerHeldBy();
 uint32_t powerSleeps();
 uint32_t powerSleptMs();
 uint32_t powerSlowMs(); // light sleeps, time asleep, time at 80 MHz

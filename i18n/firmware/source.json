@@ -5,7 +5,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:134: notice(passed ? t(\"Encryption test passed\") : t(\"Encryption test failed\"), passed ? ok : bad);"
+   "src/ui/UiSystem.inc:137: notice(passed ? t(\"Encryption test passed\") : t(\"Encryption test failed\"), passed ? ok : bad);"
   ]
  },
  "005ef20f": {
@@ -45,7 +45,7 @@
   "where": [
    "src/ui/UiNodes.inc:24: footer({{\"OK\", t(\"Open\")}, {\"MNU\", t(\"Menu\")}, {tr(\"hold GPS\"), t(\"Announce\")}});",
    "src/ui/UiNodes.inc:57: footer({{\"OK\", t(\"Details\")}, {\"P\", t(\"On map\")}, {\"MNU\", t(\"Menu\")}, {\"BACK\", t(\"Nodes\")}});",
-   "src/ui/UiSystem.inc:57: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
+   "src/ui/UiSystem.inc:60: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
   ]
  },
  "010ffdb6": {
@@ -1990,7 +1990,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:122: notice(t(\"OK again: erase old data\"), warn);"
+   "src/ui/UiSystem.inc:125: notice(t(\"OK again: erase old data\"), warn);"
   ]
  },
  "1b68d598": {
@@ -2051,7 +2051,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:46: String cells[][2] = {{\"RX\", String(meshRadio.rxCount)}, {\"TX\", String(meshRadio.txCount)}, {t(\"Relayed\"), String(meshRadio.relayed)}, {t(\"Rejected\"), String(meshRadio.rejected)}, {\"RSSI\", String(int(meshRadio.lastRssi)) "
+   "src/ui/UiSystem.inc:48: String cells[][2] = {{\"RX\", String(meshRadio.rxCount)}, {\"TX\", String(meshRadio.txCount)}, {t(\"Relayed\"), String(meshRadio.relayed)}, {t(\"Rejected\"), String(meshRadio.rejected)}, {\"CPU\", String(powerMhz()) + \" MHz\"},"
   ]
  },
  "1c2f3d0b": {
@@ -2397,7 +2397,7 @@
   "where": [
    "src/ui/UiHome.inc:132: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
    "src/ui/UiSystem.inc:14: case KeyHold: return t(\"hold OK\");",
-   "src/ui/UiSystem.inc:57: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
+   "src/ui/UiSystem.inc:60: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
   ]
  },
  "1f8c725f": {
@@ -2470,7 +2470,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:52: text(10, 207, t(\"Boot \") + String(config.bootCounter) + t(\" · last key: \") + keyName(hardware.lastKey), textSubtle, small);"
+   "src/ui/UiSystem.inc:55: text(10, 207, t(\"Boot \") + String(config.bootCounter) + t(\" · last key: \") + keyName(hardware.lastKey), textSubtle, small);"
   ]
  },
  "20f8dddc": {
@@ -2655,7 +2655,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:57: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
+   "src/ui/UiSystem.inc:60: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
   ]
  },
  "231e43fb": {
@@ -3169,7 +3169,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:57: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
+   "src/ui/UiSystem.inc:60: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
   ]
  },
  "2a273ae4": {
@@ -3263,7 +3263,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:54: footer({{\"OK\", hardware.fsOk ? t(\"Crypto test + sound\") : t(\"Create storage...\")}, {\"BACK\", t(\"Back\")}});",
+   "src/ui/UiSystem.inc:57: footer({{\"OK\", hardware.fsOk ? t(\"Crypto test + sound\") : t(\"Create storage...\")}, {\"BACK\", t(\"Back\")}});",
    "src/ui/UiHeltec.cpp:1118: case ActFormat: return t(\"Create storage...\");"
   ]
  },
@@ -3273,7 +3273,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:57: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
+   "src/ui/UiSystem.inc:60: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
   ]
  },
  "2b8b882d": {
@@ -4926,7 +4926,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:46: String cells[][2] = {{\"RX\", String(meshRadio.rxCount)}, {\"TX\", String(meshRadio.txCount)}, {t(\"Relayed\"), String(meshRadio.relayed)}, {t(\"Rejected\"), String(meshRadio.rejected)}, {\"RSSI\", String(int(meshRadio.lastRssi)) "
+   "src/ui/UiSystem.inc:49: {\"RSSI\", String(int(meshRadio.lastRssi)) + \" dBm\"}, {\"SNR\", String(meshRadio.lastSnr, 1) + \" dB\"}, {\"RAM\", String(ESP.getFreeHeap() / 1024) + \" K\"}, {t(\"Uptime\"), uptime}, {t(\"Screen off\"), held ? \"240 \" + String(held) :"
   ]
  },
  "42f35940": {
@@ -5523,7 +5523,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:57: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
+   "src/ui/UiSystem.inc:60: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
   ]
  },
  "4b6eccdf": {
@@ -5806,7 +5806,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:57: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
+   "src/ui/UiSystem.inc:60: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
   ]
  },
  "4e8c3951": {
@@ -6327,8 +6327,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:112: if(hardware.micKey) footer({{\"OK\", chess ? t(\"Twice or hold: the game\") : t(\"Twice or hold: unlock\")}, {\"MIC\", t(\"Lock\")}});",
-   "src/ui/UiSystem.inc:113: else footer({{\"OK\", chess ? t(\"Twice or hold: the game\") : t(\"Twice or hold: unlock\")}});"
+   "src/ui/UiSystem.inc:115: if(hardware.micKey) footer({{\"OK\", chess ? t(\"Twice or hold: the game\") : t(\"Twice or hold: unlock\")}, {\"MIC\", t(\"Lock\")}});",
+   "src/ui/UiSystem.inc:116: else footer({{\"OK\", chess ? t(\"Twice or hold: the game\") : t(\"Twice or hold: unlock\")}});"
   ]
  },
  "54ddde90": {
@@ -7533,7 +7533,7 @@
   ],
   "where": [
    "src/ui/Ui.cpp:1398: textCenter(160, 198, \"v\" MESHMM_VERSION + String(t(\" · build \")) + MESHMM_BUILD_TEXT, textSubtle, small);",
-   "src/ui/UiSystem.inc:53: textRight(310, 207, String(MESHMM_VERSION) + t(\" · build \") + MESHMM_BUILD_TEXT, textSubtle, small);"
+   "src/ui/UiSystem.inc:56: textRight(310, 207, String(MESHMM_VERSION) + t(\" · build \") + MESHMM_BUILD_TEXT, textSubtle, small);"
   ]
  },
  "64668acb": {
@@ -7858,7 +7858,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:108: : t(\"Radio and GPS keep working\"))"
+   "src/ui/UiSystem.inc:111: : t(\"Radio and GPS keep working\"))"
   ]
  },
  "68f7fd73": {
@@ -8468,8 +8468,8 @@
   ],
   "where": [
    "src/ui/UiHome.inc:132: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
-   "src/ui/UiSystem.inc:57: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\"",
-   "src/ui/UiSystem.inc:112: if(hardware.micKey) footer({{\"OK\", chess ? t(\"Twice or hold: the game\") : t(\"Twice or hold: unlock\")}, {\"MIC\", t(\"Lock\")}});"
+   "src/ui/UiSystem.inc:60: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\"",
+   "src/ui/UiSystem.inc:115: if(hardware.micKey) footer({{\"OK\", chess ? t(\"Twice or hold: the game\") : t(\"Twice or hold: unlock\")}, {\"MIC\", t(\"Lock\")}});"
   ]
  },
  "71be5af6": {
@@ -8478,7 +8478,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:104: if(!config.lockDetails) text(80, y + 32, t(\"Unlock to read\"), textMuted, small);"
+   "src/ui/UiSystem.inc:107: if(!config.lockDetails) text(80, y + 32, t(\"Unlock to read\"), textMuted, small);"
   ]
  },
  "71da9d85": {
@@ -9238,7 +9238,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:107: else if(!chess) textCenter(160, 166, meshRadio.ready ? (config.role == RoleRepeater ? t(\"The repeater keeps relaying\") : config.role == RoleRoom ? t(\"The room keeps serving members\")"
+   "src/ui/UiSystem.inc:110: else if(!chess) textCenter(160, 166, meshRadio.ready ? (config.role == RoleRepeater ? t(\"The repeater keeps relaying\") : config.role == RoleRoom ? t(\"The room keeps serving members\")"
   ]
  },
  "7f8e9f6b": {
@@ -9968,7 +9968,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:52: text(10, 207, t(\"Boot \") + String(config.bootCounter) + t(\" · last key: \") + keyName(hardware.lastKey), textSubtle, small);"
+   "src/ui/UiSystem.inc:55: text(10, 207, t(\"Boot \") + String(config.bootCounter) + t(\" · last key: \") + keyName(hardware.lastKey), textSubtle, small);"
   ]
  },
  "8ad99f16": {
@@ -11630,8 +11630,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:112: if(hardware.micKey) footer({{\"OK\", chess ? t(\"Twice or hold: the game\") : t(\"Twice or hold: unlock\")}, {\"MIC\", t(\"Lock\")}});",
-   "src/ui/UiSystem.inc:113: else footer({{\"OK\", chess ? t(\"Twice or hold: the game\") : t(\"Twice or hold: unlock\")}});"
+   "src/ui/UiSystem.inc:115: if(hardware.micKey) footer({{\"OK\", chess ? t(\"Twice or hold: the game\") : t(\"Twice or hold: unlock\")}, {\"MIC\", t(\"Lock\")}});",
+   "src/ui/UiSystem.inc:116: else footer({{\"OK\", chess ? t(\"Twice or hold: the game\") : t(\"Twice or hold: unlock\")}});"
   ]
  },
  "a5f4644c": {
@@ -12360,7 +12360,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:129: notice(done ? t(\"Storage created, restart\") : r, done ? ok : bad);",
+   "src/ui/UiSystem.inc:132: notice(done ? t(\"Storage created, restart\") : r, done ? ok : bad);",
    "src/ui/UiHeltec.cpp:1302: notice(r.startsWith(\"OK\") ? t(\"Storage created, restart\") : r);"
   ]
  },
@@ -12482,6 +12482,15 @@
    "src/games/pet/UiPetCompact.inc:92: say(x, 31, t(\"hatches in\"), small);"
   ]
  },
+ "b4018620": {
+  "cells": 10,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiSystem.inc:49: {\"RSSI\", String(int(meshRadio.lastRssi)) + \" dBm\"}, {\"SNR\", String(meshRadio.lastSnr, 1) + \" dB\"}, {\"RAM\", String(ESP.getFreeHeap() / 1024) + \" K\"}, {t(\"Uptime\"), uptime}, {t(\"Screen off\"), held ? \"240 \" + String(held) :"
+  ]
+ },
  "b40c44cd": {
   "cells": 10,
   "families": [
@@ -12587,7 +12596,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:105: else if(last) text(80, y + 32, fit(t(\"Last from \") + String(last->name), 190, small), textMuted, small);"
+   "src/ui/UiSystem.inc:108: else if(last) text(80, y + 32, fit(t(\"Last from \") + String(last->name), 190, small), textMuted, small);"
   ]
  },
  "b571cd87": {
@@ -12790,7 +12799,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:57: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
+   "src/ui/UiSystem.inc:60: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
   ]
  },
  "b91121f9": {
@@ -13066,7 +13075,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:109: : t(\"Radio error\"),",
+   "src/ui/UiSystem.inc:112: : t(\"Radio error\"),",
    "src/ui/UiHeltec.cpp:1892: else sayRight(128, 20, hardware.fsOk ? t(\"Radio error\") : t(\"No storage\"));"
   ]
  },
@@ -13290,7 +13299,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:103: text(80, y + 16, count(n, \"new message\", \"new messages\"), textPrimary, bold);"
+   "src/ui/UiSystem.inc:106: text(80, y + 16, count(n, \"new message\", \"new messages\"), textPrimary, bold);"
   ]
  },
  "c0de6b7d": {
@@ -14386,7 +14395,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:54: footer({{\"OK\", hardware.fsOk ? t(\"Crypto test + sound\") : t(\"Create storage...\")}, {\"BACK\", t(\"Back\")}});"
+   "src/ui/UiSystem.inc:57: footer({{\"OK\", hardware.fsOk ? t(\"Crypto test + sound\") : t(\"Create storage...\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "d1d9b5d7": {
@@ -14997,7 +15006,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:57: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
+   "src/ui/UiSystem.inc:60: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
   ]
  },
  "dafeb7d5": {
@@ -15407,7 +15416,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:107: else if(!chess) textCenter(160, 166, meshRadio.ready ? (config.role == RoleRepeater ? t(\"The repeater keeps relaying\") : config.role == RoleRoom ? t(\"The room keeps serving members\")"
+   "src/ui/UiSystem.inc:110: else if(!chess) textCenter(160, 166, meshRadio.ready ? (config.role == RoleRepeater ? t(\"The repeater keeps relaying\") : config.role == RoleRoom ? t(\"The room keeps serving members\")"
   ]
  },
  "e0e43e2f": {
@@ -15573,7 +15582,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:134: notice(passed ? t(\"Encryption test passed\") : t(\"Encryption test failed\"), passed ? ok : bad);"
+   "src/ui/UiSystem.inc:137: notice(passed ? t(\"Encryption test passed\") : t(\"Encryption test failed\"), passed ? ok : bad);"
   ]
  },
  "e293666b": {
@@ -16531,7 +16540,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:46: String cells[][2] = {{\"RX\", String(meshRadio.rxCount)}, {\"TX\", String(meshRadio.txCount)}, {t(\"Relayed\"), String(meshRadio.relayed)}, {t(\"Rejected\"), String(meshRadio.rejected)}, {\"RSSI\", String(int(meshRadio.lastRssi)) "
+   "src/ui/UiSystem.inc:48: String cells[][2] = {{\"RX\", String(meshRadio.rxCount)}, {\"TX\", String(meshRadio.txCount)}, {t(\"Relayed\"), String(meshRadio.relayed)}, {t(\"Rejected\"), String(meshRadio.rejected)}, {\"CPU\", String(powerMhz()) + \" MHz\"},"
   ]
  },
  "f050c5bc": {
@@ -17375,7 +17384,7 @@
   "where": [
    "src/ui/Ui.cpp:947: case Threads: return t(\"Chats\");",
    "src/ui/UiHome.inc:28: {IcChat, accent, t(\"Chats\"), unreadCount ? String() : count(meshRadio.historyCount, \"message\", \"messages\"), unreadCount},",
-   "src/ui/UiSystem.inc:57: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
+   "src/ui/UiSystem.inc:60: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings\")}, {\"GPS\", t(\"GPS on/off; hold: announce this node\")}, {\""
   ]
  },
  "fdd04a7a": {

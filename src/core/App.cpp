@@ -79,6 +79,7 @@ String statusJson() {
   d["heap"] = ESP.getFreeHeap();
   d["psram"] = ESP.getFreePsram();
   d["cpu_mhz"] = powerMhz();
+  if(const char* held = powerHeldBy()) d["cpu_held_by"] = held; // what keeps 240 MHz with the screen off; absent: 80 MHz
   d["sleeps"] = powerSleeps();
   d["sleep_ms"] = powerSleptMs();
   d["slow_ms"] = powerSlowMs();

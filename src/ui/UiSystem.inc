@@ -43,11 +43,14 @@ void drawDiagnostics() {
   uint32_t up = millis() / 1000;
   char uptime[16];
   snprintf(uptime, sizeof uptime, "%lu:%02lu:%02lu", (unsigned long)(up / 3600), (unsigned long)(up / 60 % 60), (unsigned long)(up % 60));
-  String cells[][2] = {{"RX", String(meshRadio.rxCount)}, {"TX", String(meshRadio.txCount)}, {t("Relayed"), String(meshRadio.relayed)}, {t("Rejected"), String(meshRadio.rejected)}, {"RSSI", String(int(meshRadio.lastRssi)) + " dBm"}, {"SNR", String(meshRadio.lastSnr, 1) + " dB"}, {"RAM", String(ESP.getFreeHeap() / 1024) + " K"}, {t("Uptime"), uptime}};
-  for(int i = 0; i < 8; i++) {
-    int x = 16 + (i % 4) * 75, y = 134 + (i / 4) * 32;
+  // The CPU now (240 MHz while the screen is lit) and once the screen is off: 80 MHz, or 240 and what holds it.
+  const char* held = powerHeldBy();
+  String cells[][2] = {{"RX", String(meshRadio.rxCount)}, {"TX", String(meshRadio.txCount)}, {t("Relayed"), String(meshRadio.relayed)}, {t("Rejected"), String(meshRadio.rejected)}, {"CPU", String(powerMhz()) + " MHz"},
+                       {"RSSI", String(int(meshRadio.lastRssi)) + " dBm"}, {"SNR", String(meshRadio.lastSnr, 1) + " dB"}, {"RAM", String(ESP.getFreeHeap() / 1024) + " K"}, {t("Uptime"), uptime}, {t("Screen off"), held ? "240 " + String(held) : String("80 MHz")}};
+  for(int i = 0; i < 10; i++) {
+    int x = 16 + (i % 5) * 60, y = 134 + (i / 5) * 32;
     text(x, y, cells[i][0], textMuted, small);
-    text(x, y + 15, cells[i][1], textPrimary, bold);
+    text(x, y + 15, fit(cells[i][1], 57, bold), i == 9 ? (held ? warn : ok) : textPrimary, bold);
   }
   text(10, 207, t("Boot ") + String(config.bootCounter) + t(" · last key: ") + keyName(hardware.lastKey), textSubtle, small);
   textRight(310, 207, String(MESHMM_VERSION) + t(" · build ") + MESHMM_BUILD_TEXT, textSubtle, small);

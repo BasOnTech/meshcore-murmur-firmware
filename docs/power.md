@@ -19,7 +19,11 @@ dark. Switching Bluetooth off at runtime stops advertising and connections but s
 after the next restart. Until then the board says so (`bleRestartSaves()`): a warning notice when it is turned
 off and "Off · restart to save battery" on the M9 Connections row, "Restart to save battery" on the Heltec
 Bluetooth page, the web page's Connections card and notice (`status.ble_restart`), and the USB `ble` reply
-`OK BLE off; restart to save battery`. The choice (NVS `ble_on`) survives restarts; a board updated from a version that
+`OK BLE off; restart to save battery`.
+
+M9 Home → Module health shows the CPU clock now ("CPU", 240 MHz while the screen is lit) and the clock once the
+screen is off ("Screen off": 80 MHz, or 240 in the warning colour with what holds it — BLE, Wi-Fi, radar or web,
+`powerHeldBy()` in `src/core/Power.cpp`). USB `status`: `cpu_mhz`, and `cpu_held_by` when something holds 240 MHz. The choice (NVS `ble_on`) survives restarts; a board updated from a version that
 had Bluetooth on by default keeps it on.
 
 `status` fields `idle_waits`, `idle_wait_ms` and `idle_radio_events` count task waits, their elapsed

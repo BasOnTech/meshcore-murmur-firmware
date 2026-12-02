@@ -74,6 +74,8 @@ static String previewCommands; // commands the screens ran, for the checks
 static bool previewOff=false;
 String powerOff(){previewOff=true;return "OK turning off";}
 bool powerOffPending(){return previewOff;}
+uint8_t powerMhz(){return 240;}
+const char* powerHeldBy(){return bleActive()||portalActive()?"BLE":nullptr;}
 #if defined(MM_COMPACT)
 int powerOnWay(){return 0;}
 #else
