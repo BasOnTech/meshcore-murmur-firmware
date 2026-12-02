@@ -1230,7 +1230,9 @@ String tourTitle() { return tourOpen && tourOpen->state != tour::Free ? String(t
 String chessTitle() { return chessOpen && chessOpen->state != ChessMatch::Free ? t("Chess · ") + chessOpen->name : t("Chess"); }
 // "uiperf" over USB: frames drawn per page since the last report, with the time spent drawing into the
 // canvas and sending it to the panel (average/longest, ms) and the rows sent per frame.
-constexpr int PerfSlots = SeaBoard + 2; // every page, then the lock screen
+constexpr int PageCount = sizeof pageNames / sizeof *pageNames;
+static_assert(PageCount == GpsSettings + 1, "a name for every page, GpsSettings last"); // frameStats is indexed by page
+constexpr int PerfSlots = PageCount + 1; // every page, then the lock screen
 struct FrameStats {
   uint32_t frames, drawUs, drawMax, flushUs, flushMax, rows;
 };
