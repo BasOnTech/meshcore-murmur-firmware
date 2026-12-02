@@ -682,7 +682,7 @@ struct CompanionCore {
     u32(lon);
     u8(0);
     u8(config.gps ? 1 : 0);
-    u8(0);
+    u8(0x15); // base, location and environment telemetry each "by the contact's flags" (MeshRadio::setTelemetry)
     u8(0); // multi ACKs, position in adverts, telemetry, contacts added automatically
     u32(uint32_t(lroundf(config.frequency * 1000)));
     u32(uint32_t(lroundf(config.bandwidth * 1000)));

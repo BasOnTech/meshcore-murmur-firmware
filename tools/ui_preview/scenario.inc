@@ -130,6 +130,17 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
  {String want=String("\"selected_node\":\"")+meshRadio.idText(peerId(1))+"\"";for(int i=0;i<8&&uiStatus().indexOf(want)<0;i++)key(0xb6);
   if(uiStatus().indexOf(want)<0){printf("FAIL repeater not in the node list: %s\n",uiStatus().c_str());exit(1);}}
  key(13);shot("node-repeater");key(13);if(uiStatus().indexOf("\"page\":\"remote\"")<0){printf("FAIL server page: %s\n",uiStatus().c_str());exit(1);}shot("remote");key(0x86);key(0x86);key(0x86);
+ // MNU on a node's card adds its telemetry permission: off by default, OK steps battery, + position, + sensors, off.
+ tile("nodes");key(13);key(13);key(13);key(0x83);key(0xb6);
+ if(uiStatus().indexOf("\"menu_row\":\"telemetry\"")<0||uiStatus().indexOf("\"menu_telemetry\":0")<0){fprintf(stderr,"the card's menu has no telemetry row, off: %s\n",uiStatus().c_str());exit(1);}
+ // Right steps up, Left steps down, wrapping; OK changes nothing.
+ {int keys[]={0xb7,0xb7,13,0xb7,0xb7,0xb4,0xb4};const char* steps[]={"1","3","3","7","0","7","3"};for(int i=0;i<7;i++){key(keys[i]);if(uiStatus().indexOf(String("\"menu_telemetry\":")+steps[i])<0){fprintf(stderr,"telemetry step %d: %s\n",i,uiStatus().c_str());exit(1);}if(i==1)shot("node-telemetry");}
+  key(0xb4);key(0xb4);if(uiStatus().indexOf("\"menu_telemetry\":0")<0){fprintf(stderr,"telemetry back to off: %s\n",uiStatus().c_str());exit(1);}}
+ key(0x86);key(0x86);key(0x86);
+ // The same row for the node highlighted in a list.
+ tile("nodes");key(13);key(13);key(0x83);key(0xb6);
+ if(uiStatus().indexOf("\"menu_row\":\"telemetry\"")<0){fprintf(stderr,"MNU on a node list has no telemetry row: %s\n",uiStatus().c_str());exit(1);}
+ key(0x86);key(0x86);key(0x86);
  // The Nodes menu (MNU): my contact as the MeshCore app's QR code, and erasing every node after a second OK.
  tile("nodes");key(13);key(0x83);if(uiStatus().indexOf("\"page\":\"nodes_menu\"")<0){fprintf(stderr,"MNU did not open the Nodes menu: %s\n",uiStatus().c_str());exit(1);}shot("nodes-tools");
  key(13);if(uiStatus().indexOf("\"menu_qr\":true")<0){fprintf(stderr,"OK did not show the contact QR: %s\n",uiStatus().c_str());exit(1);}shot("nodes-my-qr");

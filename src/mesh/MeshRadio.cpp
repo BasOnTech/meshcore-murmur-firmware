@@ -257,9 +257,11 @@ class MeshCoreBackend : public BaseChatMesh {
     uint8_t key[32];
     char name[32];
     uint8_t type, pathLength, path[64];
+    uint8_t telemetry; // MeshRadio::Telemetry* bits; was padding (zero) in files before it, so they read as "none"
     uint32_t advert;
     int32_t lat, lon;
   };
+  static_assert(sizeof(SavedContact) == 144, "contacts.bin layout");
   struct ContactBlob {
     uint32_t version = 2, count = 0; // 1: 24 contacts, not read any more
     SavedContact contacts[MAX_CONTACTS] = {};
@@ -342,6 +344,7 @@ class MeshCoreBackend : public BaseChatMesh {
     copyUtf8(p->name, c.name, sizeof(p->name));
     p->type = c.type;
     p->pathLength = c.out_path_len;
+    p->telemetry = (c.flags >> 1) & MeshRadio::TelemetryAll;
     p->position = c.gps_lat || c.gps_lon;
     p->latitude = c.gps_lat / 1e6f;
     p->longitude = c.gps_lon / 1e6f;
@@ -417,7 +420,7 @@ class MeshCoreBackend : public BaseChatMesh {
  public:
   // A contact known only by its key (no advert heard yet): messages to it go by flood until a path is found.
   // A backup (docs/backup.md) also gives the type and the position.
-  bool learn(const uint8_t key[32], const char* name, uint8_t type = ADV_TYPE_CHAT, int32_t lat = 0, int32_t lon = 0) {
+  bool learn(const uint8_t key[32], const char* name, uint8_t type = ADV_TYPE_CHAT, int32_t lat = 0, int32_t lon = 0, uint8_t telemetry = 0) {
     uint64_t id = aliasOf(key);
     if(owner.contact(id) || !memcmp(key, self_id.pub_key, 32)) return true;
     ContactInfo c = {};
@@ -428,9 +431,19 @@ class MeshCoreBackend : public BaseChatMesh {
     c.lastmod = uint32_t(time(nullptr));
     c.gps_lat = lat;
     c.gps_lon = lon;
+    c.flags = (telemetry & MeshRadio::TelemetryAll) << 1;
     if(!addContact(c)) return false;
     updateContact(c, false);
     contactsDue = millis() + 2000;
+    return true;
+  }
+  // A contact's telemetry permission (bits 1-3 of its flags, as the stock companion keeps them; bit 0 is ours).
+  bool setTelemetry(const uint8_t* key, uint8_t bits) {
+    ContactInfo* c = lookupContactByPubKey(key, 32);
+    if(!c) return false;
+    c->flags = (c->flags & ~(MeshRadio::TelemetryAll << 1)) | ((bits & MeshRadio::TelemetryAll) << 1);
+    updateContact(*c, false);
+    saveContacts();
     return true;
   }
 
@@ -569,7 +582,28 @@ class MeshCoreBackend : public BaseChatMesh {
     // Channel sender names are unverified; never turn them into keyed contacts.
     if(receiveMessage(source, dest, stamp, name.c_str(), split ? split + 2 : text, packet, packet->isRouteFlood() ? packet->getPathHashCount() : 255)) appLink::channelMessage(owner.channelIndex(dest), packet, stamp, text);
   }
-  uint8_t onContactRequest(const ContactInfo&, uint32_t, const uint8_t*, uint8_t, uint8_t*) override { return 0; }
+  static constexpr uint8_t TelemetryRequest = 0x03; // REQ_TYPE_GET_TELEMETRY_DATA of the stock companion
+  // A contact's telemetry request, answered as the stock companion does (the sender's timestamp, then CayenneLPP),
+  // with only what the owner allowed this contact (MeshRadio::setTelemetry; nothing by default). The request's
+  // first reserved byte is an inverse mask: the asker leaves out what it does not want.
+  uint8_t onContactRequest(const ContactInfo& c, uint32_t stamp, const uint8_t* data, uint8_t len, uint8_t* reply) override {
+    if(!len || data[0] != TelemetryRequest || blocklist::keyBlocked(c.id.pub_key)) return 0;
+    uint8_t allowed = (c.flags >> 1) & MeshRadio::TelemetryAll;
+    if(len > 1) allowed &= ~data[1];
+    if(!(allowed & MeshRadio::TelemetryBattery)) return 0;
+    CayenneLPP lpp(48);
+    if(hardware.batteryMv) lpp.addVoltage(TELEM_CHANNEL_SELF, hardware.batteryMv / 1000.0f);
+    if((allowed & MeshRadio::TelemetryPosition) && config.gps && hardware.gpsFix()) {
+      double lat = hardware.gps.location.lat(), lon = hardware.gps.location.lng();
+      position::shared(lat, lon);
+      lpp.addGPS(TELEM_CHANNEL_SELF, lat, lon, hardware.gps.altitude.meters());
+    }
+    if(allowed & MeshRadio::TelemetrySensors) lpp.addTemperature(TELEM_CHANNEL_SELF, temperatureRead()); // the chip's
+    memcpy(reply, &stamp, 4); // the sender's timestamp tags the response
+    memcpy(reply + 4, lpp.getBuffer(), lpp.getSize());
+    owner.telemetryServed++;
+    return 4 + lpp.getSize();
+  }
   void onContactResponse(const ContactInfo& c, const uint8_t* data, uint8_t len) override {
     if(!regions::onResponse(c, data, len) && !remote::onResponse(c, data, len)) appLink::response(c, data, len);
   }
@@ -755,6 +789,7 @@ class MeshCoreBackend : public BaseChatMesh {
       c.lastmod = min(saved.advert, coreRtc.getCurrentTime());
       c.gps_lat = saved.lat;
       c.gps_lon = saved.lon;
+      c.flags = (saved.telemetry & MeshRadio::TelemetryAll) << 1;
       if(!addContact(c)) continue;
       updateContact(c, false);
       added++;
@@ -803,6 +838,7 @@ class MeshCoreBackend : public BaseChatMesh {
       dest.advert = c.last_advert_timestamp;
       dest.lat = c.gps_lat;
       dest.lon = c.gps_lon;
+      dest.telemetry = (c.flags >> 1) & MeshRadio::TelemetryAll;
     }
     mesh::Utils::sha256(blob->hash, 32, (const uint8_t*)blob, offsetof(ContactBlob, hash));
   }
@@ -978,7 +1014,11 @@ bool MeshRadio::nodeVerify(const uint8_t key[32], const uint8_t sig[64], const u
   mesh::Identity id(key);
   return id.verify(sig, data, size);
 }
-bool MeshRadio::learnContact(const uint8_t key[32], const char* name, uint8_t type, int32_t lat, int32_t lon) { return core && type >= ADV_TYPE_CHAT && type <= ADV_TYPE_SENSOR && core->learn(key, name, type, lat, lon); }
+bool MeshRadio::learnContact(const uint8_t key[32], const char* name, uint8_t type, int32_t lat, int32_t lon, uint8_t telemetry) { return core && type >= ADV_TYPE_CHAT && type <= ADV_TYPE_SENSOR && core->learn(key, name, type, lat, lon, telemetry); }
+bool MeshRadio::setTelemetry(uint64_t id, uint8_t bits) {
+  Peer* p = contact(id);
+  return p && core && core->setTelemetry(p->publicKey, bits);
+}
 // Backup (docs/backup.md): the node key in MeshCore's export format (the 64-byte private key, hex). A restored key is
 // stored for the next start: the running mesh keeps the old one. 1 saved, 0 the same key, -1 invalid, -2 storage.
 String MeshRadio::privateKeyText() const {

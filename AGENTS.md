@@ -43,7 +43,9 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
 - Position privacy: adverts carry our position only with `pos_advert` ("Share position" always does), and every
   position sent (adverts, quick send, wardrive pings, a server's advert and telemetry) is snapped to a grid cell of
   `pos_precision` — `src/mesh/Position.h`, `docs/privacy.md`. Owner-facing outputs (screen, web, USB, companion
-  self info) keep the exact fix.
+  self info) keep the exact fix. Telemetry replies to contacts (`onContactRequest`): per contact, off by default,
+  MeshCore's permission bits in the contact flags (saved in `contacts.bin`'s former padding byte); M9 card MNU,
+  web node card, USB `telemetry`.
 - Packet log (last 64 RX/TX packets) and airtime vs the EU duty cycle — `src/mesh/PacketLog.cpp`,
   `src/mesh/Airtime.cpp`, M9 Home → Packets and Settings → Radio, USB `packets`/`airtime`, `docs/packets.md`.
 - Battery log (48 h chart, estimated use per function since the last charge; M9 Home → Battery, web Modules,

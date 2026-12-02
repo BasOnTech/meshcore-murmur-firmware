@@ -1230,8 +1230,15 @@ function renderNode(){const p=peer(param);if(!p){$('nodeCard').innerHTML=`<div c
  const keep={pass:$('remotePass')?.value,cmd:$('remoteCmd')?.value,focus:document.activeElement?.id}; // a refresh keeps what is being typed
  const d=distance(p),rows=[[L('Last heard'),p.heard?(age(p)<60?L('now'):L`${ago(age(p))} ago`):L('not heard since start')],[L('Signal'),p.heard?`${Math.round(p.rssi)} dBm · SNR ${Number(p.snr).toFixed(1)}`:'—'],[L('Route'),pathText(p)+(p.path_length===255?' · flood':'')],[L('Position'),d||(p.position?`${p.latitude.toFixed(5)}, ${p.longitude.toFixed(5)}`:L('not sent'))],['ID',p.id]];
  const acts=[];if(p.type===1||p.type===3)acts.push(['write',p.type===3?L('Room'):L('Message'),'primary']);if(p.position)acts.push(['map',L('On map'),'']);if(p.path_length!==255)acts.push(['reset',L('Reset path'),'']);if(blocked===null)loadBlocked();if(p.public_key)acts.push(['block',blockIndex(p.public_key)>=0?L('Unblock'):L('Block'),'']);acts.push(['forget',deleteArmed===p.id?L('Delete?'):L('Delete'),'danger'+(deleteArmed===p.id?' armed':'')]);
- $('nodeCard').innerHTML=`<div class="head">${avatar(p.id,p.name,p.type,52)}<div><span class="big">${esc(p.name)}</span><span class="${typeClass(p.type)} small">${typeText(p.type)}</span></div></div><div class="card" style="padding:0 12px">${rows.map(([a,b])=>`<div class="detail"><span>${a}</span><span>${esc(b)}</span></div>`).join('')}<div class="detail"><span>${L`Public key`}</span><span class="mono">${esc(p.public_key)}</span></div></div>${p.type===1||p.type===3?`<div class="card" style="padding:4px 0;margin-top:10px">${alertRow(p.id)}</div>`:''}${remoteCard(p)}<div class="btns" style="margin-top:12px">${acts.map(([a,t,c])=>`<button class="btn ${c}" data-node="${a}">${t}</button>`).join('')}</div>`;
+ $('nodeCard').innerHTML=`<div class="head">${avatar(p.id,p.name,p.type,52)}<div><span class="big">${esc(p.name)}</span><span class="${typeClass(p.type)} small">${typeText(p.type)}</span></div></div><div class="card" style="padding:0 12px">${rows.map(([a,b])=>`<div class="detail"><span>${a}</span><span>${esc(b)}</span></div>`).join('')}<div class="detail"><span>${L`Public key`}</span><span class="mono">${esc(p.public_key)}</span></div></div><div class="card" style="padding:4px 0;margin-top:10px">${p.type===1||p.type===3?alertRow(p.id):''}${telemetryRow(p)}</div>${remoteCard(p)}<div class="btns" style="margin-top:12px">${acts.map(([a,t,c])=>`<button class="btn ${c}" data-node="${a}">${t}</button>`).join('')}</div>`;
  if($('remotePass')&&keep.pass)$('remotePass').value=keep.pass;if($('remoteCmd')&&keep.cmd)$('remoteCmd').value=keep.cmd;if(keep.focus&&$(keep.focus))$(keep.focus).focus()}
+// What a contact may request of this node's telemetry (USB "telemetry"; off by default). The bits are MeshCore's:
+// 1 battery, 2 position, 4 sensors; nothing goes out without the battery bit.
+const TELEMETRY=[[0,'none'],[1,'battery'],[3,'battery,position'],[5,'battery,sensors'],[7,'all']];
+function telemetryRow(p){const v=p.telemetry&1?p.telemetry:0,names={0:L('Off'),1:L('Battery'),3:L('Battery and position'),5:L('Battery and sensors'),7:L('Battery, position and sensors')};
+ return `<div class="set"><span class="name">${L('Telemetry')}<small>${L('What this contact may request; position at your precision')}</small></span><select id="telemetrySel" data-telemetry="${esc(p.id)}">${TELEMETRY.map(([b])=>`<option value="${b}"${b===v?' selected':''}>${names[b]}</option>`).join('')}${names[v]?'':`<option value="${v}" selected>${L('Custom')}</option>`}</select></div>`}
+document.addEventListener('change',async e=>{const s=e.target.closest('[data-telemetry]');if(!s)return;const t=TELEMETRY.find(([b])=>b===+s.value);if(!t)return;
+ try{await command(`telemetry ${s.dataset.telemetry} ${t[1]}`);notify(+s.value?L('Telemetry shared with this contact'):L('Telemetry off for this contact'),'ok')}catch(e){notify(e.message,'bad')}await refresh()});
 async function nodeAction(a){const p=peer(param);if(!p)return;if(a!=='forget')deleteArmed='';
  if(a==='write'){go('chat/'+encodeURIComponent(p.id));return}
  if(a==='map'){mapState={...mapState,lat:p.latitude,lon:p.longitude,center:true,follow:false};go('map');return}
@@ -1481,7 +1488,7 @@ async function backupSave(){
   task(L('Settings…'));const c=await request('/api/config');b.settings={};for(const k in c)if(!BK_SKIP.includes(k))b.settings[k]=c[k];
   if($('bkKey').checked){task(L('Node key…'));try{b.identity={private_key:bkJson(await bkCommand('identity')).private_key}}catch(e){b.identity_error=bkErr(e)}}
   if(normal){task(L('Channels…'));b.channels=bkJson(await command('channels')).channels.map(x=>({id:x.id,name:x.name,kind:x.kind,link:x.link,region:x.region,policy:x.policy}));
-   task(L('Contacts…'));b.contacts=bkJson(await command('nodes')).filter(p=>p.public_key&&p.type).map(p=>({key:p.public_key,name:p.name,type:p.type,...p.position?{lat:p.latitude,lon:p.longitude}:{}}))}
+   task(L('Contacts…'));b.contacts=bkJson(await command('nodes')).filter(p=>p.public_key&&p.type).map(p=>({key:p.public_key,name:p.name,type:p.type,...p.position?{lat:p.latitude,lon:p.longitude}:{},...p.telemetry?{telemetry:p.telemetry}:{}}))}
   if(status.quick_send){task(L('Quick Send…'));const q=bkJson(await command('quick'));b.quick={to:q.to,gps:q.gps,presets:q.presets}}
   if(status.people_counter){task(L('Counters…'));const p=bkJson(await command('people'));b.counters={current:p.current,counters:p.counters,settings:{ble:p.ble,...p.wifi_supported?{wifi:p.wifi}:{},personal_only:p.personal_only,window:p.window,rssi:p.rssi}}}
   if(hasModule('dice')){const d=diceJson(await command('dice')),now=d.character;b.sheets=[];
@@ -1544,7 +1551,7 @@ async function backupRestore(todo){
      if(c.policy&&(!old||JSON.stringify(old.policy)!==JSON.stringify(c.policy)))await command('channel do '+JSON.stringify({action:'policy',channel:id,...c.policy}))}
     catch(e){failed++;say(false,`${c.name}: ${bkErr(e)}`)}}
    say(!failed,L`Channels: ${added} added`);chans=null}
-  if(on('contacts')){let n=0;for(const p of todo.contacts)try{await bkCommand('contact add '+JSON.stringify({key:p.key,name:p.name,type:p.type,...p.lat!==undefined?{lat:p.lat,lon:p.lon}:{}}));n++}catch(e){say(false,`${p.name}: ${bkErr(e)}`)}
+  if(on('contacts')){let n=0;for(const p of todo.contacts)try{await bkCommand('contact add '+JSON.stringify({key:p.key,name:p.name,type:p.type,...p.lat!==undefined?{lat:p.lat,lon:p.lon}:{},...p.telemetry?{telemetry:p.telemetry}:{}}));n++}catch(e){say(false,`${p.name}: ${bkErr(e)}`)}
    say(n===todo.contacts.length,L`Contacts: ${n} of ${todo.contacts.length}`)}
   if(on('quick')){const q=b.quick,failed=[];
    for(let i=0;i<q.presets.length;i++)if(q.presets[i]!==cur.quick.presets[i])try{await command('quick do '+JSON.stringify({action:'set',index:i,text:q.presets[i]}))}catch(e){failed.push(bkErr(e))}

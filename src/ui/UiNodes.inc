@@ -271,15 +271,41 @@ bool nodesKey(int key) {
 // (the MeshCore app's "Add contact" scan, docs.meshcore.io/qr_codes) and below, as the chat menu's erase button,
 // erasing every node kept (their adverts add them again; chats keep their messages). For a minute after an erase the
 // button undoes it (MeshRadio::undoErase).
+// Opened from a node's card or with a node highlighted in a list, the menu also sets what that contact may request of this node's telemetry
+// (MeshRadio::setTelemetry; nothing by default), as a Settings value: the arrows step off, battery, + position,
+// + sensors (OK does nothing here); each change is saved at once.
 enum NodesMenuRow { NodesMyQr,
+                    NodesTelemetry,
                     NodesErase };
-const int nodesMenuRows = 2;
 bool nodesQr = false; // the contact QR fills the page; BACK or OK closes it
 Page nodesMenuFrom = Nodes;
+uint64_t nodesMenuNode = 0; // the card's node or the list's highlighted one; 0: opened on Nodes
+Peer* nodesMenuPeer() { return nodesMenuNode ? peerOf(nodesMenuNode) : nullptr; }
+int nodesMenuRows() { return nodesMenuPeer() ? 3 : 2; }
+NodesMenuRow nodesMenuRow(int i) { return !nodesMenuPeer() && i == 1 ? NodesErase : NodesMenuRow(i); }
+String telemetryText(uint8_t bits) {
+  if(!(bits & MeshRadio::TelemetryBattery)) return t("Off");
+  String s = t("Battery");
+  if(bits & MeshRadio::TelemetryPosition) s += t(", position");
+  if(bits & MeshRadio::TelemetrySensors) s += t(", sensors");
+  return s;
+}
+const uint8_t telemetryLevels[] = {0, MeshRadio::TelemetryBattery, MeshRadio::TelemetryBattery | MeshRadio::TelemetryPosition, MeshRadio::TelemetryAll};
+// The level after (dir 1) or before (-1) bits, wrapping; bits set elsewhere (the app, USB) step from the level below.
+uint8_t stepTelemetry(uint8_t bits, int dir) {
+  const int n = sizeof telemetryLevels;
+  int at = 0;
+  for(int i = 0; i < n; i++)
+    if(telemetryLevels[i] <= bits) at = i;
+  if(dir < 0 && telemetryLevels[at] != bits) dir = 0; // a custom set goes down to the level below it
+  return telemetryLevels[(at + dir + n) % n];
+}
 int drawQr(const String& text, int x0, int y0); // UiChannels.inc: the code on white, its side in pixels (0: too long)
 String ownContactLink() { return channels::contactLink(config.name, meshRadio.publicKeyText()); }
 void openNodesMenu() {
   nodesMenuFrom = page;
+  nodesMenuNode = page == Node ? focusNode : page == NodeList && selected >= 0 && unsigned(selected) < unsigned(nodeTotal) ? meshRadio.peers[nodeOrder[selected]].id
+                                                                                                    : 0;
   nodesQr = false;
   deleteArmed = false;
   change(NodesMenu);
@@ -308,11 +334,27 @@ void drawNodesMenu() {
     footer({{"BACK", t("Back")}});
     return;
   }
-  selected = constrain(selected, 0, nodesMenuRows - 1);
-  for(int i = 0; i < nodesMenuRows; i++) {
-    int y = 25 + i * 25 + (i == NodesErase ? buttonGap : 0);
-    bool focus = selected == i;
-    target(8, y, 304, 23, i);
+  int rows = nodesMenuRows();
+  selected = constrain(selected, 0, rows - 1);
+  NodesMenuRow row = nodesMenuRow(selected);
+  for(int k = 0; k < rows; k++) {
+    NodesMenuRow i = nodesMenuRow(k);
+    int y = 25 + k * 25 + (i == NodesErase ? buttonGap : 0);
+    bool focus = selected == k;
+    target(8, y, 304, 23, k);
+    if(i == NodesTelemetry) {
+      uint8_t bits = nodesMenuPeer()->telemetry;
+      listRow(y, 23, focus);
+      text(24, y + 16, t("Telemetry"), focus ? textPrimary : textMuted);
+      String value = fit(telemetryText(bits), 170, bold);
+      if(focus) { // as a Settings value: arrows on both sides
+        int w = measure(value, bold);
+        tri(300, y + 11, 1, 4, accent);
+        text(292 - w, y + 16, value, accent, bold);
+        tri(284 - w, y + 11, 3, 4, accent);
+      } else textRight(300, y + 16, value, textPrimary);
+      continue;
+    }
     if(i == NodesErase && meshRadio.undoSeconds()) {
       panel(8, y, 304, 23, focus ? accent : accentDeep, radiusRowCompact);
       textCenter(160, y + 16, t("Undo erase") + " (" + String(meshRadio.undoSeconds()) + t(" s") + ")", focus ? onFill : textPrimary, bold);
@@ -331,9 +373,13 @@ void drawNodesMenu() {
     text(24, y + 16, t("Show my contact QR"), focus ? textPrimary : textMuted);
   }
   bool undo = meshRadio.undoSeconds();
-  text(10, 207, fit(selected == NodesMyQr ? t("Others add this node by scanning it") : undo ? t("Puts the erased nodes back; for a minute") : t("Adverts add them again; chats keep their messages"), 300, small), textSubtle, small);
-  if(selected == NodesErase && undo) footer({{"OK", t("Undo")}, {"^v", t("Select")}, {"BACK", t("Back")}});
-  else if(selected == NodesErase) footer({{"OK", deleteArmed ? t("Erase") : t("Confirm...")}, {"^v", t("Select")}, {"BACK", t("Back")}});
+  String hint = row == NodesMyQr ? t("Others add this node by scanning it") : row == NodesTelemetry ? t("What ") + String(nodesMenuPeer()->name) + t(" may request; position at your precision")
+                                                                     : undo                                 ? t("Puts the erased nodes back; for a minute")
+                                                                                                            : t("Adverts add them again; chats keep their messages");
+  text(10, 207, fit(hint, 300, small), textSubtle, small);
+  if(row == NodesErase && undo) footer({{"OK", t("Undo")}, {"^v", t("Select")}, {"BACK", t("Back")}});
+  else if(row == NodesErase) footer({{"OK", deleteArmed ? t("Erase") : t("Confirm...")}, {"^v", t("Select")}, {"BACK", t("Back")}});
+  else if(row == NodesTelemetry) footer({{"<>", t("Change")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else footer({{"OK", t("Show")}, {"^v", t("Select")}, {"BACK", t("Back")}});
 }
 bool nodesMenuBack() {
@@ -343,7 +389,10 @@ bool nodesMenuBack() {
   return true;
 } // BACK first closes the QR code
 void nodesMenuStatus(JsonDocument& d) {
-  d["menu_row"] = selected == NodesErase ? "erase" : "qr";
+  NodesMenuRow row = nodesMenuRow(selected);
+  d["menu_row"] = row == NodesErase ? "erase" : row == NodesTelemetry ? "telemetry"
+                                                                       : "qr";
+  if(Peer* p = nodesMenuPeer()) d["menu_telemetry"] = p->telemetry;
   d["menu_qr"] = nodesQr;
   d["contacts"] = meshRadio.peerCount;
   d["undo"] = meshRadio.undoSeconds();
@@ -354,12 +403,22 @@ void nodesMenuKey(int key) {
     return;
   }
   if(key == KeyUp || key == KeyDown) {
-    selected = (selected + 1) % nodesMenuRows;
+    selected = listMove(selected, nodesMenuRows(), key);
     deleteArmed = false;
     return;
   }
+  NodesMenuRow row = nodesMenuRow(selected);
+  bool arrow = key == KeyLeft || key == KeyRight;
+  if(row == NodesTelemetry && !arrow) return; // only the arrows change it
+  if(row == NodesTelemetry) {
+    deleteArmed = false;
+    Peer* p = nodesMenuPeer();
+    uint8_t bits = stepTelemetry(p->telemetry, key == KeyLeft ? -1 : 1);
+    if(!meshRadio.setTelemetry(p->id, bits)) notice(t("Telemetry not saved"), bad);
+    return;
+  }
   if(key != Enter && key != KeyHold) return;
-  if(selected == NodesMyQr) {
+  if(row == NodesMyQr) {
     deleteArmed = false;
     nodesQr = true;
     return;
@@ -382,6 +441,7 @@ void nodesMenuKey(int key) {
   deleteArmed = false;
   unsigned kept, n = meshRadio.removeAllContacts(kept);
   nodesMenuFrom = Nodes; // a kind's list or a card of a node erased would be empty
+  nodesMenuNode = 0;
   String done = t("Nodes erased: ") + String(n) + (kept ? t(", kept while sending: ") + String(kept) : String());
   notice(meshRadio.undoSeconds() ? done + t("; OK undoes") : done, kept ? warn : ok);
 }

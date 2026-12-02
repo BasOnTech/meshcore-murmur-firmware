@@ -12,6 +12,7 @@ USB and the phone over the companion link always keep the exact fix: they belong
 | "Share position" / "Send position" (Navigation, the Heltec GPS page, the web page, USB `position`) | always: this is the deliberate share |
 | Quick send with "Add GPS position" | when that option is on (` @lat,lon` after the text) |
 | Wardrive ping on `#wardrive` with coordinates | when the wardrive setting adds them |
+| Telemetry reply to a contact that asked (normal mode) | only to a contact allowed **position** in its telemetry permission (off for every contact by default, see below) |
 | Repeater and room mode: the advert with the admin's `gps advert share`, telemetry with location permission, the CLI's `gps` | as MeshCore's admin settings say |
 
 Every one of these goes at **Position precision**.
@@ -32,6 +33,25 @@ GPS page (hold: menu), the web page's Settings, USB `set {"pos_advert":false,"po
 carry both.
 
 Stock MeshCore apps show a coarse position like any other: the protocol does not change.
+
+## Telemetry for contacts
+
+Other MeshCore nodes can request a node's telemetry (the app's "Telemetry" on a contact). In normal mode the
+board answers only the contacts you allow, and every contact starts with nothing allowed: the request then gets no
+answer at all. Per contact:
+
+- **Battery**: the battery voltage. Nothing is answered without it.
+- **Position**: the GPS position at **Position precision**, only with a trusted fix.
+- **Sensors**: the chip's temperature (the boards have no air sensor).
+
+The permission is MeshCore's own (bits 1–3 of the contact's flags, as the stock companion keeps them), so the
+MeshCore app connected to the board shows and changes it too. It is saved with the contacts, survives an update
+(contacts saved before it read as "nothing") and goes into backups. A blocked node gets no answer. The asker can
+leave parts out, not add any.
+
+Where: M9 node card → MNU → Telemetry (OK steps off, battery, + position, + sensors), the web page's node card,
+USB `telemetry NODE_ID none|all|battery,position,sensors`; `status` counts the answers (`telemetry_served`).
+The Heltec has no screen control for it.
 
 ## Limits
 

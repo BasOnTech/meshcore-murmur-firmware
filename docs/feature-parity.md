@@ -21,7 +21,7 @@ WadaMesh (firmware with the MeshCore core and an LVGL interface for the M9).
 | Server modes: repeater and room server, like the stock `simple_repeater` / `simple_room_server` (login, status, telemetry, neighbours, ACL, CLI, posts, regions) | Yes since 0.3.3: separate modes, chosen at boot ([repeater.md](repeater.md)) | `src/mesh/MeshServer.cpp` |
 | Login to another node's room server/repeater from normal mode (ANON_REQ), room posts (SIGNED_PLAIN) | Yes since 0.13.0: screen, web page, USB `remote` ([repeater.md](repeater.md)) | `src/mesh/Remote.inc`, `src/ui/UiRemote.inc` |
 | Commands to another node's repeater from normal mode (CLI, TXT_TYPE_CLI_DATA) | Yes since 0.13.0 (M9, web; not the Heltec V4) | `src/mesh/Remote.inc` |
-| Status, telemetry (CayenneLPP) and neighbour requests; replies to other nodes' requests | No; `onContactRequest` returns 0 | — |
+| Status, telemetry (CayenneLPP) and neighbour requests; replies to other nodes' requests | Telemetry replies (battery, position at the owner's precision, chip temperature) to the contacts allowed, per contact and off by default ([privacy.md](privacy.md#telemetry-for-contacts)); status and neighbour replies: no | `onContactRequest` |
 | Trace path, path discovery, discover neighbours (CONTROL) | Trace from the screen and web page since 0.13.0; path discovery in the MeshCore app; neighbour discovery: no | `src/mesh/Remote.inc` |
 | Share contact (zero-hop), export/import, `meshcore://` | Own contact as the app's QR code (`meshcore://contact/add`) since 1.1.0+: M9 Nodes → MNU, web Nodes; zero-hop share, export/import: no | `channels::contactLink`, `src/ui/UiNodes.inc` |
 | Favourite contacts, manual add, auto-add settings | No | — |

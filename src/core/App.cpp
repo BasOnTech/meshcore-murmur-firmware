@@ -104,6 +104,7 @@ String statusJson() {
   d["rx"] = meshRadio.rxCount;
   d["rejected"] = meshRadio.rejected;
   d["relayed"] = meshRadio.relayed;
+  d["telemetry_served"] = meshRadio.telemetryServed;
   d["airtime_tx_percent"] = airtime::txPercent(); // the last hour (mesh/Airtime.h)
   d["airtime_rx_percent"] = airtime::rxPercent();
   if(float lim = airtime::limitPercent()) d["airtime_limit_percent"] = lim;
@@ -207,6 +208,7 @@ String nodesJson() {
     j["type"] = p.type;
     j["heard"] = p.heard;
     j["path_length"] = p.pathLength;
+    j["telemetry"] = p.telemetry; // MeshRadio::Telemetry* bits this contact may request
     j["id"] = meshRadio.idText(p.id);
     j["name"] = p.name;
     j["rssi"] = p.rssi;
@@ -702,8 +704,8 @@ String executeCommand(const String& input) {
     const char* k = nullptr;
     bool ok = !deserializeJson(d, line.substring(12)) && (k = d["key"]) && strlen(k) == 64;
     for(int i = 0; ok && i < 64; i++) ok = isxdigit((unsigned char)k[i]);
-    if(!ok || !mesh::Utils::fromHex(key, 32, k)) return "ERR contact add {key,name[,type,lat,lon]}";
-    return meshRadio.learnContact(key, d["name"] | "", d["type"] | 1, lroundf((d["lat"] | 0.0f) * 1e6f), lroundf((d["lon"] | 0.0f) * 1e6f)) ? "OK contact saved" : "ERR contact: the normal mode, type 1..4";
+    if(!ok || !mesh::Utils::fromHex(key, 32, k)) return "ERR contact add {key,name[,type,lat,lon,telemetry]}";
+    return meshRadio.learnContact(key, d["name"] | "", d["type"] | 1, lroundf((d["lat"] | 0.0f) * 1e6f), lroundf((d["lon"] | 0.0f) * 1e6f), d["telemetry"] | 0) ? "OK contact saved" : "ERR contact: the normal mode, type 1..4";
   }
   if(line == "wardrive") return wardrive::json();
   if(line.startsWith("wardrive do ")) {
@@ -788,6 +790,43 @@ String executeCommand(const String& input) {
     int n = meshRadio.undoErase();
     return n < 0 ? String("ERR nothing to undo (a minute after erasing)") : "OK contacts restored: " + String(n);
   }
+  // What a contact may request of this node's telemetry: "telemetry NODE_ID" shows it, then "none", "all" or a
+  // comma-separated list of battery, position and sensors (position and sensors include the battery).
+  if(line.startsWith("telemetry ")) {
+    String rest = line.substring(10);
+    rest.trim();
+    int at = rest.indexOf(' ');
+    String hex = at < 0 ? rest : rest.substring(0, at), what = at < 0 ? String() : rest.substring(at + 1);
+    char* end = nullptr;
+    uint64_t id = strtoull(hex.c_str(), &end, 16);
+    if(!id || !end || *end || hex.length() > 16) return "ERR telemetry NODE_ID [none|all|battery,position,sensors]";
+    Peer* p = meshRadio.contact(id);
+    if(!p) return "ERR no such contact";
+    if(what.length()) {
+      uint8_t bits = 0;
+      what.trim();
+      what.toLowerCase();
+      if(what == "all") bits = MeshRadio::TelemetryAll;
+      else if(what != "none" && what != "off")
+        for(int from = 0; from <= int(what.length());) {
+          int comma = what.indexOf(',', from);
+          if(comma < 0) comma = what.length();
+          String part = what.substring(from, comma);
+          part.trim();
+          if(part == "battery") bits |= MeshRadio::TelemetryBattery;
+          else if(part == "position") bits |= MeshRadio::TelemetryPosition | MeshRadio::TelemetryBattery;
+          else if(part == "sensors") bits |= MeshRadio::TelemetrySensors | MeshRadio::TelemetryBattery;
+          else return "ERR telemetry: none, all or battery,position,sensors";
+          from = comma + 1;
+        }
+      if(!meshRadio.setTelemetry(id, bits)) return "ERR telemetry not saved";
+    }
+    String shown;
+    const char* names[] = {"battery", "position", "sensors"};
+    for(int i = 0; i < 3; i++)
+      if(p->telemetry & (1 << i)) shown += (shown.length() ? "," : "") + String(names[i]);
+    return "OK telemetry " + meshRadio.idText(id) + ": " + (shown.length() ? shown : String("none"));
+  }
   if(line.startsWith("resetpath ") || line.startsWith("forget ")) { // node card actions, as on the M9 screen
     bool reset = line.startsWith("resetpath ");
     String hex = line.substring(reset ? 10 : 7);
@@ -820,5 +859,5 @@ String executeCommand(const String& input) {
     if(deserializeJson(d, line.substring(4)) || !d.is<JsonObject>()) return "ERR set {JSON object}";
     return applySettings(d.as<JsonObjectConst>());
   }
-  return "Commands: status, role, role normal|repeater|room, server, server secrets, server cli TEXT, server post TEXT, config, key, identity, identity set HEX, contact add {JSON}, connections, messages, quick, quick do {JSON}, people, people do {JSON}, wardrive, wardrive do {JSON}, wardrive log mesh|nets FROM, radar, radar web, radar do {JSON}, set {JSON}, radio try {JSON}|keep|revert|previous, send ALL|NODE_ID|CHANNEL_ID text, sendjson {JSON}, channels, channel do {JSON}, regions, regions find, chess, duel, duel invite NODE_ID checkers|sea, pet, pet adopt|release|cuddle|feed|heal|mortal on|off|name NAME|skip SECONDS, hello, position, resetpath NODE_ID, forget NODE_ID, selftest, wifi, internet, ble, remote, remote login|status|cli|trace NODE_ID [text], recalibrate, fsformat, restart, poweroff";
+  return "Commands: status, role, role normal|repeater|room, server, server secrets, server cli TEXT, server post TEXT, config, key, identity, identity set HEX, contact add {JSON}, connections, messages, quick, quick do {JSON}, people, people do {JSON}, wardrive, wardrive do {JSON}, wardrive log mesh|nets FROM, radar, radar web, radar do {JSON}, set {JSON}, radio try {JSON}|keep|revert|previous, send ALL|NODE_ID|CHANNEL_ID text, sendjson {JSON}, channels, channel do {JSON}, regions, regions find, chess, duel, duel invite NODE_ID checkers|sea, pet, pet adopt|release|cuddle|feed|heal|mortal on|off|name NAME|skip SECONDS, hello, position, resetpath NODE_ID, forget NODE_ID, telemetry NODE_ID [none|all|battery,position,sensors], selftest, wifi, internet, ble, remote, remote login|status|cli|trace NODE_ID [text], recalibrate, fsformat, restart, poweroff";
 }
