@@ -30,7 +30,7 @@ The preset and channel-selection idea comes from the [dt267 guide](https://githu
 
 ## Channel priority and retention
 
-Channels have low, normal or high priority. Device limits: automatic, 8 or 16; Android archive limits: automatic, 8, 16 or 32. Automatic low priority retains 16 device messages and 32 Android messages. The board has a global 64-message history and evicts older lower-priority rows first; a channel with a bounded depth receives space even when the global history is full, then replaces its own oldest rows. The shared limit remains 64 when channels compete. Active sends are protected until complete. Reducing a cap removes that channel's oldest rows.
+Channels have low, normal or high priority. Device limits: automatic, 8 or 16; Android archive limits: automatic, 8, 16 or 32. Automatic low priority retains 16 device messages and 32 Android messages. The board has a global 64-message history and evicts lower-priority rows first; among equal priorities it takes the oldest row of the conversation holding the most rows, so a busy channel (Public) recycles its own messages instead of pushing a quiet chat's out (`src/mesh/History.cpp`); a channel with a bounded depth receives space even when the global history is full, then replaces its own oldest rows. The shared limit remains 64 when channels compete. Active sends are protected until complete. Reducing a cap removes that channel's oldest rows.
 
 Compaction writes one row per main-loop iteration and retains the previous complete file until the new snapshot is committed. Presets, channel policies and manual counts use two verified LittleFS copies, keeping large records out of NVS.
 

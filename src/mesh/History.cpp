@@ -62,13 +62,19 @@ void MeshRadio::addMessage(const ChatMessage& m, bool save) {
     // A bounded channel gets its requested depth before recycling its own rows.
     // Without this, a new low-priority channel can stay invisible in a full history.
     bool filling = retainedLimit(*this, m) < 64 && n < retainedLimit(*this, m);
-    unsigned victim = 64, priority = 3;
+    // The row given up: the lowest priority, and among equals the oldest row of the conversation holding the most
+    // rows. A busy channel (Public) recycles its own messages instead of pushing a quiet chat's out of the history.
+    unsigned victim = 64, priority = 3, most = 0;
     for(unsigned i = 0; i < historyCount; i++)
       if(!historyProtected(history[i]) && (!filling || history[i].destination != m.destination)) {
         unsigned rank = historyPriority(*this, history[i]);
-        if(victim == 64 || rank < priority) {
+        if(rank > priority) continue;
+        unsigned rows = 0;
+        for(unsigned j = 0; j < historyCount; j++) rows += history[j].destination == history[i].destination;
+        if(victim == 64 || rank < priority || rows > most) { // the first row seen of a conversation is its oldest
           victim = i;
           priority = rank;
+          most = rows;
         }
       }
     if(victim == 64) return;
