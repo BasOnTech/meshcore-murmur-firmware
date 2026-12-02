@@ -263,7 +263,7 @@ bool invitePickKey(int key, uint64_t channel) {
     closeInvitePick();
     return true;
   }
-  if(key == KeyUp || key == KeyDown) selected = (selected + (key == KeyUp ? people - 1 : 1)) % people;
+  if(key == KeyUp || key == KeyDown) selected = listMove(selected, people, key);
   else if(key == Enter || key == KeyHold) {
     Peer* p = list[constrain(selected, 0, people - 1)];
     bool sent = meshRadio.sendInvite(p->id, channel);
@@ -387,7 +387,7 @@ void channelInfoKey(int key) {
   if(!actions) return;
   if(invitePickKey(key, focusChannel)) return;
   if(key == KeyUp || key == KeyDown) {
-    selected = (selected + (key == KeyUp ? actions - 1 : 1)) % actions;
+    selected = listMove(selected, actions, key);
     deleteArmed = false;
     return;
   }
@@ -644,7 +644,7 @@ void chatMenuKey(int key) {
   if(c && invitePickKey(key, c->id)) return;
   ChatMenuRow row = chatMenuRow(selected);
   if(key == KeyUp || key == KeyDown) {
-    selected = (selected + (key == KeyUp ? rows - 1 : 1)) % rows;
+    selected = listMove(selected, rows, key);
     deleteArmed = false;
     return;
   }
@@ -851,7 +851,7 @@ void messageMenuKey(int key) {
   int rows = messageMenuList(list);
   if(!m || !rows) return;
   if(key == KeyUp || key == KeyDown) {
-    selected = (selected + (key == KeyUp ? rows - 1 : 1)) % rows;
+    selected = listMove(selected, rows, key);
     deleteArmed = false;
     return;
   }

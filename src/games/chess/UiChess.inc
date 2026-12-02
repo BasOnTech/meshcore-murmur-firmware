@@ -670,7 +670,7 @@ bool chessKey(int key) {
     if(chessTab == 1) return tourListKey(key);
     if(chessTab == 2) { // rating: up/down go through the players
       if(key == KeyUp || key == KeyDown) {
-        chessRatingSel = max(0, chessRatingSel + (key == KeyUp ? -1 : 1));
+        chessRatingSel = max(0, chessRatingSel + (key == KeyUp ? -1 : 1) * listStep(key, 99)); // the drawing caps the end
         return true;
       }
       if(key == 's') {
@@ -687,7 +687,7 @@ bool chessKey(int key) {
     if(key == KeyUp || key == KeyDown) {
       chessSortRows();
       int total = 1 + chessRowCount;
-      selected = (selected + (key == KeyUp ? -1 : 1) + total) % total;
+      selected = listMove(selected, total, key);
       return true;
     }
     if(key == Enter || key == KeyHold) {
@@ -736,7 +736,7 @@ bool chessKey(int key) {
     }
     if(key == KeyUp || key == KeyDown) {
       chessSortPeers();
-      if(chessPeerCount) selected = (selected + (key == KeyUp ? -1 : 1) + chessPeerCount) % chessPeerCount;
+      if(chessPeerCount) selected = listMove(selected, chessPeerCount, key);
       return true;
     }
     if(key == Enter || key == KeyHold) {

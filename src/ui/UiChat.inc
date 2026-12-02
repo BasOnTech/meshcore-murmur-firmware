@@ -250,13 +250,14 @@ void chatKey(int key) {
   if(key == KeyUp || key == KeyDown) {
     int list[64], total = chatList(list), j = pickedIn(list, total);
     if(!total) return;
-    if(key == KeyUp) j = j < 0 ? total - 1 : max(0, j - 1);
+    int s = listStep(key, total); // quick presses skip messages, as in every list
+    if(key == KeyUp) j = j < 0 ? total - 1 : max(0, j - s);
     else if(j < 0) return;
     else if(j == total - 1) {
       chatPicked = false;
       chatOffset = 0;
       return;
-    } else j++;
+    } else j = min(total - 1, j + s);
     pickMessage(meshRadio.history[list[j]]);
     return;
   }

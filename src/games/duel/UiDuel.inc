@@ -606,7 +606,7 @@ bool duelKey(int key) {
     if(key == KeyUp || key == KeyDown) {
       duelSortRows();
       int total = 1 + duelRowCount;
-      selected = (selected + (key == KeyUp ? -1 : 1) + total) % total;
+      selected = listMove(selected, total, key);
       return true;
     }
     if(key == Enter || key == KeyHold) {
@@ -651,7 +651,7 @@ bool duelKey(int key) {
     }
     if(key == KeyUp || key == KeyDown) {
       chessSortPeers();
-      if(chessPeerCount) selected = (selected + (key == KeyUp ? -1 : 1) + chessPeerCount) % chessPeerCount;
+      if(chessPeerCount) selected = listMove(selected, chessPeerCount, key);
       return true;
     }
     if(key == Enter || key == KeyHold) {

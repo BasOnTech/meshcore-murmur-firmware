@@ -49,6 +49,7 @@ void uiSplash(); // the boot screen (320x240 interface; the Heltec starts withou
 void uiBegin();
 void uiTick();
 void uiKey(int key);
+void uiKeyboardKey(int key); // a key from the device's own keyboard or button (lists accelerate on the M9)
 bool uiScreenOff();
 String uiPerf(); // "uiperf" over USB: frame times per page since the last report (320x240 interface)
 void uiFarewell(); // power off (Power.cpp): "the device is off" and how to turn it on, the last frame before the screen goes dark

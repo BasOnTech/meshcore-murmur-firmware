@@ -165,7 +165,7 @@ bool packetsMenuKey(int key) {
 bool packetsKey(int key) {
   if(key == KeyUp || key == KeyDown) {
     unsigned n = packetRows();
-    if(n) selected = constrain(selected + (key == KeyUp ? -1 : 1), 0, int(n) - 1);
+    if(n) selected = listMoveClamped(selected, n, key);
     return true;
   }
   return key == Enter; // no packet yet: nothing to open

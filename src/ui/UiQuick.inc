@@ -49,7 +49,7 @@ bool quickKey(int key) {
     return true;
   }
   if(key == KeyUp || key == KeyDown) {
-    if(n) selected = (selected + (key == KeyUp ? int(n) - 1 : 1)) % n;
+    if(n) selected = listMove(selected, n, key);
     return true;
   }
   if(key == Enter) {

@@ -287,7 +287,7 @@ bool radarKey(int key) {
   if(page == Scope && (key == KeyUp || key == KeyDown)) {
     int i = scopeSelected();
     scopeManual = true;
-    if(radar.count) scopeSelect((i + (key == KeyUp ? -1 : 1) + radar.count) % radar.count);
+    if(radar.count) scopeSelect(listMove(i, radar.count, key));
     return true;
   }
   if(page == Scope && (key == KeyLeft || key == KeyRight)) {

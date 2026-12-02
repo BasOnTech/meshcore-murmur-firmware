@@ -144,7 +144,7 @@ void pickChoose(int i) {
 bool pickKey(int key) {
   if(!pickOpen) return false;
   if(key == KeyBack) closePick();
-  else if(key == KeyUp || key == KeyDown) selected = (selected + (key == KeyUp ? pick.count - 1 : 1)) % pick.count;
+  else if(key == KeyUp || key == KeyDown) selected = listMove(selected, pick.count, key);
   else if(key == Enter || key == KeyHold) pickChoose(constrain(selected, 0, pick.count - 1));
   return true; // other keys wait until the list is closed
 }

@@ -130,7 +130,9 @@ of all networks: each device has one LoRa transceiver, different radio profiles 
   logic and its `Ui*.inc` screens together). Includes are written from `src/`: `#include "games/chess/Chess.h"`.
 - The M9 screen: `src/ui/Ui.cpp` keeps what the pages share (theme, text, drawing primitives, footer and touch
   targets, read marks and drafts, `change()`, the status bar) and the dispatch (`draw()`, `uiKey()`, `uiTouch()`,
-  `uiTick()`). Each page's drawing and its keys are in `src/ui/Ui<Page>.inc`: `UiHome`, `UiChat`, `UiMap`, `UiNodes`,
+  `uiTick()`). A list moves its selection with `listMove` (wraps) or `listMoveClamped` (stops at the ends), never by
+  hand: quick Up/Down presses on the keyboard (`uiKeyboardKey`) accelerate every list the same way, USB `uikey` does
+  not. Each page's drawing and its keys are in `src/ui/Ui<Page>.inc`: `UiHome`, `UiChat`, `UiMap`, `UiNodes`,
   `UiSensors`, `UiRadar`, `UiSettings`, `UiWardrive`, `UiQuick`, `UiNetwork`, `UiSystem` (diagnostics, help, lock
   screen), `UiServer`, `UiChannels`, `UiRemote`; the games' screens are next to the games. Ui.cpp includes them inside
   its anonymous namespace, so they share its state; the order matters (a page can use what comes before it; for later

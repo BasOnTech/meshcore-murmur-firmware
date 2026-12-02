@@ -142,7 +142,7 @@ bool tourListKey(int key) {
   tour::Tour* rows[tour::MaxTours];
   unsigned n = tourRows(rows), total = 1 + n;
   if(key == KeyUp || key == KeyDown) {
-    tourSel = (tourSel + (key == KeyUp ? -1 : 1) + total) % total;
+    tourSel = listMove(tourSel, total, key);
     return true;
   }
   if(key == Enter || key == KeyHold) {
@@ -370,7 +370,7 @@ bool tourCardKey(int key) {
     return true;
   }
   if(key == KeyUp || key == KeyDown) {
-    tourRow = max(0, tourRow + (key == KeyUp ? -1 : 1));
+    tourRow = max(0, tourRow + (key == KeyUp ? -1 : 1) * listStep(key, 99)); // the drawing caps the end
     return true;
   }
   if(tourView == 1 && T.organising() && (key == 'w' || key == 'b' || key == 'd') && T.round && tourRow < int(T.pairCount[T.round - 1])) {
@@ -544,7 +544,7 @@ bool tourNewKey(int key) {
   if(tourStep == 1) {
     unsigned c[24], n = tourContacts(c);
     if(key == KeyUp || key == KeyDown) {
-      if(n) selected = (selected + (key == KeyUp ? -1 : 1) + n) % n;
+      if(n) selected = listMove(selected, n, key);
       return true;
     }
     if(key == ' ' || key == KeyRight) {

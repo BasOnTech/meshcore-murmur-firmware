@@ -127,6 +127,33 @@ uint32_t lastDraw = 0, lastInput = 0, toastAt = 0;
 String toast, eventSeen;
 uint16_t toastColor = 0;
 int selected = 0, chatOffset = 0, action = 0;
+// Scroll acceleration, the same in every list: Up/Down pressed quickly on the keyboard, each within 250 ms of the
+// last and the same way, step further on a list longer than 8 rows: 2 rows from the 4th press of the run, 4 from
+// the 8th. A pause or the other direction starts again at 1. Only the keyboard counts (uiKeyboardKey): USB
+// uikey, the checks and touch swipes keep one row per key. A fast run stops at the ends; one step wraps as before.
+bool keyboardKey = false;
+int listStep(int key, int total) {
+  static uint32_t at = 0;
+  static int run = 0, way = 0;
+  int w = key == KeyUp ? -1 : 1;
+  uint32_t now = millis();
+  run = keyboardKey && w == way && now - at < 250 ? run + 1 : 0;
+  way = w;
+  at = now;
+  return total <= 8 ? 1 : run >= 7 ? 4 : run >= 3 ? 2 : 1;
+}
+// The row Up/Down leads to in a list of total rows that wraps round at its ends (a fast run stops there).
+int listMove(int sel, int total, int key) {
+  if(total <= 0) return 0;
+  int s = listStep(key, total), next = sel + (key == KeyUp ? -s : s);
+  return s > 1 ? constrain(next, 0, total - 1) : (next % total + total) % total;
+}
+// The same for a list that stops at its ends.
+int listMoveClamped(int sel, int total, int key) {
+  if(total <= 0) return 0;
+  int s = listStep(key, total);
+  return constrain(sel + (key == KeyUp ? -s : s), 0, total - 1);
+}
 bool chatPicked = false; // a message in the open chat is picked (^v): OK or MNU opens its menu (UiChat.inc)
 uint64_t recipient = meshmesh::Broadcast, focusNode = 0, focusChannel = 0;
 String composer, edit;
@@ -1480,6 +1507,11 @@ String uiStatus() {
   serializeJson(d, s);
   return s;
 }
+void uiKeyboardKey(int key) { // a key from the M9 keyboard: it may accelerate a list (listStep)
+  keyboardKey = true;
+  uiKey(key);
+  keyboardKey = false;
+}
 void uiKey(int key) {
   if(powerOffPending()) return;
   bool asleep = wakeOnly;
@@ -1746,7 +1778,7 @@ void uiKey(int key) {
                                                     : page == Sensors                  ? 3
                                                     : page == Library                  ? int(library.size())
                                                                                        : 1;
-    selected = total ? (selected + (key == KeyUp ? -1 : 1) + total) % total : 0;
+    selected = listMove(selected, total, key);
     if(page == NodeList && nodeTotal) focusNode = meshRadio.peers[nodeOrder[selected]].id;
     return;
   }

@@ -175,7 +175,7 @@ bool homeKey(int key) {
     int tileCount = page == Folder ? appsShown(order, folderOpen) : appsShown(order);
     if(!tileCount) return true;
     selected = constrain(selected, 0, tileCount - 1);
-    selected = (selected + (key == KeyUp ? tileCount - 1 : 1)) % tileCount;
+    selected = listMove(selected, tileCount, key);
     return true;
   }
   if(key != KeyRight && key != Enter && key != KeyHold) return false;

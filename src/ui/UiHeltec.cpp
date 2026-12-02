@@ -2285,6 +2285,7 @@ static void stepBack() {
   showPage(f >= 0 ? f : previousPage()); // an app of a folder: back to the folder screen
 }
 static void uiKeyNow(int key);
+void uiKeyboardKey(int key) { uiKey(key); } // one button: nothing to accelerate
 void uiKey(int key) {
   if(powerOffPending()) return;
   if(clickAt) {

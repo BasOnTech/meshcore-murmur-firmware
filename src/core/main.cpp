@@ -214,7 +214,7 @@ void appLoop() {
   int key = hardware.readKey();
   if(key) {
     powerWake();
-    uiKey(key);
+    uiKeyboardKey(key);
   }
   static String command;
   unsigned budget = 256;

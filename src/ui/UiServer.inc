@@ -57,7 +57,7 @@ void drawRolePick() {
 bool rolePickKey(int key) {
   bootPick = false;
   if(key == KeyUp || key == KeyDown) {
-    selected = (selected + (key == KeyUp ? RoleCount - 1 : 1)) % RoleCount;
+    selected = listMove(selected, RoleCount, key);
     return true;
   }
   if(key == KeyBack) {
@@ -209,7 +209,7 @@ void serverAlter(int dir) {
 bool serverKey(int key) {
   int rows = serverRowCount();
   if(key == KeyUp || key == KeyDown) {
-    selected = (selected + (key == KeyUp ? rows - 1 : 1)) % rows;
+    selected = listMove(selected, rows, key);
     return true;
   }
   if(key == KeyLeft || key == KeyRight) {

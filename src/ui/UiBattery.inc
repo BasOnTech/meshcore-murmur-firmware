@@ -103,7 +103,7 @@ bool batteryKey(int key) {
   if(key == KeyUp || key == KeyDown) {
     battlog::Use uses[battlog::UseCount];
     int m = batteryUses(uses), most = max(0, m - 4);
-    selected = constrain(selected + (key == KeyUp ? -1 : 1), 0, most);
+    selected = listMoveClamped(selected, most + 1, key);
     return true;
   }
   return false;

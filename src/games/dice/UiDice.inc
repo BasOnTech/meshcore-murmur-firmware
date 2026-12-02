@@ -729,7 +729,7 @@ bool diceBlockKey(int key) {
     return true;
   }
   if(key == KeyUp || key == KeyDown) {
-    blockField = (blockField + (key == KeyUp ? n - 1 : 1)) % n;
+    blockField = listMove(blockField, n, key);
     return true;
   }
   if(key == KeyLeft || key == KeyRight) {
@@ -1270,7 +1270,7 @@ bool diceSavedKey(int key) {
   }
   if(!n) return true;
   if(key == KeyUp || key == KeyDown) {
-    diceSel = (diceSel + (key == KeyUp ? n - 1 : 1)) % n;
+    diceSel = listMove(diceSel, n, key);
     return true;
   }
   if(key == Enter || key == KeyHold) {
@@ -1310,7 +1310,7 @@ bool diceHeroKey(int key) {
     return true;
   }
   if(key == KeyUp || key == KeyDown) {
-    diceSel = (diceSel + (key == KeyUp ? n - 1 : 1)) % n;
+    diceSel = listMove(diceSel, n, key);
     return true;
   }
   if(key == Enter || key == KeyHold) {
@@ -1360,7 +1360,7 @@ bool diceTemplateKey(int key) {
     return true;
   }
   if(key == KeyUp || key == KeyDown) {
-    diceSel = (diceSel + (key == KeyUp ? dice::TemplateCount - 1 : 1)) % dice::TemplateCount;
+    diceSel = listMove(diceSel, dice::TemplateCount, key);
     return true;
   }
   if(key == Enter || key == KeyHold) {
@@ -1384,7 +1384,7 @@ bool diceSendKey(int key) {
   }
   if(!n) return true;
   if(key == KeyUp || key == KeyDown) {
-    diceSel = (diceSel + (key == KeyUp ? n - 1 : 1)) % n;
+    diceSel = listMove(diceSel, n, key);
     return true;
   }
   if(key == Enter || key == KeyHold) {
