@@ -158,7 +158,7 @@ int listMoveClamped(int sel, int total, int key) {
 bool chatPicked = false; // a message in the open chat is picked (^v): OK or MNU opens its menu (UiChat.inc)
 uint64_t recipient = meshmesh::Broadcast, focusNode = 0, focusChannel = 0;
 String composer, edit;
-String clipboard; // a message copied to paste into any chat (the message menu, UiChannels.inc); lost on restart
+String clipboard; // a message copied to paste into any chat (the message menu, UiChannels.inc); cleared when the screen goes off or locks
 bool editing = false, dirty = true, keyed = false, locked = false, wakeOnly = false, deleteArmed = false;
 Config draft;
 struct ComposerDraft {
@@ -2090,6 +2090,7 @@ void uiTick() {
     hardware.brightness(0);
     wakeOnly = true;
   }
+  if((wakeOnly || locked) && clipboard.length()) clipboard = ""; // a copied message lasts while the screen is in use
   // Ping: faster and higher as the signal strengthens (-85..-30 dBm, steeper when close); LoRa pings
   // once per new packet. A lost target gets a quiet low tick every 2 s instead of a stale ping.
   if(page == Homing && !locked && radarSound && radar.tracking) {

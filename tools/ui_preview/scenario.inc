@@ -343,7 +343,10 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
  for(int i=0;i<200&&uiStatus().indexOf("\"composer\":\"\"")<0;i++)key(8);
  key(0x83);if(uiStatus().indexOf("\"menu_row\":\"paste\"")<0){fprintf(stderr,"the chat menu has no Paste row first: %s\n",uiStatus().c_str());exit(1);}shot("chat-menu-paste");
  key(13);if(uiStatus().indexOf("\"page\":\"chat\"")<0||uiStatus().indexOf("\"composer\":\"\"")>=0){fprintf(stderr,"Paste did not fill the composer: %s\n",uiStatus().c_str());exit(1);}
- for(int i=0;i<200&&uiStatus().indexOf("\"composer\":\"\"")<0;i++)key(8);key(0x86);key(0x82);
+ for(int i=0;i<200&&uiStatus().indexOf("\"composer\":\"\"")<0;i++)key(8);
+ // Locking (as the screen going off) clears the clipboard: no Paste row after unlocking.
+ key(0x88);tick();key(0xa3);key(0x83);if(uiStatus().indexOf("\"menu_row\":\"paste\"")>=0){fprintf(stderr,"the clipboard outlived the lock: %s\n",uiStatus().c_str());exit(1);}
+ key(0x86);key(0x86);key(0x82);
 #endif
  // Device modes: the repeater and room pages, the mode choice from Settings.
 #if   defined(MM_HELTEC_V4)
