@@ -95,8 +95,9 @@ enum Page { Home,
             SpectrumView,
             PacketView,
             NodesMenu,
-            GpsSettings };
-const char* pageNames[] = {"home", "threads", "chat", "map", "nodes", "sensors", "settings", "radio", "display", "network", "diagnostics", "help", "library", "node", "radar", "homing", "motion", "solitaire", "internet", "chess", "chess_pick", "chess_board", "role", "server", "channel_add", "channel", "chess_tour", "chess_tour_new", "pet", "dice", "remote", "quick", "people", "wardrive", "folder", "checkers", "sea", "duel_pick", "checkers_board", "sea_board", "chat_menu", "node_list", "battery", "spectrum", "packets", "nodes_menu", "gps_settings"};
+            GpsSettings,
+            ThreadsMenu };
+const char* pageNames[] = {"home", "threads", "chat", "map", "nodes", "sensors", "settings", "radio", "display", "network", "diagnostics", "help", "library", "node", "radar", "homing", "motion", "solitaire", "internet", "chess", "chess_pick", "chess_board", "role", "server", "channel_add", "channel", "chess_tour", "chess_tour_new", "pet", "dice", "remote", "quick", "people", "wardrive", "folder", "checkers", "sea", "duel_pick", "checkers_board", "sea_board", "chat_menu", "node_list", "battery", "spectrum", "packets", "nodes_menu", "gps_settings", "threads_menu"};
 enum Key { Enter = 13,
            Erase = 8,
            KeyMsg = 0x81,
@@ -596,11 +597,24 @@ void footer(std::initializer_list<Hint> hints) {
 }
 // Conversations, read marks and drafts.
 bool belongs(const ChatMessage& m, uint64_t id) { return channels::isChannel(id) ? m.destination == id : (m.outgoing ? m.destination == id : m.source == id && (m.destination == meshRadio.nodeId || m.protocol == 1)); }
-// Chats: the joined channels (Public first), "add a channel" (ID 0), then direct conversations, newest first.
-// A left channel's messages stay in the history but out of the list.
-unsigned channelRows = 1;
-// The list and the unread count are kept until the history, the channels or a read mark change: the history holds
-// thousands of messages and the status bar asks for the count every frame.
+// Chats: the pinned chats in the order pinned, the other joined channels (Public first), "add a channel" (ID 0),
+// then the other direct conversations, newest first. A left channel's messages stay in the history but out of the
+// list (and out of the pinned ones); a pinned direct chat stays when its messages are gone.
+// Pinned chats (MNU on Chats): up to PinMax, in a file in MeshMesh storage (loadPins/savePins below); without the
+// storage they last until a restart.
+const unsigned PinMax = 8;
+uint64_t pinned[PinMax];
+unsigned pinCount = 0;
+uint32_t pinVersion = 0; // a pin changed
+void loadPins();
+bool isPinned(uint64_t id) {
+  loadPins();
+  for(unsigned i = 0; i < pinCount; i++)
+    if(pinned[i] == id) return true;
+  return false;
+}
+// The list and the unread count are kept until the history, the channels, the pins or a read mark change: the
+// history holds thousands of messages and the status bar asks for the count every frame.
 uint32_t readVersion = 0; // a read mark or a message's seen flag changed
 uint64_t channelSignature() {
   uint64_t s = meshRadio.channelCount;
@@ -608,21 +622,26 @@ uint64_t channelSignature() {
   return s;
 }
 void threads() {
-  static uint32_t version = ~0u;
+  static uint32_t version = ~0u, pins = ~0u;
   static uint64_t signature = 0;
-  if(version == meshRadio.historyVersion() && signature == channelSignature()) return;
+  loadPins();
+  if(version == meshRadio.historyVersion() && signature == channelSignature() && pins == pinVersion) return;
   version = meshRadio.historyVersion();
   signature = channelSignature();
+  pins = pinVersion;
   conversationCount = 0;
-  for(unsigned i = 0; i < meshRadio.channelCount; i++) conversations[conversationCount++] = meshRadio.channelList[i].id;
+  for(unsigned i = 0; i < pinCount; i++)
+    if(!channels::isChannel(pinned[i]) || meshRadio.channel(pinned[i])) conversations[conversationCount++] = pinned[i];
+  for(unsigned i = 0; i < meshRadio.channelCount; i++)
+    if(!isPinned(meshRadio.channelList[i].id)) conversations[conversationCount++] = meshRadio.channelList[i].id;
   conversations[conversationCount++] = 0;
-  channelRows = conversationCount;
+  unsigned direct = conversationCount;
   for(int i = int(meshRadio.historyCount) - 1; i >= 0; i--) {
     auto& m = meshRadio.history[i];
     if(channels::isChannel(m.destination)) continue;
     uint64_t id = m.outgoing ? m.destination : m.source;
-    bool found = false;
-    for(unsigned j = channelRows; j < conversationCount; j++)
+    bool found = isPinned(id);
+    for(unsigned j = direct; j < conversationCount && !found; j++)
       if(conversations[j] == id) found = true;
     if(!found && conversationCount < 65) conversations[conversationCount++] = id;
   }
@@ -719,31 +738,102 @@ unsigned unreadTotal() {
     if(conversations[i]) total += unread(conversations[i]);
   return total;
 }
-void markRead() {
+// Marks a chat's received messages seen and moves its read mark to the newest of them; true when the mark moved
+// (then it still has to be saved: storeMarks).
+bool markSeen(uint64_t id) {
   uint32_t at = 0;
   for(unsigned i = 0; i < meshRadio.historyCount; i++) {
     auto& m = meshRadio.history[i];
-    if(belongs(m, recipient) && !m.outgoing) {
+    if(belongs(m, id) && !m.outgoing) {
       at = max(at, m.timestamp);
       if(!m.seen) readVersion++;
       m.seen = true;
     }
   }
-  if(at <= readAt(recipient)) return;
+  if(at <= readAt(id)) return false;
   for(unsigned i = 0; i < markCount; i++)
-    if(marks[i].id == recipient) marks[i].at = at;
+    if(marks[i].id == id) marks[i].at = at;
   readVersion++;
+  return true;
+}
+// Saves the read marks once for the chats given (ids[0..n)): in the file, dropping their old NVS marks, or, without
+// the storage, each in NVS.
+void storeMarks(const uint64_t* ids, unsigned n) {
+  if(!n) return;
+  bool saved = saveMarks();
   Preferences p;
-  String key = readKey(recipient);
-  if(saveMarks()) {
-    if(p.begin("meshmesh-ui", false)) {
+  if(!p.begin("meshmesh-ui", false)) return;
+  for(unsigned i = 0; i < n; i++) {
+    String key = readKey(ids[i]);
+    if(saved) {
       if(p.isKey(key.c_str())) p.remove(key.c_str());
-      p.end();
-    }
-  } else if(p.begin("meshmesh-ui", false)) {
-    p.putUInt(key.c_str(), at);
-    p.end();
+    } else p.putUInt(key.c_str(), readAt(ids[i]));
   }
+  p.end();
+}
+void markRead() {
+  if(markSeen(recipient)) storeMarks(&recipient, 1);
+}
+// Every chat in the list read (MNU on Chats); the number of messages that were unread.
+unsigned markAllRead() {
+  threads();
+  unsigned before = unreadTotal(), n = 0;
+  uint64_t moved[65];
+  for(unsigned i = 0; i < conversationCount; i++)
+    if(conversations[i] && markSeen(conversations[i])) moved[n++] = conversations[i];
+  storeMarks(moved, n);
+  return before;
+}
+// A chat's newest received message unread again (MNU on Chats), to come back to: its read mark goes back to just
+// before it. False when the chat has received nothing.
+bool markUnread(uint64_t id) {
+  ChatMessage* last = nullptr;
+  for(int i = int(meshRadio.historyCount) - 1; i >= 0 && !last; i--)
+    if(belongs(meshRadio.history[i], id) && !meshRadio.history[i].outgoing) last = &meshRadio.history[i];
+  if(!last) return false;
+  last->seen = false;
+  readVersion++;
+  if(last->timestamp && last->timestamp - 1 < readAt(id)) { // an unstamped message counts as unread by its flag alone
+    for(unsigned i = 0; i < markCount; i++)
+      if(marks[i].id == id) marks[i].at = last->timestamp - 1;
+    storeMarks(&id, 1);
+  }
+  return true;
+}
+struct PinFile {
+  uint32_t version = 1, count = 0;
+  uint64_t ids[PinMax] = {};
+  uint32_t check = 0;
+};
+void loadPins() {
+  static bool loaded = false;
+  if(loaded) return;
+  loaded = true;
+  PinFile f;
+  if(readStored("/meshmesh/pins.bin", "/meshmesh/pins.tmp", &f, sizeof f) && f.version == 1 && f.count <= PinMax && f.check == fnv((const uint8_t*)&f, offsetof(PinFile, check)))
+    for(unsigned i = 0; i < f.count; i++) pinned[pinCount++] = f.ids[i];
+  pinVersion++;
+}
+bool savePins() {
+  PinFile f;
+  f.count = pinCount;
+  for(unsigned i = 0; i < pinCount; i++) f.ids[i] = pinned[i];
+  f.check = fnv((const uint8_t*)&f, offsetof(PinFile, check));
+  return writeStored("/meshmesh/pins.bin", "/meshmesh/pins.tmp", &f, sizeof f);
+}
+// Pins a chat at the top of the list (below the others pinned) or unpins it: 0 when PinMax are pinned already,
+// 1 saved, 2 changed but not saved (no storage).
+int togglePin(uint64_t id) {
+  loadPins();
+  unsigned at = 0;
+  while(at < pinCount && pinned[at] != id) at++;
+  if(at < pinCount) {
+    for(unsigned i = at + 1; i < pinCount; i++) pinned[i - 1] = pinned[i];
+    pinCount--;
+  } else if(pinCount >= PinMax) return 0;
+  else pinned[pinCount++] = id;
+  pinVersion++;
+  return savePins() ? 1 : 2;
 }
 void rememberComposer() {
   int chosen = -1;
@@ -1035,6 +1125,7 @@ String title() {
   case ChannelInfo: return nameOf(focusChannel);
   case ChatMenu: return nameOf(recipient);
   case NodesMenu: return t("Nodes");
+  case ThreadsMenu: return t("Chats");
   case Folder: return appsFolderName(folderOpen);
   case CheckersList:
   case SeaList:
@@ -1139,7 +1230,7 @@ void statusBar() {
     icon(IcMoon, x - 4, 10, 4, iconMuted, surfaceBar);
     x -= 12;
   }
-  unsigned n = page == Threads || page == Chat || unreadOnPage ? 0 : unreadTotal();
+  unsigned n = page == Threads || page == ThreadsMenu || page == Chat || unreadOnPage ? 0 : unreadTotal();
   if(n) {
     String c = String(n);
     textRight(x, 14, c, warn, small);
@@ -1282,7 +1373,7 @@ String chessTitle() { return chessOpen && chessOpen->state != ChessMatch::Free ?
 // "uiperf" over USB: frames drawn per page since the last report, with the time spent drawing into the
 // canvas and sending it to the panel (average/longest, ms) and the rows sent per frame.
 constexpr int PageCount = sizeof pageNames / sizeof *pageNames;
-static_assert(PageCount == GpsSettings + 1, "a name for every page, GpsSettings last"); // frameStats is indexed by page
+static_assert(PageCount == ThreadsMenu + 1, "a name for every page, ThreadsMenu last"); // frameStats is indexed by page
 constexpr int PerfSlots = PageCount + 1; // every page, then the lock screen
 struct FrameStats {
   uint32_t frames, drawUs, drawMax, flushUs, flushMax, rows;
@@ -1363,6 +1454,7 @@ void draw() {
     case ChannelInfo: drawChannelInfo(); break;
     case ChatMenu: drawChatMenu(); break;
     case NodesMenu: drawNodesMenu(); break;
+    case ThreadsMenu: drawThreadsMenu(); break;
     case Remote: drawRemote(); break;
     case Folder: drawFolder(); break;
     case CheckersList:
@@ -1511,6 +1603,7 @@ String uiStatus() {
   if(page == Network) d["wifi_qr"] = wifiQr;
   if(page == ChatMenu) chatMenuStatus(d);
   if(page == NodesMenu) nodesMenuStatus(d);
+  if(page == ThreadsMenu) threadsMenuStatus(d);
   if(page == ChannelAdd) d["add_step"] = int(addStep);
   d["channels"] = meshRadio.channelCount;
   if(page == Scope || page == Homing || page == Motion) {
@@ -1713,6 +1806,10 @@ void uiKey(int key) {
     return;
   }
   if(page == NodesMenu && key == KeyBack && nodesMenuBack()) return;
+  if(page == ThreadsMenu && key == KeyBack) { // back to the chat that was highlighted
+    closeThreadsMenu();
+    return;
+  }
   if(page == PacketView && packetsMenuKey(key)) return; // OK: the packet's details (BACK closes them); MNU: freeze
   if(page == ChannelInfo && key == KeyBack && closeInvitePick()) return; // BACK first closes the invitation list
   if(page == Network && networkKey(key)) return;
@@ -1755,7 +1852,15 @@ void uiKey(int key) {
     openNodesMenu();
     return;
   }
-  if(key == KeyAt) return; // MNU opens a page's own menu (a chat, the map, Nodes) and does nothing elsewhere
+  if(key == KeyAt && page == Threads) { // the Chats menu: mark all read
+    openThreadsMenu();
+    return;
+  }
+  if(key == KeyAt) return; // MNU opens a page's own menu (a chat, the map, Nodes, Chats) and does nothing elsewhere
+  if(page == ThreadsMenu) {
+    threadsMenuKey(key);
+    return;
+  }
   if(page == NodesMenu) {
     nodesMenuKey(key);
     return;
@@ -1881,7 +1986,7 @@ void uiTouch(char gesture, int x, int y) {
       uiKey(Enter);
       return;
     }
-    bool confirm = page == ChatMenu || page == NodesMenu || editorPage() || page == ServerHome || page == RolePick || page == ChessPick || page == DuelPick;
+    bool confirm = page == ChatMenu || page == NodesMenu || page == ThreadsMenu || editorPage() || page == ServerHome || page == RolePick || page == ChessPick || page == DuelPick;
     if(confirm && selected != v.index) {
       selected = v.index;
       dirty = true;

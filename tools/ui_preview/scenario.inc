@@ -56,7 +56,11 @@ static void scenario(){
   key(13);expect("click leaves the list for the next game of its folder","\"page\":\"checkers\"");
   chessNet.remove(*g);}
 #else
- uiSplash();save(outDir+"/boot.ppm");shot("role-boot");key(0x86);shot("home");key(0x81);shot("threads");key(13);shot("chat-public");
+ uiSplash();save(outDir+"/boot.ppm");shot("role-boot");key(0x86);shot("home");key(0x81);shot("threads");
+ // MNU on Chats: the list's menu (mark all read); BACK returns to the list.
+ key(0x83);if(uiStatus().indexOf("\"page\":\"threads_menu\"")<0){fprintf(stderr,"MNU on Chats did not open its menu: %s\n",uiStatus().c_str());exit(1);}shot("threads-menu");
+ key(0x86);if(uiStatus().indexOf("\"page\":\"threads\"")<0){fprintf(stderr,"BACK on the Chats menu left Chats: %s\n",uiStatus().c_str());exit(1);}
+ key(13);shot("chat-public");
  // ^ picks a message (then older ones), MNU opens its menu, Details its info; BACK closes the info, the menu, then the pick.
  key(0xb5);key(0xb5);if(uiStatus().indexOf("\"chat_pick\"")<0){fprintf(stderr,"^ did not pick a message: %s\n",uiStatus().c_str());exit(1);}shot("chat-pick");
  key(0x83);if(uiStatus().indexOf("\"message_info\":false")<0){fprintf(stderr,"MNU on a picked message did not open its menu: %s\n",uiStatus().c_str());exit(1);}shot("message-menu");
@@ -316,6 +320,19 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
    snprintf(list,sizeof list,"st 1 %06lX:2:3,%06lX:1:4,%06lX:1:2,%06lX:0:3",(unsigned long)(peerId(6)>>40),(unsigned long)(meshRadio.nodeId>>40),(unsigned long)(peerId(3)>>40),(unsigned long)(peerId(5)>>40));org(list);
    for(int i=0;i<2;i++)tick();shot("tour-player");key(0x86);key('1');key(0x82);}
  }
+ // Mark all read (MNU on Chats, OK): no unread left, back on the list.
+ key(0x82);key(0x81);key(0x83);if(uiStatus().indexOf("\"unread\":0,\"menu_row\"")>=0){fprintf(stderr,"no unread messages to mark: %s\n",uiStatus().c_str());exit(1);}
+ for(int i=0;i<3&&uiStatus().indexOf("\"menu_row\":\"read_all\"")<0;i++)key(0xb6);
+ key(13);if(uiStatus().indexOf("\"page\":\"threads\"")<0){fprintf(stderr,"Mark all read did not return to Chats: %s\n",uiStatus().c_str());exit(1);}
+ key(0x83);if(uiStatus().indexOf("\"unread\":0,\"menu_row\"")<0){fprintf(stderr,"Mark all read left unread messages: %s\n",uiStatus().c_str());exit(1);}shot("threads-menu-read");key(0x86);
+ // A direct chat (the list's last row): mark it unread, pin it to the top, unpin it, mark it read again.
+ key(0xb5);int dm=atoi(uiStatus().c_str()+uiStatus().indexOf("\"selected\":")+11);key(0x83);
+ if(uiStatus().indexOf("\"menu_row\":\"unread\"")<0||uiStatus().indexOf("\"chat_unread\":0")<0){fprintf(stderr,"the Chats menu has no unread row for a read chat: %s\n",uiStatus().c_str());exit(1);}
+ key(13);key(0x83);if(uiStatus().indexOf("\"chat_unread\":1")<0){fprintf(stderr,"Mark as unread did not leave one unread: %s\n",uiStatus().c_str());exit(1);}shot("threads-menu-chat");
+ key(0xb6);key(13);if(uiStatus().indexOf("\"selected\":0,")<0){fprintf(stderr,"the pinned chat is not on top: %s\n",uiStatus().c_str());exit(1);}shot("threads-pinned");
+ key(0x83);if(uiStatus().indexOf("\"pinned\":true")<0){fprintf(stderr,"the chat on top is not pinned: %s\n",uiStatus().c_str());exit(1);}key(0xb6);key(13);
+ if(uiStatus().indexOf(("\"selected\":"+std::to_string(dm)+",").c_str())<0){fprintf(stderr,"Unpin did not put the chat back (row %d): %s\n",dm,uiStatus().c_str());exit(1);}
+ key(0x83);key(13);key(0x83);if(uiStatus().indexOf("\"chat_unread\":0")<0){fprintf(stderr,"Mark as read left it unread: %s\n",uiStatus().c_str());exit(1);}key(0x86);key(0x82);
 #endif
  // Device modes: the repeater and room pages, the mode choice from Settings.
 #if   defined(MM_HELTEC_V4)

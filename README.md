@@ -34,7 +34,7 @@ MeshCore nodes.
 
 ## Features
 
-- **Chats** — direct and public messages, ✓✓ delivery receipts, retries, route shown per message; reply, copy, resend or delete a message; a mark when no repeater passed a post on; about 300 common emoji drawn on the screens, in colour on colour screens (0.32.0).
+- **Chats** — direct and public messages, ✓✓ delivery receipts, retries, route shown per message; reply, copy, resend or delete a message; a mark when no repeater passed a post on; on the M9, MNU on Chats marks a chat unread, pins up to 8 chats to the top or marks every chat read; about 300 common emoji drawn on the screens, in colour on colour screens (0.32.0).
 - **Channels** — up to 8 MeshCore channels: join by #hashtag, `meshcore://` link or QR code, name and key;
   create a private one, invite contacts by direct message, find channels heard on air. [docs/channels.md](docs/channels.md)
 - **Regions** — MeshCore flood scope: a default region and one per channel, a search of the regions nearby repeaters serve; repeaters set up with the `region` commands. [docs/regions.md](docs/regions.md)

@@ -32,7 +32,15 @@ void drawThreads() {
       }
     String when = last ? timeText(last->timestamp) : "";
     if(when.length()) textRight(306, 19 + y, when, textMuted, small);
-    text(56, y + 18, fit(nameOf(id), 240 - measure(when, small), bold), textPrimary, bold);
+    int whenW = when.length() ? measure(when, small) + 6 : 0;
+    if(isPinned(id)) { // a thumbtack left of the time, as tall as its digits (y+12..y+18): cap, rim, needle
+      int px = 306 - whenW - 1;
+      g().fillRect(px - 1, y + 12, 3, 3, iconMuted);
+      g().drawFastHLine(px - 2, y + 15, 5, iconMuted);
+      g().drawFastVLine(px, y + 16, 3, iconMuted);
+      whenW += 8;
+    }
+    text(56, y + 18, fit(nameOf(id), 246 - whenW, bold), textPrimary, bold);
     String preview = last                            ? (last->outgoing ? t("You: ") : c || isRoom(id) ? String(last->name) + ": "
                                                                                                       : String()) +
                                                          bubbleText(*last)
@@ -52,8 +60,8 @@ void drawThreads() {
     text(56, y + 36, fit(preview, 244 - pillW), n ? textPrimary : textMuted);
   }
   scrollbar(first, 4, conversationCount, 24, 190);
-  if(channels::isChannel(conversations[selected])) footer({{"OK", t("Open")}, {"<>", t("Channel")}, {tr("hold GPS"), t("Announce")}});
-  else footer({{"OK", t("Open")}, {"^v", t("Select")}, {tr("hold GPS"), t("Announce")}});
+  if(channels::isChannel(conversations[selected])) footer({{"OK", t("Open")}, {"<>", t("Channel")}, {"MNU", t("Menu")}});
+  else footer({{"OK", t("Open")}, {"MNU", t("Menu")}, {tr("hold GPS"), t("Announce")}});
 }
 bool notRepeated(const ChatMessage& m) { return MeshRadio::notRepeated(m); }
 void statusMark(int x, int y, const ChatMessage& m) {
@@ -272,6 +280,99 @@ bool threadsKey(int key) {
   composer = "";
   change(Chat);
   return true;
+}
+// The Chats menu (MNU on Chats), drawn like the Nodes menu: for the highlighted chat, mark it unread (or read) and
+// pin it to the top of the list (or unpin it); for the whole list, mark everything read. BACK, and every action,
+// return to the highlighted chat (where pinning moved it).
+enum ThreadsMenuRow { ThreadsUnread,
+                      ThreadsPin,
+                      ThreadsReadAll };
+uint64_t threadsMenuChat = 0; // the highlighted chat; 0: "Add a channel"
+int threadsMenuRows() { return threadsMenuChat ? 3 : 1; }
+ThreadsMenuRow threadsMenuRow(int i) { return threadsMenuChat ? ThreadsMenuRow(i) : ThreadsReadAll; }
+void openThreadsMenu() {
+  threads();
+  threadsMenuChat = selected >= 0 && selected < int(conversationCount) ? conversations[selected] : 0;
+  change(ThreadsMenu);
+}
+void closeThreadsMenu() {
+  change(Threads, true);
+  threads();
+  for(unsigned i = 0; i < conversationCount; i++)
+    if(conversations[i] == threadsMenuChat) selected = i;
+}
+void drawThreadsMenu() {
+  int rows = threadsMenuRows();
+  selected = constrain(selected, 0, rows - 1);
+  unsigned all = unreadTotal(), mine = threadsMenuChat ? unread(threadsMenuChat) : 0;
+  bool pin = threadsMenuChat && isPinned(threadsMenuChat);
+  String name = threadsMenuChat ? nameOf(threadsMenuChat) : String();
+  for(int k = 0; k < rows; k++) {
+    ThreadsMenuRow row = threadsMenuRow(k);
+    int y = 25 + k * 25;
+    bool focus = selected == k;
+    target(8, y, 304, 23, k);
+    listRow(y, 23, focus);
+    if(row == ThreadsReadAll) {
+      text(24, y + 16, t("Mark all as read"), all ? (focus ? textPrimary : textMuted) : textSubtle);
+      textRight(300, y + 16, all ? String(all) : String(t("None unread")), all ? accent : textSubtle, all ? bold : small);
+      continue;
+    }
+    String label = row == ThreadsPin ? (pin ? t("Unpin") : t("Pin to top")) : mine ? t("Mark as read")
+                                                                                   : t("Mark as unread");
+    text(24, y + 16, label, focus ? textPrimary : textMuted);
+    textRight(300, y + 16, fit(name, 290 - 24 - measure(label), small), textSubtle, small);
+  }
+  ThreadsMenuRow row = threadsMenuRow(selected);
+  String hint = row == ThreadsReadAll ? t("Clears the unread counts of every chat and channel") : row == ThreadsPin ? (pin ? t("Back to its place by the newest message") : t("Pinned chats stay above the others, up to 8"))
+                                                                                            : mine                   ? t("Clears this chat's unread count")
+                                                                                                                     : t("Its newest message counts as unread again");
+  text(10, 207, fit(hint, 300, small), textSubtle, small);
+  String action = row == ThreadsReadAll ? t("Mark read") : row == ThreadsPin ? (pin ? t("Unpin") : t("Pin"))
+                                                       : mine                ? t("Mark read")
+                                                                             : t("Mark unread");
+  footer({{"OK", action}, {"^v", t("Select")}, {"BACK", t("Back")}});
+}
+void threadsMenuStatus(JsonDocument& d) {
+  ThreadsMenuRow row = threadsMenuRow(selected);
+  d["unread"] = unreadTotal();
+  d["menu_row"] = row == ThreadsReadAll ? "read_all" : row == ThreadsPin ? "pin"
+                                                                          : "unread";
+  if(threadsMenuChat) {
+    d["chat_unread"] = unread(threadsMenuChat);
+    d["pinned"] = isPinned(threadsMenuChat);
+  }
+}
+void threadsMenuKey(int key) {
+  if(key == KeyUp || key == KeyDown) {
+    selected = listMove(selected, threadsMenuRows(), key);
+    return;
+  }
+  if(key != Enter && key != KeyHold) return;
+  ThreadsMenuRow row = threadsMenuRow(selected);
+  if(row == ThreadsPin) {
+    bool was = isPinned(threadsMenuChat);
+    int done = togglePin(threadsMenuChat);
+    if(!done) {
+      notice(t("Up to 8 pinned chats: unpin one first"), warn);
+      return;
+    }
+    if(done == 2) notice(t("Not saved: kept until restart"), warn);
+    else notice(was ? t("Unpinned") : t("Pinned to top"), ok);
+  } else if(row == ThreadsUnread && unread(threadsMenuChat)) {
+    if(markSeen(threadsMenuChat)) storeMarks(&threadsMenuChat, 1);
+    notice(t("Marked read"), ok);
+  } else if(row == ThreadsUnread) {
+    if(!markUnread(threadsMenuChat)) {
+      notice(t("Nothing received in this chat"), graphicMuted);
+      return;
+    }
+    notice(t("Marked unread"), ok);
+  } else {
+    unsigned n = markAllRead();
+    notice(n ? t("Marked read: ") + count(n, "message", "messages") : String(t("Nothing unread")), n ? ok : graphicMuted);
+  }
+  closeThreadsMenu();
 }
 // A chat takes every key that reaches it: OK sends, ^v pick a message (^ from the composer the newest, then older
 // ones; v past the newest back to the composer) and OK or MNU opens the picked one's menu, > on an empty composer
