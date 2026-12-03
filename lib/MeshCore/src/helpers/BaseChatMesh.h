@@ -130,7 +130,7 @@ protected:
     // (fresh install / erase-flash / SD not mounted yet) via the 1.17 addition
     // bootstrapRTCfromContacts().
     if (contacts) {
-      memset(contacts, 0, sizeof(contacts[0])*MAX_ANON_CONTACTS);   // set all to have type = ADV_TYPE_NONE(0)
+      memset((void*)contacts, 0, sizeof(contacts[0])*MAX_ANON_CONTACTS);   // set all to have type = ADV_TYPE_NONE(0)
       num_contacts = MAX_ANON_CONTACTS;  // seed the first contacts for anon requests
     } else {
       num_contacts = 0;

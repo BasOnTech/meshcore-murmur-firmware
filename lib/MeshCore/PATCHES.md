@@ -7,4 +7,6 @@ Local bounds fixes (wire format unchanged):
 
 - Dispatcher::calcRxDelay computes the receive delay with powf instead of the double pow: the same heuristic, and the nRF52 images (1 MB flash) no longer link the double pow (about 3.5 KB). Wire format unchanged.
 
+- Build warnings only, no behaviour change: the member initialiser lists of Dispatcher, Mesh, AdvertDataBuilder, NodePrefs and CommonCLI follow the declaration order (-Wreorder; every initialiser stores an argument or `this`), and BaseChatMesh::resetContacts casts the contact table to `void*` for memset (-Wclass-memaccess).
+
 All other selected upstream sources retain their original implementation.
