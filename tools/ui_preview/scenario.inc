@@ -332,7 +332,18 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
  key(0xb6);key(13);if(uiStatus().indexOf("\"selected\":0,")<0){fprintf(stderr,"the pinned chat is not on top: %s\n",uiStatus().c_str());exit(1);}shot("threads-pinned");
  key(0x83);if(uiStatus().indexOf("\"pinned\":true")<0){fprintf(stderr,"the chat on top is not pinned: %s\n",uiStatus().c_str());exit(1);}key(0xb6);key(13);
  if(uiStatus().indexOf(("\"selected\":"+std::to_string(dm)+",").c_str())<0){fprintf(stderr,"Unpin did not put the chat back (row %d): %s\n",dm,uiStatus().c_str());exit(1);}
- key(0x83);key(13);key(0x83);if(uiStatus().indexOf("\"chat_unread\":0")<0){fprintf(stderr,"Mark as read left it unread: %s\n",uiStatus().c_str());exit(1);}key(0x86);key(0x82);
+ key(0x83);key(13);key(0x83);if(uiStatus().indexOf("\"chat_unread\":0")<0){fprintf(stderr,"Mark as read left it unread: %s\n",uiStatus().c_str());exit(1);}key(0x86);
+ // Copy to clipboard in one chat (the direct one, last), paste in another (Public, first) with <, then with the
+ // chat menu's Paste.
+ for(int i=0;i<70&&uiStatus().indexOf("\"selected\":0,")<0;i++)key(0xb5);key(0xb5);key(13);key(0xb5);key(0x83);
+ for(int i=0;i<6&&uiStatus().indexOf("\"menu_row\":\"clip\"")<0;i++)key(0xb6);shot("message-menu-clip");key(13);
+ if(uiStatus().indexOf("\"page\":\"chat\"")<0){fprintf(stderr,"Copy to clipboard did not return to the chat: %s\n",uiStatus().c_str());exit(1);}
+ key(0x86);key(0xb6);key(13);if(uiStatus().indexOf("\"composer\":\"\"")<0){fprintf(stderr,"the other chat has a draft: %s\n",uiStatus().c_str());exit(1);}shot("chat-paste-key");
+ key(0xb4);if(uiStatus().indexOf("\"composer\":\"\"")>=0){fprintf(stderr,"< did not paste the clipboard: %s\n",uiStatus().c_str());exit(1);}shot("chat-pasted");
+ for(int i=0;i<200&&uiStatus().indexOf("\"composer\":\"\"")<0;i++)key(8);
+ key(0x83);if(uiStatus().indexOf("\"menu_row\":\"paste\"")<0){fprintf(stderr,"the chat menu has no Paste row first: %s\n",uiStatus().c_str());exit(1);}shot("chat-menu-paste");
+ key(13);if(uiStatus().indexOf("\"page\":\"chat\"")<0||uiStatus().indexOf("\"composer\":\"\"")>=0){fprintf(stderr,"Paste did not fill the composer: %s\n",uiStatus().c_str());exit(1);}
+ for(int i=0;i<200&&uiStatus().indexOf("\"composer\":\"\"")<0;i++)key(8);key(0x86);key(0x82);
 #endif
  // Device modes: the repeater and room pages, the mode choice from Settings.
 #if   defined(MM_HELTEC_V4)

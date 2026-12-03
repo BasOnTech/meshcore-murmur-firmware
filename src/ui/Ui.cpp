@@ -158,6 +158,7 @@ int listMoveClamped(int sel, int total, int key) {
 bool chatPicked = false; // a message in the open chat is picked (^v): OK or MNU opens its menu (UiChat.inc)
 uint64_t recipient = meshmesh::Broadcast, focusNode = 0, focusChannel = 0;
 String composer, edit;
+String clipboard; // a message copied to paste into any chat (the message menu, UiChannels.inc); lost on restart
 bool editing = false, dirty = true, keyed = false, locked = false, wakeOnly = false, deleteArmed = false;
 Config draft;
 struct ComposerDraft {
