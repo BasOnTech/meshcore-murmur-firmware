@@ -7,12 +7,27 @@ MeshCore's `logRx`/`logTx` in normal, repeater and room modes). Each shows its a
 type (ADVERT, MSG, CHAN, ACK, PATH, REQ, RESP, ANON, TRACE, CTRL…), the route (F*n*: flood with *n* hops, D: direct,
 `*`: with a region's transport code), the SNR, and who it is about where that can be told: an advert's node name,
 one of our channels (others as their hash), a contact by its 1-byte hash (when only one contact matches), "to me" for
-packets addressed to this board. The selected packet's path hashes, length and RSSI are on the bottom line.
+packets addressed to this board. The selected packet's path hashes (a trace's route), length and RSSI are on the
+bottom line.
 
-- M9: Home → Packets. Up/Down select, OK shows the selected packet's details (type, direction, time, who, route, path
-  hashes, hash size, SNR/RSSI, size) until BACK, MNU freezes the list to read it and lets it run again. The details
-  are a copy, so new traffic does not change them.
-- Web page: Modules → Packets (the last 30, refreshed every 5 s). USB/BLE: `packets [N]`.
+Most payloads are encrypted (direct messages, requests, responses, paths, channel messages), so the log keeps no
+payload bytes, only what can be read:
+
+- ADVERT (signed, not encrypted): the node type, the first 4 bytes of its key, the advert's own timestamp and its
+  position, if it shares one (with distance and direction from our GPS fix).
+- TRACE: the repeaters on its route (the first byte of each hash, up to 8) and the SNR each one heard it with; hops
+  it has not reached yet are marked. A trace's MeshCore path holds these SNRs, not hashes.
+- MSG, REQ, RESP, PATH, ANON: the first key byte of the destination and the sender, with a contact's name when only
+  one contact matches.
+
+- M9: Home → Packets. Up/Down select, OK shows the selected packet's details (type, direction, time, sender and
+  destination or who, the decoded fields above, route, path hashes, hash size, SNR/RSSI, size) until BACK; Up/Down
+  scroll them when they do not fit. MNU freezes the list to read it and lets it run again. The details are a copy,
+  so new traffic does not change them.
+- Web page: Modules → Packets (the last 30, refreshed every 5 s), the decoded fields on a third line. USB/BLE:
+  `packets [N]`; an advert adds `node_type`, `key`, `advert_unix`, `lat`/`lon`; a trace `route_hops`,
+  `trace_route` (hex, one byte per hop) and `hop_snr` (dB, per hop passed) instead of `path`; a direct packet
+  `to_hash` and `from_hash`.
 
 ## Airtime
 

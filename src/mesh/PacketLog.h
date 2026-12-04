@@ -19,8 +19,29 @@ struct Entry {
   bool tx = false, toUs = false;
   int8_t snr4 = 0;   // SNR × 4
   int16_t rssi = 0;
-  uint8_t path[6] = {}; // the first path bytes
+  uint8_t path[6] = {}; // the first path bytes (a TRACE's: the SNR × 4 each repeater heard it with)
   char who[17] = {};
+  // What can be read of the payload, by type: an advert is signed, not encrypted; a trace carries its route and
+  // the SNR at each hop; a direct packet starts with the destination's and the sender's first key byte.
+  struct Advert {
+    uint8_t kind;      // ADV_TYPE_*: 1 chat, 2 repeater, 3 room, 4 sensor
+    bool position;
+    uint8_t key[4];    // the first bytes of the public key
+    uint32_t time;     // the advert's own timestamp
+    int32_t lat, lon;  // × 1e6
+  };
+  struct Trace {
+    uint8_t hops, hashSize; // the route's repeaters and bytes per hash
+    uint8_t hash[8];        // each repeater's first hash byte
+  };
+  struct Direct {
+    uint8_t to, from;
+  };
+  union {
+    Advert advert;
+    Trace trace;
+    Direct direct;
+  } d = {};
 };
 void add(const mesh::Packet* p, int len, bool tx, float snr, float rssi);
 unsigned count();

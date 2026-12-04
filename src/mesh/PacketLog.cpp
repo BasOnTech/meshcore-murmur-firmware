@@ -44,6 +44,25 @@ void describe(const mesh::Packet* p, Entry& e) {
     if(len > PUB_KEY_SIZE + 4 + SIGNATURE_SIZE) {
       AdvertDataParser a(pl + PUB_KEY_SIZE + 4 + SIGNATURE_SIZE, len - PUB_KEY_SIZE - 4 - SIGNATURE_SIZE);
       who = a.isValid() && a.hasName() ? String(a.getName()) : hex(pl, 2);
+      Entry::Advert& v = e.d.advert;
+      memcpy(v.key, pl, sizeof v.key);
+      memcpy(&v.time, pl + PUB_KEY_SIZE, 4);
+      if(a.isValid()) {
+        v.kind = a.getType();
+        v.position = a.hasLatLon();
+        v.lat = a.getIntLat(), v.lon = a.getIntLon();
+      }
+    }
+    break;
+  case PAYLOAD_TYPE_TRACE: // tag, auth code, flags (the low 2 bits: log2 of the hash size), the route's hashes
+    if(len >= 9) {
+      Entry::Trace& v = e.d.trace;
+      v.hashSize = 1 << (pl[8] & 3);
+      v.hops = (len - 9) / v.hashSize;
+      for(unsigned i = 0; i < v.hops && i < sizeof v.hash; i++) v.hash[i] = pl[9 + i * v.hashSize];
+      e.hops = uint8_t(min<unsigned>(p->path_len, 255)); // a trace's path is one SNR byte per hop passed, not hashes
+      e.hashSize = 1;
+      memcpy(e.path, p->path, min<unsigned>(sizeof e.path, p->path_len));
     }
     break;
   case PAYLOAD_TYPE_GRP_TXT:
@@ -65,6 +84,7 @@ void describe(const mesh::Packet* p, Entry& e) {
   case PAYLOAD_TYPE_RESPONSE:
   case PAYLOAD_TYPE_PATH:
     if(len >= 2) { // the destination's and the sender's first key byte
+      e.d.direct = {pl[0], pl[1]};
       const uint8_t* self = meshRadio.nodeKey();
       e.toUs = self && pl[0] == self[0];
       String from = contactByHash(pl + 1, 1);
@@ -73,6 +93,7 @@ void describe(const mesh::Packet* p, Entry& e) {
     break;
   case PAYLOAD_TYPE_ANON_REQ:
     if(len >= 1 + PUB_KEY_SIZE) {
+      e.d.direct = {pl[0], pl[1]};
       const uint8_t* self = meshRadio.nodeKey();
       e.toUs = self && pl[0] == self[0];
       String from = contactByHash(pl + 1, PUB_KEY_SIZE);
@@ -134,6 +155,23 @@ void demo() {
     for(unsigned i = 0; i < sizeof e.path; i++) e.path[i] = uint8_t(0x3A + 37 * i + x.hops);
     e.toUs = x.type == Msg && !x.tx;
     strlcpy(e.who, x.who, sizeof e.who);
+    if(x.type == Advert) {
+      Entry::Advert& v = e.d.advert;
+      v.kind = x.hops ? 2 : 1;
+      const uint8_t key[4] = {0x5E, 0x1A, uint8_t(0x90 + x.hops), 0x2C};
+      memcpy(v.key, key, sizeof key);
+      v.time = 1796000000 + x.hops * 3600;
+      v.position = x.hops != 6;
+      v.lat = 52090700 + x.hops * 9000, v.lon = 5121400 - x.hops * 14000;
+    } else if(x.type == Trace) {
+      e.d.trace = {4, 1, {0x3A, 0x5F, 0x84, 0x3A}};
+      e.hashSize = 1;
+      const int8_t snr[] = {26, 13, -6};
+      memcpy(e.path, snr, sizeof snr);
+    } else if(x.type == Msg || x.type == Req || x.type == Path) {
+      const uint8_t* self = meshRadio.nodeKey();
+      e.d.direct = {uint8_t(e.toUs && self ? self[0] : 0x71), uint8_t(0x20 + x.hops)};
+    }
     head = (head + 1) % Max;
     n++;
     added++;
@@ -151,7 +189,7 @@ String json(unsigned max) {
   String r = "{\"total\":" + String(added) + ",\"now\":" + String(millis()) + ",\"packets\":[";
   for(unsigned i = 0; i < n && i < max; i++) {
     const Entry& e = at(i);
-    StaticJsonDocument<384> d;
+    StaticJsonDocument<640> d;
     d["age_ms"] = millis() - e.at;
     if(e.epoch) d["unix"] = e.epoch;
     d["dir"] = e.tx ? "tx" : "rx";
@@ -168,6 +206,27 @@ String json(unsigned max) {
     }
     if(e.toUs) d["to_us"] = true;
     if(e.who[0]) d["who"] = e.who;
+    if(e.type == Advert && e.d.advert.time) {
+      const Entry::Advert& v = e.d.advert;
+      static const char* const kinds[] = {"none", "chat", "repeater", "room", "sensor"};
+      if(v.kind) d["node_type"] = v.kind < 5 ? kinds[v.kind] : "other";
+      d["key"] = hex(v.key, sizeof v.key);
+      d["advert_unix"] = v.time;
+      if(v.position) {
+        d["lat"] = serialized(String(v.lat / 1e6, 6));
+        d["lon"] = serialized(String(v.lon / 1e6, 6));
+      }
+    } else if(e.type == Trace && e.d.trace.hashSize) {
+      const Entry::Trace& v = e.d.trace;
+      d["route_hops"] = v.hops;
+      d["trace_route"] = hex(v.hash, min<unsigned>(v.hops, sizeof v.hash)); // each repeater's first hash byte
+      JsonArray snr = d.createNestedArray("hop_snr");
+      for(unsigned i = 0; i < e.hops && i < sizeof e.path; i++) snr.add(int8_t(e.path[i]) / 4.0f);
+      d.remove("path");
+    } else if(e.type == Msg || e.type == Req || e.type == Resp || e.type == Path || e.type == Anon) {
+      d["to_hash"] = hex(&e.d.direct.to, 1);
+      d["from_hash"] = hex(&e.d.direct.from, 1);
+    }
     String one;
     serializeJson(d, one);
     if(i) r += ',';

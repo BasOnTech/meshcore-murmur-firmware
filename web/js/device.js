@@ -131,11 +131,19 @@ function renderBattery(){const el=$('battCard');if(!el)return;
  setHtml(el,`<div class="bhead"><b>${mv?pc+'%':'—'}</b><span class="dim small">${esc(rate)}</span></div>${svg}<div class="chips" style="margin:6px 0"><button data-batth="24" class="${battHours===24?'on':''}">${esc(L('24 hours'))}</button><button data-batth="48" class="${battHours===48?'on':''}">${esc(L('48 hours'))}</button></div><div class="bhead small"><span class="dim">${esc(L('Use since last charge · estimated'))}</span><span class="faint">${spanText(b.since)}</span></div>${rows||`<p class="small faint">${esc(usb?L('On USB power: nothing used'):L('Nothing counted yet'))}</p>`}`)}
 // Packet log (src/mesh/PacketLog.h): the last packets heard and sent, newest first; refreshed every 5 s while shown.
 let pktLog=null,pktAt=0;
+// What a packet's payload says where it can be read (PacketLog.cpp json): an advert's node type, key and position,
+// a trace's route with the SNR at each hop, a direct packet's destination and sender hashes.
+const pktNode=k=>({chat:L('Chat node'),repeater:L('Repeater'),room:L('Room server'),sensor:L('Sensor')})[k]||'';
+function pktDecoded(x){
+ if(x.type==='ADVERT'&&x.key)return[pktNode(x.node_type),L`key ${x.key}…`,x.lat!=null?`${(+x.lat).toFixed(5)}, ${(+x.lon).toFixed(5)}`:L('no position')].filter(Boolean).join(' · ');
+ if(x.type==='TRACE'&&x.trace_route!=null){const hops=x.trace_route.match(/../g)||[],snr=x.hop_snr||[];return L('route')+' '+hops.map((h,i)=>`${h} ${snr[i]!=null?snr[i]+' dB':'–'}`).join(' › ')}
+ if(x.to_hash)return L`from ${x.from_hash} to ${x.to_hash}`;
+ return ''}
 function renderPackets(){const el=$('pktCard');if(!el)return;
  if(Date.now()-pktAt>5000){pktAt=Date.now();command('packets 30').then(r=>{if(r&&Array.isArray(r.packets)){pktLog=r;renderPackets()}}).catch(()=>{})}
  const p=pktLog;if(!p){setHtml(el,`<p class="small faint">${esc(L('Loading…'))}</p>`);return}
  if(!p.packets.length){setHtml(el,`<p class="small faint">${esc(L('No packets yet'))}</p>`);return}
  const ageText=ms=>{const s=ms/1000|0;return s<60?L`${s} s`:s<3600?L`${s/60|0} min`:L`${s/3600|0} h`};
- setHtml(el,`<div class="bhead small"><span class="dim">${esc(plural(p.total,'{n} packet since start','{n} packets since start'))}</span></div>`+p.packets.map(x=>`<div class="brow" style="grid-template-columns:44px 26px 58px 40px minmax(0,1fr)"><span class="faint small">${ageText(x.age_ms)}</span><b class="${x.dir==='tx'?'warn':'ok'}">${x.dir.toUpperCase()}</b><span>${esc(x.type)}</span><span class="dim">${x.route==='flood'?'F'+x.hops:'D'}${x.scoped?'*':''}</span><span>${esc(x.who||'')}${x.to_us?` <small class="faint">${esc(L('(to me)'))}</small>`:''}<br><small class="faint">${x.path?L`via ${x.path.match(new RegExp(`.{1,${(x.hash_size||1)*2}}`,'g')).join(' ')}`:''}${x.snr!=null?` · SNR ${x.snr} · RSSI ${x.rssi}`:''} · ${x.len} B</small></span></div>`).join(''))}
+ setHtml(el,`<div class="bhead small"><span class="dim">${esc(plural(p.total,'{n} packet since start','{n} packets since start'))}</span></div>`+p.packets.map(x=>`<div class="brow" style="grid-template-columns:44px 26px 58px 40px minmax(0,1fr)"><span class="faint small">${ageText(x.age_ms)}</span><b class="${x.dir==='tx'?'warn':'ok'}">${x.dir.toUpperCase()}</b><span>${esc(x.type)}</span><span class="dim">${x.route==='flood'?'F'+x.hops:'D'}${x.scoped?'*':''}</span><span>${esc(x.who||'')}${x.to_us?` <small class="faint">${esc(L('(to me)'))}</small>`:''}<br><small class="faint">${x.path?L`via ${x.path.match(new RegExp(`.{1,${(x.hash_size||1)*2}}`,'g')).join(' ')}`:''}${x.snr!=null?` · SNR ${x.snr} · RSSI ${x.rssi}`:''} · ${x.len} B</small>${pktDecoded(x)?`<br><small class="dim">${esc(pktDecoded(x))}</small>`:''}</span></div>`).join(''))}
 document.addEventListener('click',e=>{const t=e.target.closest('[data-batth]');if(t){battHours=+t.dataset.batth;renderBattery()}});
 

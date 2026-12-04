@@ -45,20 +45,59 @@ String packetKind(uint8_t type) {
   default: return t("Raw");
   }
 }
+// A contact by the first byte of its key: its name, "me", or the hash when none or more than one match.
+String packetNode(uint8_t h) {
+  const uint8_t* self = meshRadio.nodeKey();
+  if(self && self[0] == h) return t("me");
+  const Peer* found = nullptr;
+  for(unsigned i = 0; i < meshRadio.peerCount; i++)
+    if(meshRadio.peers[i].publicKey[0] == h) {
+      if(found) return hashText(&h, 1);
+      found = &meshRadio.peers[i];
+    }
+  return found ? String(found->name) + " (" + hashText(&h, 1) + ")" : hashText(&h, 1);
+}
+int packetInfoTop = 0; // the first row shown: the details scroll when they do not fit
 void drawPacketInfo() {
   const packetlog::Entry& e = packetShown;
   struct Row {
     String name, value;
-  } rows[9];
+  } rows[22];
   int n = 0;
+  bool trace = e.type == packetlog::Trace && e.d.trace.hashSize;
+  bool direct = e.type == packetlog::Msg || e.type == packetlog::Req || e.type == packetlog::Resp || e.type == packetlog::Path || e.type == packetlog::Anon;
   rows[n++] = {t("Type"), packetKind(e.type) + " (" + packetlog::typeName(e.type) + ")"};
   rows[n++] = {t("Direction"), e.tx ? t("Sent or relayed") : e.toUs ? t("Received, to me") : t("Received")};
   rows[n++] = {t("Time"), e.epoch ? fullTime(e.epoch) : packetAge(millis() - e.at) + t(" ago")};
-  if(e.who[0]) rows[n++] = {t("About"), e.who};
+  if(direct) {
+    String from = hashText(&e.d.direct.from, 1); // the name was looked up when the packet was logged
+    if(e.who[0] && from != e.who) from = String(e.who) + " (" + from + ")";
+    rows[n++] = {t("From"), from};
+    rows[n++] = {t("To"), packetNode(e.d.direct.to)};
+  } else if(e.who[0]) rows[n++] = {t("About"), e.who};
+  if(e.type == packetlog::Advert && e.d.advert.time) {
+    const packetlog::Entry::Advert& v = e.d.advert;
+    if(v.kind) rows[n++] = {t("Node type"), typeText(v.kind)};
+    rows[n++] = {t("Key"), hashText(v.key, 3) + hashText(v.key + 3, 1) + "..."};
+    rows[n++] = {t("Advert time"), fullTime(v.time)};
+    if(v.position) {
+      rows[n++] = {t("Position"), String(v.lat / 1e6, 5) + ", " + String(v.lon / 1e6, 5)};
+      float metres, bearing;
+      if(distanceTo(v.lat / 1e6, v.lon / 1e6, metres, bearing)) rows[n++] = {t("Distance"), distanceText(metres, bearing)};
+    } else rows[n++] = {t("Position"), t("Not shared")};
+  }
   String route = packetlog::flood(e) ? t("Flood") + " · " + count(e.hops, "hop", "hops") : String(t("Direct"));
+  if(trace) route = t("Direct") + " · " + String(min<unsigned>(e.hops, e.d.trace.hops)) + t(" of ") + count(e.d.trace.hops, "hop", "hops");
   if(packetlog::scoped(e)) route += t(" · region");
   rows[n++] = {t("Route"), route};
-  if(e.hops) {
+  if(trace) { // each repeater on the trace's route and the SNR it heard the packet with
+    const packetlog::Entry::Trace& v = e.d.trace;
+    for(unsigned i = 0; i < v.hops && i < sizeof v.hash && n < 20; i++) {
+      String snr = i < e.hops && i < sizeof e.path ? snrText(int8_t(e.path[i])) : i < e.hops ? String("?") : String(t("Not reached yet"));
+      rows[n++] = {t("Hop ") + String(i + 1) + " · " + hashText(&v.hash[i], 1), snr};
+    }
+    if(v.hops > sizeof v.hash) rows[n++] = {"...", count(v.hops - sizeof v.hash, "more hop", "more hops")};
+  } else if(e.hops) {
     String path;
     unsigned bytes = min<unsigned>(sizeof e.path, e.hops * e.hashSize);
     for(unsigned i = 0; i + e.hashSize <= bytes; i += e.hashSize) path += String(i ? " " : "") + hashText(e.path + i, e.hashSize);
@@ -68,12 +107,18 @@ void drawPacketInfo() {
   }
   if(!e.tx) rows[n++] = {t("Signal"), String(e.snr4 / 4.0f, 1) + " dB SNR · " + String(e.rssi) + " dBm"};
   rows[n++] = {t("Size"), String(e.len) + " " + t("bytes")};
-  for(int i = 0; i < n; i++) {
-    int y = 25 + i * 20;
-    text(12, y + 13, rows[i].name, textMuted, small);
-    textRight(308, y + 13, fit(rows[i].value, 210), textPrimary);
+  const int top = 25, rowH = 20, shown = 9;
+  packetInfoTop = constrain(packetInfoTop, 0, max(0, n - shown));
+  for(int i = 0; i < shown && packetInfoTop + i < n; i++) {
+    const Row& r = rows[packetInfoTop + i];
+    int y = top + i * rowH;
+    text(12, y + 13, r.name, textMuted, small);
+    textRight(n > shown ? 302 : 308, y + 13, fit(r.value, 180), textPrimary);
   }
-  footer({{"BACK", t("Back")}});
+  if(n > shown) {
+    scrollbar(packetInfoTop, shown, n, top, shown * rowH);
+    footer({{"^v", t("Scroll")}, {"BACK", t("Back")}});
+  } else footer({{"BACK", t("Back")}});
 }
 void drawPackets() {
   if(packetInfo) {
@@ -111,6 +156,10 @@ void drawPackets() {
     const packetlog::Entry& e = packetRow(selected);
     String via;
     unsigned bytes = min<unsigned>(sizeof e.path, e.hops * e.hashSize);
+    if(e.type == packetlog::Trace && e.d.trace.hashSize) { // a trace's path is SNRs: show its route instead
+      for(unsigned i = 0; i < e.d.trace.hops && i < sizeof e.d.trace.hash; i++) via += String(i ? ">" : "") + hashText(&e.d.trace.hash[i], 1);
+      bytes = 0;
+    }
     for(unsigned i = 0; i < bytes; i += e.hashSize) {
       if(i) via += ">";
       for(unsigned k = 0; k < e.hashSize && i + k < bytes; k++) {
@@ -119,8 +168,8 @@ void drawPackets() {
         via += h;
       }
     }
-    if(e.hops * e.hashSize > sizeof e.path) via += "...";
-    String line = (via.length() ? t("via ") + via : e.hops ? String() : String(t("no repeaters"))) + " · " + String(e.len) + " B";
+    if(bytes && e.hops * e.hashSize > sizeof e.path) via += "...";
+    String line = (via.length() ? (bytes ? t("via ") : t("route ")) + via : e.hops ? String() : String(t("no repeaters"))) + " · " + String(e.len) + " B";
     if(!e.tx) line += " · RSSI " + String(e.rssi);
     text(8, 213, fit(line, 304, small), textSubtle, small);
   }
@@ -138,6 +187,9 @@ bool packetsMenuKey(int key) {
   if(packetInfo) {
     if(key == KeyBack) {
       packetInfo = false;
+      dirty = true;
+    } else if(key == KeyUp || key == KeyDown) {
+      packetInfoTop = max(0, packetInfoTop + (key == KeyDown ? 1 : -1)); // drawPacketInfo keeps it in range
       dirty = true;
     }
     return key == KeyBack || key == KeyAt || key == Enter || key == KeyUp || key == KeyDown || key == KeyLeft || key == KeyRight;
@@ -159,6 +211,7 @@ bool packetsMenuKey(int key) {
   if(key != Enter || !packetRows()) return false;
   packetShown = packetRow(constrain(selected, 0, int(packetRows()) - 1));
   packetInfo = true;
+  packetInfoTop = 0;
   dirty = true;
   return true;
 }

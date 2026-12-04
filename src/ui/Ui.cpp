@@ -1100,14 +1100,15 @@ uint16_t darker(uint16_t c, float f = .6f) { return uint16_t(int(((c >> 11) & 31
 uint16_t typeColor(uint8_t type) { return type == 2 ? secondary : type == 3 ? warn
                                                                 : type == 4 ? info
                                                                             : accent; }
-bool distanceTo(const Peer& p, float& metres, float& bearing) {
-  if(!p.position || !hardware.gpsFix()) return false;
-  double la1 = hardware.gps.location.lat() * M_PI / 180, la2 = p.latitude * M_PI / 180, dl = (p.longitude - hardware.gps.location.lng()) * M_PI / 180;
+bool distanceTo(double lat, double lon, float& metres, float& bearing) {
+  if(!hardware.gpsFix()) return false;
+  double la1 = hardware.gps.location.lat() * M_PI / 180, la2 = lat * M_PI / 180, dl = (lon - hardware.gps.location.lng()) * M_PI / 180;
   double a = sin((la2 - la1) / 2) * sin((la2 - la1) / 2) + cos(la1) * cos(la2) * sin(dl / 2) * sin(dl / 2);
   metres = 12742000 * atan2(sqrt(a), sqrt(1 - a));
   bearing = fmod(atan2(sin(dl) * cos(la2), cos(la1) * sin(la2) - sin(la1) * cos(la2) * cos(dl)) * 180 / M_PI + 360, 360);
   return true;
 }
+bool distanceTo(const Peer& p, float& metres, float& bearing) { return p.position && distanceTo(p.latitude, p.longitude, metres, bearing); }
 String distanceText(float m, float bearing) {
   const char* dirs[] = {tr("N"), tr("NE"), tr("E"), tr("SE"), tr("S"), tr("SW"), tr("W"), tr("NW")};
   int k = int((bearing + 22.5f) / 45) % 8;
