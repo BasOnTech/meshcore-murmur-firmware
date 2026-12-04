@@ -9,4 +9,8 @@ Local bounds fixes (wire format unchanged):
 
 - Build warnings only, no behaviour change: the member initialiser lists of Dispatcher, Mesh, AdvertDataBuilder, NodePrefs and CommonCLI follow the declaration order (-Wreorder; every initialiser stores an argument or `this`), and BaseChatMesh::resetContacts casts the contact table to `void*` for memset (-Wclass-memaccess).
 
+Backported from upstream MeshCore 1.19.0 (wire format unchanged):
+
+- ClientACL::putClient returns NULL instead of evicting an admin when every entry is an admin; applyPermissions treats that as a failure (#3950).
+
 All other selected upstream sources retain their original implementation.
