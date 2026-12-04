@@ -87,6 +87,6 @@ else if(cmd==='todo'){const k=keys();for(const p of problems(arg,k))console.log(
 else if(cmd==='check'){
  const k=keys();let bad=0;
  for(const l of LANGS){const p=problems(l,k);if(p.length){bad+=p.length;console.error(`${l}: ${p.length} problems\n  `+p.slice(0,20).join('\n  '))}}
- if(bad)process.exit(1);console.log(`PASS page and app languages: ${k.size} keys, ${LANGS.length} dictionaries`)}
+ if(bad)process.exit(1);console.log(`PASS page languages: ${k.size} keys, ${LANGS.length} dictionaries`)}
 else if(cmd==='build'&&arg)build(path.resolve(arg));
 else{console.error('usage: web_i18n.cjs sync | todo LANG | check | build DIR');process.exit(2)}

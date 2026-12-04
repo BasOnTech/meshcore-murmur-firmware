@@ -268,12 +268,12 @@ body[data-route=chat] .wrap{padding-bottom:0}#p-chat{display:flex;flex-direction
 
 <section class="page" id="p-addch" hidden><div class="tabs five"><button data-chtab="tag">Hashtag</button><button data-chtab="link">Link</button><button data-chtab="key">Key</button><button data-chtab="new">New</button><button data-chtab="air">On air</button></div>
 <form class="card pad" data-chform="tag"><p class="small muted" style="margin:0">Public channel: the key is derived from the name, as in the MeshCore app. Anyone who knows the hashtag can join.</p><label class="field">Hashtag<input id="chTag" placeholder="#test" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p class="small muted" id="chProbe"></p><button class="btn primary save">Join</button></form>
-<form class="card pad" data-chform="link" hidden><label class="field">Link or invitation text<textarea class="plain mono" id="chLink" rows="3" placeholder="meshcore://channel/add?name=…&amp;secret=…"></textarea></label><button type="button" class="btn save" id="chScan" hidden>Scan QR</button><button class="btn primary save">Join</button><p class="small muted" style="margin:10px 0 0">The link comes from “Share” in MeshCore and the channel page in Murmur. A private channel link contains its key.</p></form>
+<form class="card pad" data-chform="link" hidden><label class="field">Link or invitation text<textarea class="plain mono" id="chLink" rows="3" placeholder="meshcore://channel/add?name=…&amp;secret=…"></textarea></label><button class="btn primary save">Join</button><p class="small muted" style="margin:10px 0 0">The link comes from “Share” in MeshCore and the channel page in Murmur. A private channel link contains its key.</p></form>
 <form class="card pad" data-chform="key" hidden><label class="field">Name<input id="chName" autocomplete="off"></label><label class="field">Key: 32 hex digits or base64<input id="chKey" class="mono" autocomplete="off" autocapitalize="off" spellcheck="false"></label><button class="btn primary save">Add</button></form>
 <form class="card pad" data-chform="new" hidden><label class="field">Private channel name<input id="chNew" autocomplete="off"></label><p class="small muted">The device will create a random key. Then show members the QR code or invite contacts: without the key, channel messages cannot be read.</p><button class="btn primary save">Create</button></form>
 <form class="card pad" data-chform="air" hidden><p class="small muted" style="margin:0 0 8px">Packets of channels you are not in. The name is known if a common hashtag matched. The rest are private channels or rare hashtags: you can join only if you know the hashtag or key.</p><div class="list" id="chHeard"></div><label class="field">Check a hashtag against heard packets<input id="chTry" placeholder="#nl" autocomplete="off" autocapitalize="off" spellcheck="false"></label><p class="small muted" id="chTryOut"></p><button class="btn primary save">Join</button></form>
 <p class="small faint" style="margin:10px 4px" id="chCount"></p></section>
-<section class="page" id="p-join" hidden><div id="joinCard"></div></section>
+
 <section class="page" id="p-alerts" hidden><div class="tabs"><button data-altab="feed">Feed</button><button data-altab="set">Settings</button></div><div id="alertsView"></div></section>
 <section class="page" id="p-chinfo" hidden><div id="chanCard"></div></section>
 <section class="page" id="p-msg" hidden><div id="msgCard"></div></section>
@@ -288,7 +288,7 @@ body[data-route=chat] .wrap{padding-bottom:0}#p-chat{display:flex;flex-direction
 <details class="more" id="uploader"><summary>Load a map file</summary><p class="muted small">Choose a .mmmap file. It is sent over Wi-Fi; no internet needed.</p><input id="mapFile" type="file" accept=".mmmap"><label class="field">Save to<select id="uploadDest"></select></label><button class="btn primary save" id="uploadMap">Upload selected map</button><progress id="mapProgress" value="0" max="1"></progress><p id="mapTask" class="muted small"></p></details>
 <details class="more" id="builder"><summary>Download a new area</summary><p class="muted small">Requires internet on the phone or computer. If the M9 Wi-Fi turns off mobile internet, save this page with the button below and open it after disconnecting from M9.</p><form id="buildForm"><label class="field">Area name<input id="areaName" value="My map" maxlength="64" required></label><div class="two"><label class="field">Latitude<input id="areaLat" type="number" step="any" min="-85" max="85" value="55.79465" required></label><label class="field">Longitude<input id="areaLon" type="number" step="any" min="-180" max="180" value="49.11150" required></label></div><div class="two"><label class="field">Radius, km<select id="areaRadius"><option>1</option><option selected>2</option><option>5</option><option>10</option><option>20</option></select></label><label class="field">Detail<select id="areaDetail"><option value="city">City: overview and streets</option><option value="local" selected>District: detailed streets</option></select></label></div><button class="btn soft" id="areaHere" type="button">Use the map centre</button><label class="two" style="margin:12px 0"><span>Relief and contour lines</span><input type="checkbox" id="areaRelief" checked></label><label class="field">Save to<select id="areaDest"></select></label><button class="btn primary save" id="buildButton">Prepare map</button></form><button class="btn save" id="saveBuilder" type="button">Save the map preparation page</button><p id="buildTask" class="muted small"></p></details></section>
 
-<section class="page" id="p-library" hidden><div id="areaList"></div><progress id="libProgress" value="0" max="1" hidden></progress><p id="libTask" class="muted small"></p><p class="small muted" style="margin:10px 4px" id="libNote">Maps are stored on the device SD card. Upload a new map in “Map”.</p></section>
+<section class="page" id="p-library" hidden><div id="areaList"></div><p class="small muted" style="margin:10px 4px" id="libNote">Maps are stored on the device SD card. Upload a new map in “Map”.</p></section>
 
 <section class="page" id="p-nav" hidden><div class="navgrid"><div><svg viewBox="0 0 120 120" id="rose"></svg><p class="small" style="text-align:center;margin-top:4px" id="headingText"></p></div><div class="card" style="padding:4px 12px" id="navRows"></div></div>
 <div class="acts"><button class="act" id="sharePosition"><b>Send position</b><small id="shareHint"></small></button><button class="act" id="calibrate"><b id="calTitle">Calibrate compass</b><small id="calHint"></small></button></div>
@@ -369,7 +369,7 @@ let route='home',param='',fetchedAt=Date.now(),clockBase={unix:0,at:0},refreshin
 // The site's chess page talks to a stock MeshCore companion instead of a board (web/chess-companion.js).
 let companion=null;
 let recipient='ALL',eventSeen=null,readInit=false,trackAt=0,deleteArmed='',wifiArmed=0,scopeRef=null,scopeManual=false,radarTimer=null,radarBusy=false;
-let chans=null,joinLink=null,chTab='tag',probeTimer=0,clockSynced=0;
+let chans=null,chTab='tag',probeTimer=0;
 let mapState={lat:0,lon:0,z:14,center:false,follow:false};const tileCache=new Map(),tilePending=new Set(),drafts=new Map(),cameFrom={};let chatRows=[],replyTo=null;
 const HUES=['#2f7d6f','#3f6fb5','#8a5cc2','#b5693f','#4f8a3a','#a8466a','#3a8aa0','#8f7a2e'];
 // Board family: 'compact' (128x64 screen, one button) or 'full' (320x240 screen and keyboard). Older firmware: board only.
@@ -422,20 +422,19 @@ function unreadMentions(id){const at=readMarks[id]||0;return history.filter(m=>m
 function markRead(id=recipient){let at=0;for(const m of history)if(matches(m,id)&&!m.outgoing)at=Math.max(at,m.time);if(at>(readMarks[id]||0)){readMarks[id]=at;store('read',readMarks)}}
 function messageLimit(){return isChan(recipient)?(status.public_message_limit||134):151}
 
-// Notifications of the page and the app: per kind (direct, channels, Public) "all", "mention" (the "@[name]" of
-// MeshCore apps or a keyword) or "off", a conversation may override its kind. Kept in this browser; the app gets
-// a copy (MeshNative.setAlerts) for its notifications in the background (Alerts.kt applies the same rules).
-const ALERT_DEFAULT={banners:'all',actions:'all',dm:'all',chan:'all',pub:'mention',chess:true,nodes:false,lost:true,sound:true,system:false,words:[],quiet:false,from:'23:00',to:'07:00',per:{}};
+// Notifications of the page: per kind (direct, channels, Public) "all", "mention" (the "@[name]" of
+// MeshCore apps or a keyword) or "off", a conversation may override its kind. Kept in this browser.
+const ALERT_DEFAULT={banners:'all',actions:'all',dm:'all',chan:'all',pub:'mention',chess:true,nodes:false,sound:true,system:false,words:[],quiet:false,from:'23:00',to:'07:00',per:{}};
 let alerts={...ALERT_DEFAULT,...store('alerts')};alerts.per={...alerts.per};alerts.words=[...alerts.words];let alertSeen=null,peersSeen=null,alertTab='feed',alertFilter='all',alertSort='new',alertLog=store('alert-log')||[];
 const ALERT_MODES={all:L('All'),mention:L('Mentions'),off:L('Off')},alertKind=id=>id==='ALL'?'pub':isChan(id)?'chan':'dm';
-function saveAlerts(){store('alerts',alerts);try{window.MeshNative?.setAlerts?.(JSON.stringify(alerts))}catch{}}
+function saveAlerts(){store('alerts',alerts)}
 const alertMode=id=>alerts.per[id]||alerts[alertKind(id)];
 function mentioned(m){const t=String(m.text).toLowerCase(),n=String(config.name||status.name||'').toLowerCase();return !!n&&t.includes('@['+n+']')||alerts.words.some(w=>w&&t.includes(w.toLowerCase()))}
 // A received message: 'mention', 'message' or null (no notification).
 function alertFor(m){const a=alertMode(other(m));return a==='off'?null:mentioned(m)?'mention':a==='all'?'message':null}
 function quietNow(){if(!alerts.quiet)return false;const d=new Date(),n=d.getHours()*60+d.getMinutes(),p=s=>{const [h,m]=String(s).split(':').map(Number);return (h||0)*60+(m||0)},a=p(alerts.from),b=p(alerts.to);return a<=b?n>=a&&n<b:n>=a||n<b}
-const sysAlertsUsable=typeof Notification!=='undefined'&&window.isSecureContext&&!window.MeshHost;
-function alertCue(strong){if(!alerts.sound||quietNow()||window.MeshHost?.hidden)return; // the app in the background: Android notifies
+const sysAlertsUsable=typeof Notification!=='undefined'&&window.isSecureContext;
+function alertCue(strong){if(!alerts.sound||quietNow())return;
  chessBeep();try{navigator.vibrate?.(strong?[150,80,150,80,150]:[120])}catch{}}
 function systemAlert(title,body,to,tag){if(!sysAlertsUsable||!alerts.system||!document.hidden||Notification.permission!=='granted')return;try{const n=new Notification(title,{body,tag,silent:!alerts.sound||quietNow()});n.onclick=()=>{window.focus();go(to);n.close()}}catch{}}
 function logAlert(kind,title,text,to,icon){alertLog.push({kind,title,text,go:to,...icon?{ic:icon}:{},t:Math.floor(deviceNow())||Math.floor(Date.now()/1000)});alertLog=alertLog.slice(-40);store('alert-log',alertLog)}
@@ -473,16 +472,15 @@ function renderAlerts(){for(const b of document.querySelectorAll('[data-altab]')
  let h=`<h3>${L`Messages`}</h3><div class="card" style="padding:4px 0">${kind('dm',L('Direct'),L('Messages to you'))}${kind('chan',L('Channels'),L('Hashtags and private channels'))}${kind('pub','Public',L('Public MeshCore channel'))}</div>
   <h3>${L`Mentions`}</h3><div class="card pad"><p class="small muted" style="margin:0 0 8px">${me?L`A mention is “@[${esc(me)}]” (this is how MeshCore apps reply) or one of the words below, case-insensitive. It notifies in “Mentions” mode too.`:L('Keywords count as mentions.')}</p><input id="alertWords" placeholder="${L('Comma-separated words')}" value="${esc(alerts.words.join(', '))}" autocomplete="off" autocapitalize="none"></div>
   <h3>${L`Pop-up messages`}</h3><div class="card" style="padding:4px 0"><div class="set"><span class="name">${L`Incoming messages`}<small>${L`Sound and system notifications are set separately`}</small></span>${alertSelect('data-al="banners"',alerts.banners,['all','mention','off'])}</div><div class="set"><span class="name">${L`Action results`}<small>${L`With banners off, errors stay on the page`}</small></span><select data-al="actions">${[['all',L('All')],['errors',L('Errors only')],['off',L('Off')]].map(([k,v])=>`<option value="${k}"${alerts.actions===k?' selected':''}>${v}</option>`).join('')}</select></div></div>
-  <h3>${L`Other`}</h3><div class="card style="padding:4px 0">${sw('chess',L('Games'),L('Chess, checkers, sea battle: challenges, opponent\'s moves, results'))}${sw('nodes',L('New nodes'),L('A node heard for the first time'))}${window.MeshNative?sw('lost',L('Connection lost'),L('The device disconnected while the app was in the background')):''}${sw('sound',L('Sound and vibration'),window.MeshNative?L('Otherwise notifications are silent'):L('Sound on this page'))}${sysAlertsUsable?sw('system',L('Browser notifications'),Notification.permission==='denied'?L('Blocked in browser settings'):L('When the tab is in the background')):''}</div>
+  <h3>${L`Other`}</h3><div class="card style="padding:4px 0">${sw('chess',L('Games'),L('Chess, checkers, sea battle: challenges, opponent\'s moves, results'))}${sw('nodes',L('New nodes'),L('A node heard for the first time'))}${sw('sound',L('Sound and vibration'),L('Sound on this page'))}${sysAlertsUsable?sw('system',L('Browser notifications'),Notification.permission==='denied'?L('Blocked in browser settings'):L('When the tab is in the background')):''}</div>
   <h3>${L`Quiet hours`}</h3><div class="card" style="padding:4px 0">${sw('quiet',L('No sound or vibration'),L('By phone or computer time'))}<div class="set"><span class="name">${L`Start`}</span><input type="time" id="alertFrom" value="${esc(alerts.from)}"></div><div class="set"><span class="name">${L`End`}</span><input type="time" id="alertTo" value="${esc(alerts.to)}"></div></div>
   <h3>${L`Individual chats`}</h3><div class="card" style="padding:4px 0">${conversationIds().map(id=>alertRow(id,esc(nodeName(id)))).join('')}</div>
   ${own.length?`<button class="btn" id="alertReset" style="width:100%;margin-top:10px">${L`Reset chat settings (${own.length})`}</button>`:''}
-  <p class="small faint" style="margin:10px 4px">${window.MeshNative?L('Settings are stored in the app; when it is in the background, Android delivers notifications.'):L('Settings are stored in this browser. The page reports events while open; in the background only via browser notifications, if available.')}</p>`;
+  <p class="small faint" style="margin:10px 4px">${L('Settings are stored in this browser. The page reports events while open; in the background only via browser notifications, if available.')}</p>`;
  const keep=document.activeElement?.id;setHtml(v,h);if(keep&&$(keep))$(keep).focus()}
 async function alertSet(k,v){if(k==='system'&&v){if(Notification.permission!=='granted'&&await Notification.requestPermission()!=='granted'){notify(L('The browser did not allow notifications'),'warn');v=false}}
  alerts[k]=v;saveAlerts();if(k==='sound'&&v)alertCue(false);render()}
 function alertPer(id,v){if(v)alerts.per[id]=v;else delete alerts.per[id];saveAlerts();notify(L`Notifications “${nodeName(id)}”: ${(v?ALERT_MODES[v]:L('default')).toLowerCase()}`,'muted');render()}
-try{window.MeshNative?.setAlerts?.(JSON.stringify(alerts))}catch{} // the app's copy follows this page's settings
 document.addEventListener('click',e=>{const t=e.target.closest('[data-altab],[data-alf],[data-alsw],#alertReset');if(!t)return;const d=t.dataset;
  if(d.altab){alertTab=d.altab;renderAlerts()}else if(d.alf){alertFilter=d.alf;renderAlerts()}else if(d.alsw)alertSet(d.alsw,!alerts[d.alsw]);
  else{alerts.per={};saveAlerts();notify(L('All chats use the general settings'),'muted');render()}});
@@ -512,7 +510,7 @@ function faults(){return moduleStates().filter((s,i)=>!s&&!absent(i)&&!(extGps()
 function eventLabel(v){if(v.startsWith('New message from '))return L`Message from ${v.slice(17)}`;if(v.startsWith('Delivered to '))return L`Delivered: ${v.slice(13)}`;return {'Queued: waiting for delivery':L('Waiting for confirmation'),'Queued: broadcast':L('Message to the public chat is being sent'),'No delivery ACK':L('The recipient did not confirm delivery'),'Settings saved':L('Settings saved')}[v]||(/^Radio TX error|^TX failed/.test(v)?L('Radio transmission error'):v)}
 
 // Pages: a hash per screen; BACK goes where the device's BACK key would.
-const PAGES={home:['Murmur'],chats:[L('Chats'),'home'],chat:[null,'chats'],addch:[L('New channel'),'chats'],join:[L('Channel from link'),'chats'],chinfo:[L('Channel'),'chats'],alerts:[L('Notifications'),'chats'],msg:[L('Packet path'),'chats'],map:[L('Map'),'home'],library:[L('Saved maps'),'map'],nodes:[L('Nodes'),'home'],node:[null,'nodes'],nav:[L('Navigation'),'home'],connect:[L('Connections'),'home'],radar:[L('Radar'),'home'],homing:[L('Bearing'),'radar'],motion:[L('Motion (CSI)'),'home'],modules:[L('Modules'),'home'],settings:[L('Settings'),'home'],radio:[L('Radio'),'settings'],device:[L('Screen'),'settings'],apps:[L('Apps'),'settings'],help:[L('Keys'),'settings'],role:[L('Operating mode'),'settings'],backup:[L('Backup'),'settings'],server:[L('Repeater'),'home'],games:[L('Games'),'home'],game:[L('Solitaire'),'games'],chess:[L('Chess'),'games'],board:[null,'chess'],checkers:[L('Checkers'),'games'],sea:[L('Sea battle'),'games'],duel:[null,'games'],pet:[L('Pet'),'games'],dice:[L('Dice'),'games'],quick:[L('Quick Send'),'home'],people:[L('Quick counter'),'games'],wardrive:[L('Wardrive'),'home']};
+const PAGES={home:['Murmur'],chats:[L('Chats'),'home'],chat:[null,'chats'],addch:[L('New channel'),'chats'],chinfo:[L('Channel'),'chats'],alerts:[L('Notifications'),'chats'],msg:[L('Packet path'),'chats'],map:[L('Map'),'home'],library:[L('Saved maps'),'map'],nodes:[L('Nodes'),'home'],node:[null,'nodes'],nav:[L('Navigation'),'home'],connect:[L('Connections'),'home'],radar:[L('Radar'),'home'],homing:[L('Bearing'),'radar'],motion:[L('Motion (CSI)'),'home'],modules:[L('Modules'),'home'],settings:[L('Settings'),'home'],radio:[L('Radio'),'settings'],device:[L('Screen'),'settings'],apps:[L('Apps'),'settings'],help:[L('Keys'),'settings'],role:[L('Operating mode'),'settings'],backup:[L('Backup'),'settings'],server:[L('Repeater'),'home'],games:[L('Games'),'home'],game:[L('Solitaire'),'games'],chess:[L('Chess'),'games'],board:[null,'chess'],checkers:[L('Checkers'),'games'],sea:[L('Sea battle'),'games'],duel:[null,'games'],pet:[L('Pet'),'games'],dice:[L('Dice'),'games'],quick:[L('Quick Send'),'home'],people:[L('Quick counter'),'games'],wardrive:[L('Wardrive'),'home']};
 const RADAR_PAGES=['radar','homing','motion'];
 function go(target){if(location.hash==='#'+target)show();else location.hash='#'+target}
 function show(){
@@ -528,7 +526,6 @@ function show(){
 function parent(){const up=cameFrom[route]||(route==='chinfo'?'chat/'+param:route==='duel'?duelGame(param)?.kind||'games':PAGES[route][1])||'home';return up==='games'&&serverRole()?'home':up} // a repeater or room shows its pet on the home page
 function leave(prev,next){
  if(prev==='chat'){drafts.set(recipient,$('text').value);setReply(null);saveChatPos();chatNewKey='';$('toBottom').hidden=true}
- if(prev==='join')joinLink=null;
  if(prev==='people'&&next!=='people'){clearTimeout(peopleTimer);peopleTimer=null;}
  if(prev==='wardrive'&&next!=='wardrive'){clearTimeout(wdTimer);wdTimer=null;}
  if(RADAR_PAGES.includes(prev)&&!RADAR_PAGES.includes(next))stopRadar();
@@ -540,7 +537,7 @@ function enter(page,prev){
  if(page==='chat'){recipient=param||'ALL';$('text').value=drafts.get(recipient)||'';$('messages').dataset.fingerprint='';autosize();
   const at=readMarks[recipient]||0,n=history.find(m=>matches(m,recipient)&&!m.outgoing&&m.time>at);chatNewKey=n?msgKey(n):'';chatSeenAt=at;chatOpen={pos:chatPos[recipient]};markRead();refreshSoon()} // the board sends all of an open chat's messages, the poll only the newest
  if(RADAR_PAGES.includes(page))startRadar();
- if(page==='addch'){if(['tag','link','key','new','air'].includes(param))chTab=param;$('chScan').hidden=!(window.MeshNative&&typeof MeshNative.scanQr==='function')}
+ if(page==='addch'){if(['tag','link','key','new','air'].includes(param))chTab=param}
  if(page==='addch'||page==='chinfo')loadChans().then(()=>route===page&&render());
  if(page==='connect')loadConnections();
  if(page==='library'||page==='map')loadAreas();
@@ -561,7 +558,7 @@ function enter(page,prev){
  if(page==='wardrive'){if(!chans)loadChans();loadWardrive()}
  if(page==='map'&&status.wardrive)loadWardriveLog();
  if(page==='map')setTimeout(drawMap,0)}
-function render(){hud();const f={home:renderHome,wardrive:renderWardrive,chats:renderThreads,chat:renderChat,nodes:renderNodes,node:renderNode,map:drawMap,library:renderLibrary,nav:renderNav,connect:renderConnect,radar:renderScope,homing:renderHoming,motion:renderMotion,modules:renderModules,settings:()=>{renderSettings();renderBlocked()},radio:renderAir,role:renderRole,server:renderServer,game:renderGame,games:renderGames,checkers:()=>renderDuelList('checkers'),sea:()=>renderDuelList('sea'),duel:renderDuel,chess:renderChessList,board:renderBoard,pet:renderPet,dice:renderDice,quick:renderQuick,people:renderPeople,addch:renderAddCh,join:renderJoin,chinfo:renderChanInfo,msg:renderMsg,alerts:renderAlerts}[route];if(f&&(auth||standaloneMode))f()}
+function render(){hud();const f={home:renderHome,wardrive:renderWardrive,chats:renderThreads,chat:renderChat,nodes:renderNodes,node:renderNode,map:drawMap,library:renderLibrary,nav:renderNav,connect:renderConnect,radar:renderScope,homing:renderHoming,motion:renderMotion,modules:renderModules,settings:()=>{renderSettings();renderBlocked()},radio:renderAir,role:renderRole,server:renderServer,game:renderGame,games:renderGames,checkers:()=>renderDuelList('checkers'),sea:()=>renderDuelList('sea'),duel:renderDuel,chess:renderChessList,board:renderBoard,pet:renderPet,dice:renderDice,quick:renderQuick,people:renderPeople,addch:renderAddCh,chinfo:renderChanInfo,msg:renderMsg,alerts:renderAlerts}[route];if(f&&(auth||standaloneMode))f()}
 
 // Status bar: title on the left; unread, links, GPS, radio, clock and battery on the right.
 function hud(){
@@ -651,15 +648,14 @@ function wdDraw(ctx,point,w,h){for(const r of wdPoints){if(r[3]===2)continue;con
  ctx.fillStyle=ping?'#000':'rgba(0,0,0,.5)';ctx.beginPath();ctx.arc(x,y,ping?6:3.5,0,7);ctx.fill();ctx.fillStyle=wdColor(r[6],r[3],r[9]);ctx.beginPath();ctx.arc(x,y,ping?4.5:2.5,0,7);ctx.fill()}}
 function renderWardrive(){const v=$('wdView');if(v.contains(document.activeElement)&&['INPUT','SELECT'].includes(document.activeElement.tagName))return;const d=wdData;if(!d){v.textContent=L('Loading…');return}
  if(!d.supported){v.innerHTML=`<div class="card pad"><p>${L`Wardrive is not included in this firmware image.`}</p></div>`;return}
- const on=wdOn(d),pos=d.position?`${d.position.source==='phone'?L('Phone'):'GPS'}: ${d.position.lat.toFixed(5)}, ${d.position.lon.toFixed(5)}`:L('No position: needs a GPS fix or the phone position from the app'),
+ const on=wdOn(d),pos=d.position?`GPS: ${d.position.lat.toFixed(5)}, ${d.position.lon.toFixed(5)}`:L('No position: needs a GPS fix'),
   last=d.pinging?L('Ping sent, listening for repeaters…'):!d.last?L('No pings yet'):d.last.count?L`Last ping: ${plural(d.last.count,'{n} repeater','{n} repeaters')}, best ${esc(d.last.hash)} ${d.last.snr.toFixed(1)} dB · ${ago(d.last.age)}`:L`Nobody repeated the last ping · ${ago(d.last.age)}`,
-  reps=[...d.repeaters].sort((a,b)=>(b.echoes*4+b.rx)-(a.echoes*4+a.rx)||b.snr-a.snr),phone=window.MeshNative&&typeof MeshNative.wardriveLocation==='function',ph=phone?JSON.parse(MeshNative.wardriveLocationState()||'{}'):{},
+  reps=[...d.repeaters].sort((a,b)=>(b.echoes*4+b.rx)-(a.echoes*4+a.rx)||b.snr-a.snr),
   own=(chans?.channels||[]).filter(c=>c.id!=='ALL'&&c.joined!==false);
  v.innerHTML=`<div class="card pad"><div class="detail"><span>${L`Status`}</span><b class="${on?'ok':'muted'}">${on?[d.passive&&L('receiving'),d.ping&&L('pings'),d.nets&&'Wi-Fi/BLE'].filter(Boolean).join(' + '):L('off')}</b></div><div class="detail"><span>${L`Position`}</span><b class="${d.position?'':'warn'}">${pos}</b></div>
   <div class="detail"><span>${L`Points in log`}</span><b>${L`${d.points} of ${d.capacity}`}</b></div>${d.nets_supported?`<div class="detail"><span>${L`Wi-Fi and BLE`}</span><b>${L`${d.nets_logged} of ${d.nets_capacity}`}</b></div>`:''}
   <div class="detail"><span>${L`Pings`}</span><b>${L`${d.pings} sent · ${d.pings_heard} heard`}</b></div><p class="small ${d.pinging?'':d.last&&!d.last.count?'bad':'muted'}">${last}</p>
   <div class="btns">${on?`<button class="btn" data-wd-act="stop">${L`Stop`}</button>`:`<button class="btn primary" data-wd-start>${L`Start: receive + pings`}</button>`}<button class="btn" data-wd-act="ping" ${d.position&&!d.pinging?'':'disabled'}>${L`Ping now`}</button><button class="btn" data-go="map">${L`On map`}</button></div></div>
- ${phone?`<h3>${L`Phone position`}</h3><div class="card pad"><label class="two"><span>${L`Share phone position`}</span><input type="checkbox" data-wd-phone ${ph.on?'checked':''}></label><p class="small muted">${ph.on?(ph.permission===false?L('Allow the app to access precise location.'):ph.accuracy?L`Accuracy ${Math.round(ph.accuracy)} m · sent ${ago(ph.age||0)} ago`:L('Waiting for phone position…')):L('Needed when the board has no GPS fix. The app sends it every 5 s; the board uses it for 30 s.')}</p></div>`:''}
  <h3>${L`Repeaters`}</h3><div class="card pad">${reps.length?reps.slice(0,12).map(r=>`<div class="detail"><span><b>${esc(r.hash)}</b> <span class="${r.snr>=5?'ok':r.snr>=-5?'warn':'bad'}">${L`${r.snr.toFixed(1)} dB`}</span></span><b class="small">${L`echo ${r.echoes} · rx ${r.rx} · ${ago(r.age)}`}</b></div>`).join(''):`<p class="muted small">${L`Nobody heard yet. The hash is the first bytes of the repeater key, as in the packet path.`}</p>`}</div>
  <h3>${L`Settings`}</h3><div class="card pad"><label class="two"><span>${L`Log received packets`}</span><input type="checkbox" data-wd-set="passive" ${d.passive?'checked':''}></label><label class="two"><span>${L`Pings to channel`}</span><input type="checkbox" data-wd-set="ping" ${d.ping?'checked':''}></label>
   <label class="two"><span>${L`Coordinates in ping text`}</span><input type="checkbox" data-wd-set="coords" ${d.coords?'checked':''}></label>${d.nets_supported?`<label class="two"><span>${L`Log Wi-Fi and BLE (radar)`}</span><input type="checkbox" data-wd-set="nets" ${d.nets?'checked':''}></label>`:''}
@@ -672,9 +668,9 @@ const wdIso=t=>t?new Date(t*1000).toISOString():'';
 const wdAuth=['[ESS]','[WEP][ESS]','[WPA-PSK-CCMP+TKIP][ESS]','[WPA2-PSK-CCMP][ESS]','[WPA-PSK-CCMP+TKIP][WPA2-PSK-CCMP+TKIP][ESS]','[WPA2-EAP-CCMP][ESS]','[WPA3-SAE-CCMP][ESS]','[WPA2-PSK-CCMP][WPA3-SAE-CCMP][ESS]','[WAPI-PSK][ESS]'];
 async function wardriveExport(kind){const task={set textContent(v){wdTaskText=v;const e=$('wdTask');if(e)e.textContent=v}},stamp=new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');try{const nets=kind==='wigle',rows=await wardriveRecords(nets?'nets':'mesh',0,(n,t)=>task.textContent=L`Reading log: ${n} of ${t}`),kinds=['heard','ping','echo'],q=s=>`"${String(s).replace(/"/g,'""')}"`;
  if(!rows.length)throw Error(L('Log is empty'));let out,name,type='text/plain';
- if(nets){const t=x=>x?new Date(x*1000).toISOString().replace('T',' ').slice(0,19):'';out='WigleWifi-1.4,appRelease=Murmur '+(status.version||'')+',model='+(status.board||'')+',release=,device=Murmur,display=,board='+(status.board||'')+',brand=Murmur\nMAC,SSID,AuthMode,FirstSeen,Channel,RSSI,CurrentLatitude,CurrentLongitude,AltitudeMeters,AccuracyMeters,Type\n'+rows.map(r=>[r[4],q(r[8]),r[3]?'Misc [LE]':wdAuth[r[7]]||'[ESS]',t(r[0]),r[5],r[6],r[1]/1e6,r[2]/1e6,0,r[9]&1?20:10,r[3]?'BLE':'WIFI'].join(',')).join('\n');name=`meshmesh-wigle-${stamp}.csv`;type='text/csv'}
- else if(kind==='csv'){out='time_utc,latitude,longitude,kind,payload_type,hops,snr_db,rssi_dbm,hash,repeaters,position\n'+rows.map(r=>[wdIso(r[0]),r[1]/1e6,r[2]/1e6,kinds[r[3]],r[4],r[5],r[6],r[3]===0?r[7]:'',r[8],r[3]===1?r[9]:'',r[10]&1?'phone':'gps'].join(',')).join('\n');name=`meshmesh-wardrive-${stamp}.csv`;type='text/csv'}
- else if(kind==='geojson'){out=JSON.stringify({type:'FeatureCollection',features:rows.map(r=>({type:'Feature',geometry:{type:'Point',coordinates:[r[2]/1e6,r[1]/1e6]},properties:{time:wdIso(r[0]),kind:kinds[r[3]],payload_type:r[4],hops:r[5],snr:r[6],rssi:r[3]===0?r[7]:null,hash:r[8],repeaters:r[3]===1?r[9]:null,position:r[10]&1?'phone':'gps'}}))});name=`meshmesh-wardrive-${stamp}.geojson`;type='application/geo+json'}
+ if(nets){const t=x=>x?new Date(x*1000).toISOString().replace('T',' ').slice(0,19):'';out='WigleWifi-1.4,appRelease=Murmur '+(status.version||'')+',model='+(status.board||'')+',release=,device=Murmur,display=,board='+(status.board||'')+',brand=Murmur\nMAC,SSID,AuthMode,FirstSeen,Channel,RSSI,CurrentLatitude,CurrentLongitude,AltitudeMeters,AccuracyMeters,Type\n'+rows.map(r=>[r[4],q(r[8]),r[3]?'Misc [LE]':wdAuth[r[7]]||'[ESS]',t(r[0]),r[5],r[6],r[1]/1e6,r[2]/1e6,0,10,r[3]?'BLE':'WIFI'].join(',')).join('\n');name=`meshmesh-wigle-${stamp}.csv`;type='text/csv'}
+ else if(kind==='csv'){out='time_utc,latitude,longitude,kind,payload_type,hops,snr_db,rssi_dbm,hash,repeaters\n'+rows.map(r=>[wdIso(r[0]),r[1]/1e6,r[2]/1e6,kinds[r[3]],r[4],r[5],r[6],r[3]===0?r[7]:'',r[8],r[3]===1?r[9]:''].join(',')).join('\n');name=`meshmesh-wardrive-${stamp}.csv`;type='text/csv'}
+ else if(kind==='geojson'){out=JSON.stringify({type:'FeatureCollection',features:rows.map(r=>({type:'Feature',geometry:{type:'Point',coordinates:[r[2]/1e6,r[1]/1e6]},properties:{time:wdIso(r[0]),kind:kinds[r[3]],payload_type:r[4],hops:r[5],snr:r[6],rssi:r[3]===0?r[7]:null,hash:r[8],repeaters:r[3]===1?r[9]:null}}))});name=`meshmesh-wardrive-${stamp}.geojson`;type='application/geo+json'}
  else{const x=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;'),col=r=>({'#4cc26b':'ff6bc24c','#e9b13b':'ff3bb1e9','#f08a4b':'ff4b8af0','#e5564d':'ff4d56e5'})[wdColor(r[6],r[3],r[9])];
   out='<?xml version="1.0" encoding="UTF-8"?>\n<kml xmlns="http://www.opengis.net/kml/2.2"><Document><name>Murmur wardrive</name>'+rows.filter(r=>r[3]!==2).map(r=>`<Placemark><name>${x(r[3]===1?(r[9]?r[9]+' rpt '+r[8]:'no repeater'):r[8]||'rx')}</name><description>${x(`${kinds[r[3]]} ${wdIso(r[0])} SNR ${r[6]} dB`)}</description><Style><IconStyle><color>${col(r)}</color><scale>${r[3]===1?0.8:0.5}</scale></IconStyle></Style><Point><coordinates>${r[2]/1e6},${r[1]/1e6}</coordinates></Point></Placemark>`).join('')+'</Document></kml>';name=`meshmesh-wardrive-${stamp}.kml`;type='application/vnd.google-earth.kml+xml'}
  download(out,name,type);task.textContent=L`Records saved: ${rows.length}`}catch(e){task.textContent='';notify(e.message,'bad')}}
@@ -682,8 +678,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-wd-act],[d
  if(b.dataset.wdExport){wardriveExport(b.dataset.wdExport);return}
  if(b.dataset.wdStart!==undefined){wardriveDo({action:'settings',passive:true,ping:true});return}
  const a=b.dataset.wdAct;if(a==='clear'&&!confirm(L('Delete the wardrive log from the board? Export it first.')))return;if(a==='clear')wdPoints=[];wardriveDo({action:a})});
-document.addEventListener('change',e=>{const t=e.target;if(t.dataset.wdPhone!==undefined){try{MeshNative.wardriveLocation(t.checked)}catch{}setTimeout(renderWardrive,500);return}
- const k=t.dataset.wdSet;if(!k)return;if(k==='channel'&&!t.value)return;wardriveDo({action:'settings',[k]:t.type==='checkbox'?t.checked:k==='channel'?t.value:Number(t.value)})});
+document.addEventListener('change',e=>{const t=e.target;const k=t.dataset.wdSet;if(!k)return;if(k==='channel'&&!t.value)return;wardriveDo({action:'settings',[k]:t.type==='checkbox'?t.checked:k==='channel'?t.value:Number(t.value)})});
 async function peopleDo(body){try{await request('/api/people',body);await loadPeople()}catch(e){notify(e.message,'bad')}}
 // Counting goes out in order and shows at once; the refresh does not overwrite it while requests are under way.
 function peopleSend(body,reload){peoplePending++;peopleQueue=peopleQueue.then(()=>request('/api/people',body)).catch(e=>{notify(e.message.replace(/^ERR /,''),'bad');reload=true}).finally(()=>{if(!--peoplePending&&reload!==false)loadPeople()});return peopleQueue}
@@ -723,7 +718,7 @@ const PET_STAGE={egg:L('Egg'),baby:L('Baby'),kid:L('Child'),teen:L('Teen'),adult
 const PET_MOOD={happy:[L('happy'),'ok'],calm:[L('calm'),'muted'],hungry:[L('hungry'),'warn'],lonely:[L('bored'),'warn'],asleep:[L('sleeping'),'muted'],ill:[L('sick'),'bad'],eating:[L('eating'),'ok'],gone:[L('dead'),'bad']};
 async function loadPet(){if(petBusy)return;petBusy=true;try{pet=await request('/api/pet');petAt=Date.now()}catch(e){if(!pet)pet=false}finally{petBusy=false}}
 function enterPet(){if(petTimer)return;loadPet().then(()=>{if(route==='pet')renderPet()});
- petTimer=setInterval(async()=>{if(route!=='pet'){clearInterval(petTimer);petTimer=null;return}await loadPet();if(route==='pet'&&!petNaming)renderPet()},window.MeshNative?2000:1200)}
+ petTimer=setInterval(async()=>{if(route!=='pet'){clearInterval(petTimer);petTimer=null;return}await loadPet();if(route==='pet'&&!petNaming)renderPet()},1200)}
 // Optional modules (firmware src/core/Modules.h): status.modules lists those built in; older firmware has them all.
 const hasModule=m=>typeof status.modules!=='string'||status.modules.split(' ').includes(m);
 function petTile(){const p=pet;if(!p||!hasModule('pet'))return[];const detail=p.stage==='none'?L('No pet'):p.stage==='dead'?L('Dead'):p.stage==='egg'?L('Egg'):`${p.name} · ${(PET_MOOD[p.mood]||[''])[0]}`;
@@ -769,7 +764,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-pet]');if(
 // Dice, the port of DIC3R (firmware "dice", docs/dice.md): the device keeps the rolls, the characters and their
 // sheets, so the screen, this page and the app show the same; the page sends "dice ..." commands one by one
 // and draws the answer. Dice take the shapes of the M9 screen; the newest roll tumbles.
-let dice=null,diceAt=0,diceTimer=null,diceQueue=Promise.resolve(),diceSeenRoll=0,diceEdit=-1,diceArmed='',diceHero='',diceTpl='empty',diceNotesSeen=null; // diceHero: 'new' or 'name' while its field is open (WebView has no prompt())
+let dice=null,diceAt=0,diceTimer=null,diceQueue=Promise.resolve(),diceSeenRoll=0,diceEdit=-1,diceArmed='',diceHero='',diceTpl='empty',diceNotesSeen=null; // diceHero: 'new' or 'name' while its field is open
 let sheet=null,sheetBuild=false,sheetEditing=-1,sheetDraft={},sheetFocus=-1,sheetPanel='',sheetArmed='',sheetExport='';
 const DICE_TYPES=['d4','d6','d8','d10','d12','d20','d66','d%'],DICE_MODES=[['rpg','RPG'],['grid','Warhammer'],['sheet',L('Sheet')]];
 const DICE_COLORS=['#ff6b6b','#4ecdc4','#45b7d1','#ffa07a','#98d8c8','#f06292','#aed581','#ffd54f','#4dd0e1','#ba68c8','#4fc3f7','#fff176','#81c784','#dce775','#64b5f6'];
@@ -777,7 +772,7 @@ const DICE_COLORS=['#ff6b6b','#4ecdc4','#45b7d1','#ffa07a','#98d8c8','#f06292','
 function diceNews(){const d=dice;if(!d||!d.notes||d.notes===diceNotesSeen)return;if(diceNotesSeen!==null)notify(d.note,d.send&&d.send.state==='failed'?'warn':'info');diceNotesSeen=d.notes}
 async function loadDice(){try{dice=await request('/api/dice');diceAt=Date.now();diceNews();if(route==='dice'&&dice.mode==='sheet')await sheetSync()}catch{if(!dice)dice=false}}
 function enterDice(){diceEdit=-1;diceArmed='';diceHero='';sheetEditing=-1;sheetFocus=-1;sheetArmed='';loadDice().then(()=>{if(route==='dice')renderDice()});if(diceTimer)return;
- diceTimer=setInterval(async()=>{if(route!=='dice'){clearInterval(diceTimer);diceTimer=null;return}const f=document.activeElement;if(sheetEditing>=0||sheetFocus>=0||f&&$('diceView').contains(f)&&/INPUT|SELECT|TEXTAREA/.test(f.tagName))return;await loadDice();if(route==='dice')renderDice()},window.MeshNative?3000:2000)}
+ diceTimer=setInterval(async()=>{if(route!=='dice'){clearInterval(diceTimer);diceTimer=null;return}const f=document.activeElement;if(sheetEditing>=0||sheetFocus>=0||f&&$('diceView').contains(f)&&/INPUT|SELECT|TEXTAREA/.test(f.tagName))return;await loadDice();if(route==='dice')renderDice()},2000)}
 function diceTile(){const d=dice;if(!d||!hasModule('dice'))return[];const r=d.results[d.results.length-1];return[['dice','dice',r?'warn':'muted',L('Dice'),r?`${r.label||r.formula}${r.special?'':' = '+r.total}`:'RPG · Warhammer']]}
 // One command at a time (a function makes the line from the state the previous one left); the answer "OK … {json}" replaces the state.
 function diceDo(line,done){diceQueue=diceQueue.then(async()=>{try{if(typeof line==='function')line=line(dice);const r=await command('dice '+line),j=typeof r==='string'?r.indexOf('{'):-1;if(j>=0){dice=JSON.parse(r.slice(j));diceAt=Date.now();diceNews()}if(dice&&dice.mode==='sheet')await sheetSync();if(done)done(r);if(route==='dice')renderDice()}catch(e){notify(e.message.replace(/^ERR /,''),'bad')}});return diceQueue}
@@ -1062,22 +1057,17 @@ function inviteCard(text,l){const c=joinedBy(l),rest=text.replace(l.link,'').tri
 async function loadChans(){try{const c=await request('/api/channels');if(c&&Array.isArray(c.channels))chans=c}catch{}}
 async function chanDo(body){const r=await request('/api/channels',body);if(typeof r==='string'&&r.startsWith('ERR'))throw Error(r);return r}
 function chanError(e){const m=String(e.message),k=(m.match(/^ERR (\w+)/)||[])[1];return {full:L`At most ${chans?.max||8} channels including Public: delete one you don't need`,name:L('Name: 1 to 31 bytes of UTF-8, hashtag up to 30'),key:L('Key: 32 hex digits or base64 of 16 bytes'),link:L('Link not recognized: needs meshcore://channel/add?name=…&secret=…'),mode:L('Channels work in normal mode with working radio'),storage:L('Channel not saved: device memory error'),public:L('Public cannot be deleted'),busy:L('A message is being sent to the channel, try again later'),long:L('Channel name too long for an invitation'),send:L('Not sent: unknown contact, queue full or radio off'),unknown:L('Channel not found'),node:L('Invalid contact')}[k]||m.replace(/^ERR\s*/,L('Failed: '))}
-async function chanAdd(body,info){try{const r=await chanDo({action:'add',...body}),id=String(r).split(' ')[3];notify(/exists/.test(r)?L('You are already in this channel'):L('Channel added'),'ok');joinLink=null;await loadChans();go((info?'chinfo/':'chat/')+id)}catch(e){notify(chanError(e),'bad')}}
+async function chanAdd(body,info){try{const r=await chanDo({action:'add',...body}),id=String(r).split(' ')[3];notify(/exists/.test(r)?L('You are already in this channel'):L('Channel added'),'ok');await loadChans();go((info?'chinfo/':'chat/')+id)}catch(e){notify(chanError(e),'bad')}}
 // The device checks a hashtag against stored packets of channels this node has not joined.
 function probe(input,out){clearTimeout(probeTimer);const tag=hashtag(input.value);out.textContent='';if(!tag)return;
  probeTimer=setTimeout(async()=>{try{const r=await chanDo({action:'probe',hashtag:tag});if(hashtag(input.value)!==tag)return;
   out.innerHTML=`${L`Channel`} <b>${esc(r.name)}</b> ${L`· hash ${esc(r.hash)}`}`+(r.joined?` · <span class="acc">${L`you're already in it`}</span>`:r.opened?` · <span class="ok">${L`on air: ${plural(r.opened,'{n} message','{n} messages')} of this channel`}</span>`:r.samples?L(' · not found in heard packets'):'')}catch{}},500)}
-// The Android app passes scanned QR codes and opened meshcore:// links here; before a connection the link waits.
-function openChannelLink(text){const l=parseLink(text);if(!l){notify(L('Channel link not recognized'),'bad');return false}
- joinLink={...l,offered:!!(auth&&status.node)};if(joinLink.offered)go('join');else notify(L`Channel “${l.name}” can be added after connecting`);return true}
 function renderAddCh(){const c=chans||{channels:[],heard:[],max:8},heard=c.heard||[],full=c.channels.length>=c.max;
  for(const b of document.querySelectorAll('[data-chtab]'))b.classList.toggle('on',b.dataset.chtab===chTab);
  for(const f of document.querySelectorAll('[data-chform]'))f.hidden=f.dataset.chform!==chTab;
  for(const b of document.querySelectorAll('#p-addch .primary'))b.disabled=full;
  $('chCount').textContent=L`Channels: ${c.channels.length} of ${c.max}, including Public`+(full?L('. Delete one you don\'t need to add a new one'):'');
  $('chHeard').innerHTML=heard.length?heard.map(x=>`<div class="row"><span class="av" style="background:var(--bg);color:var(--dim)">${ic(x.name?'hash':'lock')}</span><span class="main"><b>${esc(x.name||L`Hash ${x.hash}`)}</b><small>${plural(x.packets,'{n} packet','{n} packets')} · ${ago(x.age)}${x.name?'':L(' · name and key unknown')}</small></span>${x.name?`<button class="btn primary" data-chjoin="${esc(x.name)}"${full?' disabled':''}>${L`Join`}</button>`:''}</div>`).join(''):`<p class="small faint" style="margin:4px">${L`No other channels heard yet`}</p>`}
-function renderJoin(){const l=joinLink,c=l&&joinedBy(l);
- setHtml($('joinCard'),!l?`<div class="empty">${L`${ic('hash')}No link`}</div>`:`<div class="head"><span class="av" style="--s:52px;background:var(--deep);color:var(--accent)">${ic(l.name.startsWith('#')?'hash':'lock')}</span><div><span class="big">${esc(l.name)}</span><span class="small muted">${L`MeshCore channel from link`}</span></div></div><div class="card" style="padding:0 12px"><div class="detail"><span>${L`Key`}</span><span class="mono">${l.secret.slice(0,8)}…</span></div>${l.region?`<div class="detail"><span>${L`Region`}</span><span>${esc(l.region)}</span></div>`:''}</div><p class="muted" style="margin:12px 4px">${c?L('You are already in this channel.'):L`Join channel “${esc(l.name)}”? The device will save the key and show the channel's messages.`}</p><div class="btns">${c?`<button class="btn primary" data-go="chat/${c.id}">${L`Open`}</button>`:`<button class="btn primary" data-join="${esc(l.link)}">${L`Join`}</button>`}<button class="btn" data-go="chats">${L`Cancel`}</button></div>`)}
 const qrSvgs={};
 function qrSvg(text){if(qrSvgs[text])return qrSvgs[text];const q=qrCode(text);if(!q)return'';let d='';
  for(let y=0;y<q.n;y++)for(let x=0;x<q.n;){let k=0;while(x+k<q.n&&q.m[y*q.n+x+k])k++;if(k){d+=`M${x} ${y}h${k}v1h-${k}z`;x+=k}else x++}
@@ -1138,7 +1128,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-msgact]');
 function renderChanInfo(){const c=chan(param),el=$('chanCard');if(!c){setHtml(el,`<div class="empty">${L`${ic('hash')}Channel not on the device`}</div>`);return}
  const pub=c.kind==='public',stage=deleteArmed===c.id+1?1:deleteArmed===c.id+2?2:0,contacts=peers.filter(p=>p.type===1);
  let h=`<div class="head">${avatar(c.id,c.name,0,52)}<div><span class="big">${esc(c.name)}</span><span class="small muted">${chanKind(c)}</span></div></div><div class="card" style="padding:0 12px">${[[L('Key'),pub?L('known to all nodes'):c.kind==='hashtag'?L('from the channel name'):L('random')],[L('Hash in packets'),c.hash],[L('Messages'),history.filter(m=>matches(m,c.id)).length],['ID',c.id]].map(([a,b])=>`<div class="detail"><span>${a}</span><span>${esc(b)}</span></div>`).join('')}</div><div class="card" style="padding:4px 0;margin-top:10px">${alertRow(c.id)}</div>`;
- const policy=c.policy||{};h+=`<h3>${L`Channel history`}</h3><div class="card pad">${[['priority',L('Priority'),[[0,L('Low')],[1,L('Normal')],[2,L('High')]]],['device_limit',L('On device'),[[0,L('Automatic')],[8,L('8 messages')],[16,L('16 messages')]]],['app_limit',L('In Android'),[[0,L('Automatic')],[8,L('8 messages')],[16,L('16 messages')],[32,L('32 messages')]]]].map(([key,label,options])=>`<label>${label}<select data-chpolicy="${key}" data-channel="${esc(c.id)}">${options.map(([value,name])=>`<option value="${value}" ${(policy[key]??(key==='priority'?1:0))===value?'selected':''}>${name}</option>`).join('')}</select></label>`).join('')}<p class="small faint">${L`Low priority by default: 16 messages on the board, 32 in Android. The board's shared buffer is 64; low-priority channels are freed first.`}</p></div>`;
+ const policy=c.policy||{};h+=`<h3>${L`Channel history`}</h3><div class="card pad">${[['priority',L('Priority'),[[0,L('Low')],[1,L('Normal')],[2,L('High')]]],['device_limit',L('On device'),[[0,L('Automatic')],[8,L('8 messages')],[16,L('16 messages')]]]].map(([key,label,options])=>`<label>${label}<select data-chpolicy="${key}" data-channel="${esc(c.id)}">${options.map(([value,name])=>`<option value="${value}" ${(policy[key]??(key==='priority'?1:0))===value?'selected':''}>${name}</option>`).join('')}</select></label>`).join('')}<p class="small faint">${L`Low priority by default: 16 messages on the board. The board's shared buffer is 64; low-priority channels are freed first.`}</p></div>`;
 
  if(c.policy){const modes=[[3,L('General settings')],[0,L('Off')],[1,L('All messages')],[2,L('Mentions')]];h+=`<h3>${L`Board notifications`}</h3><div class="card" style="padding:4px 0">${[['led',L('LED')],['wake',L('Turn on screen')],['popup',L('Pop-up window')]].map(([k,n])=>`<div class="set"><span class="name">${n}</span><select data-chpolicy="${k}" data-channel="${c.id}">${modes.map(([v,n])=>`<option value="${v}"${c.policy[k]===v?' selected':''}>${n}</option>`).join('')}</select></div>`).join('')}</div>`;}
  if(c.region!==undefined){fillRegionNames();const def=chans?.region;
@@ -1493,7 +1483,7 @@ function sheetPieces(text){const enc=new TextEncoder(),pieces=[];let cur='';for(
 function bkLabels(){const l={apps:L('Apps on screen')};for(const p of ['radio','device'])for(const f of fields(p))if(f&&f.k)l[f.k]=f.n;return l}
 const bkValue=v=>v===true?L('on'):v===false?L('off'):v===''||v==null?'—':String(v);
 function renderBackup(){
- const key=!noWifi()&&!status.wifi&&!window.MeshNative;
+ const key=!noWifi()&&!status.wifi;
  $('bkSave').innerHTML=`<p class="small muted" style="margin:0 0 8px">${L('A JSON file: settings, channels with keys, contacts, Quick Send templates, counters and character sheets. Messages, maps, the wardrive log, the pet and chess are not included.')}</p>
   <label class="small" style="display:flex;align-items:center;gap:8px;margin:0 0 6px"><input type="checkbox" id="bkKey" checked style="width:20px;flex:none">${L('Node key: the restored board stays the same node for contacts')}</label>
   <p class="small ${key?'warn':'faint'}" style="margin:0 0 8px">${key?L('The node key is only given out via the device\'s access point, the app or USB: over a home network the backup is saved without it.'):L('Keep the file like a password: its keys can be used to read your direct messages and private channels.')}</p>
@@ -1677,44 +1667,30 @@ function renderHelp(){
  $('helpKeys').innerHTML=`<h3>${heltec()?L`Button ${boardName()}`:L`M9 keys`}</h3><div class="card" style="padding:6px 10px">${keys.map(([k,a],i)=>`<div class="keyrow"><span class="key">${k}</span><span class="${i%2?'muted':''}">${a}</span></div>`).join('')}</div>`;
 }
 
-// Map: tiles from the phone (app: window.phoneMaps, host.js) or the device SD, the nodes over them or over a bare
+// Map: tiles from the device SD, the nodes over them or over a bare
 // grid, own position, direct links and a scale bar. A missing zoom shows the nearest saved parent tile enlarged.
-let phoneAreas=[],phoneLoaded=false,mapPick='',mapHits=[],libArmed='',mapTypes=store('map-types')||{1:true,2:true,3:true,4:true};
-const ZMIN=3,ZMAX=18,phoneMaps=()=>window.phoneMaps||null,boardMaps=()=>!!(auth&&!standaloneMode&&mapInfo.available);
+let mapPick='',mapHits=[],mapTypes=store('map-types')||{1:true,2:true,3:true,4:true};
+const ZMIN=3,ZMAX=18,boardMaps=()=>!!(auth&&!standaloneMode&&mapInfo.available);
 const mapKind=p=>[2,3,4].includes(p.type)?p.type:1,mapPeers=()=>peers.filter(p=>p.position&&mapTypes[mapKind(p)]);
 function fmtSize(n){return n>=1073741824?L`${(n/1073741824).toFixed(1)} GB`:L`${Math.max(1,Math.round(n/1048576))} MB`}
-function loadPhoneAreas(){const pm=phoneMaps();if(!pm)return;phoneLoaded=true;try{phoneAreas=pm.areas()}catch{phoneAreas=[]}}
-async function loadAreas(){loadPhoneAreas();if(boardMaps())try{areas=await request('/api/maps/areas')}catch{areas=[]}else areas=[];mapForms();if(route==='library')renderLibrary();if(route==='map')drawMap()}
-// Where a new map goes: the phone (app), the device SD over the current link, or a .mmmap file (builder only).
-function mapDests(id,file){const el=$(id),was=el.value,pm=phoneMaps(),o=[];let st=[];if(pm)try{st=pm.storages()}catch{}
- for(const s of st)o.push([s.id,(s.id==='card'?L('Phone: SD card'):L('Phone: internal storage'))+' · '+L`${fmtSize(s.free)} free`]);
+async function loadAreas(){if(boardMaps())try{areas=await request('/api/maps/areas')}catch{areas=[]}else areas=[];mapForms();if(route==='library')renderLibrary();if(route==='map')drawMap()}
+// Where a new map goes: the device SD over the current link, or a .mmmap file (builder only).
+function mapDests(id,file){const el=$(id),was=el.value,o=[];
  if(boardMaps())o.push(['sd',L('Device SD card')]);if(file)o.push(['file',L('.mmmap file')]);
  setHtml(el,o.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join(''));if(o.some(x=>x[0]===was))el.value=was;return o.length}
 function mapForms(){mapDests('areaDest',true);$('uploader').hidden=!mapDests('uploadDest',false)}
-function renderLibrary(){const pm=phoneMaps(),sd=boardMaps();let h='';
- if(pm){h+=`<h3>${L`On the phone`}</h3>`+(phoneAreas.length?phoneAreas.map(a=>`<div class="card areacard"><div class="top"><span style="width:36px;height:36px;border-radius:8px;background:var(--bg);display:grid;place-items:center;font-size:18px;flex:none">${ic('pin',a.complete?'ok':'warn')}</span><span class="main"><b>${esc(a.name)}</b><small>${esc([a.complete?plural(a.tiles,'{n} tile','{n} tiles'):L('not fully saved'),fmtSize(a.bytes||0),a.storage==='card'?L('phone SD card'):L('phone storage'),a.relief?L('relief'):''].filter(Boolean).join(' · '))}</small></span></div><div class="btns">${a.complete?`<button class="btn" data-parea="show:${esc(a.id)}">${L`Show`}</button>`:''}${a.complete&&sd?`<button class="btn" data-parea="sd:${esc(a.id)}">${L`To device SD`}</button>`:''}<button class="btn danger${libArmed===a.id?' armed':''}" data-parea="del:${esc(a.id)}">${libArmed===a.id?L('Delete?'):L('Delete')}</button></div></div>`).join(''):`<div class="empty">${L`${ic('pin')}No maps on the phone`}<small>${L`Prepare an area in “Map”`}</small></div>`)}
- if(sd)h+=(pm?`<h3>${L`Device SD card`}</h3>`:'')+`<div class="list">${areas.length?areas.map(a=>`<button class="row" data-area="${esc(a.id)}"><span style="width:36px;height:36px;border-radius:8px;background:var(--card);display:grid;place-items:center;font-size:18px;flex:none">${ic('pin','ok')}</span><span class="main"><b>${esc(a.name)}</b><small>${plural(a.tiles,'{n} tile on SD','{n} tiles on SD')}</small></span>${a.name===mapInfo.name?`<span class="acc" style="font-size:20px">${ic('sent')}</span>`:''}</button>`).join(''):`<div class="empty">${L`${ic('pin')}No saved maps`}<small>${L`Load a map over Wi-Fi or USB`}</small></div>`}</div>`;
- else if(!pm)h+=`<div class="empty">${L`${ic('pin')}No SD card`}<small>${L`Maps are stored on the device SD card`}</small></div>`;
- setHtml($('areaList'),h);$('libNote').textContent=pm?L('Maps on the phone work with any board and without one; maps on the SD also show on the device screen. Prepare a new map in “Map”.'):L('Maps are stored on the device SD card. Upload a new map in “Map”.')}
-async function phoneAreaAction(v){const [a,id]=[v.slice(0,v.indexOf(':')),v.slice(v.indexOf(':')+1)],area=phoneAreas.find(x=>x.id===id),pm=phoneMaps();if(!area||!pm)return;if(a!=='del')libArmed='';
- if(a==='show'){mapState={lat:area.latitude,lon:area.longitude,z:area.default_zoom||14,center:true,follow:false};go('map');return}
- if(a==='del'){if(libArmed!==id){libArmed=id;notify(L('Tap again to delete the map from the phone'),'warn');renderLibrary();return}libArmed='';try{pm.remove(id);tileCache.clear();notify(L('Map deleted'),'ok')}catch(e){notify(e.message,'bad')}loadAreas();return}
- if(a==='sd')phoneToSd(id)}
-// A phone area copied to the device SD (then also on the screen of an M9), tile by tile over the current link.
-async function phoneToSd(id){const a=phoneAreas.find(x=>x.id===id),pm=phoneMaps();if(!a||!pm||uploading)return;
- try{const list=pm.tiles(id),manifest={version:1,name:a.name,latitude:a.latitude,longitude:a.longitude,bounds:a.bounds,zooms:a.zooms,default_zoom:a.default_zoom,tiles:list.length,attribution:a.attribution,created:a.created};$('libProgress').hidden=false;
-  await saveArea('sd',manifest,list.length,async i=>{const [z,x,y]=list[i],f=await pm.tile(z,x,y,id);if(!f)throw Error(L('Map tile could not be read'));return{z,x,y,data:f.slice(24)}},(n,t)=>{$('libProgress').value=n/t;$('libTask').textContent=L`${a.name}: ${n} of ${t} tiles`});
-  $('libTask').textContent=L('Map saved to SD. Internet is no longer needed.');notify(L('Map uploaded'),'ok')}
- catch(e){notify(e.message,'bad');$('libTask').textContent=L('Upload stopped. Tiles already written are kept; the package can be uploaded again.')}
- finally{$('libProgress').hidden=true;await refresh();await loadAreas()}}
+function renderLibrary(){const sd=boardMaps();let h='';
+ if(sd)h+=`<div class="list">${areas.length?areas.map(a=>`<button class="row" data-area="${esc(a.id)}"><span style="width:36px;height:36px;border-radius:8px;background:var(--card);display:grid;place-items:center;font-size:18px;flex:none">${ic('pin','ok')}</span><span class="main"><b>${esc(a.name)}</b><small>${plural(a.tiles,'{n} tile on SD','{n} tiles on SD')}</small></span>${a.name===mapInfo.name?`<span class="acc" style="font-size:20px">${ic('sent')}</span>`:''}</button>`).join(''):`<div class="empty">${L`${ic('pin')}No saved maps`}<small>${L`Load a map over Wi-Fi or USB`}</small></div>`}</div>`;
+ else h+=`<div class="empty">${L`${ic('pin')}No SD card`}<small>${L`Maps are stored on the device SD card`}</small></div>`;
+ setHtml($('areaList'),h);$('libNote').textContent=L('Maps are stored on the device SD card. Upload a new map in “Map”.')}
 async function selectArea(id){try{await command('map select '+id);mapInfo=await request('/api/maps');mapState={lat:mapInfo.latitude,lon:mapInfo.longitude,z:mapInfo.zoom,center:true,follow:false};tileCache.clear();go('map')}catch(e){notify(L`Map unavailable: ${e.message}`,'bad')}}
 const scale=z=>256*2**z;function pixel(lat,lon,z){const r=Math.max(-85.05112878,Math.min(85.05112878,lat))*Math.PI/180,n=scale(z);return[(lon+180)/360*n,(1-Math.asinh(Math.tan(r))/Math.PI)/2*n]}function unpixel(x,y,z){const n=scale(z);return[Math.atan(Math.sinh(Math.PI*(1-2*y/n)))*180/Math.PI,x/n*360-180]}
 const CRC_TABLE=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 function crc32(a){let crc=0xffffffff;for(let i=0;i<a.length;i++)crc=CRC_TABLE[(crc^a[i])&255]^(crc>>>8);return(crc^0xffffffff)>>>0}
 function decodeTile(a){if(!a.length||a.length%4)throw Error(L('Corrupted tile'));const d=new DataView(a.buffer,a.byteOffset,a.byteLength),canvas=document.createElement('canvas');canvas.width=canvas.height=256;const ctx=canvas.getContext('2d'),image=ctx.createImageData(256,256);let at=0;for(let i=0;i<a.length;i+=4){const n=d.getUint16(i,true),p=d.getUint16(i+2,true);if(!n||at+n>65536)throw Error(L('Invalid tile size'));for(let j=0;j<n;j++){const k=at++*4;image.data[k]=(p>>>11)*255/31;image.data[k+1]=((p>>>5)&63)*255/63;image.data[k+2]=(p&31)*255/31;image.data[k+3]=255}}if(at!==65536)throw Error(L('Incomplete tile'));ctx.putImageData(image,0,0);return canvas}
-async function getTile(z,x,y){const key=`${z}/${x}/${y}`;if(tileCache.has(key)||tilePending.has(key))return;const pm=phoneAreas.some(a=>a.complete)&&phoneMaps(),sd=boardMaps();if(!pm&&!sd){tileCache.set(key,null);return}tilePending.add(key);
- try{let data=pm?await pm.tile(z,x,y):null;
-  if(!data&&sd){const r=await fetch(`/api/maps/tile?z=${z}&x=${x}&y=${y}`,{headers:{Authorization:auth}});if(r.ok)data=new Uint8Array(await r.arrayBuffer());else if(r.status!==404)throw Error(L('Map read error'))}
+async function getTile(z,x,y){const key=`${z}/${x}/${y}`;if(tileCache.has(key)||tilePending.has(key))return;const sd=boardMaps();if(!sd){tileCache.set(key,null);return}tilePending.add(key);
+ try{let data=null;
+  {const r=await fetch(`/api/maps/tile?z=${z}&x=${x}&y=${y}`,{headers:{Authorization:auth}});if(r.ok)data=new Uint8Array(await r.arrayBuffer());else if(r.status!==404)throw Error(L('Map read error'))}
   if(!data){tileCache.set(key,null);return}
   if(data.length<24)throw Error(L('Corrupted map'));const header=new DataView(data.buffer,data.byteOffset,data.byteLength);if(new TextDecoder().decode(data.slice(0,4))!=='MMT1'||data[4]!==z||header.getUint32(8,true)!==x||header.getUint32(12,true)!==y||header.getUint32(16,true)!==data.length-24||header.getUint32(20,true)!==crc32(data.subarray(24)))throw Error(L('Map checksum error'));tileCache.set(key,decodeTile(data.slice(24)));while(tileCache.size>80)tileCache.delete(tileCache.keys().next().value)}catch(e){tileCache.set(key,null);notify(e.message,'bad')}finally{tilePending.delete(key);drawMap()}}
 // A tile to draw: its own, or a part of the nearest loaded parent; asks for the next parent once this one is known missing.
@@ -1723,10 +1699,9 @@ function tileFor(z,x,y){const key=`${z}/${x}/${y}`,t=tileCache.get(key);if(t)ret
  return{img:null,wait}}
 const mapHeight=()=>Math.round(Math.min(Math.max(window.innerHeight*.58,280),560));
 function mapZoom(d){mapState.z=Math.max(ZMIN,Math.min(ZMAX,mapState.z+d));drawMap()}
-// The first view: own GPS or the device's area (as before), the newest phone area, the nodes with positions, the wardrive log.
-function mapHome(){if(!phoneLoaded)loadPhoneAreas();
+// The first view: own GPS or the device's area, the nodes with positions, the wardrive log.
+function mapHome(){
  if(!standaloneMode&&(mapInfo.center||status.gps_fix)){const f=mapInfo.follow!==false&&!!status.gps_fix;mapState={lat:f||!mapInfo.center?status.latitude:mapInfo.latitude,lon:f||!mapInfo.center?status.longitude:mapInfo.longitude,z:mapInfo.center?mapInfo.zoom:15,center:true,follow:f};return}
- const a=phoneAreas.find(a=>a.complete);if(a){mapState={lat:a.latitude,lon:a.longitude,z:a.default_zoom||14,center:true,follow:false};return}
  if(mapFit(false))return;
  if(wdPoints.length){const p=wdPoints.at(-1);mapState={lat:p[1]/1e6,lon:p[2]/1e6,z:15,center:true,follow:false}}}
 // All shown nodes with positions (and own GPS) in view.
@@ -1742,13 +1717,12 @@ function drawMap(){if(route!=='map')return;const c=$('mapCanvas'),box=$('mapBox'
  if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.height=h+'px'}
  const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#ecebdc';ctx.fillRect(0,0,w,h);
  if(!mapState.center)mapHome();
- const sources=boardMaps()||phoneAreas.some(a=>a.complete),gps=!standaloneMode;renderMapFilter();
+ const sources=boardMaps(),gps=!standaloneMode;renderMapFilter();
  const empty=!mapState.center?[L('No position for the map'),sources?L('GPS: waiting for position'):L('Nodes with a position and your GPS will appear here. A base map can be saved in “Maps”.')]:null;
  $('mapEmpty').hidden=!empty;if(empty)$('mapEmpty').innerHTML=`${ic('pin')}<p style="margin:8px 0 2px">${empty[0]}</p><small class="muted">${empty[1]}</small>`;
  const fix=gps&&status.gps_fix,gtext=!config.gps?[L('GPS off'),'muted']:fix?['GPS '+status.satellites,'ok']:status.clock_conflict?[L('GPS: old date'),'warn']:[L('GPS: searching'),'warn'];
- const inside=a=>a.complete&&Array.isArray(a.bounds)&&mapState.lat>=a.bounds[0]&&mapState.lat<=a.bounds[2]&&mapState.lon>=a.bounds[1]&&mapState.lon<=a.bounds[3],pa=phoneAreas.find(inside);
- $('chipArea').innerHTML=`${ic('pin',sources?'ok':'faint')}${esc(pa?.name||(boardMaps()&&mapInfo.name)||(sources?L('Offline map'):L('No base map')))} <span class="muted">z${mapState.z}</span>`;$('chipGps').innerHTML=`<span class="${gtext[1]}">${gtext[0]}</span>`;$('chipGps').hidden=!gps;
- $('chipCopy').textContent=pa?.relief?L('© OpenStreetMap · relief © Mapzen'):'© OpenStreetMap';$('chipCopy').hidden=!sources;
+ $('chipArea').innerHTML=`${ic('pin',sources?'ok':'faint')}${esc((boardMaps()&&mapInfo.name)||(sources?L('Offline map'):L('No base map')))} <span class="muted">z${mapState.z}</span>`;$('chipGps').innerHTML=`<span class="${gtext[1]}">${gtext[0]}</span>`;$('chipGps').hidden=!gps;
+ $('chipCopy').textContent='© OpenStreetMap';$('chipCopy').hidden=!sources;
  $('chipHeading').hidden=!navInfo.heading_valid;if(navInfo.heading_valid)$('chipHeading').innerHTML=`<svg class="ic bad" style="transform:rotate(${navInfo.magnetic_heading}deg)"><use href="#i-up"/></svg>${Math.round(navInfo.magnetic_heading)%360}°`;
  $('followLabel').textContent=mapState.follow?L('Following'):L('To GPS');
  if(empty){$('chipScale').hidden=true;$('chipZoom').hidden=true;$('mapPop').hidden=true;return}
@@ -1868,33 +1842,31 @@ async function refresh(){if(refreshing||uploading||!auth||companion)return;refre
  const got=[];for(const path of ['/api/status','/api/messages'+(route==='chat'?'?chat='+encodeURIComponent(recipient):''),'/api/nodes','/api/config','/api/navigation','/api/maps'])got.push(await request(path)); // an open chat: all its messages
  const obj=v=>v&&typeof v==='object'&&!Array.isArray(v);if(!obj(got[0])||!Array.isArray(got[1])||!Array.isArray(got[2])||!obj(got[3]))throw Error(L('unexpected reply, retrying')); // a mixed-up answer must not replace the data
  [status,history,peers,config,navInfo,mapInfo]=got;outbox=outbox.filter(m=>!m.okAt||m.okAt>started);fetchedAt=Date.now();clockBase={unix:status.unix_time,at:Date.now()};
- // In the app the phone's clock sets an unset device clock once, so new messages get their reception time.
- if(window.MeshNative&&(!clockSynced||Date.now()-clockSynced>1800000)){clockSynced=Date.now();const now=Math.floor(Date.now()/1000);try{await command('clock '+JSON.stringify({unix:now,source:'phone'}));clockBase={unix:now,at:Date.now()};status.unix_time=now}catch{}}
  await refreshChess(false,false);
  if(Date.now()-duelAt>=(DUEL_PAGES.includes(route)?0:duelOk===false?120000:15000))await refreshDuel(false,false); // checkers and sea battle: slower off their pages
  if(pet===null||route==='home'&&Date.now()-petAt>60000)await loadPet(); // the home tile; the pet page polls itself
  if(dice===null||route==='home'&&Date.now()-diceAt>60000)await loadDice();
  PAGES.server[0]=status.role==='room'?L('Room'):L('Repeater');
  if(route==='server')await loadServer(false);
- if(status.channels!==undefined&&(!chans||chans.channels.length!==status.channels||['addch','chinfo','join'].includes(route)))await loadChans();
+ if(status.channels!==undefined&&(!chans||chans.channels.length!==status.channels||['addch','chinfo'].includes(route)))await loadChans();
  if(!readInit){readInit=true;if(store('read')===null)for(const id of conversationIds())markRead(id)}
  const e=status.event;if(eventSeen!==null&&e!==eventSeen&&route==='chat'&&!e.startsWith('New message from '))notify(eventLabel(e),e.startsWith('Delivered')?'ok':/^No delivery|^Radio TX|^TX failed/.test(e)?'bad':'accent');eventSeen=e;
  alertScan(); // new messages: alertFor() decides
  if(mapState.follow&&status.gps_fix)mapState={...mapState,lat:status.latitude,lon:status.longitude,center:true};
  if(!mapState.center)mapHome();
  for(const v of document.querySelectorAll('.version'))v.textContent=String(status.firmware||'').replace(/^(MeshMesh|BoT Mesh|Murmur)\s*/,'')+(status.build?L` · build ${status.build}`:'');
- render();authFails=0;if(joinLink&&!joinLink.offered){joinLink.offered=true;go('join')}}catch(e){if(/Authentication/.test(e.message)){if(++authFails<2)return;auth='';try{sessionStorage.removeItem('mm-auth')}catch{}clearInterval(timer);$('app').hidden=true;$('login').hidden=false;hud();notify(L('Wi-Fi password required'),'warn')}else notify(L`No connection to the device: ${e.message}`,'bad')}finally{refreshing=false;if(refreshAgain)setTimeout(refresh,0)}}
+ render();authFails=0;}catch(e){if(/Authentication/.test(e.message)){if(++authFails<2)return;auth='';try{sessionStorage.removeItem('mm-auth')}catch{}clearInterval(timer);$('app').hidden=true;$('login').hidden=false;hud();notify(L('Wi-Fi password required'),'warn')}else notify(L`No connection to the device: ${e.message}`,'bad')}finally{refreshing=false;if(refreshAgain)setTimeout(refresh,0)}}
 
 // Map package upload and preparation (formats shared with tools/hw/maps.py and src/apps/Maps.cpp).
 function download(data,name,type='application/octet-stream'){const url=URL.createObjectURL(new Blob([data],{type}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
 function readPackage(buffer){const a=new Uint8Array(buffer),v=new DataView(buffer);if(a.length<10||new TextDecoder().decode(a.slice(0,6))!=='MMAP1\n')throw Error(L('A .mmmap map file is required'));const n=v.getUint32(6,true);if(n>2048||10+n>a.length)throw Error(L('Invalid map header'));const manifest=JSON.parse(new TextDecoder().decode(a.slice(10,10+n)));if(!manifest||typeof manifest.name!=='string'||!manifest.name.length||new TextEncoder().encode(manifest.name).length>96||!Number.isFinite(manifest.latitude)||Math.abs(manifest.latitude)>85.05112878||!Number.isFinite(manifest.longitude)||Math.abs(manifest.longitude)>180||!Number.isInteger(manifest.default_zoom)||manifest.default_zoom<10||manifest.default_zoom>17||!Number.isInteger(manifest.tiles)||manifest.tiles<1)throw Error(L('Invalid map area parameters'));const records=[];let at=10+n;while(at<a.length){if(at+17>a.length)throw Error(L('Incomplete tile'));const z=a[at],x=v.getUint32(at+1,true),y=v.getUint32(at+5,true),size=v.getUint32(at+9,true),crc=v.getUint32(at+13,true);at+=17;if(z<10||z>17||x>=2**z||y>=2**z||!size||size>262144||size%4||at+size>a.length)throw Error(L('Invalid tile size or coordinates'));const data=a.slice(at,at+size);at+=size;if(crc32(data)!==crc)throw Error(L('File checksum error'));decodeTile(data);records.push({z,x,y,size,crc,data})}if(records.length!==manifest.tiles)throw Error(L('Invalid tile count'));return{manifest,records}}
-// Saving an area: to the phone (app), to the device SD over the current link, or as a .mmmap file.
+// Saving an area: to the device SD over the current link, or as a .mmmap file.
 // get(i) gives the i-th tile record {z,x,y,data}; progress(n,total) after each tile.
 async function saveArea(dest,manifest,count,get,progress){
  if(dest==='sd'){uploading=true;try{await command('map cancel');for(let i=0;i<count;i++){const r=await get(i);await command('map begin '+JSON.stringify({z:r.z,x:r.x,y:r.y,size:r.data.length,crc:r.crc??crc32(r.data)}));for(let at=0;at<r.data.length;at+=2048)await request('/api/maps/chunk',{data:btoa(String.fromCharCode(...r.data.slice(at,at+2048)))});await command('map finish');progress(i+1,count)}await command('map manifest '+JSON.stringify({...manifest,tiles:count}))}catch(e){try{await command('map cancel')}catch{}throw e}finally{uploading=false}tileCache.clear();return}
  if(dest==='file'){const records=[];for(let i=0;i<count;i++){records.push(await get(i));progress(i+1,count)}download(writePackage(manifest,records),'meshmesh-area.mmmap');return}
- const pm=phoneMaps();if(!pm)throw Error(L('Nowhere to save the map'));await pm.save(dest,manifest,count,get,progress);tileCache.clear();loadPhoneAreas()}
-const destDone=d=>d==='sd'?L('Map saved to SD. Internet is no longer needed.'):L('Map saved on the phone. Internet is no longer needed.');
+ throw Error(L('Nowhere to save the map'))}
+const destDone=()=>L('Map saved to SD. Internet is no longer needed.');
 async function uploadMap(){if(uploading)return;const dest=$('uploadDest').value;try{const file=$('mapFile').files[0];if(!file)throw Error(L('Choose a .mmmap file first'));if(!dest)throw Error(L('Nowhere to save the map'));if(file.size>100*1024*1024)throw Error(L('Maximum package size: 100 MB'));const {manifest,records}=readPackage(await file.arrayBuffer());$('uploadMap').disabled=true;
  await saveArea(dest,manifest,records.length,i=>records[i],(n,t)=>{$('mapProgress').value=n/t;$('mapTask').textContent=L`${manifest.name}: ${n} of ${t} tiles`});
  mapState={lat:manifest.latitude,lon:manifest.longitude,z:manifest.default_zoom,center:true,follow:false};$('mapTask').textContent=destDone(dest);notify(L('Map uploaded'),'ok')}
@@ -1960,8 +1932,8 @@ let chess={games:[],events:0,event:'',waiting:0},chessLoaded=false,chessDetail=n
 let chessTab=store('chess-tab')||'games',chessRated=store('chess-rated')??true,chessRating=null,chessRatingAt='';
 let tours=null,tourForm=null,tourArmed=''; // tournaments (firmware with "tour"): the list, the creation form, a confirmation
 let chessColor=store('chess-color')??2,chessSound=store('chess-sound')||false,chessAudio=null;
-// System notifications while the tab is in the background: only on HTTPS (the site's chess page), not in the app (it notifies itself).
-const chessAlertsUsable=typeof Notification!=='undefined'&&typeof window!=='undefined'&&window.isSecureContext&&!window.MeshHost;let chessAlerts=chessAlertsUsable&&!!store('chess-alerts')&&Notification.permission==='granted';
+// System notifications while the tab is in the background: only on HTTPS (the site's chess page).
+const chessAlertsUsable=typeof Notification!=='undefined'&&typeof window!=='undefined'&&window.isSecureContext;let chessAlerts=chessAlertsUsable&&!!store('chess-alerts')&&Notification.permission==='granted';
 const CHESS_ART=['..................|..................|..................|........##........|.......####.......|......######......|......######......|.......####.......|......######......|.......####.......|.......####.......|......######......|.....########.....|....##########....|...############...|...############...','........#.#.......|.......#####......|......########....|.....##+#######...|....############..|...#############..|..###############.|.#######..#######.|.#####....#######.|..###....#######..|........#######...|.......#######....|......########....|....#++++++++#....|...############...|..##############..','........##........|........##........|.......####.......|......###+##......|.....###+####.....|.....##+#####.....|.....########.....|......######......|.......####.......|......#++++#......|.....########.....|......######......|.....########.....|....##########....|..##############..|..##############..','..................|..##...####...##..|..##...####...##..|..##############..|..##############..|...#++++++++++#...|....##########....|....##########....|....##########....|....##########....|....##########....|...#++++++++++#...|..##############..|..##############..|.################.|.################.','.#......##......#.|.##....####....##.|.###..######..###.|.####.######.####.|.################.|..##############..|...############...|....##########....|.....########.....|.....########.....|....#++++++++#....|....##########....|.....########.....|...############...|..##############..|..##############..','........##........|......######......|........##........|....###.##.###....|..######++######..|.#######++#######.|.################.|.################.|..##############..|...############...|....#++++++++#....|....##########....|.....########.....|...############...|..##############..|..##############..'].map(a=>a.split('|')); // P N B R Q K, as src/games/chess/UiChess.inc
 const pieceCache={};
 function pieceSvg(letter){ // a FEN letter: upper case is White
@@ -2354,7 +2326,7 @@ if(typeof window!=='undefined'&&window.addEventListener){
  $('pingToggle').onclick=()=>{ping.on=!ping.on;if(ping.on&&!ping.ctx){try{ping.ctx=new (window.AudioContext||window.webkitAudioContext)()}catch{ping.on=false;notify(L('Sound is not available in this browser'),'warn')}}if(ping.ctx&&ping.ctx.state==='suspended')ping.ctx.resume();notify(ping.on?L('Bearing sound on'):L('Bearing sound off'),'muted');renderHoming()};setInterval(pingTick,50);
  $('csiCalibrate').onclick=()=>radarAction({action:'calibrate'}).then(r=>{if(r)notify(L('Calibration: 10 s with no motion in the zone'),'info')});
  $('text').oninput=()=>{autosize();byteCount()};$('text').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send()}};$('chatForm').onsubmit=e=>{e.preventDefault();send()};$('replyCancel').onclick=()=>{setReply(null);$('text').focus()};swipeReply($('messages'));
- $('chanInfo').onclick=()=>go('chinfo/'+recipient);$('chScan').onclick=()=>MeshNative.scanQr();$('myQrBtn').onclick=()=>{$('myQr').hidden=!$('myQr').hidden;renderMyQr()};
+ $('chanInfo').onclick=()=>go('chinfo/'+recipient);$('myQrBtn').onclick=()=>{$('myQr').hidden=!$('myQr').hidden;renderMyQr()};
  $('p-addch').oninput=e=>{if(e.target.id==='chTag'||e.target.id==='chTry')probe(e.target,$(e.target.id==='chTag'?'chProbe':'chTryOut'))};
  $('p-addch').onsubmit=e=>{e.preventDefault();const f=e.target.dataset.chform,v=id=>$(id).value.trim();
   if(f==='tag'||f==='air'){const t=v(f==='tag'?'chTag':'chTry');if(hashtag(t))chanAdd({hashtag:t});else notify(L('Hashtag: 1 to 30 bytes, no spaces'),'warn')}
@@ -2396,11 +2368,10 @@ if(typeof window!=='undefined'&&window.addEventListener){
   if(tap){const r=$('mapCanvas').getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best='',bd=22*22;for(const [hx,hy,id] of mapHits){const d=(hx-x)**2+(hy-y)**2;if(d<bd){bd=d;best=id}}mapPick=best;drawMap()}};
  box.addEventListener('wheel',e=>{e.preventDefault();mapZoom(e.deltaY<0?1:-1)},{passive:false});
  $('mapFilter').onclick=e=>{const t=e.target.closest('[data-mtype]');if(!t)return;const k=t.dataset.mtype;mapTypes={...mapTypes,[k]:!mapTypes[k]};store('map-types',mapTypes);drawMap()};
- $('areaList').addEventListener('click',e=>{const t=e.target.closest('[data-parea]');if(t)phoneAreaAction(t.dataset.parea)});
  $('areaHere').onclick=()=>{if(!mapState.center){notify(L('First open the map at the place you want'),'warn');return}$('areaLat').value=mapState.lat.toFixed(5);$('areaLon').value=mapState.lon.toFixed(5)};
  window.addEventListener('resize',()=>{if(route==='map')drawMap();if(route==='game')renderGame()});
  $('uploadMap').onclick=uploadMap;$('buildForm').onsubmit=buildMap;$('saveBuilder').onclick=()=>download(DICT?originalHtml.replace('<script id="i18n">',`<script data-dict>globalThis.MeshMeshWebDict=${JSON.stringify(DICT).replace(/</g,'\\u003c')}<\/script><script id="i18n">`):originalHtml,'meshmesh-maps.html','text/html');
- $('standalone').onclick=()=>{standaloneMode=true;$('login').hidden=true;$('app').hidden=false;loadPhoneAreas();$('builder').open=!phoneAreas.length;loadAreas();go('map')};
+ $('standalone').onclick=()=>{standaloneMode=true;$('login').hidden=true;$('app').hidden=false;$('builder').open=true;loadAreas();go('map')};
  $('chessSound').onclick=()=>{chessSound=!chessSound;store('chess-sound',chessSound);if(chessSound)chessBeep(true);renderChessList()};
  $('chessAlerts').onclick=async()=>{if(chessAlerts){chessAlerts=false}else{let p=Notification.permission;if(p==='default')try{p=await Notification.requestPermission()}catch{}chessAlerts=p==='granted';if(!chessAlerts)notify(L('The browser did not allow notifications: allow them in site settings'),'warn')}store('chess-alerts',chessAlerts);renderChessList()};
  $('game').onclick=e=>gameClick(e.target.closest('[data-pile]'),false);
@@ -2413,11 +2384,11 @@ if(typeof window!=='undefined'&&window.addEventListener){
  // The page's language: the same 15 as the screens; a change reloads the page. The device login is kept for the tab.
  for(const s of document.querySelectorAll('select[data-pagelang]'))s.innerHTML=SCREEN_LANGS.map(([c,n])=>`<option value="${c}"${c===LANG?' selected':''}>${n}</option>`).join('');
  document.addEventListener('change',e=>{if(!e.target.matches('select[data-pagelang]'))return;try{localStorage.setItem('mm-lang',e.target.value)}catch{}location.reload()});
- const login=async()=>{try{config=await request('/api/config');try{if(!window.MeshNative)sessionStorage.setItem('mm-auth',auth)}catch{}$('login').hidden=true;$('app').hidden=false;await refresh();clearInterval(timer);timer=setInterval(refresh,3000);route='';show()}catch(err){auth='';try{sessionStorage.removeItem('mm-auth')}catch{}notify(L`Could not connect: ${err.message}`,'bad')}};
+ const login=async()=>{try{config=await request('/api/config');try{sessionStorage.setItem('mm-auth',auth)}catch{}$('login').hidden=true;$('app').hidden=false;await refresh();clearInterval(timer);timer=setInterval(refresh,3000);route='';show()}catch(err){auth='';try{sessionStorage.removeItem('mm-auth')}catch{}notify(L`Could not connect: ${err.message}`,'bad')}};
  $('loginForm').onsubmit=e=>{e.preventDefault();auth='Basic '+btoa('meshmesh:'+$('password').value.trim().toLowerCase());login()}; // the device's password is lowercase
  let kept=null;try{kept=sessionStorage.getItem('mm-auth')}catch{}
  // The device's QR code opens the page as http://192.168.4.1/#pw=PASSWORD: the part after # never leaves the browser.
  const qrPw=/^#pw=([A-Za-z0-9]{8,63})$/.exec(location.hash);if(qrPw){kept='Basic '+btoa('meshmesh:'+qrPw[1].toLowerCase());history.replaceState(null,'',location.pathname+location.search)}
- if(kept&&!$('login').hidden&&!window.MeshNative){auth=kept;login()} // the app connects by itself (host.js)
+ if(kept&&!$('login').hidden){auth=kept;login()}
 }
 </script></body></html>
