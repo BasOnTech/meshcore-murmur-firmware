@@ -65,6 +65,10 @@ static void scenario(){
  key(0xb5);key(0xb5);if(uiStatus().indexOf("\"chat_pick\"")<0){fprintf(stderr,"^ did not pick a message: %s\n",uiStatus().c_str());exit(1);}shot("chat-pick");
  key(0x83);if(uiStatus().indexOf("\"message_info\":false")<0){fprintf(stderr,"MNU on a picked message did not open its menu: %s\n",uiStatus().c_str());exit(1);}shot("message-menu");
  for(int i=0;i<5&&uiStatus().indexOf("\"menu_row\":\"info\"")<0;i++)key(0xb6);key(13);shot("message-info");
+ // Show path on map: the message's repeaters that shared a position on the map; BACK returns to the menu, on that row.
+ key(0x86);for(int i=0;i<6&&uiStatus().indexOf("\"menu_row\":\"map\"")<0;i++)key(0xb6);if(uiStatus().indexOf("\"menu_row\":\"map\"")<0){fprintf(stderr,"The message menu has no map row: %s\n",uiStatus().c_str());exit(1);}shot("message-menu-map");
+ key(13);if(uiStatus().indexOf("\"map_path\"")<0||uiStatus().indexOf("\"hops_located\":1")<0){fprintf(stderr,"Show path on map did not open the path: %s\n",uiStatus().c_str());exit(1);}shot("map-path");
+ key(0x86);if(uiStatus().indexOf("\"page\":\"chat_menu\"")<0||uiStatus().indexOf("\"menu_row\":\"map\"")<0){fprintf(stderr,"BACK on the path did not return to the message menu: %s\n",uiStatus().c_str());exit(1);}for(int i=0;i<6&&uiStatus().indexOf("\"menu_row\":\"info\"")<0;i++)key(0xb5);key(13); // the details again, as the line below expects
  key(0x86);key(0x86);if(uiStatus().indexOf("\"page\":\"chat\"")<0||uiStatus().indexOf("\"chat_pick\"")<0){fprintf(stderr,"BACK from the message menu lost the pick: %s\n",uiStatus().c_str());exit(1);}
  key(0x86);if(uiStatus().indexOf("\"page\":\"chat\"")<0||uiStatus().indexOf("\"chat_pick\"")>=0){fprintf(stderr,"BACK did not let go of the pick: %s\n",uiStatus().c_str());exit(1);}
  // Reply writes the mention into the composer (after the chat's draft is restored); DEL empties it again.

@@ -715,9 +715,11 @@ void chatMenuKey(int key) {
 // The picked message's menu. Reply (a channel or room post by someone else) puts "@[name] " before the composer, the
 // mention MeshCore apps write; copy puts its text into the composer, or onto the clipboard to paste in any chat
 // (< or the chat menu's first row there); send again (ours, once settled) queues a new copy;
-// details shows time, delivery, route, signal and the repeaters that passed it on; delete removes it on this device.
+// details shows time, delivery, route, signal and the repeaters that passed it on; the path on the map (when a
+// sender, repeater or receiver of it shared a position, UiMap.inc); delete removes it on this device.
 enum MessageRow { MsgReply,
                   MsgInfo,
+                  MsgMap,
                   MsgCopy,
                   MsgClip,
                   MsgResend,
@@ -729,6 +731,7 @@ int messageMenuList(MessageRow* out) {
   bool group = channels::isChannel(recipient) || isRoom(recipient);
   if(!m->outgoing && group && m->name[0]) out[n++] = MsgReply;
   out[n++] = MsgInfo;
+  if(mapPathBuild(*m, recipient)) out[n++] = MsgMap;
   out[n++] = MsgCopy;
   out[n++] = MsgClip;
   // A direct message waiting for its ACK is still being sent (up to 3 tries); a channel post is done once sent.
@@ -737,9 +740,17 @@ int messageMenuList(MessageRow* out) {
   return n;
 }
 MessageRow messageMenuRow(int i) {
-  MessageRow r[6];
+  MessageRow r[7];
   int n = messageMenuList(r);
   return n ? r[constrain(i, 0, n - 1)] : MsgInfo;
+}
+// BACK on a message's path: its menu again, on the map row.
+void mapPathBack() {
+  change(ChatMenu, true);
+  MessageRow list[7];
+  int rows = messageMenuList(list);
+  for(int i = 0; i < rows; i++)
+    if(list[i] == MsgMap) selected = i;
 }
 String fullTime(uint32_t at) {
   tm v;
@@ -801,7 +812,7 @@ void drawMessageInfo(const ChatMessage& m) {
   footer({{"BACK", t("Back")}});
 }
 void messageMenuStatus(JsonDocument& d) {
-  const char* rows[] = {"reply", "info", "copy", "clip", "resend", "delete"}; // in MessageRow order
+  const char* rows[] = {"reply", "info", "map", "copy", "clip", "resend", "delete"}; // in MessageRow order
   d["menu_row"] = rows[messageMenuRow(selected)];
   d["message_info"] = msgInfo;
 }
@@ -816,9 +827,10 @@ void drawMessageMenu() {
     drawMessageInfo(*m);
     return;
   }
-  // The message itself on a card above its actions, cut to two lines (one with five actions, to fit above the hint).
-  MessageRow list[6];
-  int rows = messageMenuList(list), lineCount = rows > 4 ? 1 : 2, top = 32 + lineCount * 16 + 12;
+  // The message itself on a card above its actions, cut to two lines (one with five actions, to fit above the hint;
+  // six get lower rows).
+  MessageRow list[7];
+  int rows = messageMenuList(list), lineCount = rows > 4 ? 1 : 2, top = 32 + lineCount * 16 + 12, pitch = rows > 5 ? 22 : 25, h = pitch - 2, base = rows > 5 ? 14 : 16;
   String lines[2];
   unsigned shown = wrap(bubbleText(*m), lines, lineCount, 284);
   panel(8, 25, 304, top - 32, surfaceCard, radiusCard);
@@ -826,23 +838,25 @@ void drawMessageMenu() {
   selected = constrain(selected, 0, rows - 1);
   for(int i = 0; i < rows; i++) {
     MessageRow row = list[i];
-    int y = top + i * 25 + (row == MsgDelete ? buttonGap : 0);
+    int y = top + i * pitch + (row == MsgDelete ? buttonGap : 0);
     bool focus = selected == i;
-    target(8, y, 304, 23, i);
-    listRow(y, 23, focus);
+    target(8, y, 304, h, i);
+    listRow(y, h, focus);
     if(row == MsgDelete) {
-      panel(8, y, 304, 23, focus ? bad : badDeep, radiusRowCompact);
-      textCenter(160, y + 16, deleteArmed ? t("Sure? OK again") : t("Delete message"), focus ? onFill : textPrimary, bold);
+      panel(8, y, 304, h, focus ? bad : badDeep, radiusRowCompact);
+      textCenter(160, y + base, deleteArmed ? t("Sure? OK again") : t("Delete message"), focus ? onFill : textPrimary, bold);
       continue;
     }
     String name = row == MsgReply ? t("Reply to ") + String(m->name) : row == MsgInfo ? t("Details")
+                                                                    : row == MsgMap   ? t("Show path on map")
                                                                     : row == MsgCopy  ? t("Copy into message")
                                                                     : row == MsgClip  ? t("Copy to clipboard")
                                                                                       : t("Send again");
-    text(24, y + 16, fit(name, 270), focus ? textPrimary : textMuted);
+    text(24, y + base, fit(name, 270), focus ? textPrimary : textMuted);
   }
   MessageRow row = list[selected];
   String hint = row == MsgReply ? t("Mentions them in your reply") : row == MsgInfo ? t("Time, delivery, route and signal")
+                                                                 : row == MsgMap    ? t("Sender, repeaters and receiver that shared a position")
                                                                  : row == MsgCopy   ? t("Its text into the composer, to edit or forward")
                                                                  : row == MsgClip   ? t("Paste it in any chat: < or MNU there")
                                                                  : row == MsgResend ? t("Sends it once more as a new message")
@@ -871,7 +885,7 @@ void messageMenuKey(int key) {
     return;
   }
   ChatMessage* m = pickedMessage();
-  MessageRow list[6];
+  MessageRow list[7];
   int rows = messageMenuList(list);
   if(!m || !rows) return;
   if(key == KeyUp || key == KeyDown) {
@@ -885,6 +899,12 @@ void messageMenuKey(int key) {
   switch(row) {
   case MsgReply: intoComposer("@[" + String(m->name) + "] ", ""); return;
   case MsgInfo: msgInfo = true; return;
+  case MsgMap:
+    mapPathBuild(*m, recipient);
+    change(Map);
+    mapPathShown = true;
+    mapPathFit();
+    return;
   case MsgCopy: intoComposer("", m->text); return; // an invitation copies as its link
   case MsgClip:
     clipboard = m->text;

@@ -51,7 +51,7 @@ tiles over Wi-Fi; regional radio presets (the MeshCore app's community list), a 
 previous profile; a lock screen with clock, date and an unread summary; key help. Beyond WadaMesh: a Wi-Fi/BLE/LoRa
 signal radar and a Wi-Fi CSI motion sensor, a spectrum analyser, a packet log with airtime against the EU duty
 cycle, a battery log, wardriving, notifications with quiet hours, the packet path of a message (repeaters by
-path hash, SNR/RSSI, repeats of our own messages), backups, and games (chess, draughts, battleship, solitaire,
+path hash, SNR/RSSI, repeats of our own messages; on the map where its nodes shared a position), backups, and games (chess, draughts, battleship, solitaire,
 dice, a network pet).
 
 Missing compared with WadaMesh:

@@ -139,18 +139,33 @@ function renderMsg(){const m=history.find(x=>msgKey(x)===param),el=$('msgCard');
  if(incoming&&isChan(to)){if(blocked===null)loadBlocked();h+=`<div class="btns" style="margin-top:10px"><button class="btn" data-blockname="${esc(m.name)}">${blockIndex(null,m.name)>=0?L('Unblock sender'):L('Block sender')}</button></div><p class="small faint" style="margin:6px 4px">${L`Channel posts carry only a name: blocking drops every post under this name on this device.`}</p>`}
  h+=`<p class="small faint" style="margin:12px 4px">${(size>1?L`Repeaters are identified by ${size} bytes of their key among the device contacts (up to 24 nodes); others are shown as unknown.`:L`Repeaters are identified by the first byte of their key among the device contacts (up to 24 nodes); others are shown as unknown.`)}</p>`;
  setHtml(el,h)}
+// A message's path for the map (as the M9's "Show path on map"): the sender, the repeaters by their hashes and the
+// receiver in the order the packet travelled (this device receives an incoming message and sends its own), then the
+// repeaters of other copies or passing ours on. A stop is on the map only when one node fits its hash and shared a
+// position; located counts the stops on the map other than this device.
+function msgPath(m){const incoming=!m.outgoing,to=dest(m),size=m.path_len!=null?(m.path_len>>6)+1:1,hashes=(m.path||'').match(new RegExp(`.{${size*2}}`,'g'))||[],stops=[];let located=0;
+ const fits=hash=>{const ps=hashNodes(hash);return ps.length===1?ps[0]:null},named=name=>{const ps=peers.filter(p=>p.name===name);return ps.length===1?ps[0]:null};
+ const add=(kind,p,hop,self)=>{const s={kind,hop,self,name:self?L('You'):p?.name||''};if(self&&status.gps_fix&&!standaloneMode){s.lat=status.latitude;s.lon=status.longitude}else if(p?.position){s.lat=p.latitude;s.lon=p.longitude;located++}stops.push(s)};
+ const other=isChan(to)?(incoming?named(m.name):null):peer(incoming?m.source:to);
+ if(incoming)add('sender',other);else add('sender',null,0,true);
+ hashes.forEach((h,i)=>add('hop',fits(h),i+1));
+ if(incoming)add('receiver',null,0,true);else if(!isChan(to))add('receiver',other);
+ for(const e of m.echoes||[])add('echo',fits(e.hash));
+ const hops=stops.filter(s=>s.kind==='hop');return{key:msgKey(m),stops,located,hops:hops.length,hopsLocated:hops.filter(s=>s.lat!=null).length}}
 // A message's actions, as the M9's message menu: reply, copy into the composer or the clipboard, send an own settled
 // message once more as a new one, and delete it from this device (a second tap; one still being sent stays).
 let msgArmed='';
 const msgChat=m=>{const d=dest(m);return isChan(d)||m.outgoing?d:m.source};
 function msgActions(m){const settled=m.status===3||m.status===4||(m.status===2&&isChan(dest(m))),k=msgKey(m),acts=[];
  if(!m.outgoing)acts.push(['reply',L('Reply'),'primary']);
+ if(msgPath(m).located)acts.push(['map',L('Show path on map'),'']);
  acts.push(['compose',L('Copy into message'),''],['copy',L('Copy text'),'']);
  if(m.outgoing&&settled)acts.push(['resend',L('Send again'),'']);
  acts.push(['delete',msgArmed===k?L('Delete?'):L('Delete'),'danger'+(msgArmed===k?' armed':'')]);
  return `<div class="btns" style="margin-top:10px">${acts.map(([a,t,c])=>`<button class="btn ${c}" data-msgact="${a}">${t}</button>`).join('')}</div>`}
 async function msgAction(a){const m=history.find(x=>msgKey(x)===param);if(!m)return;const k=msgKey(m),chat=msgChat(m);if(a!=='delete')msgArmed='';
  if(a==='copy'){copyText(m.text,L('Message copied'));return}
+ if(a==='map'){mapPath=msgPath(m);mapFit(false,mapPath.stops.filter(s=>s.lat!=null).map(s=>[s.lat,s.lon]));go('map/path');return}
  if(a==='reply'||a==='compose'){go('chat/'+encodeURIComponent(chat));if(a==='reply')startReply(m);else{$('text').value=m.text;autosize();byteCount();$('text').focus()}return}
  if(a==='resend'){try{await request('/api/send',{to:chat,text:m.text});notify(L('Message queued'),'ok');refreshSoon();go('chat/'+encodeURIComponent(chat))}catch(e){notify(e.message.startsWith('ERR')?L('Not sent: text, queue or radio'):e.message,'bad')}return}
  if(msgArmed!==k){msgArmed=k;notify(L('Tap again to delete the message from this device'),'warn');renderMsg();return}

@@ -1,6 +1,7 @@
 // Map: tiles from the device SD, the nodes over them or over a bare
 // grid, own position, direct links and a scale bar. A missing zoom shows the nearest saved parent tile enlarged.
-let mapPick='',mapHits=[],mapTypes=store('map-types')||{1:true,2:true,3:true,4:true};
+// mapPath: a message's path (msgPath in chats.js), shown while the page is map/path; BACK returns to the message.
+let mapPick='',mapHits=[],mapPath=null,mapTypes=store('map-types')||{1:true,2:true,3:true,4:true};
 const ZMIN=3,ZMAX=18,boardMaps=()=>!!(auth&&!standaloneMode&&mapInfo.available);
 const mapKind=p=>[2,3,4].includes(p.type)?p.type:1,mapPeers=()=>peers.filter(p=>p.position&&mapTypes[mapKind(p)]);
 function fmtSize(n){return n>=1073741824?L`${(n/1073741824).toFixed(1)} GB`:L`${Math.max(1,Math.round(n/1048576))} MB`}
@@ -35,8 +36,8 @@ function mapHome(){
  if(!standaloneMode&&(mapInfo.center||status.gps_fix)){const f=mapInfo.follow!==false&&!!status.gps_fix;mapState={lat:f||!mapInfo.center?status.latitude:mapInfo.latitude,lon:f||!mapInfo.center?status.longitude:mapInfo.longitude,z:mapInfo.center?mapInfo.zoom:15,center:true,follow:f};return}
  if(mapFit(false))return;
  if(wdPoints.length){const p=wdPoints.at(-1);mapState={lat:p[1]/1e6,lon:p[2]/1e6,z:15,center:true,follow:false}}}
-// All shown nodes with positions (and own GPS) in view.
-function mapFit(manual){const pts=mapPeers().map(p=>[p.latitude,p.longitude]);if(status.gps_fix&&!standaloneMode)pts.push([status.latitude,status.longitude]);if(!pts.length){if(manual)notify(L('No nodes with a position'),'warn');return false}
+// All shown nodes with positions (and own GPS) in view, or the points given (a message's path).
+function mapFit(manual,given){const pts=given||mapPeers().map(p=>[p.latitude,p.longitude]);if(!given&&status.gps_fix&&!standaloneMode)pts.push([status.latitude,status.longitude]);if(!pts.length){if(manual)notify(L('No nodes with a position'),'warn');return false}
  const w=$('mapBox').clientWidth||360,h=mapHeight(),bound=z=>{const xy=pts.map(p=>pixel(p[0],p[1],z)),xs=xy.map(p=>p[0]),ys=xy.map(p=>p[1]);return[Math.min(...xs),Math.max(...xs),Math.min(...ys),Math.max(...ys)]};
  let z=16,b=bound(z);while(z>ZMIN&&(b[1]-b[0]>w-70||b[3]-b[2]>h-70)){z--;b=bound(z)}
  const [lat,lon]=unpixel((b[0]+b[1])/2,(b[2]+b[3])/2,z);mapState={lat,lon,z,center:true,follow:false};if(manual)drawMap();return true}
@@ -44,6 +45,15 @@ function renderMapFilter(){const n={1:0,2:0,3:0,4:0};for(const p of peers)if(p.p
  setHtml($('mapFilter'),[[1,L('Chats'),'acc'],[2,L('Repeaters'),'violet'],[3,L('Rooms'),'warn'],[4,L('Sensors'),'info']].map(([t,name,c])=>`<button class="mf${mapTypes[t]?' on':''}" data-mtype="${t}"><i class="${c}"></i>${name} <span class="faint">${n[t]}</span></button>`).join(''))}
 function renderMapPop(){const p=mapPick&&peer(mapPick);if(!p||!p.position||!mapTypes[mapKind(p)]){$('mapPop').hidden=true;return}const a=age(p),d=distance(p);
  setHtml($('mapPop'),`<div class="main"><b>${esc(p.name)}</b><small>${esc([typeText(p.type),p.heard?(a<60?L('now'):L`${ago(a)} ago`):L('not heard since start'),p.heard?`${Math.round(p.rssi)} dBm · SNR ${Number(p.snr).toFixed(1)}`:'',pathText(p),d].filter(Boolean).join(' · '))}</small></div><div class="btns">${p.type===1||p.type===3?`<button class="btn primary" data-go="chat/${encodeURIComponent(p.id)}">${p.type===3?L('Room'):L('Message')}</button>`:''}<button class="btn" data-go="node/${esc(p.id)}" style="background:var(--bg)">${L`Node`}</button></div>`);$('mapPop').hidden=false}
+// The path's chain: a line between the stops on the map, dashed across stops that are not (an unknown repeater).
+function drawPathLines(ctx,point){const route=getComputedStyle(document.documentElement).getPropertyValue('--route').trim()||'#ff3d9a';let prev=-1;
+ mapPath.stops.forEach((s,i)=>{if(s.kind==='echo'||s.lat==null)return;if(prev>=0){const p=mapPath.stops[prev],[ax,ay]=point(p.lat,p.lon),[bx,by]=point(s.lat,s.lon);ctx.setLineDash(i-prev>1?[8,6]:[]);
+  for(const [c,lw] of [['#000',6],[route,3]]){ctx.strokeStyle=c;ctx.lineWidth=lw;ctx.beginPath();ctx.moveTo(ax,ay);ctx.lineTo(bx,by);ctx.stroke()}}prev=i});ctx.setLineDash([]);ctx.lineWidth=1}
+// Over the node dots: the repeaters numbered in order, a ring on the other end, rings on the repeaters of other copies.
+function drawPathStops(ctx,point,w,h){const css=getComputedStyle(document.documentElement),route=css.getPropertyValue('--route').trim()||'#ff3d9a',echo=css.getPropertyValue('--violet').trim()||'#a78bfa';
+ for(const s of [...mapPath.stops.filter(s=>s.kind==='echo'),...mapPath.stops.filter(s=>s.kind!=='echo')]){if(s.lat==null||s.self)continue;const [x,y]=point(s.lat,s.lon);if(x<-12||y<-12||x>w+12||y>h+12)continue;
+  if(s.kind==='hop'){ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.fill();ctx.fillStyle=route;ctx.beginPath();ctx.arc(x,y,9,0,7);ctx.fill();ctx.fillStyle='#000';ctx.font='bold 11px system-ui';ctx.textAlign='center';ctx.fillText(s.hop,x,y+4);ctx.textAlign='start';ctx.font='12px system-ui'}
+  else{ctx.lineWidth=3;ctx.strokeStyle=s.kind==='echo'?echo:route;ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.stroke();ctx.lineWidth=1}}}
 function drawMap(){if(route!=='map')return;const c=$('mapCanvas'),box=$('mapBox'),dpr=window.devicePixelRatio||1,w=box.clientWidth||640,h=mapHeight();
  if(c.width!==Math.round(w*dpr)||c.height!==Math.round(h*dpr)){c.width=Math.round(w*dpr);c.height=Math.round(h*dpr);c.style.height=h+'px'}
  const ctx=c.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);ctx.fillStyle='#ecebdc';ctx.fillRect(0,0,w,h);
@@ -62,17 +72,20 @@ function drawMap(){if(route!=='map')return;const c=$('mapCanvas'),box=$('mapBox'
   if(t.img){ctx.drawImage(t.img,t.sx,t.sy,t.s,t.s,a,b,256,256);visible++}else{ctx.strokeStyle='#d7d8c9';ctx.strokeRect(a,b,256,256)}if(t.wait)waiting=true}
  const point=(lat,lon)=>{const [a,b]=pixel(lat,lon,z);return[a-left,b-top]};
  wdDraw(ctx,point,w,h);
- const list=mapPeers(),own=fix?point(status.latitude,status.longitude):null;mapHits=[];
+ const list=mapPeers(),own=fix?point(status.latitude,status.longitude):null,path=param==='path'&&mapPath;mapHits=[];
+ if(path)drawPathLines(ctx,point);
  // Nodes heard without repeaters in the last hour: a dashed line from own position, coloured by SNR.
  if(own){ctx.setLineDash([6,4]);ctx.lineWidth=2;for(const p of list){if(!p.heard||p.hops!==0||age(p)>3600)continue;const [x,y]=point(p.latitude,p.longitude);ctx.strokeStyle=['#d64545','#e0812f','#c9a227','#4caf50','#0e9f8a'][snrLevel(p.snr)];ctx.beginPath();ctx.moveTo(own[0],own[1]);ctx.lineTo(x,y);ctx.stroke()}ctx.setLineDash([]);ctx.lineWidth=1}
  ctx.font='12px system-ui';for(const p of list){const [x,y]=point(p.latitude,p.longitude);if(x<-10||y<-10||x>w+10||y>h+10)continue;const a=p.heard?age(p):Infinity;ctx.globalAlpha=a<3600?1:a<86400?.8:.55;
   if(p.id===mapPick){ctx.strokeStyle='#fff';ctx.lineWidth=3;ctx.beginPath();ctx.arc(x,y,11,0,7);ctx.stroke();ctx.lineWidth=1}
   ctx.fillStyle='#000';ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill();ctx.fillStyle={2:'#a78bfa',3:'#e9b13b',4:'#4f9df7'}[p.type]||'#1fc2ae';ctx.beginPath();ctx.arc(x,y,5,0,7);ctx.fill();
   const label=p.heard?`${p.name} · ${ago(a)}`:p.name,tw=ctx.measureText(label).width+8;ctx.fillStyle='#000';ctx.beginPath();ctx.roundRect?ctx.roundRect(x+9,y-8,tw,16,3):ctx.rect(x+9,y-8,tw,16);ctx.fill();ctx.fillStyle='#e4e9ee';ctx.fillText(label,x+13,y+4);ctx.globalAlpha=1;mapHits.push([x,y,p.id])}
+ if(path)drawPathStops(ctx,point,w,h);
  if(own){const [x,y]=own;if(navInfo.heading_valid){const a=navInfo.magnetic_heading*Math.PI/180;ctx.fillStyle='#4f9df7';ctx.beginPath();ctx.moveTo(x+20*Math.sin(a),y-20*Math.cos(a));ctx.lineTo(x+9*Math.sin(a-.6),y-9*Math.cos(a-.6));ctx.lineTo(x+9*Math.sin(a+.6),y-9*Math.cos(a+.6));ctx.fill()}
   ctx.fillStyle='#e4e9ee';ctx.beginPath();ctx.arc(x,y,10,0,7);ctx.fill();ctx.fillStyle='#4f9df7';ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fill()}
  if(!mapState.follow){ctx.beginPath();for(const [dx,dy] of [[1,0],[-1,0],[0,1],[0,-1]]){ctx.moveTo(w/2+dx*13,h/2+dy*13);ctx.lineTo(w/2+dx*24,h/2+dy*24)}ctx.strokeStyle='#000';ctx.lineWidth=4;ctx.stroke();ctx.strokeStyle='#e4e9ee';ctx.lineWidth=1.5;ctx.stroke();ctx.lineWidth=1}
- const unloaded=sources&&!visible&&!waiting;$('chipZoom').hidden=!unloaded;if(unloaded)$('chipZoom').innerHTML=`<span class="warn">${L('This zoom level is not loaded')}</span> <span class="muted">${L('+/− zoom · “Maps” — map list')}</span>`;
+ $('chipPath').hidden=!path;if(path)$('chipPath').innerHTML=path.hops?`<span class="${path.hopsLocated===path.hops?'':'warn'}">${path.hopsLocated} / ${plural(path.hops,'{n} repeater on the map','{n} repeaters on the map')}</span>`:L('No repeaters on the path');
+ const unloaded=sources&&!visible&&!waiting;$('chipZoom').hidden=!unloaded;$('chipZoom').style.top=path?'84px':'58px';if(unloaded)$('chipZoom').innerHTML=`<span class="warn">${L('This zoom level is not loaded')}</span> <span class="muted">${L('+/− zoom · “Maps” — map list')}</span>`;
  renderMapPop();
  const mpp=Math.cos(mapState.lat*Math.PI/180)*40075016.686/scale(mapState.z);let dist=5;for(const v of [5,10,20,50,100,200,500,1000,2000,5000,10000,20000,50000,100000])if(v/mpp<=110)dist=v;
  $('chipScale').hidden=false;$('chipScale').innerHTML=`<span style="display:inline-block;width:${Math.max(8,Math.round(dist/mpp))}px;height:5px;border:2px solid var(--ink);border-top:0"></span>${dist>=1000?L`${dist/1000} km`:L`${dist} m`}`}

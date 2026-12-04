@@ -4,7 +4,7 @@ namespace midnight {
 constexpr uint32_t night = 0x080c11, light = 0xe4e9ee, grey = 0x8d99a6, greyDark = 0x56626e;
 constexpr uint32_t teal = 0x1fc2ae, tealDeep = 0x14524b, blue = 0x4f9df7, green = 0x4cc26b, greenDeep = 0x1d3b26;
 constexpr uint32_t amber = 0xe9b13b, amberDeep = 0x3b3016, orange = 0xf08a4b, red = 0xe5564d, redDeep = 0x521a1a;
-constexpr uint32_t violet = 0xa78bfa, violetDeep = 0x2e2450, pink = 0xf472b6;
+constexpr uint32_t violet = 0xa78bfa, violetDeep = 0x2e2450, pink = 0xf472b6, hotPink = 0xff3d9a;
 } // namespace midnight
 constexpr Theme themeMidnight{
   .name = "Midnight",
@@ -32,6 +32,7 @@ constexpr Theme themeMidnight{
   .secondaryDeep = midnight::violetDeep,
   .tertiary = midnight::pink,
   .favourite = midnight::amber,
+  .mapRoute = midnight::hotPink, // no tile colour (greens, greys, water blue) comes near it
   .info = midnight::blue,
   .ok = midnight::green,
   .okDeep = midnight::greenDeep,

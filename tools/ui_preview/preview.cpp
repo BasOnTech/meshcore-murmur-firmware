@@ -153,6 +153,7 @@ int main(int argc,char** argv){
  auto via=[&](uint8_t hops,ChatMessage::Route r,uint8_t heard=0){auto& m=meshRadio.history[meshRadio.historyCount-1];m.hops=hops;m.route=r;m.heard=heard;};
  uint64_t B=wire::Broadcast;
  add(peerId(5),B,"Linda","Hi all! 👋 Anyone on air near the Dam?",false,ChatMessage::Received,5400);via(2,ChatMessage::RouteFlood);
+ {auto& m=meshRadio.history[meshRadio.historyCount-1];m.pathLen=2;m.path[0]=uint8_t(peerId(1)>>56);m.path[1]=0x77;m.echoes=1;m.echo[0]={{uint8_t(peerId(1)>>56)},1,22};} // via Amsterdam RPT-1 and a repeater not in the contacts
  add(meshRadio.nodeId,B,"M9","On air, M9 near the Dam",true,ChatMessage::Sent,5300);via(255,ChatMessage::RouteFlood,3);
  add(peerId(0),meshRadio.nodeId,"Heltec V4","Radio test V4 → M9: 1790746076",false,ChatMessage::Received,3600);via(0,ChatMessage::RouteFlood);
  add(meshRadio.nodeId,peerId(0),"M9","Copy, loud and clear. SNR about 9 dB",true,ChatMessage::Delivered,3500);via(0,ChatMessage::RouteDirect);

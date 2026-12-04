@@ -22,7 +22,10 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
 - Dice (DIC3R): RPG rolls and formulas, Warhammer grid, character sheets, D&D and R.E.T. templates, sending a sheet —
   `src/games/dice/`, `docs/dice.md`.
 - A message's packet path (repeaters by path hash, SNR/RSSI, repeats of our own messages) — `MeshRadio::echo`,
-  `renderMsg` in `web/js/chats.js`.
+  `renderMsg` in `web/js/chats.js`. "Show path on map" (M9 message menu, web message page; only when a stop shared a
+  position): sender, numbered repeaters and receiver joined in order, dashed across a hash no single repeater or room
+  in the contacts fits, rings on the repeaters of other copies — `mapPath*` in `src/ui/UiMap.inc`, `msgPath` in
+  `web/js/chats.js`, `drawPath*` in `web/js/map.js`.
 - Notifications (kinds, mentions, per-chat settings, quiet hours, feed) — `src/ui/Notifications.cpp`, `alertFor` in
   `web/js/core.js`, `docs/notifications.md`.
 - Repeater and room modes (chosen at boot) — `src/mesh/MeshServer.cpp`, `docs/repeater.md`.
@@ -198,7 +201,8 @@ duplicate the implementation.
   (inset: icon squares, input fields), `border`, `gridLine`; foreground per kind, each with `Primary`/`Muted`/`Subtle`
   — `text*` for text, `icon*` for `icon()` and arrow glyphs, `graphic*` for drawn shapes (lines, knobs, bars, chart
   strokes, the toast's colour bar); `onFill` for text and glyphs on a coloured fill (badges, buttons, toggle knob,
-  checkmarks); `accent`, `secondary`, `tertiary` for categories; state `info`, `ok`, `warn`, `alert` (between warn and
+  checkmarks); `accent`, `secondary`, `tertiary` for categories; `mapRoute` for a message's path drawn over map tiles
+  (a hue no tile uses); state `info`, `ok`, `warn`, `alert` (between warn and
   bad), `bad`; `*Deep` for the dark tint behind a role's icon or text; `avatarHues[]`.
 - Pick the role by what is drawn and on what: text on a panel — `text*`; an icon's hole is the colour behind it
   (`surfacePage` on the page, `surfaceWell` on a well); content on an `accent` or state fill — `onFill`.

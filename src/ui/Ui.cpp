@@ -185,7 +185,7 @@ constexpr uint16_t rgb(uint32_t v) { return ((v >> 8) & 0xf800) | ((v >> 5) & 0x
 const Theme* theme = themes[0];
 uint16_t surfacePage, surfaceBar, surfaceCard, surfaceFocus, surfaceSubbar, surfaceWell, border, gridLine, accent, accentDeep;
 uint16_t textPrimary, textMuted, textSubtle, iconPrimary, iconMuted, iconSubtle, graphicPrimary, graphicMuted, graphicSubtle, onFill;
-uint16_t secondary, secondaryDeep, tertiary, favourite, info, ok, okDeep, warn, warnDeep, alert, bad, badDeep;
+uint16_t secondary, secondaryDeep, tertiary, favourite, mapRoute, info, ok, okDeep, warn, warnDeep, alert, bad, badDeep;
 uint16_t avatarHues[8];
 uint8_t radiusDialog, radiusCard, radiusRow, radiusRowCompact, radiusField, radiusWell, radiusToast, radiusOverlay, radiusKey, radiusPill, radiusSwitch, radiusBar, radiusStripe;
 const int buttonGap = 8; // the space above a menu's closing button (Save, Erase...): set apart from the rows above it
@@ -197,7 +197,7 @@ void applyTheme(const Theme& t) {
   graphicPrimary = rgb(t.graphicPrimary), graphicMuted = rgb(t.graphicMuted), graphicSubtle = rgb(t.graphicSubtle);
   onFill = rgb(t.onFill);
   accent = rgb(t.accent), accentDeep = rgb(t.accentDeep);
-  secondary = rgb(t.secondary), secondaryDeep = rgb(t.secondaryDeep), tertiary = rgb(t.tertiary), favourite = rgb(t.favourite), info = rgb(t.info);
+  secondary = rgb(t.secondary), secondaryDeep = rgb(t.secondaryDeep), tertiary = rgb(t.tertiary), favourite = rgb(t.favourite), mapRoute = rgb(t.mapRoute), info = rgb(t.info);
   ok = rgb(t.ok), okDeep = rgb(t.okDeep), warn = rgb(t.warn), warnDeep = rgb(t.warnDeep), alert = rgb(t.alert), bad = rgb(t.bad), badDeep = rgb(t.badDeep);
   for(unsigned i = 0; i < 8; i++) avatarHues[i] = rgb(t.avatarHues[i]);
   radiusDialog = t.radiusDialog, radiusCard = t.radiusCard, radiusRow = t.radiusRow, radiusRowCompact = t.radiusRowCompact;
@@ -965,8 +965,10 @@ enum PickKind { PickPreset, // the radio preset (Radio)
                 PickScope, // a channel's region (its card and the chat settings)
                 PickNode }; // the nodes with a position (MNU on the map)
 void openPick(PickKind kind);
+bool mapPathShown = false; // the map shows a message's path (UiMap.inc); any change of page ends it
 void change(Page next, bool back = false) {
   pickOpen = false;
+  mapPathShown = false;
   if(next == Home && appFolder >= 0 && page != Home && page != Folder) {
     uint8_t o[AppEntriesMax];
     if(appsShown(o, appFolder)) {
@@ -1182,6 +1184,7 @@ Page homePage();
 // shared page was opened from). The home menu, a folder and the pages opened straight from the menu have none.
 bool backArrow() {
   if(locked || page == Home || page == Folder || page == homePage()) return false;
+  if(page == Map && mapPathShown) return true; // BACK returns to the message
   if(sharedPage(page)) return subReturn != homePage() || appFolder >= 0;
   switch(page) {
   case Threads:
@@ -1640,6 +1643,7 @@ String uiStatus() {
   if(page == ChannelInfo) d["channel"] = meshRadio.idText(focusChannel);
   if(page == Network) d["wifi_qr"] = wifiQr;
   if(page == ChatMenu) chatMenuStatus(d);
+  if(page == Map) mapStatus(d);
   if(page == NodesMenu) nodesMenuStatus(d);
   if(page == ThreadsMenu) threadsMenuStatus(d);
   if(page == ChannelAdd) d["add_step"] = int(addStep);
@@ -1838,6 +1842,10 @@ void uiKey(int key) {
     return;
   }
   if(page == ChatMenu && key == KeyBack && chatMenuBack()) return; // the folder's tile stays selected
+  if(page == Map && key == KeyBack && mapPathShown) { // back to the message menu the path was opened from
+    mapPathBack();
+    return;
+  }
   if(page == Chat && key == KeyBack && chatPicked) { // BACK first lets go of the picked message
     chatPicked = false;
     dirty = true;

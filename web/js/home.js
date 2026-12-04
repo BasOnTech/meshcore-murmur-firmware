@@ -8,6 +8,7 @@ function show(){
  const prev=route,next=name,arg=decodeURIComponent(rest.join('/'));
  if(prev==='settings'&&['nav','connect','modules','library','alerts'].includes(next))cameFrom[next]='settings';else if(prev==='home')delete cameFrom[next];
  if(next==='msg'&&prev==='chat')cameFrom.msg='chat/'+param;
+ if(next==='map'&&arg==='path'&&prev==='msg')cameFrom.map='msg/'+param;else if(next==='map'&&arg!=='path'&&prev!=='library')delete cameFrom.map;
  if(next==='chat'&&prev==='node')cameFrom.chat='node/'+param;else if(next==='chat'&&prev!=='chat')delete cameFrom.chat;
  leave(prev,next);route=next;param=arg;
  for(const s of document.querySelectorAll('.page'))s.hidden=s.id!=='p-'+route;document.body.dataset.route=route;
