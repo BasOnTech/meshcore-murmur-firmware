@@ -27,7 +27,7 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
   `web/index.html`, `docs/notifications.md`.
 - Repeater and room modes (chosen at boot) — `src/mesh/MeshServer.cpp`, `docs/repeater.md`.
 - Wardriving (packet log with position, `#wardrive` pings with repeater echoes, CSV/GeoJSON/KML/WiGLE export) —
-  `src/apps/Wardrive.cpp`, `docs/wardrive.md`. Record only with a trusted position (`gpsFix` or a `fix` command).
+  `src/apps/Wardrive.cpp`, `docs/wardrive.md`. Record only with a trusted position (`gpsFix`).
 - Backup (settings, node key, channels, contacts, quick send, counters, sheets in one JSON; selective restore) —
   `backup*` in `web/index.html`, `docs/backup.md`.
 - Spectrum analyser (M9 only; Mesh and Full presets; the mesh is deaf while it sweeps, `MeshRadio::hold/release`)

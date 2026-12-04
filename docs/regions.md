@@ -138,4 +138,4 @@ The M9 was not connected, and the T114 hung before the install (USB present, the
 not enter the bootloader on the 1200-baud touch): 0.15.0 was not installed on them. Not checked: a repeater forwarding or refusing a scoped packet (a second node in the repeater role is needed; on
 the desk every board hears the others directly, so only the repeater's own reaction shows), choosing regions in the
 MeshCore app's interface (the board reports protocol version 10; the version the app needs for its region menu is
-not checked), the physical buttons and screens of the boards, a region from a link scanned as a QR code in the app.
+not checked), the physical buttons and screens of the boards.

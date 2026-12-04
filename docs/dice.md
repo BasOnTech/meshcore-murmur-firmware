@@ -89,7 +89,7 @@ become tracks without a maximum, with the same value and colour; saved rolls bec
 
 A sheet is written as one line: `MMS1~N|name~kind|width|shape|colour|rule|code|name|value|max|formula|use|spend|note~…`
 (empty and zero fields are left out; `\` escapes `\`, `|`, `~` and a line break). Copy the line on the page
-("Text"), send it in any chat and add it on another device as a new character. From a phone a long line goes
+("Text"), send it in any chat and add it on another device as a new character. Over BLE a long line goes
 in pieces (`dice sheet put K/N …`): a BLE write takes 255 bytes.
 
 **Sending to a contact.** "Send" on the page, or `P` → `S` on the M9, chooses a chat contact. The sheet goes as

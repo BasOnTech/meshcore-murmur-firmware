@@ -8,11 +8,8 @@ Wi-Fi access points and Bluetooth devices with positions, the classic kind, is a
 
 ## What is logged
 
-Logging needs a trusted position:
-
-- a GPS fix of the board accepted by `gpsFix` (a date not before the build, no conflict with the phone/NTP clock,
-  HDOP 5 or less);
-- or a position given over USB or BLE with `fix`, at most 30 s old (accuracy 50 m or better).
+Logging needs a trusted position: a GPS fix of the board accepted by `gpsFix` (a date not before the build, no
+conflict with the phone/NTP clock, HDOP 5 or less).
 
 A spoofed GPS (a fix dated 8 July 2026, see `AGENTS.md`) is rejected, so such points never reach the log. Without a
 position, received packets are only counted (`no_fix`).
@@ -70,7 +67,6 @@ USB, BLE and HTTP (`/api/wardrive`, `/api/wardrive/log`):
 wardrive                                   state and settings (JSON)
 wardrive do {"action":"settings","passive":true,"ping":true,"coords":false,"nets":false,"distance":200,"interval":60,"channel":"FF…"}
 wardrive do {"action":"ping"}              ping now (at most once per 10 s)
-wardrive do {"action":"fix","lat":55.79,"lon":49.10,"accuracy":8}   the phone's position
 wardrive do {"action":"stop"}              switch everything off, the log stays
 wardrive do {"action":"clear"}             delete the log
 wardrive log mesh FROM                     mesh points from number FROM: [time,lat,lon,kind,type,hops,snr,rssi,hash,count,flags]
@@ -79,7 +75,7 @@ wardrive log nets FROM                     Wi-Fi/BLE: [time,lat,lon,kind,mac,cha
 
 Point `kind`: 0 a packet received, 1 a ping (`count` repeaters with echoes, `hash` and `snr` the best one), 2 an
 echo (one repeater, at the ping's position). `lat`/`lon` are in millionths of a degree, `snr` in dB, `time` UTC (0
-before the clock is set). `flags`: 1 the phone's position, 2 `hash` from the sender's key, 4 direct route. A part
+before the clock is set). `flags`: 2 `hash` from the sender's key, 4 direct route (1 marks older records with a position sent over USB or BLE). A part
 holds 32 points or 16 Wi-Fi/BLE records; `next` is the number of the next one, `total` the count. If `total` went
 down, the log was cleared or shifted: read again from zero.
 

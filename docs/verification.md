@@ -27,7 +27,7 @@
 > checked only up to the armed confirmation (BACK left all 192 contacts); erasing was run in the preview, not on the
 > board, to keep the user's contacts; `forget all` over USB does the same.
 
-> **0.32.1 / Android 0.21.2: sending without waiting** (13 November 2026). From an app user's report: after «Send» the
+> **0.32.1: sending without waiting** (13 November 2026). From a user's report: after «Send» the
 > field cleared, but the message showed in the chat late, sometimes much later. The cause was the page, not BLE: it waited for
 > the `/api/send` answer (over BLE queued behind the running poll's requests) and for a full poll (`refresh`: status, history,
 > nodes, settings, chess, pet, dice — seconds each over BLE); if a poll was already running none started, and the message
@@ -56,7 +56,7 @@
 > **0.31.0: double click — back** (13 November 2026). At a user's request: on the single-button boards (Heltec V4/V3,
 > Wireless Tracker, T114, T096, E213 and others, not the GAT562 with its joystick) a double click steps back, as in stock
 > MeshCore: it closes a popup, the menu, the radio editor, a game, an open app, otherwise goes to the previous screen. It
-> is a separate switch, off by default: “Settings” menu → “Double click”, “Settings → Screen” on the page and in the app,
+> is a separate switch, off by default: “Settings” menu → “Double click”, “Settings → Screen” on the page,
 > `set {"double_back":true}` (NVS `dbl_back`). When on, a single click acts 0.4 s later (it waits for a second one); the
 > quick counter and counting with the button in dice keep their clicks immediate. Checked: all boards build (Chinese
 > T114: 710696 bytes, 1 KB free; T114 without modules), the `tools/ui_preview` scenario for Heltec and T114 (a single
@@ -83,24 +83,23 @@
 > areas. 4 nRF52 targets built; the Chinese T114 is 709864 bytes (2 KB free). **Not checked on hardware:** no T114
 > connected; boot over Meshtastic and the storage creation were not observed.
 
-> **0.30.1 / Android 0.21.1: storage and backup after feedback** (10 November 2026). A T114 user reported after installing
+> **0.30.1: storage and backup after feedback** (10 November 2026). A T114 user reported after installing
 > that settings were saved neither from the phone nor on the board. From the code: after Meshtastic/MeshCore the area at
 > 0xD4000 holds foreign data, MeshMesh does not erase it without asking, the storage is not mounted and `set` answers
-> `ERR settings storage`; only the screen said so («No storage: menu»). Now the page/app show a «Storage not created»
+> `ERR settings storage`; only the screen said so («No storage: menu»). Now the page shows a «Storage not created»
 > card with a button (`fsformat` + `restart`), the site an nRF52 install step. Backup: the file holds one public key
 > (`node.public_key`), only the private key is applied; the file name uses local time. Checked: the page with
 > `tools/site/web_demo.py --no-storage` in a browser (card ru/de, `set` refused, two presses, gone after creation), the file name
 > (09-23 at UTC 06:23), the key preview from `node.public_key`, dictionaries; M9 and T114 builds. **Not checked:** the
-> user's actual cause (their board was not seen), the card on a T114 over BLE in the app.
+> user's actual cause (their board was not seen), the card on a T114 over BLE.
 
-> **0.30.0 / Android 0.21.0: backup** (9 November 2026, `docs/backup.md`). All 18 targets built; the Chinese T114
+> **0.30.0: backup** (9 November 2026, `docs/backup.md`). All 18 targets built; the Chinese T114
 > image is 709672 bytes (about 3 KB free: the MeshCore receive delay uses `powf`, the double `pow` is no longer linked).
 > The page with `tools/site/web_demo.py` in a browser (390×844): saving the file (sections, node key), the restore preview
 > (changed settings, unticked ones for another board's copy, unknown settings, new channels, contacts, templates,
-> counters, sheets, node key), the order and content of the commands sent, the 14 dictionaries, the Android tests and
-> the release APK 0.21.0+local with the page. **Not checked:** no boards were connected — the `identity`, `identity set`
+> counters, sheets, node key), the order and content of the commands sent, the 14 dictionaries. **Not checked:** no boards were connected — the `identity`, `identity set`
 > and `contact add` commands and the access-point-only key on hardware, moving a copy to another board, a restore over
-> BLE from the app and on nRF52.
+> BLE and on nRF52.
 
 > **0.23.2: T114/GAT562 restarted after a foreign littlefs** (14 October 2026). User report: a T114 V2 without GPS
 > after WhisperOS 1.2.5 (based on MeshCore) restarted endlessly with 0.23.0 from the site and by UF2. Its bootloader is
@@ -112,32 +111,23 @@
 > `build_sha256=3724843FA496…`, same key, settings identical, history 64. Built heltec_t114, gat562_30s, heltec_v4,
 > Chinese T114/GAT562 images 702928/671404 bytes. **Not checked:** the GAT562 and the user's board on 0.23.2.
 
-> **0.23.0 / Android 0.16.0: maps on the phone, relief, a node map for every board** (14 October 2026, `eef8590`).
-> Checked: Android unit tests (including `MapStoreTest`: MMT1 format, CRC, a newer area over an older one, bad tiles
-> refused), APK; page (1467 keys) and chess dictionaries; the map codec on the Kazan packages; builds m9, heltec_v4,
+> **0.23.0: relief, a node map for every board** (14 October 2026, `eef8590`).
+> Checked: page (1467 keys) and chess dictionaries; the map codec on the Kazan packages; builds m9, heltec_v4,
 > tbeam (T-Beam at 95.0% of its 3 MB slot). Demo page in Chromium: the node map with a base map and without an SD
-> (fitting nodes, tapping a node, the filter, dragging), Zermatt prepared with relief "to the phone" (a stand-in
-> storage), copied to the demo board's SD, deleted; 17 pages in ru/en. Android 16 emulator without a board: Zermatt
-> with relief saved to phone storage (20 tiles, 1.24 MB, 6 s), shown after restarting the app, zoom to z17 from z15,
-> «Maps without a device», BACK from the map list. Emulator with the M9 through `usb_tcp_bridge.py`: 24 nodes, 7 with
-> positions on the map; `local.mmmap` imported to the phone (218 tiles in 0.4 s), tiles of that area taken from the
-> phone in 0.2 s while the SD over USB is slow. M9 flashed with `flash.py`: `build_sha256=B2745654FBBC…`, boot 283 (before it an interim `44b7590-dirty` build, boot 282),
+> (fitting nodes, tapping a node, the filter, dragging). M9 flashed with `flash.py`: `build_sha256=B2745654FBBC…`, boot 283 (before it an interim `44b7590-dirty` build, boot 282),
 > settings identical, history 64, the active area «Казань» unchanged.
-> **Not checked:** the app on a phone and over BLE, copying a phone area to a real board's SD, the firmware serving
+> **Not checked:** the firmware serving
 > the page over Wi-Fi, relief of a flat area (Overpass answered 504 on every mirror during the check), Heltec V4 (not
 > connected), T114/GAT562 not flashed (no nRF52 code changed); the full suite was not run.
 
-> **0.22.0 / Android 0.15.0: the device page and the app in 15 languages** (14 October 2026, `d5c53b8`). The Russian text of
-> the page, `host.js` and Kotlin is the key of `i18n/web/<lang>.json` (1431 keys, 14 languages, `tools/gen/web_i18n.cjs check`);
+> **0.22.0: the device page in 15 languages** (14 October 2026, `d5c53b8`). The Russian text of
+> the page is the key of `i18n/web/<lang>.json` (1431 keys, 14 languages, `tools/gen/web_i18n.cjs check`);
 > ESP32 serves the page and the dictionaries gzip-compressed (`tools/build/pio_web.py`). Checked: all 15 targets build (T-Beam
-> at 94.2% of its 3 MB slot, M9 2.9 MB); Android unit tests and APK; Node checks of the chess page; the demo page
+> at 94.2% of its 3 MB slot, M9 2.9 MB); Node checks of the chess page; the demo page
 > (`tools/site/web_demo.py`) in headless Chromium in all 15 languages, 17 pages each, en, ru, de, ja, ar looked at (Arabic text
-> right to left inside the left-to-right layout). Android emulator with the V4 through `usb_tcp_bridge.py`: the
-> connection screen and all pages in English from the phone's language, the native notification "MeshMesh connected";
-> changing the language in Settings reloads the page and reconnects by itself (a login race after the reload was found
-> and fixed). V4 flashed with `flash.py`: 0.22.0, `build_sha256=BF702D950C8C…`, boot 269, settings and history (64) kept.
+> right to left inside the left-to-right layout). V4 flashed with `flash.py`: 0.22.0, `build_sha256=BF702D950C8C…`, boot 269, settings and history (64) kept.
 > **Not checked:** the firmware serving the page and dictionaries over Wi-Fi on hardware (no board was reached over
-> HTTP), M9, T114, GAT562 and community boards not flashed, the app on a phone, translations by native speakers; the
+> HTTP), M9, T114, GAT562 and community boards not flashed, translations by native speakers; the
 > full suite was not run.
 
 > **0.21.1: M9 screens, BACK, GPS and unlocking** (14 October 2026; the checks below ran on the local build `b22a094-dirty`). (1) The faint "clock" over other
@@ -162,40 +152,34 @@
 > **Not checked:** the panel sleeping and waking by eye, the ghost fading, a fix under open sky, double OK with the
 > physical keys, 0.8 s on the Heltec/T114 (not flashed), the T-Deck; no full run.
 
-> **0.20.3 / Android 0.13.3 and 0.21.0 / Android 0.14.0: community feedback** (12 October 2026). (1) The app took
-> only `OK…` as an answer, while `quick`, `people`, `wardrive`, `tour`, `server`, `remote …`, `internet info` answer
+> **0.20.3 and 0.21.0: community feedback** (12 October 2026). (1) Only `OK…` was taken
+> as an answer, while `quick`, `people`, `wardrive`, `tour`, `server`, `remote …`, `internet info` answer
 > JSON: each request waited 45 s with the rest queued behind it ("Загрузка…", "--:--"). Now any whole JSON line
 > answers (also in `tools/hw/device.py`); a late answer is awaited while bytes arrive (up to 60 s) — otherwise the radar
 > got the history ("reading 'filter'", points vanished). (2) ESP32 over BLE built the history as one string and
 > copied it ("ERR history response memory" on the Heltec V3 without PSRAM): BLE and HTTP now stream it from a
 > `HistoryReply` snapshot; `status` adds `heap_max_block`. (3) The radar skips an answer without `targets` and has a
-> colour legend; `refresh` rejects mixed-up answers. (4) The site's buttons give `meshmesh-<version>.apk`. (5) 0.21.0:
+> colour legend; `refresh` rejects mixed-up answers. (4) 0.21.0:
 > ticks of outgoing messages (grey / red after 30 s / teal — repeater / lilac — only relaying nodes / green — ACK),
 > legend on «Радио»; a chat opens at the first unread message or where it was left, a down button with a counter.
-> Checked: Android unit tests (17 in `ProtocolTest`; new: JSON answers of the pages, an Arduino log line, a 3 s late
-> answer); the Android emulator with V4 through `usb_tcp_bridge.py` (USB, not BLE): Quick Send, counter and wardrive
-> open in 0.25–0.5 s, radar 40 targets, real history ticks teal; the page with a mock in a browser — a wrong radar
+> Checked: the page with a mock in a browser — a wrong radar
 > answer dropped, legend, every tick, opening at «Новые сообщения», returning to the place, the button with its
 > counter; builds m9, heltec_v4, heltec_v3, tdeck, heltec_t114, gat562_30s, Chinese T114 image 702000 bytes.
 > V4: 0.20.3 (`7ec30c2`, `B6BC63EFAB17…`, boot 264), then 0.21.0 (`92f0de3`, `6C33B324763D…`, boot 265), settings and
 > history (64) kept, `heap_max_block` 114676. **Not checked:** the history over BLE (macOS keeps an old pairing with
-> the V4) and over HTTP on a board, the Heltec V3 itself, the app on a phone; M9 and T114 stay on 0.20.2.
+> the V4) and over HTTP on a board, the Heltec V3 itself; M9 and T114 stay on 0.20.2.
 
-> **0.20.2 / Android 0.13.2: Heltec V3 user feedback** (11 October 2026). (1) App: the "App · Bluetooth", "Board
-> firmware" and "MeshMesh app" cards on "Connections" piled up every 3–4 s — a 0.20.1 regression: the page skips an
-> unchanged list (`setHtml`) while `host.js` kept adding its cards to it; they now have their own box. The app's home
-> shows the link with a "Disconnect" button (BACK on home only puts the app in the background). (2) One-button screens
-> and the T114 estimated the charge linearly, the page, app and M9 with a Li-ion curve: 47% against 41% at 3.73 V; all
-> now share `batteryPercent()` (`src/hw/Hardware.h`), checked equal to the JS over 3.0–4.3 V. (3) "Our relay limit" is
+> **0.20.2: Heltec V3 user feedback** (11 October 2026). (1) One-button screens
+> and the T114 estimated the charge linearly, the page and M9 with a Li-ion curve: 47% against 41% at 3.73 V; all
+> now share `batteryPercent()` (`src/hw/Hardware.h`), checked equal to the JS over 3.0–4.3 V. (2) "Our relay limit" is
 > now "Relay hop limit" with an explanation (like `flood.max`), "Always connected" is "Keep Wi-Fi connected" with a
 > description. 0% on the Heltec V3 matches the 3.08 V the board measured (below 3.3 V is empty); whether the measurement
 > itself is right (divider 4.9, 11 dB attenuation) is not established without the board and a multimeter.
 > Checked: builds m9, heltec_v4, heltec_v3, heltec_t114, gat562_30s, Chinese T114/GAT562 images 701984/670524 bytes;
-> APK `0.13.2+local` with unit tests; the page with `host.js` and a mock `MeshNative` in a browser — after ~10 refresh
-> cycles and ticking the sync, one link card, the SSID field keeps focus and text. V4 runs 0.20.2 (`48350b5`,
+> V4 runs 0.20.2 (`48350b5`,
 > `build_sha256=85610942C6D2…`, boot 262): settings, key and history (64) kept, status bar drawn. The T114 runs 0.20.2
 > (`de138f9`, same code, `build_sha256=1D15028EE1BA…`, boot 19): repeater role, settings and history (64) kept. The M9 runs 0.20.2
-> (`0140195`, same code, `build_sha256=56E9B1412633…`, boot 263): 14 dBm, relay off and history (64) kept, screen drawn. The app on a phone and the Heltec V3 are unchecked, no full run.
+> (`0140195`, same code, `build_sha256=56E9B1412633…`, boot 263): 14 dBm, relay off and history (64) kept, screen drawn. The Heltec V3 is unchecked, no full run.
 
 > **0.20.1: fixes from community reports** (11 October 2026). (1) One-button boards: while paging, the Quick Send,
 > manual counter and dice pages stay closed — a click moves on, a hold opens them (`app_open` in `ui`); exits are
@@ -206,8 +190,8 @@
 > Heltec/T114/GAT562/M9/T-Deck (ru); builds m9, heltec_v4, heltec_v3, heltec_t114, gat562_30s; Chinese T114/GAT562
 > images 701952/670444 bytes; T114 flashed with 0.20.1 (`build_sha256=3AC3F556FAAB…`, boot 16) — USB keys: a click
 > passes the pages without counting/rolling, a hold opens them, the menu exits; the Wi-Fi form in a browser with stub
-> data. M9 and V4 were not connected: 0.20.1 not installed there, no full run; physical buttons, Heltec V3 and
-> Android on a phone unchecked.
+> data. M9 and V4 were not connected: 0.20.1 not installed there, no full run; physical buttons and Heltec V3
+> unchecked.
 
 > **0.20.0 (0.19.1 + wardriving): final full run on M9 and V4** (10 October 2026). `finish_on_hardware.py` on the
 > packages of commit `9e83c2a` finished: `artifacts/release-check.json` — `passed_hardware_suite`. Installed: M9 —
@@ -226,13 +210,13 @@
 > On air: M9, pinging every 50 m, sent 6 pings to `#wardrive`, all with echoes — V4 (`C99339`, SNR +16 dB) and
 > eight third-party repeaters of the mesh (AB, 77, D0, D5, D3, DA, C2, D2). Pings stayed out of the chat
 > history. The passive log of M9 recorded V4's advert directly (key `C99339`) and its copies via DA, D3, D0;
-> V4 logged 16 points and 411 Wi-Fi/BLE radar records. M9's position came from the `fix` command over USB (the
-> app's path), not from a phone; V4 used its own GPS: the fix date, 10 October 2026, matched the clock with 9
+> V4 logged 16 points and 411 Wi-Fi/BLE radar records. M9's position came from the `fix` command over USB (since
+> removed); V4 used its own GPS: the fix date, 10 October 2026, matched the clock with 9
 > satellites, so it was accepted. The web page (USB bridge, browser) showed the section, the points on the map
 > and the CSV, GeoJSON, KML and WiGLE exports. The M9's own screen was captured over USB. Afterwards
 > wardriving was switched off, the test log of M9 deleted; M9 stays in `#wardrive`; interfaces as before
 > (M9 Wi-Fi/BLE off, V4 Wi-Fi off, BLE on). Not checked: T114, GAT562 and community boards on hardware (only
-> builds, all language packages and the preview), the position from the app on a phone, a drive with a real
+> builds, all language packages and the preview), a drive with a real
 > GPS fix, physical buttons.
 > **0.19.1: Quick Send recipient on all boards** (10 October 2026, builds and native UI).
 > The shared compact interface now starts with a pinned recipient card too:
@@ -297,14 +281,14 @@
 > M9 BLE connection attempt failed; a retry on the same boot passed. Failed attempts remain in private
 > logs and were not counted as successful checks.
 >
-> Android 0.12.0 APK is built but not installed on a phone. Physical buttons, visible LED colours/blinks,
+> Physical buttons, visible LED colours/blinks,
 > successful NTP on an available network, fresh GPS, outdoor range and third-node relay remain unverified.
 > Earlier targeted V4/T114 evidence below retains its own image-hash scope.
 
-> **0.19.0 / Android 0.12.0: first targeted V4/T114 phase** (10 October 2026; the full
+> **0.19.0: first targeted V4/T114 phase** (10 October 2026; the full
 > `finish_on_hardware.py` run was not performed during this phase). Independent LED/wake/message-popup modes and channel overrides,
 > mentions, missing-ACK/repeat warnings, toast settings; Quick Send with ten templates, stable recipient IDs and GPS
-> validation; channel priority/history limits and a separate Android archive; periodic NTP on ESP32; repeated rolls
+> validation; channel priority/history limits; periodic NTP on ESP32; repeated rolls
 > in the single-button interface; independent manual and BLE/Wi-Fi counters — [notifications.md](notifications.md).
 > Single LEDs use different blink patterns; no heard repeat does not prove non-delivery, and device observations
 > are not a count of people.
@@ -312,11 +296,11 @@
 > All 15 targets build. Native M9, Heltec, GAT562 and T114 scenarios pass in ru/en/zh/ar, including the notification
 > queue, mentions, bounded channels in full history, failed writes/renames and recovery, immutable history snapshots
 > sent in small chunks, Quick Send and button controls. Chinese nRF52 packages: T114 — 701452 bytes, 11252 free;
-> GAT562 — 670424 bytes, 42280 free. Builds without chess/dice/pet pass and retain the counter. Android
-> `testDebugUnitTest` and `assembleRelease` pass, including four archive tests. JavaScript checks (64-message chats,
+> GAT562 — 670424 bytes, 42280 free. Builds without chess/dice/pet pass and retain the counter.
+> JavaScript checks (64-message chats,
 > compressed maps/corruption, 2632 chess-translation checks), version and web-header checks pass; firmware
 > translations: 1438 strings, zero errors and 82 length warnings. Packages and original ESP32 backups pass
-> `finish_on_hardware.py --check`; the local `0.12.0+local` APK was built and was not installed on a phone.
+> `finish_on_hardware.py --check`.
 >
 > Hardware debugging fixed a V4 double exception when saving a large template (drafts/JSON moved to heap),
 > starvation of a new low-priority channel in full history, and contiguous-allocation failures exporting 64 T114
@@ -347,7 +331,7 @@
 > (0600); histories/secrets remain in ignored backups, outside Git.
 >
 > During this phase M9, GAT562 and community boards were not connected: installation and hardware operation of these new features
-> are not confirmed on them. Physical buttons, LED colour/visible blink patterns, Android on a phone and a
+> are not confirmed on them. Physical buttons, LED colour/visible blink patterns and a
 > successful NTP sync on an available network were not tested. The earlier full hardware report is not treated
 > as validation of these images; the known Arabic OLED font limitation remains, and native-speaker review is absent.
 
@@ -362,7 +346,7 @@
 > Heltec V3.
 
 > **0.16.0: packet path** (9 October 2026, no full run). The history keeps the path hashes, SNR/RSSI and repeats of a
-> message; the "Packet path" page in the web and the app. All 15 targets build (T-Beam and T-LoRa after the history
+> message; the "Packet path" page in the web. All 15 targets build (T-Beam and T-LoRa after the history
 > moved to the heap; booting these images was not checked, QEMU is not installed); the Chinese T114 image has 41 KB
 > free. Heltec V4 (`tools/hw/flash.py`, boots 218–221, finally revision `b586612`) and T114 (`tools/nrf52.py`, boot 3,
 > revision `640a05c` — the same firmware without the page fix); the T114 came back after a RESET by its owner, the
@@ -393,7 +377,7 @@
 > `NOT_ENOUGH_SPACE` erase path was not reproduced. No boards were connected; not verified on the V3.
 
 > **0.14.0: order and hiding of the screen's apps** (8 October 2026, no full run). The `apps` setting (`set {JSON}`, the
-> web page, the app through `/api/config`). The M9, Heltec V4, T114, GAT562 and T-Deck build; the Chinese T114 image has
+> web page). The M9, Heltec V4, T114, GAT562 and T-Deck build; the Chinese T114 image has
 > 49 KB free, GAT562 78 KB. The `tools/ui_preview` scenarios (M9, T-Deck, Heltec, T114, GAT562 with the joystick) check the
 > tiles and the page cycle with hidden apps. Heltec V4 (`tools/hw/flash.py`, boot 204) and T114 (`tools/nrf52.py`, boot 27),
 > revision `543b2a6` (the same code before the version bump, the board reports 0.13.1), radio settings and name kept. On each board over USB: an unknown ID, a repeated one and a bare "-" are
@@ -404,8 +388,7 @@
 > shows the hint "click Settings". The M9 (`tools/hw/flash.py`, package
 > 0.14.0 `3627529`, boot 221, history of 64 and settings kept): the same USB checks, keys over USB — first tile Settings,
 > second Navigation; a screenshot shows no tiles for the hidden Chats, Map, Radar, Solitaire and the arrows move over the
-> shown ones. The APK with the new page is
-> unchecked on a phone. All three boards are back on the default order.
+> shown ones. All three boards are back on the default order.
 
 > **0.13.1: a status request asked again, checked on the M9** (8 October 2026, no full run). The M9 went from 0.6.0 via
 > `tools/hw/flash.py` (boot 219, history of 64 kept), then to 0.13.1 (boot 220). The Heltec V4 served as a room, then a
@@ -465,7 +448,7 @@
 > **0.9.0: MeshCore apps (companion protocol)** (8 October 2026, branch `feature/companion`; no boards were connected — not
 > checked on hardware or with a phone, no full run). All 15 boards build; the `tools/ui_preview` scenarios (M9, Heltec,
 > T-Deck, T114) pass; there is no switch — the advert is always the stock one (`MeshCore-<name>`, Nordic UART) with the
-> `MM` mark for the MeshMesh app 0.9.0 (its tests and APK build pass; finding by the mark on a phone not checked).
+> `MM` mark (finding by the mark on a phone not checked).
 > The Chinese T114 image has 11 KB free: `MeshRadio.cpp` is now
 > built with `-Os` on the nRF52 (−10 KB), so LoRa exchange on the T114 and GAT562 must be checked again. QEMU emulator
 > (`tlora_v2_1_6` with `MM_EMULATOR`, no radio): the third-party `meshcore` 2.3.15 Python library gets device and node
@@ -520,8 +503,8 @@
 > counter's +5), Heltec, GAT562 (joystick) and T114 screens were rendered in Russian and English. The web section was
 > checked in headless Chromium (1100 and 390 px wide) with a mock API that runs the same `Dice.cpp`: pool, formulas,
 > saved rolls, grid, threshold, counters, adding/renaming/deleting a character; no page errors. Found and fixed: quick
-> taps on the modifier's "+" used a stale state (commands are now built in turn); `prompt()` became a field on the page
-> (WebView has none). The Android unit tests passed (new test `diceAreReadFreshAndTheirActionsGoAsCommands`). Size: on
+> taps on the modifier's "+" used a stale state (commands are now built in turn); `prompt()` became a field on the page.
+> Size: on
 > the nRF52 the dice and the compact boards' interface (`UiHeltec.cpp`) are built with `-Os` — without it the T114
 > Chinese image overflowed by 4.7 KB; now T114 Chinese has 4 KB free, Japanese 7 KB, GAT562 Chinese 34 KB.
 
@@ -533,29 +516,17 @@
 > after the probe; in the release the ROM test is on ESP32-S3 only (the T-Beam has no IRAM to spare) (watchdog resets in the emulator also happen without commands). The Heltec V4 was not
 > connected and we have no V3; not verified on a board.
 
-> **0.5.0: mesh pet** (7 October 2026; firmware 0.5.0, Android 0.5.0). The pet (15 species, optional, every
-> board's screen, the web page and the app) and nRF52 language images without the Russian strings (translation
+> **0.5.0: mesh pet** (7 October 2026). The pet (15 species, optional, every
+> board's screen and the web page) and nRF52 language images without the Russian strings (translation
 > keys at compile time): T114 Chinese 12 KB free (it would be 3), GAT562 Chinese 39 KB. 15 boards built; the
-> screen emulator (m9, tdeck, heltec, gat562, t114) and the Android unit tests passed; Chinese translations
+> screen emulator (m9, tdeck, heltec, gat562, t114) passed; Chinese translations
 > are found by the new keys. On hardware (7 October): packages `0c31aa7` installed on the M9 (`tools/hw/flash.py`, ELF
 > `43D98FA1…`, boot 217) and the T114 (`tools/nrf52.py`, ELF `2C7A2937…`, boot 63, repeater role kept); settings
 > and history (64 and 44 records) kept, the pets stayed (their species number is now a new drawing: Lora is Boo,
 > Mote Octomesh). The M9's advert was received and relayed by the T114 (`rx` 1, `relayed` 1), its pet's packets
-> and relays grew. The app in the Android emulator through `tools/hw/usb_tcp_bridge.py` to the M9 showed the "Pet"
-> section and ran "Pet" (the answer "Мурр"). A repeater's pet gets no "friends": in the server role the MeshCore
+> and relays grew. A repeater's pet gets no "friends": in the server role the MeshCore
 > server keeps the contacts, not the normal role's node list. Bluetooth, the Wi-Fi page, a phone, physical
 > buttons and the GAT562 on 0.5.0 unchecked.
-
-> **Optional pet, web page and app** (7 October 2026, branch `feature/pet`; the full run was not done, no
-> boards were plugged in). The app (debug build, unit tests passed, a test for `pet` added) in the Android
-> emulator was connected "USB through a computer" to the T-LoRa firmware in QEMU (no radio): without a pet,
-> the tile "No pet" and "Start a pet"; an egg with spots of the species' colour; a hatched Buzz with bars,
-> experience, "Pet" (Purr, joy +10 %) and "Feed" (Yum, snacks 2 → 1); the name in a field on the page; "Let it
-> go" with a second press; the grave with the memory after 7 days without food (died after 2 d 8 h of hunger).
-> Found and fixed: the app did not take the `pet` JSON answer (the JSON command list in `Lines.kt`); the
-> standard `confirm()`/`prompt()` in the WebView were replaced by a second press and a field on the page; the
-> owner's decisions are written to flash at once (QEMU restarts by its watchdog and lost an action saved
-> 5 s later). The section was not checked over Wi-Fi or BLE with a real board or on a phone.
 
 > **Mesh pet, branch `feature/pet`** (6 October 2026, commit `9ffbbbf`, version number unchanged — 0.4.3;
 > the full run was not done). All 15 boards build; the nRF52 language images fit (the largest, Chinese:
@@ -586,7 +557,7 @@
 > the move. Not verified on the V3; the full run was not done.
 
 > **0.4.2: message times and a clock without a source** (6 October 2026, local Heltec V4 image `B33C9817…` built before the version bump,
-> boot 157; the full run was not done). The app shows the reception time in bubbles and the chat list,
+> boot 157; the full run was not done). Messages show the reception time in bubbles and the chat list,
 > but some V4 stamps were false: the V4's GPS module reports a fix of 10 satellites dated 8 July 2026
 > (spoofed signals; the M9 saw the same) and set the clock from it, and the ESP32 time survived a
 > restart marked "not set". Now a GPS or RTC time before the firmware's build date is rejected (the
@@ -597,8 +568,7 @@
 > the spoofed fix was rejected (`gps_conflict`) and the phone time kept. Stamps already recorded
 > wrong are not corrected. An incoming message before the clock is set and the unread count on the
 > board's screen were not checked (the T114 was a repeater). Built m9, heltec_v4, heltec_v3, tdeck,
-> gat562_30s, heltec_t114; Android unit tests and build passed, checked in the emulator with the V4
-> over the bridge. Then the published 0.4.2 package was installed on the V4 (`119869e`, ELF
+> gat562_30s, heltec_t114. Then the published 0.4.2 package was installed on the V4 (`119869e`, ELF
 > `E883862A…`, boot 158): settings and 64 history records kept, the phone time survived the restart,
 > a direct message to the M9 was delivered with an ACK, one copy, with the right time. The published
 > 0.4.2 was installed on the M9 over 0.3.9 (ELF `6E1A4585…`, boot 213): settings and 64 history records
@@ -624,14 +594,13 @@
 > `history_count`, no resets/injection (`artifacts/power-041-pair.json`). Settings and roles were
 > restored (T114 repeater). All 64 V4 history entries were checked. Three further T114 role-change
 > cycles returned all 38 records each (`artifacts/history-041-role-cycles.json`), then restored
-> the repeater role. All 15 targets built; Android
-> unit tests and build passed. Independent versions: firmware 0.4.1, Android 0.4.0 with a new CI code.
+> the repeater role. All 15 targets built.
 > Current, phone, physical-button and other-board limitations remain. These hashes identify local
 > images, not subsequent CI images.
 
 > **0.4.0: event waits on every board and a consistent release** (6 October 2026).
 > All 15 targets built and packaged, including every language variant for both nRF52 boards.
-> Android `0.4.0+local` and the site built; Android unit tests, version/package checks and translation
+> The site built; version/package checks and translation
 > checks passed; 975 UI frames generated. Versions come from `versions.properties`; see `docs/releases.md`.
 > **Local images on hardware**: T114 `2A555B2E…` (boot 36), Heltec V4 `33823E84…` (boot 148),
 > BLE enabled on both. `tools/hw/power_pair_check.py` passed six messages: three each way after
@@ -706,9 +675,9 @@
 > The contacts matched one by one after an M9 restart. On the computer: 14 boards build (GAT562 692 of
 > 713 KB, 97%), the QR encoder matches python-qrcode and its JavaScript copy bit for bit, zxing reads the
 > codes from screenshots, host rendering and T-Deck touch checks, the page in headless Chrome with a mock
-> API, Android `testDebugUnitTest` and `assembleRelease`, 67 new strings in 13 languages. **Not checked**:
-> GAT562 and the community boards on hardware (moving the contacts on nRF52 is only built), the page and
-> the app with a real board, the QR scanner on a phone. The full `finish_on_hardware.py` run was not done.
+> API, 67 new strings in 13 languages. **Not checked**:
+> GAT562 and the community boards on hardware (moving the contacts on nRF52 is only built), the page
+> with a real board. The full `finish_on_hardware.py` run was not done.
 
 > **15 interface languages — 0.3.7** (2 October 2026; `i18n/README.md`). The M9/T-Deck screens and the OLED
 > boards (Heltec, GAT562, one-button boards) in English, Russian, Ukrainian, Spanish, Portuguese, French, German,
@@ -738,7 +707,7 @@
 > Installing from the site in Chrome and native-speaker review are not checked, the full
 > `finish_on_hardware.py` run was not performed. Limits: 12 px Arabic on the OLED (and in the M9's small rows)
 > overlaps the next rows, 8 px CJK on the OLED is dense; incoming messages in these scripts show only the glyphs
-> of the subset; the device web page and the Android app are in Russian.
+> of the subset; the device web page is in Russian.
 
 > **Chess with a stock MeshCore companion — the site page `chess/`** (2 October 2026; `docs/chess.md`).
 > On the computer: `node tests/chess/companion_check.cjs` — 174 checks, including 300 random games
@@ -768,7 +737,7 @@
 > differs from it only by a caption in the post window. Forwarding between the boards in both directions, return to
 > normal mode without data loss, M9 ↔ Heltec messages with ACK, one copy each.
 
-> **Android app and the commands for it** (1 October 2026): `android/`, `docs/android.md`.
+> **Commands over USB and BLE** (1 October 2026).
 > Firmware: `radar web`, `radar do`, `map tile`, `sendjson`, `connections` in `executeCommand`
 > (and therefore over BLE too); BLE replies as MTU-sized notifications (up to 244 bytes) waiting for free
 > NimBLE buffers. `bleprobe`, `radio_check.py` and `release_check.py` compare between boards
@@ -788,26 +757,14 @@
 > Separately, before the run: `bleprobe` M9 → Heltec 4 of 5 complete (one failure — the known “BLE connection
 > failed” at the connection stage); `map tile` over USB — a 72 KB tile in parts, CRC correct; `radar web`
 > over USB — 31–37 signals with names, actions are executed. After the radar is closed, the driver line
-> `wifi:timeout when WiFi un-init` ends up inside the JSON reply over USB (this happened before too) —
-> the app recognises the truncated reply and repeats the command.
-> Then both boards were updated from the current tree (app changes + `e4eeda6` + community board support
+> `wifi:timeout when WiFi un-init` ends up inside the JSON reply over USB (this happened before too).
+> Then both boards were updated from the current tree (`e4eeda6` + community board support
 > from another session; before that they ran other sessions' builds, M9 `B551C1…` #99 and Heltec `F99DFD…`
 > #70): M9 — #100, ELF `410FE09BCEEAE64CA22340E30874A6224E11F3FEB2583F0B538ED5677461CB94`; Heltec —
 > #71, ELF `044F4D49DF82689C12DDF77B079412153B294762473D79C1D64B540F178B6DE6`. Targeted: settings,
-> history 64, 24 nodes, 5 games, the “Kazan” map with 1022 tiles and calibration preserved; the app
+> history 64, 24 nodes, 5 games, the “Kazan” map with 1022 tiles and calibration preserved; the new
 > commands respond; `radio_check.py` — delivery with ACK in both directions. A full run on this
 > tree was not performed. The packages verified at 14:31 are kept as `artifacts/*-0.3.2-verified-1431`.
-> On a phone (Nubia NX729J, Android 15) the app connected to the M9 over BLE with a PIN (MTU 255),
-> the home screen and data were received; this was on build `B551C1…` without the app commands.
-> The app (APK `0.3.2-app1`) was checked in an Android 16 emulator with real boards through
-> the computer: the command layer (the same as for USB and BLE) with the M9 via `usb_tcp_bridge.py` — all
-> sections with data, the map from SD tiles, radar, chess, saving settings, a direct message
-> with a line break M9 → Heltec delivered (✓✓, one copy, text intact); the HTTP client with the Heltec
-> via `web_usb_bridge.py`; a notification of a new message in the background and opening the chat from it;
-> loss of connection returns to the connection screen. **Not checked on a phone:** USB OTG (CH340
-> and CDC drivers, 921600 baud and holding the rate), Android BLE pairing with a PIN and joining the access
-> point via `WifiNetworkSpecifier` — the emulator cannot do this. Visual checking on a
-> real phone screen was not performed.
 
 > **Direct message route** (1 October 2026): only the first attempt goes over the known
 > path, the second and third go by flood; the “direct” path is used only if the node was
@@ -1131,9 +1088,9 @@ Targets were added for ten boards we have no access to (boards.md). Checked
 on the computer: building all 13 targets and packaging the new ones; identical M9 machine code
 (and equivalence for the Heltec V4) after moving shared code to the board description; booting
 the ESP32 images of the T-Beam and T-LoRa in Espressif QEMU to `READY` with responses to USB commands and
-creation of LittleFS; the web page for the statuses of all boards (Node); Android — tests and build.
+creation of LittleFS; the web page for the statuses of all boards (Node).
 Nothing was run on the community boards. The M9 and Heltec V4 with these changes
-were updated by the Android app session (M9 #100, Heltec #71, targeted checks);
+were updated by another session (M9 #100, Heltec #71, targeted checks);
 a full hardware run on them was not performed.
 
 ## GAT562 30S, nRF52840 (1 October 2026)
@@ -1142,15 +1099,10 @@ The nRF52 port was installed and checked on the connected board — details in
 gat562.md. In short: UF2 installation and updates via DFU
 with a matching build hash and the storage preserved; exchange with the M9 (adverts, direct messages
 in both directions with ACK and one copy); BLE pairing with a Mac and long commands/replies; BLE and
-LoRa radar; the display, joystick, buzzer and a chess game with the M9 confirmed by the owner; the Android
-app in the emulator with the board through the USB bridge (sections, sending with ✓✓). The board has no GPS module;
-the app on a real phone with this board and the server modes from the side of the official
+LoRa radar; the display, joystick, buzzer and a chess game with the M9 confirmed by the owner. The board has no GPS module;
+the server modes from the side of the official
 MeshCore app were not checked. The M9, Heltec V4, Heltec V3 and T-Deck builds
 with the shared changes passed; 0.3.4 was not installed on the M9 and Heltec.
-
-GAT562, app 0.3.6 (2 October): the owner connected to the board over Bluetooth from a phone;
-the cause of the first error “no MeshMesh BLE service” was the Android service cache from the earlier pairing
-with MeshCore; app 0.3.6-app2 clears it by itself.
 
 GAT562, 0.3.6 (2 October): the GPS module is not fitted on our board — the manufacturer's schematic,
 a check of the lines with pull-ups and an inspection of the case by the owner (gat562.md).
