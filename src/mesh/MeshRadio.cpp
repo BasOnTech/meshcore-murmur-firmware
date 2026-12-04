@@ -101,6 +101,10 @@ class MeshCoreRadioAdapter : public mesh::Radio {
     size_t n = owner.radio.getPacketLength();
     if((owner.radio.getIrqFlags() & irqRxDone) && n >= 2 && n <= size_t(cap)) {
       int rc = owner.radio.readData(bytes, n);
+      bool hasCrc = true;
+      // A header that says "no CRC" makes the radio check nothing and report a good packet: a corrupted payload
+      // would be relayed as a new packet nobody can decrypt (upstream MeshCore #3739).
+      if(!rc && owner.radio.getLoRaRxHeaderInfo(nullptr, &hasCrc) == RADIOLIB_ERR_NONE && !hasCrc) rc = RADIOLIB_ERR_LORA_HEADER_DAMAGED;
       if(!rc) {
         owner.lastRssi = owner.radio.getRSSI();
         owner.lastSnr = owner.radio.getSNR();
