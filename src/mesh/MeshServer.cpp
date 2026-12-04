@@ -900,7 +900,7 @@ class RepeaterMesh : public ServerMesh {
         mesh::Utils::sha256((uint8_t*)&ack, 4, data, 5 + strlen((char*)&data[5]), client->id.pub_key, PUB_KEY_SIZE);
         ackTo(client, ack, p, txtAckDelay);
       } // legacy CLI expects an ACK
-      uint8_t temp[166];
+      uint8_t temp[169]; // 5-byte datagram header + 3-byte reflected CLI prefix + 160-byte reply + NUL
       char* text = (char*)&temp[5];
       *text = 0;
       if(!retry) handleCommand(senderTimestamp, (char*)&data[5], text);
@@ -1204,7 +1204,7 @@ class RoomMesh : public ServerMesh {
       data[len] = 0; // the text may be zero-padded
       uint32_t ack;
       mesh::Utils::sha256((uint8_t*)&ack, 4, data, 5 + strlen((char*)&data[5]), client->id.pub_key, PUB_KEY_SIZE);
-      uint8_t temp[166];
+      uint8_t temp[169]; // 5-byte datagram header + 3-byte reflected CLI prefix + 160-byte reply + NUL
       temp[5] = 0;
       bool sendAck = false;
       if(flags == TXT_TYPE_CLI_DATA) {
@@ -1403,7 +1403,7 @@ const mesh::LocalIdentity* MeshServer::identity() const { return node ? &node->s
 String MeshServer::command(const String& line) {
   if(!node) return "ERR server role is not running";
   if(line.length() > 160) return "ERR CLI command too long";
-  char text[161], reply[166] = {};
+  char text[161], reply[164] = {}; // a reflected "xx|" prefix + 160-byte reply + NUL
   strlcpy(text, line.c_str(), sizeof(text));
   node->handleCommand(0, text, reply);
   return reply[0] ? String(reply) : String("OK");
