@@ -1,4 +1,4 @@
-# Working on MeshMesh
+# Working on Murmur
 
 ## Purpose and communication
 
@@ -103,7 +103,7 @@ changes into separate commits (e.g. build flags apart from the code fixes they n
 
 ## Protocol and compatibility
 
-MeshMesh uses MeshCore from 0.3.0 onwards (`docs/meshcore-migration.md`, `lib/MeshCore`). The archived 0.2.0 used
+Murmur uses MeshCore from 0.3.0 onwards (`docs/meshcore-migration.md`, `lib/MeshCore`). The archived 0.2.0 used
 MM/1 (`lib/MeshProtocol/Mm1Packet.h`). Meshtastic is not supported.
 Since 0.9.0 the board implements the MeshCore companion protocol itself (`src/mesh/Companion.inc`,
 `docs/companion.md`): BLE Nordic UART and the name `MeshCore-<name> XXXX` (4 characters of the key) always (our own

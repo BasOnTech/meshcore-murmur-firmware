@@ -1,6 +1,6 @@
 # Checkers, sea battle and app folders
 
-Since 0.33.0 MeshMesh plays two more games with your contacts — **Russian draughts** (checkers) and **sea battle**.
+Since 0.33.0 Murmur plays two more games with your contacts — **Russian draughts** (checkers) and **sea battle**.
 Like chess (`docs/chess.md`) they are games between two MeshCore nodes over acknowledged direct messages: they pass
 any repeaters and read as plain text in a stock MeshCore app. No rating, points or tournaments — just play with
 someone. All games, and the quick counter, sit in a Games folder just above Settings in the main menu; folders can be
@@ -62,7 +62,7 @@ Only direct messages from the contact of that game are taken; channel messages n
 is accepted when its number is the next one and it is the other player's turn; a repeat of the last move (a lost ACK)
 is skipped silently, a repeated shot gets the same answer again. The other player's next command confirms my previous
 one: their move confirms my move, their answer my shot, their next shot my answer; if the answer to my shot was lost
-and they are already firing themselves, my shot missed. Firmware without these games (an older MeshMesh, stock MeshCore)
+and they are already firing themselves, my shot missed. Firmware without these games (an older Murmur, stock MeshCore)
 shows such messages as an ordinary chat — the person reads the explanation in the challenge text.
 
 Delivery is as in chess: MeshCore makes up to three attempts; without a confirmation the command is resent after 2, 5

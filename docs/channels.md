@@ -1,7 +1,7 @@
 # MeshCore channels
 
 Channels are MeshCore group chats: all members share one 16-byte key (AES-128), messages flood through
-the mesh without delivery acknowledgements, and the sender's name is not verified. MeshMesh keeps up to
+the mesh without delivery acknowledgements, and the sender's name is not verified. Murmur keeps up to
 8 channels, Public included; the list lives in NVS (`meshmesh-mc/channels`, the name and key of each
 joined channel, about 50 bytes each) and survives firmware updates. Keys and links use the formats of the MeshCore app and WadaMesh,
 so channels and QR codes are interchangeable with them.
@@ -25,13 +25,13 @@ is open: anyone who knows or guesses the name can read it.
 
 **Link and QR code.** The MeshCore format (`docs.meshcore.io/qr_codes`):
 `meshcore://channel/add?name=<URL-encoded name>&secret=<32 hex>`. The `region_scope` parameter (the channel's
-region, MeshCore App 1.47+) sets the region on joining since 0.15.0, and MeshMesh links carry it
+region, MeshCore App 1.47+) sets the region on joining since 0.15.0, and Murmur links carry it
 (`docs/regions.md`). The link is found anywhere in a text, so a pasted piece of a conversation works too.
 QR code: byte mode, error correction M, versions 1–10; the encoder is our own (`src/mesh/Channels.cpp`, its
 JavaScript copy is in `web/index.html`), checked bit for bit against python-qrcode and read by zxing.
 
 **Name and key.** 16 bytes: 32 hexadecimal digits or base64 (24 characters with `==`, like the Public key
-`izOH6cXN6mrJ5e26oRXNcg==`). MeshCore does not support 256-bit keys, neither does MeshMesh.
+`izOH6cXN6mrJ5e26oRXNcg==`). MeshCore does not support 256-bit keys, neither does Murmur.
 
 **New private channel.** The device's random number generator makes the key; then open the channel card
 and show its QR code or send an invitation. The key of a private channel is shown on the M9 card (QR and
@@ -39,16 +39,16 @@ and show its QR code or send an invitation. The key of a private channel is show
 HTTP) does not get the links of private channels, just as it does not get the node key.
 
 **Heard on air.** Packets of channels this node has not joined cannot be decrypted; only the channel's hash
-byte is visible. MeshMesh counts such packets per hash (relayed copies once), keeps the last six and tries
+byte is visible. Murmur counts such packets per hash (relayed copies once), keeps the last six and tries
 common hashtags on them (`#test`, `#ping`, `#mesh`, `#nl`, `#amsterdam`, `#utrecht` and others, the list is
 `channels::commonTags`). When a name fits, the channel is shown as “#name — join”. While a hashtag is being
 typed, the screen and the page show how many stored packets it opens. The key of a private channel cannot
 be found this way.
 
 **Invitation.** Channel card → “Invite” → a chat contact: a direct message with the channel link is sent
-(encrypted with the node keys, with a delivery acknowledgement). MeshMesh shows it as “Channel invitation …”
+(encrypted with the node keys, with a delivery acknowledgement). Murmur shows it as “Channel invitation …”
 and offers to join; stock MeshCore shows the link text. A Cyrillic name longer than 13 letters does not fit
-a message (151 bytes) URL-encoded; then its letters go as they are, without `%D0%..`; MeshMesh reads both.
+a message (151 bytes) URL-encoded; then its letters go as they are, without `%D0%..`; Murmur reads both.
 
 ## Controls
 

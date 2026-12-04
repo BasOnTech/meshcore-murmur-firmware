@@ -1,6 +1,6 @@
 # Dice (the DIC3R dice roller) and the character sheet
 
-Dice for tabletop games: the DIC3R app brought into MeshMesh. Three modes: **RPG** (a dice pool and
+Dice for tabletop games: the DIC3R app brought into Murmur. Three modes: **RPG** (a dice pool and
 formulas), **Warhammer** (a grid of dice with a success threshold) and the **character sheet** (since 0.25.0,
 in place of the separate counters). The device keeps it all, so the screen and the web page
 show the same: a roll from the page appears on the board's screen at once and the other way round. The
@@ -95,7 +95,7 @@ in pieces (`dice sheet put K/N …`): a BLE write takes 255 bytes.
 **Sending to a contact.** "Send" on the page, or `P` → `S` on the M9, chooses a chat contact. The sheet goes as
 MeshCore direct messages in parts of up to 120 bytes like `🎲S 3F2A 2/9 …` (the MeshCore app shows them as
 text); each next part goes after the ACK of the last, each is tried up to three times. A D&D sheet is about 13
-parts. A MeshMesh receiver gathers the parts (for 10 minutes), checks the sheet and offers it: "Sheet
+parts. A Murmur receiver gathers the parts (for 10 minutes), checks the sheet and offers it: "Sheet
 «Arwen» from Heltec V4" — accept (a new character) or decline. Parts are taken only from contacts and only in
 direct messages; the offer lasts until a restart.
 

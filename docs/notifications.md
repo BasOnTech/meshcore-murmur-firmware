@@ -26,7 +26,7 @@ Presets allow at most 160 UTF-8 bytes; sending also checks the recipient's small
 
 USB/BLE/HTTP: `quick` returns JSON. `quick do {"action":"set","index":0,"text":"OK"}` edits; `target` takes `to`; `send` takes `index` and optional `to`; `gps` takes `enabled`; `reset` restores defaults. HTTP GET/POST `/api/quick` takes the same commands.
 
-The preset and channel-selection idea comes from the [dt267 guide](https://github.com/dt267/MeshCore-Low-Power-Firmware/blob/main/Companion_Display_Guide.md#quick-send-channel-screen). MeshMesh uses its own UI and network implementation.
+The preset and channel-selection idea comes from the [dt267 guide](https://github.com/dt267/MeshCore-Low-Power-Firmware/blob/main/Companion_Display_Guide.md#quick-send-channel-screen). Murmur uses its own UI and network implementation.
 
 ## Channel priority and retention
 

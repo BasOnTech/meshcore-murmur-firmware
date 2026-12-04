@@ -69,7 +69,7 @@ send and the status bar until the next one is due (10 minutes); after that the p
 lost. `status` reports `gps_resting`,
 `gps_held` and `gps_wakes`. The Heltec V4 keeps its GPS on as before. The current saved and how
 quickly the receiver gets a fix again after a rest have not been measured.
-LoRa reception remains continuous. MeshMesh current and battery-life gains are unmeasured;
+LoRa reception remains continuous. Murmur current and battery-life gains are unmeasured;
 other firmware's measurements do not establish our results.
 
 ## Battery log

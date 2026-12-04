@@ -38,8 +38,8 @@ it is.
 | Where | Default region | Channel region | Search |
 |---|---|---|---|
 | M9 screen | "Settings → Radio → Region": OK opens a list of none, the regions found and "Type a region…" | the channel card's "Region" and the chat settings' "Scope" (MNU): OK opens a list of default, none, the regions found and "Type a region…"; a choice is saved at once | "Radio → Find regions" |
-| Heltec V4 (one button) | "Radio → Region": "none" and the regions found | — (web page or app) | "Radio → Find regions" (hold) |
-| MeshMesh web page and app | "Settings → Radio → Region" with the regions found suggested | the channel card, "Region" section | "Radio → Regions → Find regions" |
+| Heltec V4 (one button) | "Radio → Region": "none" and the regions found | — (web page) | "Radio → Find regions" (hold) |
+| Murmur web page | "Settings → Radio → Region" with the regions found suggested | the channel card, "Region" section | "Radio → Regions → Find regions" |
 | MeshCore app | "Default scope" (`CMD_SET_DEFAULT_FLOOD_SCOPE` / `GET`) | a chat's region scope (the session region before sending) | "Discover regions" (control data and anonymous requests) |
 | USB / BLE | `set {"region":"msk"}`, `""` none | `channel do {"action":"region","channel":ID,"region":"msk"}`, `""` default, `"*"` no region | `regions find`, `regions` |
 
@@ -63,9 +63,9 @@ contacts: an answer is opened with the key from the discovery answer, so the sea
 
 ## Repeater and room modes
 
-In a server mode MeshMesh runs the MeshCore 1.17 CLI (`src/mesh/MeshServer.cpp`, `docs/repeater.md`), including every
+In a server mode Murmur runs the MeshCore 1.17 CLI (`src/mesh/MeshServer.cpp`, `docs/repeater.md`), including every
 `region` command. Commands go over USB as `server cli <command>`, in the CLI console of the web page, from the
-MeshCore app or from another MeshMesh board after an admin login.
+MeshCore app or from another Murmur board after an admin login.
 
 An example for the Moscow region network (the community scheme: `ru` → `mow` → `msk` or `mosobl` → district or
 sector). A repeater inside the MKAD ring, Northern district:
@@ -107,7 +107,7 @@ Moscow districts: `cao`, `sao`, `svao`, `vao`, `uvao`, `uao`, `uzao`, `zao`, `sz
 children first. Give a repeater only the regions where it stands: a node on a border may have two, a node with all
 regions makes one big network again.
 
-A MeshMesh repeater answers the region search and forwards by its regions as the stock one does.
+A Murmur repeater answers the region search and forwards by its regions as the stock one does.
 
 ## Checked (9 October 2026, Heltec V4, firmware 0.15.0, boots 211–215)
 

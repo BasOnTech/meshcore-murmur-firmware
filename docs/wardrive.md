@@ -2,7 +2,7 @@
 
 Added in firmware 0.20.0. Build and hardware results are in [verification.md](verification.md).
 
-Wardriving is a drive or walk with a node that logs what it hears and where. In MeshMesh it is first of all a
+Wardriving is a drive or walk with a node that logs what it hears and where. In Murmur it is first of all a
 MeshCore coverage map: where the mesh can be heard, through which repeater, and where the dead spots are. Logging
 Wi-Fi access points and Bluetooth devices with positions, the classic kind, is an extra part on ESP32 boards.
 
@@ -36,7 +36,7 @@ first and pause the sweep. The power saving that waits for the LoRa IRQ does not
 
 ## Storage
 
-The log lives in MeshMesh storage (LittleFS): `wd-mesh.bin` and `wd-mesh.old` hold the mesh points, `wd-nets.bin`
+The log lives in Murmur storage (LittleFS): `wd-mesh.bin` and `wd-mesh.old` hold the mesh points, `wd-nets.bin`
 and `wd-nets.old` the Wi-Fi and BLE records. A full file becomes the previous one and the old previous one is
 deleted, so the last 4096–8192 mesh points and 2048–4096 Wi-Fi/BLE records are kept. Records wait in RAM for up to 16 or 30 s; power off (`poweroff`) and stopping wardriving write them at once.
 A file cut in the middle of a write becomes the previous one: its whole records stay readable.

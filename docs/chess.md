@@ -134,7 +134,7 @@ accepted the result, not that different people hold them. The daily limit restri
 
 ## Tournament (Swiss system)
 
-The organiser is any board with MeshMesh: the M9 or the Heltec V4.
+The organiser is any board with Murmur: the M9 or the Heltec V4.
 A tournament is created on the M9 (“Chess” → the “Tournaments” tab → “Create a tournament”: name,
 players from the chat contacts, the number of rounds and the time a move), on the web page or over USB
 `tour create ROUNDS HOURS ID,ID,... NAME`. Up to 10 players with the organiser, up to 9 rounds; up to
@@ -208,7 +208,7 @@ Every finished game with moves is written to the SD card — `/meshmesh/chess/YY
 date, the game number) — on the M9 (the board with a card); when the opponent's rating signature
 arrives the file is written again with the `WhiteElo`/`BlackElo` tags. So a game survives after a new one takes its
 board. The PGN is standard: the seven required tags, moves in English notation (`Qxf7#`), the end of the game as a
-comment (`{checkmate}`), the event — the tournament name or “MeshMesh rated/friendly game”. Web page: the
+comment (`{checkmate}`), the event — the tournament name or “Murmur rated/friendly game”. Web page: the
 “PGN” button of a game (on any board; the PGN is built from the game on the device) and the “Game archive on the SD
 card” section on the “Games” tab; the text can be copied or saved as a file. USB:
 `chess pgn NUMBER`, `chess archive` (the list, newest first, up to 60) and `chess archive NAME` — the reply is one
@@ -244,10 +244,10 @@ The page polls the device every 3 s.
 
 ## With a stock MeshCore companion (website page)
 
-https://basontech.github.io/meshcore-murmur-firmware/chess/ — the same chess page, but without MeshMesh on your own
+https://basontech.github.io/meshcore-murmur-firmware/chess/ — the same chess page, but without Murmur on your own
 device: it connects to a board running the stock MeshCore Companion firmware over USB (Web Serial)
 or Bluetooth (Web Bluetooth) and plays through it with ordinary direct messages. The opponent plays
-on MeshMesh (M9, Heltec V4) or on the same page.
+on Murmur (M9, Heltec V4) or on the same page.
 
 - The rules and games run in the browser: `web/chess-companion.js` is a port of `src/games/chess/Chess.cpp` and
   `src/games/chess/ChessNet.cpp` (the same commands, reception, retries, automatic resending of undelivered commands).
@@ -344,6 +344,6 @@ is a separate file, `rating.bin` (see “ELO rating”).
   in front of them, contacts, ACK, three attempts with a path reset, “not delivered”).
 - `tools/hw/chess_companion_check.py --companion PORT` — over the radio: the page code in Node
   (`tools/hw/chess_companion_node.cjs`) through `usb_tcp_bridge.py --raw` and the stock USB companion
-  against the M9 on MeshMesh: an invitation from the page and checkmate, a repeat and an illegal move as text are ignored,
+  against the M9 on Murmur: an invitation from the page and checkmate, a repeat and an illegal move as text are ignored,
   an invitation from the M9 and a draw by agreement, an ordinary message lands in “Other messages” as a single copy,
   an ACK for every command, matching positions, the M9 does not restart and does not show the commands in the chat.

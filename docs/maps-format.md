@@ -75,7 +75,7 @@ Download and PNG decoding run on a core-0 worker task; the loop keeps SD, displa
 and LoRa (one SPI bus). PNG: non-interlaced, 256 or 512 px square (512 decimated
 2:1), all colour types; transparency blends onto the missing-tile grey. Failed tiles
 are not retried for 60 s; HTTP 403/418/429 pauses downloads for 2 minutes. The
-User-Agent identifies MeshMesh as the OSM tile policy requires; only viewed tiles are
+User-Agent identifies Murmur as the OSM tile policy requires; only viewed tiles are
 fetched, no bulk prefetch. Zoom 3-18 for viewing; uploads keep 10-17.
 Without GPS or a saved view (NVS `mm-map`), the map centres on an approximate IP
 location (get.geojs.io, then ipapi.co; this sends the public IP to that service).

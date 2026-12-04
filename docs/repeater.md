@@ -48,7 +48,7 @@ to normal mode the node advertises itself as a chat node on its own: the last ad
 
 ## Settings
 
-Name, frequency, bandwidth, SF, CR and power are shared with MeshMesh (`Config`). Everything else is MeshCore settings
+Name, frequency, bandwidth, SF, CR and power are shared with Murmur (`Config`). Everything else is MeshCore settings
 in `/prefs.json` on LittleFS. File formats and names are stock: `/prefs.json`, `/s_contacts`,
 `/regions2`, `/packet_log`.
 
@@ -81,11 +81,11 @@ Differences from the stock `simple_repeater` and `simple_room_server`:
 
 - The advert is sent without coordinates until they are set: `0,0` is not transmitted.
 - A local advert every 2 hours instead of every 2 minutes before the first configuration.
-- `erase` deletes only the server files, not the whole file system: it holds MeshMesh data.
+- `erase` deletes only the server files, not the whole file system: it holds Murmur data.
 - `set prv.key` changes the shared node key, i.e. the normal-mode key too.
 - Room posts are saved on LittleFS.
 - No bridges (RS232/ESP-NOW), OTA (`start ota`), power saving or manual receive gain:
-  `set radio.rxgain` replies “unsupported”; gain is controlled by MeshMesh.
+  `set radio.rxgain` replies “unsupported”; gain is controlled by Murmur.
 
 Code:
 - `src/mesh/MeshServer.cpp`: shared `ServerMesh`, `RepeaterMesh`, `RoomMesh` — a port of the MeshCore
@@ -99,7 +99,7 @@ Code:
 
 ## Other repeaters and rooms from the screen (0.13.0)
 
-In the normal mode MeshMesh itself logs in to the network's repeaters and rooms, stock and MeshMesh ones, as the
+In the normal mode Murmur itself logs in to the network's repeaters and rooms, stock and Murmur ones, as the
 MeshCore app does (`src/mesh/Remote.h`, `src/mesh/Remote.inc`):
 
 - **M9:** the node card → "Server". The "Server and route" page: "Login" (a password; empty takes the
@@ -147,7 +147,7 @@ and `status` counts it in `radio_recal`.
 
 `tools/hw/repeater_check.py` and `tools/hw/room_check.py` test the M9 in the corresponding mode from the side of
 the official MeshCore companion_radio_usb v1.17.1 firmware, temporarily installed on the Heltec. This is
-MeshCore `companion-v1.17.1` built as `meshmesh_stock_interop` for the MeshMesh flash layout.
+MeshCore `companion-v1.17.1` built as `meshmesh_stock_interop` for the Murmur flash layout.
 
 Procedure:
 1. Full copy of the Heltec flash and `verify-flash`.

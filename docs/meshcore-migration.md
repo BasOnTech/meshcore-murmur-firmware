@@ -1,4 +1,4 @@
-# MeshMesh 0.3.0: MeshCore
+# Moving to MeshCore (0.3.0)
 
 The radio layer of the M9 and Heltec V4 has been moved from MM/1 to MeshCore. Our own screen,
 web interface, maps, GPS, compass, Wi-Fi and diagnostic BLE are kept.
@@ -83,7 +83,7 @@ known working 0.2.0 packages are kept separately in `artifacts`.
 Vendored core: MeshCore fork `ALLFATHER-BV/meshcomod`, tag `core-v1.17.4`, commit
 `edd7ed47f42acf6c64c9fcac551050fdbd531a09`. The MIT license and original headers are kept.
 Two local bounds checks are listed in `lib/MeshCore/PATCHES.md`.
-The hardware adapter, persistent identity and UI integration are written in MeshMesh.
+The hardware adapter, persistent identity and UI integration are written in Murmur.
 
 Independent reference firmware: the official `meshcore-dev/MeshCore`,
 `companion-v1.17.1`. The local test build changes the board/flash/USB description
