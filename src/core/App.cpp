@@ -275,7 +275,7 @@ String channelsJson(bool secrets) {
 // Replies: "OK channel added|exists ID", "OK ..." or "ERR <reason>: ..." (the page translates the reason).
 String channelCommand(JsonObjectConst v) {
   String action = v["action"] | "";
-  auto id = [](const char* text, uint64_t& out) {String s=text?text:"";if(s=="ALL"){out=meshmesh::Broadcast;return true;}char* e=nullptr;out=strtoull(s.c_str(),&e,16);return s.length()&&s.length()<=16&&e&&!*e&&out; };
+  auto id = [](const char* text, uint64_t& out) {String s=text?text:"";if(s=="ALL"){out=wire::Broadcast;return true;}char* e=nullptr;out=strtoull(s.c_str(),&e,16);return s.length()&&s.length()<=16&&e&&!*e&&out; };
   if(action == "add") {
     if(config.role != RoleNormal || !meshRadio.ready) return "ERR mode: channels need the normal mode and a working radio";
     MeshRadio::ChannelResult r;
@@ -308,7 +308,7 @@ String channelCommand(JsonObjectConst v) {
   if(action == "remove") {
     uint64_t c;
     if(!id(v["channel"], c)) return "ERR channel ID";
-    if(c == meshmesh::Broadcast) return "ERR public: Public stays";
+    if(c == wire::Broadcast) return "ERR public: Public stays";
     if(!meshRadio.channel(c)) return "ERR unknown channel";
     if(meshRadio.sending(c)) return "ERR busy: a message to this channel is being sent";
     return meshRadio.removeChannel(c) ? "OK channel removed" : "ERR storage: channel list not saved";
@@ -362,7 +362,7 @@ void profileJson(JsonObject o, const RadioProfile& r) {
   o["cr"] = r.cr;
 }
 }
-String configJson(bool includeKey) {
+String configJson() {
   DynamicJsonDocument d(2560);
   d["name"] = config.name;
   d["frequency"] = config.frequency;
@@ -378,7 +378,6 @@ String configJson(bool includeKey) {
   d["battery_volts"] = config.batteryVolts;
   d["lang"] = langCodes[config.lang < LangCount ? config.lang : 0];
   d["brightness"] = config.brightness;
-  if(includeKey) d["key"] = config.keyHex();
   d["auto_lock"] = config.autoLock;
   d["dim_after"] = config.dimAfter;
   d["lock_details"] = config.lockDetails;
@@ -413,9 +412,7 @@ String applySettings(JsonObjectConst v) {
     String name = kv.key().c_str();
     JsonVariantConst value = kv.value();
     if(name == "radio_prev" || name == "radio_trial") continue; // read-only (configJson): radio previous / radio try
-    else if(name == "key") {
-      if(!value.is<const char*>() || !next.setKey(value.as<String>())) return "ERR key must be 64 hexadecimal digits";
-    } else if(name == "name") {
+    else if(name == "name") {
       if(!value.is<const char*>() || value.as<String>().length() > 24 || value.as<String>().length() < 1) return "ERR name: 1..24 UTF-8 bytes";
       strlcpy(next.name, value.as<const char*>(), sizeof(next.name));
     } else if(name == "frequency" || name == "bandwidth") {
@@ -545,7 +542,7 @@ String applySettings(JsonObjectConst v) {
   }
   Config old = config;
   config = next;
-  bool radioChanged = old.frequency != config.frequency || old.bandwidth != config.bandwidth || old.sf != config.sf || old.cr != config.cr || old.power != config.power || old.hops != config.hops || old.pathHash != config.pathHash || old.relay != config.relay || memcmp(old.key, config.key, sizeof old.key) || memcmp(old.regionKey, config.regionKey, sizeof old.regionKey);
+  bool radioChanged = old.frequency != config.frequency || old.bandwidth != config.bandwidth || old.sf != config.sf || old.cr != config.cr || old.power != config.power || old.hops != config.hops || old.pathHash != config.pathHash || old.relay != config.relay || memcmp(old.regionKey, config.regionKey, sizeof old.regionKey);
   if(radioChanged && meshRadio.busy()) {
     config = old;
     return "ERR radio busy; retry";
@@ -684,7 +681,6 @@ String executeCommand(const String& input) {
   }
   if(line == "config") return configJson();
   if(line.startsWith("radio ")) return radioCommand(line);
-  if(line == "key") return configJson(true); // explicitly requested; never put in ordinary diagnostics
   // Backup (docs/backup.md): the node key (USB, a paired BLE client, the access point: Portal.cpp) and a contact of a backup.
   if(line == "identity") {
     String k = meshRadio.privateKeyText();
@@ -755,19 +751,6 @@ String executeCommand(const String& input) {
   if(line == "hello") return meshRadio.sendHello() ? "OK hello queued" : "ERR hello failed";
   if(line == "position") return meshRadio.sendPosition() ? "OK position queued" : "ERR position needs GPS fix";
   if(line == "txframe") return meshRadio.diagnosticFrame();
-  if(line.startsWith("ingest ")) {
-    String hex = line.substring(7);
-    if(hex.length() % 2 || hex.length() > meshmesh::MaxPacket * 2) return "ERR frame size";
-    uint8_t bytes[meshmesh::MaxPacket];
-    for(unsigned i = 0; i < hex.length() / 2; i++) {
-      String part = hex.substring(i * 2, i * 2 + 2);
-      char* end;
-      unsigned long v = strtoul(part.c_str(), &end, 16);
-      if(*end || !isxdigit(part[0]) || !isxdigit(part[1])) return "ERR hex";
-      bytes[i] = v;
-    }
-    return meshRadio.diagnosticIngest(bytes, hex.length() / 2) ? "OK diagnostic frame accepted (USB, not RF)" : "ERR diagnostic frame rejected";
-  }
   if(line == "recalibrate") return meshRadio.recalibrate() ? "OK radio set up again" : "ERR radio busy with a packet";
   if(line == "selftest") return meshRadio.selfTest() ? "OK crypto/UTF-8/tamper selftest" : "ERR selftest";
   if(line == "wifi") {
@@ -860,7 +843,7 @@ String executeCommand(const String& input) {
     int at = line.indexOf(' ', 5);
     if(at < 0) return "ERR send ALL|NODE_ID text";
     String to = line.substring(5, at);
-    uint64_t id = meshmesh::Broadcast;
+    uint64_t id = wire::Broadcast;
     if(to != "ALL") {
       char* end = nullptr;
       id = strtoull(to.c_str(), &end, 16);

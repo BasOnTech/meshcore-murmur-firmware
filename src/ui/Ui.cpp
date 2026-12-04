@@ -33,7 +33,7 @@
 #include "apps/People.h"
 #include "apps/Wardrive.h"
 #include <Preferences.h>
-#include <Mm1Packet.h>
+#include "core/Wire.h"
 #include <time.h>
 #include <math.h>
 #include <initializer_list>
@@ -156,7 +156,7 @@ int listMoveClamped(int sel, int total, int key) {
   return constrain(sel + (key == KeyUp ? -s : s), 0, total - 1);
 }
 bool chatPicked = false; // a message in the open chat is picked (^v): OK or MNU opens its menu (UiChat.inc)
-uint64_t recipient = meshmesh::Broadcast, focusNode = 0, focusChannel = 0;
+uint64_t recipient = wire::Broadcast, focusNode = 0, focusChannel = 0;
 String composer, edit;
 String clipboard; // a message copied to paste into any chat (the message menu, UiChannels.inc); cleared when the screen goes off or locks
 bool editing = false, dirty = true, keyed = false, locked = false, wakeOnly = false, deleteArmed = false;
@@ -418,7 +418,7 @@ String count(unsigned n, const char* one, const char* many) { return plural(n, o
 // Right after a letter toggles its case: capitals for letters typed on digit keys.
 bool toggleLastCase(String& text) {
   if(!text.length()) return false;
-  unsigned at = meshmesh::previousCharacter(text.c_str(), text.length()), i = at;
+  unsigned at = wire::previousCharacter(text.c_str(), text.length()), i = at;
   uint32_t cp = nextCp(text, i), to = cp;
   if(cp >= 'a' && cp <= 'z') to = cp - 32;
   else if(cp >= 'A' && cp <= 'Z') to = cp + 32;
@@ -661,7 +661,7 @@ String nameOf(uint64_t id) {
   return meshRadio.idText(id);
 }
 String readKey(uint64_t id) {
-  if(id == meshmesh::Broadcast) return "all";
+  if(id == wire::Broadcast) return "all";
   char b[15] = {};
   unsigned n = 0;
   do {
@@ -1576,7 +1576,7 @@ String uiStatus() {
     d["quick_to"] = meshRadio.idText(quickReplyTo ? quickReplyTo : quickSend::state.to);
     if(!quickTargets && selected > 0) d["quick_index"] = selected - 1;
   }
-  d["recipient"] = recipient == meshmesh::Broadcast ? "ALL" : meshRadio.idText(recipient);
+  d["recipient"] = recipient == wire::Broadcast ? "ALL" : meshRadio.idText(recipient);
   d["composer"] = composer;
   d["composer_bytes"] = composer.length();
   d["editing"] = editing;
@@ -1666,7 +1666,7 @@ void uiKey(int key) {
       return;
     }
     if(key == Erase) {
-      edit.remove(meshmesh::previousCharacter(edit.c_str(), edit.length()));
+      edit.remove(wire::previousCharacter(edit.c_str(), edit.length()));
       return;
     }
     if(key == KeyRight && page != Network) {
@@ -1738,7 +1738,7 @@ void uiKey(int key) {
         String r = applySettings(d.as<JsonObjectConst>());
         if(r.startsWith("OK")) editing = false;
         notice(r);
-      } else if(edit.length() && edit.length() <= 24 && meshmesh::validUtf8((const uint8_t*)edit.c_str(), edit.length())) {
+      } else if(edit.length() && edit.length() <= 24 && wire::validUtf8((const uint8_t*)edit.c_str(), edit.length())) {
         strlcpy(draft.name, edit.c_str(), sizeof draft.name);
         editing = false;
       } else notice(t("Name: 1-24 UTF-8 bytes"), bad);

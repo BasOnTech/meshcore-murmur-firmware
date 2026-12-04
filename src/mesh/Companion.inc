@@ -477,7 +477,7 @@ struct CompanionCore {
     }
     const char* text = (const char*)frame + 13;
     size_t size = len - 13;
-    if(!size || size > MAX_TEXT_LEN || memchr(text, 0, size) || !meshmesh::validUtf8((const uint8_t*)text, size)) {
+    if(!size || size > MAX_TEXT_LEN || memchr(text, 0, size) || !wire::validUtf8((const uint8_t*)text, size)) {
       err(ErrIllegalArg);
       return;
     }
@@ -534,7 +534,7 @@ struct CompanionCore {
     if(again) r.status(m.id, ChatMessage::Queued);
     else r.addMessage(m);
     uint8_t bytes[5 + MAX_TEXT_LEN];
-    meshmesh::put32(bytes, stamp);
+    wire::put32(bytes, stamp);
     bytes[4] = attempt & 3;
     memcpy(bytes + 5, text, size);
     uint32_t ack;
@@ -614,7 +614,7 @@ struct CompanionCore {
       memcpy(&c.gps_lon, frame + 140, 4);
       if(len >= 148) memcpy(&lastmod, frame + 144, 4);
     }
-    if((!mesh::Packet::isValidPathLen(c.out_path_len) && c.out_path_len != OUT_PATH_UNKNOWN) || !meshmesh::validUtf8((const uint8_t*)c.name, strlen(c.name))) {
+    if((!mesh::Packet::isValidPathLen(c.out_path_len) && c.out_path_len != OUT_PATH_UNKNOWN) || !wire::validUtf8((const uint8_t*)c.name, strlen(c.name))) {
       err(ErrIllegalArg);
       return;
     }
@@ -1036,7 +1036,7 @@ struct CompanionCore {
         char name[32] = {};
         memcpy(name, frame + 1, 31);
         size_t k = strlen(name);
-        if(!k || k > 30 || !meshmesh::validUtf8((const uint8_t*)name, k)) {
+        if(!k || k > 30 || !wire::validUtf8((const uint8_t*)name, k)) {
           err(ErrIllegalArg);
           return;
         }

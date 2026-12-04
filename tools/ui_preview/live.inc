@@ -40,7 +40,7 @@ static void liveCommand(const std::string& line){
  if(sscanf(line.c_str(),"%15s %n",word,&used)<1)return;
  std::string cmd=word,rest=line.substr(used);
  if(cmd=="recv"||cmd=="all"){if(sscanf(rest.c_str(),"%d %n",&n,&used)<1){printf("usage: %s PEER TEXT\n",cmd.c_str());return;}
-  incoming(n,cmd=="all"?meshmesh::Broadcast:meshRadio.nodeId,rest.substr(used));}
+  incoming(n,cmd=="all"?wire::Broadcast:meshRadio.nodeId,rest.substr(used));}
  else if(cmd=="key"){uiKey(int(strtol(rest.c_str(),nullptr,0)));}
  else if(cmd=="status"){printf("%s\n",uiStatus().c_str());}
  else printf("commands: recv PEER TEXT | all PEER TEXT | key CODE | status\n");

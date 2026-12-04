@@ -4,8 +4,6 @@ platformio
 esptool
 # USB serial to the boards (tools/hw/device.py and the *_check.py tools)
 pyserial
-# MM/1 packet crypto check (tools/hw/protocol_check.py)
-cryptography
 # Screenshots and map tiles (tools/site/site_shots.py, tools/site/web_shots.py, tools/hw/maps.py, tools/ui_preview/sheet.py)
 pillow
 # Anti-aliased fonts (tools/gen/aa_fonts.py, via tools/gen/i18n.py generate; also needs pillow)

@@ -827,7 +827,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:357: notice(t(\"Up to 8 pinned chats: unpin one first\"), warn);"
+   "src/ui/UiChat.inc:356: notice(t(\"Up to 8 pinned chats: unpin one first\"), warn);"
   ]
  },
  "0c45be08": {
@@ -1803,7 +1803,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:373: notice(n ? t(\"Marked read: \") + count(n, \"message\", \"messages\") : String(t(\"Nothing unread\")), n ? ok : graphicMuted);"
+   "src/ui/UiChat.inc:372: notice(n ? t(\"Marked read: \") + count(n, \"message\", \"messages\") : String(t(\"Nothing unread\")), n ? ok : graphicMuted);"
   ]
  },
  "194d1be3": {
@@ -1812,8 +1812,8 @@
    "shared"
   ],
   "where": [
-   "src/mesh/MeshRadio.cpp:1366: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));",
-   "src/mesh/MeshRadio.cpp:1366: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));"
+   "src/mesh/MeshRadio.cpp:1362: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));",
+   "src/mesh/MeshRadio.cpp:1362: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));"
   ]
  },
  "195cfed6": {
@@ -1942,7 +1942,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:242: textCenter(160, 142, t(\"Type and press OK to send\"), textSubtle, small);"
+   "src/ui/UiChat.inc:241: textCenter(160, 142, t(\"Type and press OK to send\"), textSubtle, small);"
   ]
  },
  "1abf61d8": {
@@ -3474,7 +3474,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:318: textRight(300, y + 16, all ? String(all) : String(t(\"None unread\")), all ? accent : textSubtle, all ? bold : small);"
+   "src/ui/UiChat.inc:317: textRight(300, y + 16, all ? String(all) : String(t(\"None unread\")), all ? accent : textSubtle, all ? bold : small);"
   ]
  },
  "2d70e624": {
@@ -4027,7 +4027,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:259: if(chatPicked) footer({{\"OK\", t(\"Options\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
+   "src/ui/UiChat.inc:258: if(chatPicked) footer({{\"OK\", t(\"Options\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "3553e285": {
@@ -4240,8 +4240,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:331: String action = row == ThreadsReadAll ? t(\"Mark read\") : row == ThreadsPin ? (pin ? t(\"Unpin\") : t(\"Pin\"))",
-   "src/ui/UiChat.inc:332: : mine                ? t(\"Mark read\")"
+   "src/ui/UiChat.inc:330: String action = row == ThreadsReadAll ? t(\"Mark read\") : row == ThreadsPin ? (pin ? t(\"Unpin\") : t(\"Pin\"))",
+   "src/ui/UiChat.inc:331: : mine                ? t(\"Mark read\")"
   ]
  },
  "37cc8d2a": {
@@ -4465,7 +4465,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:327: String hint = row == ThreadsReadAll ? t(\"Clears the unread counts of every chat and channel\") : row == ThreadsPin ? (pin ? t(\"Back to its place by the newest message\") : t(\"Pinned chats stay above the others, up to 8\"))"
+   "src/ui/UiChat.inc:326: String hint = row == ThreadsReadAll ? t(\"Clears the unread counts of every chat and channel\") : row == ThreadsPin ? (pin ? t(\"Back to its place by the newest message\") : t(\"Pinned chats stay above the others, up to 8\"))"
   ]
  },
  "3b06b3cd": {
@@ -4705,8 +4705,8 @@
   ],
   "where": [
    "src/ui/UiHome.inc:152: footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
-   "src/ui/UiChat.inc:259: if(chatPicked) footer({{\"OK\", t(\"Options\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
-   "src/ui/UiChat.inc:334: footer({{\"OK\", action}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
+   "src/ui/UiChat.inc:258: if(chatPicked) footer({{\"OK\", t(\"Options\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
+   "src/ui/UiChat.inc:333: footer({{\"OK\", action}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "3e8cf26e": {
@@ -5305,7 +5305,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:153: String sub = channels::isChannel(recipient) ? (ch && !channels::isPublic(ch->secret) && !channels::isHashtag(*ch) ? t(\"Private channel · senders unverified · no ACK\") : t(\"Open channel · senders unverified · no ACK\")) : "
+   "src/ui/UiChat.inc:152: String sub = channels::isChannel(recipient) ? (ch && !channels::isPublic(ch->secret) && !channels::isHashtag(*ch) ? t(\"Private channel · senders unverified · no ACK\") : t(\"Open channel · senders unverified · no ACK\")) : "
   ]
  },
  "46718231": {
@@ -5314,7 +5314,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:153: String sub = channels::isChannel(recipient) ? (ch && !channels::isPublic(ch->secret) && !channels::isHashtag(*ch) ? t(\"Private channel · senders unverified · no ACK\") : t(\"Open channel · senders unverified · no ACK\")) : "
+   "src/ui/UiChat.inc:152: String sub = channels::isChannel(recipient) ? (ch && !channels::isPublic(ch->secret) && !channels::isHashtag(*ch) ? t(\"Private channel · senders unverified · no ACK\") : t(\"Open channel · senders unverified · no ACK\")) : "
   ]
  },
  "46892437": {
@@ -5368,7 +5368,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:327: String hint = row == ThreadsReadAll ? t(\"Clears the unread counts of every chat and channel\") : row == ThreadsPin ? (pin ? t(\"Back to its place by the newest message\") : t(\"Pinned chats stay above the others, up to 8\"))"
+   "src/ui/UiChat.inc:326: String hint = row == ThreadsReadAll ? t(\"Clears the unread counts of every chat and channel\") : row == ThreadsPin ? (pin ? t(\"Back to its place by the newest message\") : t(\"Pinned chats stay above the others, up to 8\"))"
   ]
  },
  "485327f5": {
@@ -5616,7 +5616,7 @@
   "where": [
    "src/ui/Ui.cpp:1097: case Settings: return t(\"Settings\");",
    "src/ui/UiHome.inc:55: {IcGear, iconMuted, t(\"Settings\"), t(\"Radio, screen\"), 0}};",
-   "src/ui/UiChat.inc:261: else footer({{\"OK\", t(\"Send\")}, {\"MNU\", t(\"Settings\")}, {\"BACK\", t(\"Back\")}});"
+   "src/ui/UiChat.inc:260: else footer({{\"OK\", t(\"Send\")}, {\"MNU\", t(\"Settings\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "4b2d12ac": {
@@ -5661,7 +5661,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:322: : t(\"Mark as unread\");"
+   "src/ui/UiChat.inc:321: : t(\"Mark as unread\");"
   ]
  },
  "4b6eccdf": {
@@ -6218,7 +6218,7 @@
   ],
   "where": [
    "src/ui/UiChat.inc:47: : !c                            ? t(\"No messages yet\")",
-   "src/ui/UiChat.inc:241: textCenter(160, 124, t(\"No messages yet\"), textMuted);",
+   "src/ui/UiChat.inc:240: textCenter(160, 124, t(\"No messages yet\"), textMuted);",
    "src/ui/UiHeltec.cpp:2019: say(0, 30, t(\"No messages yet\"));"
   ]
  },
@@ -6975,7 +6975,7 @@
   ],
   "where": [
    "src/ui/UiChat.inc:108: s = m.hops == 255 ? (m.route == ChatMessage::RouteDirect ? String(t(\"routed\")) : String(\"flood\")) : !m.hops ? String(t(\"direct\"))",
-   "src/mesh/MeshRadio.cpp:1367: String s = m.route == ChatMessage::RouteDirect                             ? (hops.length() ? hops : String(tr(\"routed\")))"
+   "src/mesh/MeshRadio.cpp:1363: String s = m.route == ChatMessage::RouteDirect                             ? (hops.length() ? hops : String(tr(\"routed\")))"
   ]
  },
  "5a223040": {
@@ -7551,7 +7551,7 @@
   "where": [
    "src/ui/UiSettings.inc:341: if(config.role != RoleNormal) notice(t(\"Not in this mode\"), warn);",
    "src/ui/UiChannels.inc:23: case MeshRadio::ChannelUnavailable: return t(\"Not in this mode\");",
-   "src/mesh/MeshRadio.cpp:1188: if(config.role != RoleNormal) return N_(\"Not in this mode\");"
+   "src/mesh/MeshRadio.cpp:1184: if(config.role != RoleNormal) return N_(\"Not in this mode\");"
   ]
  },
  "6290054d": {
@@ -7571,7 +7571,7 @@
   ],
   "where": [
    "src/ui/UiChat.inc:110: if(m.outgoing && m.tries > 1) s += m.status == ChatMessage::Delivered ? String(t(\" · try \")) + String(m.tries) : \" \" + String(m.tries) + \"/3\";",
-   "src/mesh/MeshRadio.cpp:1371: if(m.outgoing && m.tries > 1) s += m.status == ChatMessage::Delivered ? (brief ? \" #\" + String(m.tries) : String(tr(\" · try \")) + m.tries) : \" \" + String(m.tries) + \"/3\";"
+   "src/mesh/MeshRadio.cpp:1367: if(m.outgoing && m.tries > 1) s += m.status == ChatMessage::Delivered ? (brief ? \" #\" + String(m.tries) : String(tr(\" · try \")) + m.tries) : \" \" + String(m.tries) + \"/3\";"
   ]
  },
  "63161433": {
@@ -7976,7 +7976,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:370: notice(t(\"Marked unread\"), ok);"
+   "src/ui/UiChat.inc:369: notice(t(\"Marked unread\"), ok);"
   ]
  },
  "67dc62c3": {
@@ -8230,7 +8230,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:406: } else notice(t(\"Cannot send: empty, full queue or radio\"), bad);",
+   "src/ui/UiChat.inc:405: } else notice(t(\"Cannot send: empty, full queue or radio\"), bad);",
    "src/ui/UiChannels.inc:903: } else notice(t(\"Cannot send: empty, full queue or radio\"), bad);"
   ]
  },
@@ -8250,7 +8250,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:361: else notice(was ? t(\"Unpinned\") : t(\"Pinned to top\"), ok);"
+   "src/ui/UiChat.inc:360: else notice(was ? t(\"Unpinned\") : t(\"Pinned to top\"), ok);"
   ]
  },
  "6cac833d": {
@@ -8325,7 +8325,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:317: text(24, y + 16, t(\"Mark all as read\"), all ? (focus ? textPrimary : textMuted) : textSubtle);"
+   "src/ui/UiChat.inc:316: text(24, y + 16, t(\"Mark all as read\"), all ? (focus ? textPrimary : textMuted) : textSubtle);"
   ]
  },
  "6d3d79bb": {
@@ -8716,7 +8716,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:405: notice(t(\"Message queued\"));",
+   "src/ui/UiChat.inc:404: notice(t(\"Message queued\"));",
    "src/ui/UiChannels.inc:902: notice(t(\"Message queued\"));"
   ]
  },
@@ -9629,7 +9629,7 @@
   "where": [
    "src/ui/UiSettings.inc:342: else if(!regions::find()) notice(t(\"Radio offline\"), bad);",
    "src/ui/UiHeltec.cpp:655: if(!regions::find()) notice(t(\"Radio offline\"));",
-   "src/mesh/MeshRadio.cpp:1189: if(!ready) return N_(\"Radio offline\");"
+   "src/mesh/MeshRadio.cpp:1185: if(!ready) return N_(\"Radio offline\");"
   ]
  },
  "828b51df": {
@@ -9826,7 +9826,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:364: notice(t(\"Marked read\"), ok);"
+   "src/ui/UiChat.inc:363: notice(t(\"Marked read\"), ok);"
   ]
  },
  "8481510c": {
@@ -10378,7 +10378,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:333: : t(\"Mark unread\");"
+   "src/ui/UiChat.inc:332: : t(\"Mark unread\");"
   ]
  },
  "8d9206a1": {
@@ -10668,7 +10668,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:155: : t(\"Not in contacts\");"
+   "src/ui/UiChat.inc:154: : t(\"Not in contacts\");"
   ]
  },
  "9174947b": {
@@ -10981,7 +10981,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:327: String hint = row == ThreadsReadAll ? t(\"Clears the unread counts of every chat and channel\") : row == ThreadsPin ? (pin ? t(\"Back to its place by the newest message\") : t(\"Pinned chats stay above the others, up to 8\"))"
+   "src/ui/UiChat.inc:326: String hint = row == ThreadsReadAll ? t(\"Clears the unread counts of every chat and channel\") : row == ThreadsPin ? (pin ? t(\"Back to its place by the newest message\") : t(\"Pinned chats stay above the others, up to 8\"))"
   ]
  },
  "972b893e": {
@@ -11246,7 +11246,7 @@
   ],
   "where": [
    "src/ui/UiPackets.inc:123: String line = (via.length() ? t(\"via \") + via : e.hops ? String() : String(t(\"no repeaters\"))) + \" · \" + String(e.len) + \" B\";",
-   "src/mesh/MeshRadio.cpp:1366: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));"
+   "src/mesh/MeshRadio.cpp:1362: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));"
   ]
  },
  "9abce996": {
@@ -12058,7 +12058,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:321: String label = row == ThreadsPin ? (pin ? t(\"Unpin\") : t(\"Pin to top\")) : mine ? t(\"Mark as read\")"
+   "src/ui/UiChat.inc:320: String label = row == ThreadsPin ? (pin ? t(\"Unpin\") : t(\"Pin to top\")) : mine ? t(\"Mark as read\")"
   ]
  },
  "aa597abc": {
@@ -12112,7 +12112,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:153: String sub = channels::isChannel(recipient) ? (ch && !channels::isPublic(ch->secret) && !channels::isHashtag(*ch) ? t(\"Private channel · senders unverified · no ACK\") : t(\"Open channel · senders unverified · no ACK\")) : "
+   "src/ui/UiChat.inc:152: String sub = channels::isChannel(recipient) ? (ch && !channels::isPublic(ch->secret) && !channels::isHashtag(*ch) ? t(\"Private channel · senders unverified · no ACK\") : t(\"Open channel · senders unverified · no ACK\")) : "
   ]
  },
  "ab3a8a0a": {
@@ -12523,7 +12523,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:361: else notice(was ? t(\"Unpinned\") : t(\"Pinned to top\"), ok);"
+   "src/ui/UiChat.inc:360: else notice(was ? t(\"Unpinned\") : t(\"Pinned to top\"), ok);"
   ]
  },
  "b04bf8bb": {
@@ -12560,8 +12560,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:321: String label = row == ThreadsPin ? (pin ? t(\"Unpin\") : t(\"Pin to top\")) : mine ? t(\"Mark as read\")",
-   "src/ui/UiChat.inc:331: String action = row == ThreadsReadAll ? t(\"Mark read\") : row == ThreadsPin ? (pin ? t(\"Unpin\") : t(\"Pin\"))"
+   "src/ui/UiChat.inc:320: String label = row == ThreadsPin ? (pin ? t(\"Unpin\") : t(\"Pin to top\")) : mine ? t(\"Mark as read\")",
+   "src/ui/UiChat.inc:330: String action = row == ThreadsReadAll ? t(\"Mark read\") : row == ThreadsPin ? (pin ? t(\"Unpin\") : t(\"Pin\"))"
   ]
  },
  "b0db8877": {
@@ -12892,7 +12892,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:217: String name = m.outgoing ? String(t(\"You\")) : group && m.name[0] ? String(m.name) : nameOf(recipient);",
+   "src/ui/UiChat.inc:216: String name = m.outgoing ? String(t(\"You\")) : group && m.name[0] ? String(m.name) : nameOf(recipient);",
    "src/ui/UiChannels.inc:767: rows[n++] = {t(\"From\"), m.outgoing ? String(t(\"You\")) : group && m.name[0] ? String(m.name) : nameOf(m.source)};",
    "src/games/chess/UiChess.inc:494: text(x + 20, 192, t(\"You\"), textPrimary, bold);"
   ]
@@ -12948,7 +12948,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:367: notice(t(\"Nothing received in this chat\"), graphicMuted);"
+   "src/ui/UiChat.inc:366: notice(t(\"Nothing received in this chat\"), graphicMuted);"
   ]
  },
  "b713d55a": {
@@ -13436,7 +13436,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:321: String label = row == ThreadsPin ? (pin ? t(\"Unpin\") : t(\"Pin to top\")) : mine ? t(\"Mark as read\")"
+   "src/ui/UiChat.inc:320: String label = row == ThreadsPin ? (pin ? t(\"Unpin\") : t(\"Pin to top\")) : mine ? t(\"Mark as read\")"
   ]
  },
  "be821266": {
@@ -13730,7 +13730,7 @@
   "where": [
    "src/ui/UiHome.inc:148: footer({{\"BACK\", t(\"Back\")}});",
    "src/ui/UiHome.inc:152: footer({{\"OK\", t(\"Open\")}, {\"<>\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
-   "src/ui/UiChat.inc:259: if(chatPicked) footer({{\"OK\", t(\"Options\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
+   "src/ui/UiChat.inc:258: if(chatPicked) footer({{\"OK\", t(\"Options\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "c2a756ef": {
@@ -13874,7 +13874,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:153: String sub = channels::isChannel(recipient) ? (ch && !channels::isPublic(ch->secret) && !channels::isHashtag(*ch) ? t(\"Private channel · senders unverified · no ACK\") : t(\"Open channel · senders unverified · no ACK\")) : ",
+   "src/ui/UiChat.inc:152: String sub = channels::isChannel(recipient) ? (ch && !channels::isPublic(ch->secret) && !channels::isHashtag(*ch) ? t(\"Private channel · senders unverified · no ACK\") : t(\"Open channel · senders unverified · no ACK\")) : ",
    "src/ui/UiRemote.inc:41: return remoteState(s->login, s->admin ? t(\"logged in as admin\") : t(\"logged in\"));",
    "src/ui/UiHeltec.cpp:249: case remote::Done: return s->admin ? t(\"logged in: admin\") : t(\"logged in\");"
   ]
@@ -14826,7 +14826,7 @@
   ],
   "where": [
    "src/ui/UiHome.inc:28: {IcChat, accent, t(\"Chats\"), unreadCount ? String() : count(meshRadio.historyCount, \"message\", \"messages\"), unreadCount},",
-   "src/ui/UiChat.inc:373: notice(n ? t(\"Marked read: \") + count(n, \"message\", \"messages\") : String(t(\"Nothing unread\")), n ? ok : graphicMuted);",
+   "src/ui/UiChat.inc:372: notice(n ? t(\"Marked read: \") + count(n, \"message\", \"messages\") : String(t(\"Nothing unread\")), n ? ok : graphicMuted);",
    "src/ui/UiChannels.inc:171: if(n > 0) return t(\"Heard on air: \") + count(n, \"message\", \"messages\");"
   ]
  },
@@ -14845,7 +14845,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:428: else notice(t(\"UTF-8 byte limit: \") + String(meshRadio.messageLimit(recipient)), warn);",
+   "src/ui/UiChat.inc:427: else notice(t(\"UTF-8 byte limit: \") + String(meshRadio.messageLimit(recipient)), warn);",
    "src/ui/UiChannels.inc:857: notice(t(\"UTF-8 byte limit: \") + String(meshRadio.messageLimit(recipient)), warn);"
   ]
  },
@@ -14891,7 +14891,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:331: String action = row == ThreadsReadAll ? t(\"Mark read\") : row == ThreadsPin ? (pin ? t(\"Unpin\") : t(\"Pin\"))"
+   "src/ui/UiChat.inc:330: String action = row == ThreadsReadAll ? t(\"Mark read\") : row == ThreadsPin ? (pin ? t(\"Unpin\") : t(\"Pin\"))"
   ]
  },
  "d457dbe7": {
@@ -16099,7 +16099,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:329: : t(\"Its newest message counts as unread again\");"
+   "src/ui/UiChat.inc:328: : t(\"Its newest message counts as unread again\");"
   ]
  },
  "e55ee2b1": {
@@ -16428,7 +16428,7 @@
    "shared"
   ],
   "where": [
-   "src/mesh/MeshRadio.cpp:1190: if(busy() || radioIrq) return N_(\"Sending, one moment\");"
+   "src/mesh/MeshRadio.cpp:1186: if(busy() || radioIrq) return N_(\"Sending, one moment\");"
   ]
  },
  "e99aa76f": {
@@ -16847,7 +16847,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:328: : mine                   ? t(\"Clears this chat's unread count\")"
+   "src/ui/UiChat.inc:327: : mine                   ? t(\"Clears this chat's unread count\")"
   ]
  },
  "efe9643b": {
@@ -17001,7 +17001,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:360: if(done == 2) notice(t(\"Not saved: kept until restart\"), warn);"
+   "src/ui/UiChat.inc:359: if(done == 2) notice(t(\"Not saved: kept until restart\"), warn);"
   ]
  },
  "f258c9e2": {
@@ -17019,8 +17019,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:260: else if(left.length()) footer({{\"OK\", t(\"Send\")}, {\"<\", left}, {\"BACK\", t(\"Back\")}});",
-   "src/ui/UiChat.inc:261: else footer({{\"OK\", t(\"Send\")}, {\"MNU\", t(\"Settings\")}, {\"BACK\", t(\"Back\")}});",
+   "src/ui/UiChat.inc:259: else if(left.length()) footer({{\"OK\", t(\"Send\")}, {\"<\", left}, {\"BACK\", t(\"Back\")}});",
+   "src/ui/UiChat.inc:260: else footer({{\"OK\", t(\"Send\")}, {\"MNU\", t(\"Settings\")}, {\"BACK\", t(\"Back\")}});",
    "src/ui/UiQuick.inc:37: footer({{\"^v\", t(\"Choose\")}, {\"OK\", quickTargets || selected == 0 ? t(\"Select\") : t(\"Send\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
@@ -17207,7 +17207,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:373: notice(n ? t(\"Marked read: \") + count(n, \"message\", \"messages\") : String(t(\"Nothing unread\")), n ? ok : graphicMuted);"
+   "src/ui/UiChat.inc:372: notice(n ? t(\"Marked read: \") + count(n, \"message\", \"messages\") : String(t(\"Nothing unread\")), n ? ok : graphicMuted);"
   ]
  },
  "f4c7c7b2": {
@@ -17271,7 +17271,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiChat.inc:253: text(20, boxY + 15, t(\"Message...\"), textSubtle);"
+   "src/ui/UiChat.inc:252: text(20, boxY + 15, t(\"Message...\"), textSubtle);"
   ]
  },
  "f5910557": {

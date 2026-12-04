@@ -1,6 +1,6 @@
 #pragma once
 #include <ArduinoJson.h>
-#include <Mm1Packet.h>
+#include "core/Wire.h"
 namespace quickSend {
 constexpr unsigned Count = 10, TextBytes = 160;
 // All zero until begin() loads or sets the defaults: a zero object lives in .bss, not in the flash of the image.

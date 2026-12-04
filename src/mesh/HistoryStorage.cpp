@@ -186,7 +186,7 @@ void MeshRadio::restoreHistory() {
       m.protocol = d["protocol"] | 1;
       m.source = strtoull(d["source"] | "0", nullptr, 16);
       const char* dest = d["destination"] | "ALL";
-      m.destination = strcmp(dest, "ALL") == 0 ? meshmesh::Broadcast : strtoull(dest, nullptr, 16);
+      m.destination = strcmp(dest, "ALL") == 0 ? wire::Broadcast : strtoull(dest, nullptr, 16);
       m.session = d["session"] | 0u;
       m.id = d["id"] | 0u;
       m.timestamp = d["time"] | 0u; // unsigned: "|0" reads an id above 2^31 as 0

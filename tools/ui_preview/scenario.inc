@@ -106,7 +106,7 @@ static void scenario(){
   for(int i=0;i<4&&(uiStatus().indexOf("\"page\":\"chat\"")<0||uiStatus().indexOf("\"chat_pick\"")>=0);i++)key(0x86);
   must(uiStatus().indexOf("\"page\":\"chat\"")>=0,"back in the chat");
   meshRadio.eraseHistory([](const ChatMessage& m,uint64_t){return m.id==910;},0);
-  ChatMessage c=base;c.outgoing=true;c.source=meshRadio.nodeId;c.destination=meshmesh::Broadcast;c.status=ChatMessage::Sent;c.heard=0;c.timestamp=time(nullptr)-60;c.uptime=0;
+  ChatMessage c=base;c.outgoing=true;c.source=meshRadio.nodeId;c.destination=wire::Broadcast;c.status=ChatMessage::Sent;c.heard=0;c.timestamp=time(nullptr)-60;c.uptime=0;
   must(MeshRadio::notRepeated(c),"a post a minute old without a repeat");
   c.heard=1;must(!MeshRadio::notRepeated(c),"a post a repeater passed on");c.heard=0;
   c.timestamp=time(nullptr)-5;must(!MeshRadio::notRepeated(c),"a post still waiting for its repeat");
@@ -493,7 +493,7 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
    must(dicer.command("dice char del").startsWith("OK"),"delete the copy");}
   // Sending to a contact: acknowledged parts in order; the contact gets it as an offer.
   {dicer.useCharacter(3);previewSent.clear();String sent=dicer.exportText();must(dicer.command("dice sheet send "+meshRadio.idText(peerId(0))).startsWith("OK"),"send starts");size_t done=0;unsigned parts=0;
-   for(int guard=0;guard<200&&done<previewSent.size();guard++){PreviewSent p=previewSent[done++];must(p.text.size()<=151&&meshmesh::validUtf8((const uint8_t*)p.text.data(),p.text.size())&&p.text.rfind("\xf0\x9f\x8e\xb2S ",0)==0,"a part fits a message");
+   for(int guard=0;guard<200&&done<previewSent.size();guard++){PreviewSent p=previewSent[done++];must(p.text.size()<=151&&wire::validUtf8((const uint8_t*)p.text.data(),p.text.size())&&p.text.rfind("\xf0\x9f\x8e\xb2S ",0)==0,"a part fits a message");
     parts++;must(dicer.delivery(p.id,ChatMessage::Delivered),"its ACK");must(dicer.receive(peerId(0),"Heltec V4",p.text.c_str()),"taken as a sheet part");}
    dicer.tick();must(dicer.out.done&&parts==dicer.out.parts&&parts>1&&dicer.offered&&String(dicer.offer.name)=="Yan"&&dicer.offer.text==sent,"delivered and offered");
    uint8_t before=dicer.s.characters;must(dicer.command("dice sheet offer accept").startsWith("OK")&&dicer.s.characters==before+1&&dicer.exportText()==sent&&!dicer.offered,"accepted as a new character");

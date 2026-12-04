@@ -399,7 +399,7 @@ String Pet::setMortal(bool on) {
 bool Pet::rename(const String& name) {
   String v = name;
   v.trim();
-  if(!v.length() || v.length() > 15 || !meshmesh::validUtf8((const uint8_t*)v.c_str(), v.length())) return false;
+  if(!v.length() || v.length() > 15 || !wire::validUtf8((const uint8_t*)v.c_str(), v.length())) return false;
   strlcpy(s.name, v.c_str(), sizeof s.name);
   save();
   events++;

@@ -2,7 +2,7 @@
 #include <esp_system.h>
 #include <nvs_flash.h>
 #include <bootloader_random.h>
-#include <Mm1Packet.h>
+#include "core/Wire.h"
 #include "mesh/Regions.h"
 #include "core/App.h"
 Config config;
@@ -12,10 +12,10 @@ bool Config::valid() const {
          sf >= 7 && sf <= 12 && cr >= 5 && cr <= 8 && power >= 0 && power <= MM_MAX_POWER && hops <= 7 && pathHash >= 1 && pathHash <= 3 && brightness >= 10 &&
          (autoLock == 0 || (autoLock >= 30 && autoLock <= 600)) && (dimAfter == 0 || (dimAfter >= 10 && dimAfter <= 600)) && utcOffset >= -720 && utcOffset <= 840 && utcOffset % 15 == 0 &&
          quietFrom < 1440 && quietUntil < 1440 && quietFrom % 30 == 0 && quietUntil % 30 == 0 &&
-         notifyLed <= 2 && notifyWake <= 2 && notifyPopup <= 2 && strnlen(notifyWords, sizeof notifyWords) < sizeof notifyWords && meshmesh::validUtf8((const uint8_t*)notifyWords, strlen(notifyWords)) &&
+         notifyLed <= 2 && notifyWake <= 2 && notifyPopup <= 2 && strnlen(notifyWords, sizeof notifyWords) < sizeof notifyWords && wire::validUtf8((const uint8_t*)notifyWords, strlen(notifyWords)) &&
          strnlen(name, sizeof(name)) > 0 && strnlen(name, sizeof(name)) < sizeof(name) && strnlen(region, sizeof(region)) < sizeof(region) &&
-         meshmesh::validUtf8((const uint8_t*)region, strlen(region)) &&
-         meshmesh::validUtf8((const uint8_t*)name, strlen(name));
+         wire::validUtf8((const uint8_t*)region, strlen(region)) &&
+         wire::validUtf8((const uint8_t*)name, strlen(name));
 }
 bool Config::quietNow() const {
   time_t at = time(nullptr);
@@ -68,7 +68,7 @@ void Config::load() {
   if(notifyPopup > 2) notifyPopup = 1;
   notifyFailed = p.getBool("n_failed", false);
   p.getString("n_words", notifyWords, sizeof notifyWords);
-  if(!meshmesh::validUtf8((const uint8_t*)notifyWords, strlen(notifyWords))) notifyWords[0] = 0;
+  if(!wire::validUtf8((const uint8_t*)notifyWords, strlen(notifyWords))) notifyWords[0] = 0;
   utcOffset = p.getShort("utc_offset", 60);
   quiet = p.getBool("quiet", false);
   quietFrom = p.getUShort("quiet_from", 22 * 60);
@@ -121,13 +121,7 @@ void Config::load() {
   }
   role = p.getUChar("role", RoleNormal);
   if(role >= RoleCount) role = RoleNormal;
-  if(p.getBytesLength("key") == 32) p.getBytes("key", key, 32);
-  else {
-    bootloader_random_enable();
-    esp_fill_random(key, 32);
-    bootloader_random_disable();
-    p.putBytes("key", key, 32);
-  }
+  if(p.isKey("key")) p.remove("key"); // the MM/1 network key of 0.2: no longer used, its NVS room freed
   blePin = p.getUInt("ble_pin", 0);
   // A new install starts with Bluetooth off: a controller started once stays up until reboot and keeps the CPU at
   // 240 MHz (Power.cpp), so only a user who turns it on pays for it, and the choice then survives restarts.
@@ -206,7 +200,6 @@ bool Config::save() {
   p.putUShort("quiet_from", quietFrom);
   p.putUShort("quiet_to", quietUntil);
   p.putString("apps", apps);
-  p.putBytes("key", key, 32);
   if(preset[0]) p.putString("preset", preset);
   else if(p.isKey("preset")) p.remove("preset");
   if(region[0]) {
@@ -248,32 +241,4 @@ void Config::nameFromKey(const uint8_t* key) {
     p.putString("name", name);
     p.end();
   }
-}
-String Config::keyHex() const {
-  String s;
-  s.reserve(64);
-  char b[3];
-  for(auto v : key) {
-    snprintf(b, 3, "%02x", v);
-    s += b;
-  }
-  return s;
-}
-bool Config::setKey(const String& text) {
-  if(text.length() != 64) return false;
-  uint8_t next[32];
-  for(int i = 0; i < 32; i++) {
-    unsigned value = 0;
-    for(int j = 0; j < 2; j++) {
-      char c = text[i * 2 + j];
-      int n = c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10
-                                             : c >= 'A' && c <= 'F' ? c - 'A' + 10
-                                                                    : -1;
-      if(n < 0) return false;
-      value = value * 16 + n;
-    }
-    next[i] = value;
-  }
-  memcpy(key, next, 32);
-  return true;
 }

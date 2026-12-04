@@ -32,7 +32,7 @@ def restore_saved(folder):
  time.sleep(4)
  settings=json.loads((folder/'settings.json').read_text())
  with connect(HELTEC_PORT) as d:
-  assert json.loads(command(d,'key',timeout=25))==settings
+  assert json.loads(command(d,'config',timeout=25))==settings
   after=json.loads(command(d,'status'));assert after['radio']
   manifest=json.loads((ROOT/f'artifacts/meshmesh-heltec-v4-{VERSION}/manifest.json').read_text())
   assert after['build_sha256']==meta.get('meshmesh_build_sha256',manifest['app_elf_sha256'])
@@ -54,7 +54,7 @@ def main():
  original=ROOT/'backups/heltec-v4-original-20260929.bin';identity=json.loads(original.with_suffix('.json').read_text())
  subprocess.run([sys.executable,'tools/hw/flash.py','--backup',str(original),'--package',f'artifacts/meshmesh-heltec-v4-{VERSION}','--check'],check=True)
  with connect(HELTEC_PORT) as d:
-  before=json.loads(command(d,'status'));settings=json.loads(command(d,'key',timeout=25))
+  before=json.loads(command(d,'status'));settings=json.loads(command(d,'config',timeout=25))
  assert before['board']=='heltec_v4' and before['radio']
  folder=ROOT/'backups'/('stock-roundtrip-'+time.strftime('%Y%m%d-%H%M%S'));folder.mkdir()
  backup=folder/'v4-current.bin';verified=folder/'v4-restored-readback.bin';log=folder/'esptool.log'
@@ -93,7 +93,7 @@ def main():
    run('--after','watchdog-reset','read-mac');time.sleep(4)
    if not restored:raise RuntimeError('V4 restored flash differs; private recovery backup: '+str(backup))
    with connect(HELTEC_PORT) as d:
-    assert json.loads(command(d,'key',timeout=25))==settings,'V4 user settings changed'
+    assert json.loads(command(d,'config',timeout=25))==settings,'V4 user settings changed'
     after=json.loads(command(d,'status'));assert after['build_sha256']==before['build_sha256'] and after['radio']
    p=ROOT/'artifacts/stock-roundtrip-check.json';p.touch(mode=0o600);p.chmod(0o600)
    p.write_text(json.dumps({'flash_restored_byte_exact':True,'settings_restored':True,'restored_build_sha256':after['build_sha256'],'recovery_folder':str(folder.relative_to(ROOT)),'stock_tag':tag},indent=2)+'\n')

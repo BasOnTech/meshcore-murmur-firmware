@@ -9,7 +9,7 @@ State state;
 namespace {
 constexpr uint32_t Magic = 0x4d4d5101;
 void defaults(State& s) {
-  s.to = meshmesh::Broadcast;
+  s.to = wire::Broadcast;
   s.gps = false;
   memset(s.text, 0, sizeof s.text);
   const char* text[] = {"OK", "ping", tr("Got it"), tr("On my way"), tr("Arrived"), tr("Need help"), tr("Wait for me"), tr("All clear"), tr("Running late"), tr("Battery low")};
@@ -25,7 +25,7 @@ bool valid(const State& s) {
   if(!s.to) return false;
   for(const auto& text : s.text) {
     size_t n = strnlen(text, sizeof text);
-    if(n == sizeof text || !meshmesh::validUtf8(reinterpret_cast<const uint8_t*>(text), n)) return false;
+    if(n == sizeof text || !wire::validUtf8(reinterpret_cast<const uint8_t*>(text), n)) return false;
   }
   return true;
 }
@@ -95,7 +95,7 @@ String command(JsonObjectConst values) {
     if(values.containsKey("to")) {
       String raw = values["to"] | "";
       char* end = nullptr;
-      to = raw == "ALL" ? meshmesh::Broadcast : strtoull(raw.c_str(), &end, 16);
+      to = raw == "ALL" ? wire::Broadcast : strtoull(raw.c_str(), &end, 16);
       if(!to || (raw != "ALL" && (!end || *end || !hexId(raw)))) return "ERR quick recipient";
     }
     return send(values["index"], to);
@@ -109,7 +109,7 @@ String command(JsonObjectConst values) {
   } else if(action == "target") {
     String raw = values["to"] | "";
     char* end = nullptr;
-    next.to = raw == "ALL" ? meshmesh::Broadcast : strtoull(raw.c_str(), &end, 16);
+    next.to = raw == "ALL" ? wire::Broadcast : strtoull(raw.c_str(), &end, 16);
     if(!next.to || (raw != "ALL" && (!end || *end || !hexId(raw))) || !targetValid(next.to)) return "ERR quick recipient unavailable";
   } else if(action == "gps") {
     if(!values["enabled"].is<bool>()) return "ERR quick GPS boolean";

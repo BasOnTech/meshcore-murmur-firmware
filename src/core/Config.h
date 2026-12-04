@@ -29,7 +29,6 @@ struct Config {
   // midnight), even with sound on. Without a set clock the hours are unknown and sound stays as set.
   bool quiet = false;
   uint16_t quietFrom = 22 * 60, quietUntil = 9 * 60;
-  uint8_t key[32] = {};
   uint32_t bootCounter = 0;
   uint8_t role = RoleNormal;
   uint32_t blePin = 0; // pairing PIN, made once: a restart (e.g. a USB-UART reset) keeps it
@@ -79,8 +78,6 @@ struct Config {
   bool save();
   bool valid() const;
   bool quietNow() const; // within the quiet hours now
-  String keyHex() const;
-  bool setKey(const String& text);
   bool saveRole(uint8_t next); // stored for the next boot; role stays the running one
   void saveBle(bool on);
   void nameFromKey(const uint8_t* key); // a new install: the default name gets the new key's first 4 hex digits

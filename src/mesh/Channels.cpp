@@ -1,6 +1,6 @@
 #include "mesh/Channels.h"
 #include <SHA256.h>
-#include <Mm1Packet.h>
+#include "core/Wire.h"
 #include <ctype.h>
 #include <limits.h>
 #include <strings.h>
@@ -17,12 +17,12 @@ static void sha(uint8_t* out, size_t n, const void* data, size_t len) {
   h.finalize(out, n);
 }
 uint64_t idOf(const uint8_t secret[16]) {
-  if(isPublic(secret)) return meshmesh::Broadcast;
+  if(isPublic(secret)) return wire::Broadcast;
   uint8_t d[8];
   sha(d, 8, secret, 16);
   uint64_t id = 0xFF;
   for(int i = 0; i < 7; i++) id = id << 8 | d[i];
-  return id == meshmesh::Broadcast ? id ^ 1 : id;
+  return id == wire::Broadcast ? id ^ 1 : id;
 }
 uint8_t hashOf(const uint8_t secret[16]) {
   uint8_t d;
@@ -41,7 +41,7 @@ String hashtag(const String& raw) {
     if(c >= 'A' && c <= 'Z') c += 32;
     s += c;
   }
-  if(!s.length() || s.length() > NameBytes - 1 || !meshmesh::validUtf8((const uint8_t*)s.c_str(), s.length())) return "";
+  if(!s.length() || s.length() > NameBytes - 1 || !wire::validUtf8((const uint8_t*)s.c_str(), s.length())) return "";
   for(unsigned k = 0; k < s.length(); k++)
     if(uint8_t(s[k]) < 32 || s[k] == 127) return "";
   return "#" + s;
@@ -54,7 +54,7 @@ bool isHashtag(const Channel& c) {
   return !memcmp(k, c.secret, 16);
 }
 bool validName(const String& name) {
-  if(!name.length() || name.length() > NameBytes || !meshmesh::validUtf8((const uint8_t*)name.c_str(), name.length())) return false;
+  if(!name.length() || name.length() > NameBytes || !wire::validUtf8((const uint8_t*)name.c_str(), name.length())) return false;
   for(unsigned i = 0; i < name.length(); i++)
     if(uint8_t(name[i]) < 32 || name[i] == 127) return false;
   return true;
@@ -179,7 +179,7 @@ bool parseLink(const String& text, String& name, uint8_t secret[16], String* reg
   name.trim();
   if(!validName(name)) { // too long: cut on a character boundary; nothing usable: a generic name
     while(name.length() > NameBytes) {
-      unsigned n = meshmesh::previousCharacter(name.c_str(), name.length());
+      unsigned n = wire::previousCharacter(name.c_str(), name.length());
       name.remove(n);
     }
     if(!validName(name)) name = "Channel";

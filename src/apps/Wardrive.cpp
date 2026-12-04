@@ -571,7 +571,7 @@ String command(JsonObjectConst v) {
       next.interval = x.as<int>();
     } else if(k == "channel") {
       uint64_t id;
-      if(!parseId(x.as<const char*>(), id) || !channels::isChannel(id) || id == meshmesh::Broadcast || !meshRadio.channel(id)) return "ERR channel: a joined channel ID other than Public";
+      if(!parseId(x.as<const char*>(), id) || !channels::isChannel(id) || id == wire::Broadcast || !meshRadio.channel(id)) return "ERR channel: a joined channel ID other than Public";
       next.channel = id;
     } else return "ERR unknown wardrive setting: " + k;
   }
@@ -632,7 +632,7 @@ String log(const String& args) {
       o.add(r[i].rssi);
       o.add(r[i].auth);
       r[i].name[32] = 0;
-      o.add(meshmesh::validUtf8((const uint8_t*)r[i].name, strlen(r[i].name)) ? r[i].name : "");
+      o.add(wire::validUtf8((const uint8_t*)r[i].name, strlen(r[i].name)) ? r[i].name : "");
       o.add(r[i].flags);
     }
     d["next"] = from + n;

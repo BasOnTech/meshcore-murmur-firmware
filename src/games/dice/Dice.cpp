@@ -4,7 +4,7 @@
 #include "i18n/I18n.h"
 #include <ArduinoJson.h>
 #include <LittleFS.h>
-#include <Mm1Packet.h>
+#include "core/Wire.h"
 #if !defined(MM_UI_PREVIEW)
 #include <esp_system.h>
 #endif
@@ -52,7 +52,7 @@ uint32_t fnv(const uint8_t* p, size_t n, uint32_t h = 2166136261u) {
   return h;
 }
 #define t(en) String(tr(en)) // a macro: tr() keys its translation at compile time (I18n.h)
-bool fits(const String& v, unsigned bytes) { return v.length() && v.length() <= bytes && meshmesh::validUtf8((const uint8_t*)v.c_str(), v.length()); }
+bool fits(const String& v, unsigned bytes) { return v.length() && v.length() <= bytes && wire::validUtf8((const uint8_t*)v.c_str(), v.length()); }
 bool oneLine(const String& v) {
   for(unsigned i = 0; i < v.length(); i++)
     if(uint8_t(v[i]) < 32) return false;
@@ -797,7 +797,7 @@ bool Dicer::setValue(unsigned i, int v) {
   return true;
 }
 bool Dicer::setNote(SheetData& d, unsigned i, const String& v) const {
-  if(v.length() > NoteBytes || !meshmesh::validUtf8((const uint8_t*)v.c_str(), v.length())) return false;
+  if(v.length() > NoteBytes || !wire::validUtf8((const uint8_t*)v.c_str(), v.length())) return false;
   if(d.notesUsed - d.block[i].noteLen + v.length() > NotesBytes) return false;
   char* tmp = new char[NotesBytes];
   unsigned at = 0;
@@ -1123,7 +1123,7 @@ bool Dicer::parseSheet(const String& text, SheetData& d, String& name, String* e
       ok = bad("a value out of range");
       break;
     }
-    if((code.length() && !codeOk(code)) || (use.length() && !codeOk(use)) || bname.length() > BlockName || !oneLine(bname) || formula.length() > BlockFormula || !oneLine(formula) || !meshmesh::validUtf8((const uint8_t*)bname.c_str(), bname.length())) {
+    if((code.length() && !codeOk(code)) || (use.length() && !codeOk(use)) || bname.length() > BlockName || !oneLine(bname) || formula.length() > BlockFormula || !oneLine(formula) || !wire::validUtf8((const uint8_t*)bname.c_str(), bname.length())) {
       ok = bad("a block's code, name or formula is invalid");
       break;
     }

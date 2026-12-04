@@ -284,7 +284,7 @@ class MeshCoreBackend : public BaseChatMesh {
   // True for a chat message kept in the history (not a copy, a chess command or a malformed text).
   bool receiveMessage(uint64_t source, uint64_t dest, uint32_t stamp, const char* name, const char* text, const mesh::Packet* packet, uint8_t hops) {
     size_t n = strnlen(text, MAX_TEXT_LEN + 1);
-    if(!n || n > MAX_TEXT_LEN || !meshmesh::validUtf8((const uint8_t*)text, n)) {
+    if(!n || n > MAX_TEXT_LEN || !wire::validUtf8((const uint8_t*)text, n)) {
       owner.rejected++;
       return false;
     }
@@ -322,7 +322,7 @@ class MeshCoreBackend : public BaseChatMesh {
     return true;
   }
   void updateContact(const ContactInfo& c, bool heard, uint8_t hops = 255) { // hops 255: not known, kept
-    if(!meshmesh::validUtf8((const uint8_t*)c.name, strnlen(c.name, sizeof(c.name)))) {
+    if(!wire::validUtf8((const uint8_t*)c.name, strnlen(c.name, sizeof(c.name)))) {
       owner.rejected++;
       return;
     }
@@ -372,7 +372,7 @@ class MeshCoreBackend : public BaseChatMesh {
       for(unsigned i = 0; i < owner.historyCount; i++) {
         const auto& m = owner.history[i];
         for(uint64_t node : {m.source, m.destination}) {
-          if(node == last || channels::isChannel(node) || node == meshmesh::Broadcast) continue;
+          if(node == last || channels::isChannel(node) || node == wire::Broadcast) continue;
           last = node;
           bool known = false;
           for(unsigned k = 0; k < talkedCount && !known; k++) known = talked[k] == node;
@@ -781,7 +781,7 @@ class MeshCoreBackend : public BaseChatMesh {
       c.id = mesh::Identity(saved.key);
       memcpy(c.name, saved.name, 32);
       c.name[31] = 0;
-      if(!meshmesh::validUtf8((const uint8_t*)c.name, strlen(c.name))) continue;
+      if(!wire::validUtf8((const uint8_t*)c.name, strlen(c.name))) continue;
       c.type = saved.type;
       c.out_path_len = saved.pathLength;
       memcpy(c.out_path, saved.path, 64);
@@ -871,7 +871,7 @@ class MeshCoreBackend : public BaseChatMesh {
     if(located) position::shared(lat, lon);
     auto* pkt = located ? createSelfAdvert(config.name, lat, lon) : createSelfAdvert(config.name);
     if(!pkt) return false;
-    uint32_t stamp = meshmesh::get32(pkt->payload + 32);
+    uint32_t stamp = wire::get32(pkt->payload + 32);
     Preferences p;
     if(!p.begin("meshmesh-mc", false)) {
       releasePacket(pkt);
@@ -906,7 +906,7 @@ class MeshCoreBackend : public BaseChatMesh {
       ChannelDetails channel;
       if(i < 0 || !getChannel(i, channel)) return false;
       uint8_t bytes[5 + MAX_TEXT_LEN] = {};
-      meshmesh::put32(bytes, wait.wireTimestamp);
+      wire::put32(bytes, wait.wireTimestamp);
       String text = String(config.name) + ": " + wait.message.text;
       memcpy(bytes + 5, text.c_str(), text.length());
       packet = createGroupDatagram(PAYLOAD_TYPE_GRP_TXT, channel.channel, bytes, 5 + text.length());
@@ -920,7 +920,7 @@ class MeshCoreBackend : public BaseChatMesh {
       } // posts go to rooms too
    // Stock MeshCore layout. Keep timestamp/text stable for retries; attempt changes the ACK/hash.
       uint8_t wire = wait.app ? wait.appAttempt : attempt, bytes[5 + MAX_TEXT_LEN] = {};
-      meshmesh::put32(bytes, wait.wireTimestamp);
+      wire::put32(bytes, wait.wireTimestamp);
       bytes[4] = wire & 3;
       size_t n = strlen(wait.message.text);
       memcpy(bytes + 5, wait.message.text, n);
@@ -994,7 +994,7 @@ int16_t MeshRadio::startReceiving() {
   return radio.startReceive(UINT32_MAX, RADIOLIB_IRQ_RX_DEFAULT_FLAGS, mask);
 }
 String MeshRadio::idText(uint64_t id) const {
-  if(id == meshmesh::Broadcast) return "ALL";
+  if(id == wire::Broadcast) return "ALL";
   char b[17];
   snprintf(b, sizeof(b), "%04lX%08lX", (unsigned long)(id >> 32), (unsigned long)(id & 0xffffffffu));
   return b;
@@ -1116,14 +1116,10 @@ void MeshRadio::begin() {
   nodeId = ESP.getEfuseMac();
   blocklist::begin();
   loadChannels();
-#if defined(MM_EMULATOR) // QEMU: no transceiver, the chat node still starts for protocol checks (tools/hw/companion_check.py)
-  applyConfig();
-#else
   if(!applyConfig()) {
     restoreHistory();
     return;
   }
-#endif
   if(config.role != RoleNormal) { // MeshCore repeater or room server: no chat contacts or messages, the same key
     Preferences p;
     mesh::LocalIdentity self;
@@ -1252,7 +1248,7 @@ uint32_t MeshRadio::sendGame(const String& text, uint64_t destination) { return 
 uint32_t MeshRadio::sendProbe(const String& text, uint64_t channel) { return channels::isChannel(channel) ? queue(text, channel, true, true) : 0; }
 uint32_t MeshRadio::queue(const String& text, uint64_t destination, bool game, bool probe) {
   size_t n = text.length();
-  if(!ready || !core || !config.bootCounter || !n || n > messageLimit(destination) || !meshmesh::validUtf8((const uint8_t*)text.c_str(), n) || !destination || destination == nodeId) {
+  if(!ready || !core || !config.bootCounter || !n || n > messageLimit(destination) || !wire::validUtf8((const uint8_t*)text.c_str(), n) || !destination || destination == nodeId) {
     event = "Message: invalid or radio offline";
     dirty = true;
     return false;
@@ -1575,7 +1571,7 @@ bool MeshRadio::selfTest() {
   hmac.update(cipher + 2, n - 3);
   hmac.finalizeHMAC(secret, 32, cipher, 2);
   if(mesh::Utils::MACThenDecrypt(secret, plain, cipher, n - 1)) return false;
-  return meshmesh::validUtf8(text, sizeof(text) - 1);
+  return wire::validUtf8(text, sizeof(text) - 1);
 }
 String MeshRadio::diagnosticFrame() const {
   String result;
@@ -1587,10 +1583,6 @@ String MeshRadio::diagnosticFrame() const {
   }
   return result;
 }
-bool MeshRadio::diagnosticIngest(const uint8_t*, size_t) {
-  rejected++;
-  return false;
-} // Do not bypass authenticated RF reception.
 // Channels: Public first, then the joined ones from NVS (name and key; the ID follows from the key).
 namespace {
 // Only the joined channels are stored (NVS is small and shared with Wi-Fi, Bluetooth and the contacts):
@@ -1628,7 +1620,7 @@ void MeshRadio::loadChannels() {
   channelList[0] = {};
   strcpy(channelList[0].name, "Public");
   memcpy(channelList[0].secret, channels::publicSecret, 16);
-  channelList[0].id = meshmesh::Broadcast;
+  channelList[0].id = wire::Broadcast;
   Preferences p;
   if(!p.begin("meshmesh-mc", true)) {
     channelPolicy::load();

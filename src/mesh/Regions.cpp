@@ -1,13 +1,13 @@
 #include "mesh/Regions.h"
 #include <SHA256.h>
-#include <Mm1Packet.h>
+#include "core/Wire.h"
 namespace regions {
 static bool nameChar(uint8_t c) { return c == '-' || c == '$' || c == '#' || (c >= '0' && c <= '9') || c >= 'A'; } // RegionMap::is_name_char
 String normalize(const String& raw) {
   String s = raw;
   s.trim();
   while(s.startsWith("#")) s.remove(0, 1);
-  if(!s.length() || s.length() > NameBytes || s[0] == '$' || !meshmesh::validUtf8((const uint8_t*)s.c_str(), s.length())) return "";
+  if(!s.length() || s.length() > NameBytes || s[0] == '$' || !wire::validUtf8((const uint8_t*)s.c_str(), s.length())) return "";
   for(unsigned i = 0; i < s.length(); i++)
     if(!nameChar(s[i]) || s[i] == 127) return "";
   return s;

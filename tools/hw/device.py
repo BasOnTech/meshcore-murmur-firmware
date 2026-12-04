@@ -10,8 +10,8 @@ from ports import M9_PORT, HELTEC_PORT
 
 def connect(port):
     s=serial.Serial(port=None,baudrate=115200,timeout=.5,exclusive=True)
-    # ESP32-S3 USB Serial/JTAG and nRF52 TinyUSB CDC: DTR on (TinyUSB sends nothing without it).
-    native=any(p.device==port and ((p.vid==0x303a and p.pid==0x1001) or p.vid==0x239a) for p in comports())
+    # ESP32-S3 USB Serial/JTAG (the Heltec V4): DTR on.
+    native=any(p.device==port and p.vid==0x303a and p.pid==0x1001 for p in comports())
     s.port=port;s.dtr=native;s.rts=False;s.meshmesh_native=native;s.open()
     return s
 
@@ -24,7 +24,7 @@ def command(s,text,timeout=8):
     deadline=time.monotonic()+timeout
     pending=bytearray()
     last_line=''
-    json_response=text in ('status','config','key','messages','nodes','ui','navigation','connections','clock','bleprobe','wifiprobe','map info','map areas','radar','radar web','internet','chess','chess web','chess rating','chess archive','tour','role','server','server secrets','channels','regions','pet','dice','remote','quick','people','wardrive') or text.startswith(('chess show ','chess pgn ','chess archive ','wardrive log ')) or (text.startswith('channel do ') and '"probe"' in text)
+    json_response=text in ('status','config','messages','nodes','ui','navigation','connections','clock','bleprobe','wifiprobe','map info','map areas','radar','radar web','internet','chess','chess web','chess rating','chess archive','tour','role','server','server secrets','channels','regions','pet','dice','remote','quick','people','wardrive') or text.startswith(('chess show ','chess pgn ','chess archive ','wardrive log ')) or (text.startswith('channel do ') and '"probe"' in text)
     ping_at=time.monotonic()+.4
     while time.monotonic()<deadline:
         pending.extend(s.read(max(1,min(4096,s.in_waiting))))

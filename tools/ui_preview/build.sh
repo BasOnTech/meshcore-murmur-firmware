@@ -11,7 +11,7 @@ if [ "$BOARD" = heltec ];then DEF="$DEF -DMM_HELTEC_V4=1 -DMM_COMPACT=1";SRC=$RO
 # SIM=1: the interactive simulator in an SDL2 window (tools/ui_preview/live.inc) instead of the screenshots; OUTDIR is unused.
 LINK=
 if [ -n "$SIM" ];then DEF="$DEF -DMM_UI_SIM=1 $(sdl2-config --cflags)";LINK=$(sdl2-config --libs);fi
-INC="-I$ROOT/tools/ui_preview/shim -I$ROOT/src -I$ROOT/lib/MeshProtocol -I$LIB/ArduinoJson/src -I$LIB/Adafruit\ GFX\ Library -I$LIB/U8g2_for_Adafruit_GFX/src"
+INC="-I$ROOT/tools/ui_preview/shim -I$ROOT/src -I$LIB/ArduinoJson/src -I$LIB/Adafruit\ GFX\ Library -I$LIB/U8g2_for_Adafruit_GFX/src"
 B=$(mktemp -d)
 cc -c -O1 -w "$LIB/U8g2_for_Adafruit_GFX/src/u8g2_fonts.c" -o "$B/fonts.o"
 eval c++ -std=gnu++17 -O1 -w $DEF $INC -c "\"$LIB/Adafruit GFX Library/Adafruit_GFX.cpp\"" -o "$B/gfx.o"

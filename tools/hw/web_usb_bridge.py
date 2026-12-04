@@ -18,7 +18,7 @@ from device import connect, command
 ROOT = Path(__file__).resolve().parents[2]
 GETS = {'/api/status': 'status', '/api/messages': 'messages', '/api/nodes': 'nodes', '/api/config': 'config',
         '/api/navigation': 'navigation', '/api/maps': 'map info', '/api/maps/areas': 'map areas',
-        '/api/quick': 'quick', '/api/people': 'people', '/api/clock': 'clock', '/api/key': 'key', '/api/pet': 'pet', '/api/dice': 'dice', '/api/channels': 'channels', '/api/wardrive': 'wardrive'}
+        '/api/quick': 'quick', '/api/people': 'people', '/api/clock': 'clock', '/api/pet': 'pet', '/api/dice': 'dice', '/api/channels': 'channels', '/api/wardrive': 'wardrive'}
 
 
 def main():

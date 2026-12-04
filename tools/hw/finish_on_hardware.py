@@ -152,7 +152,7 @@ def main():
         if 'flash-m9' not in receipt['completed']:
             # The user's settings before installation: persistence_check.py compares with them.
             with connect(M9) as device:
-                before = {k: v for k, v in json.loads(command(device, 'key')).items() if k != 'key'}
+                before = json.loads(command(device, 'config'))
             path = ROOT / 'artifacts/m9-config-before-finish.json'
             path.touch(mode=0o600, exist_ok=True)
             path.chmod(0o600)

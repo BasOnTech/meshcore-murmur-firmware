@@ -7,7 +7,7 @@
 #include <mbedtls/base64.h>
 #include <math.h>
 #include <esp32s3/rom/miniz.h>
-#include <Mm1Packet.h>
+#include "core/Wire.h"
 Maps maps;
 uint32_t mapCrc(uint32_t crc, const uint8_t* bytes, size_t size) {
   while(size--) {
@@ -516,7 +516,7 @@ bool Maps::saveManifest(const String& value) {
   double lat = d["latitude"], lon = d["longitude"];
   unsigned z = d["default_zoom"] | 15;
   const char* name = d["name"];
-  if(!isfinite(lat) || !isfinite(lon) || fabs(lat) > 85.05112878 || fabs(lon) > 180 || z < 10 || z > 17 || !strlen(name) || strlen(name) > 96 || !meshmesh::validUtf8((const uint8_t*)name, strlen(name))) {
+  if(!isfinite(lat) || !isfinite(lon) || fabs(lat) > 85.05112878 || fabs(lon) > 180 || z < 10 || z > 17 || !strlen(name) || strlen(name) > 96 || !wire::validUtf8((const uint8_t*)name, strlen(name))) {
     error = "Invalid map bounds or name";
     return false;
   }

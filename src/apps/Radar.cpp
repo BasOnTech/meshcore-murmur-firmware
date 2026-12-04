@@ -6,7 +6,7 @@
 #include "net/BleDiagnostics.h"
 #include "net/Internet.h"
 #include "apps/Wardrive.h"
-#include <Mm1Packet.h>
+#include "core/Wire.h"
 #include <WiFi.h>
 #include <esp_wifi.h>
 #include <NimBLEDevice.h>
@@ -72,7 +72,7 @@ class Scanner : public NimBLEAdvertisedDeviceCallbacks {
       std::string n = d->getName();
       size_t len = min(n.size(), sizeof(h.name) - 1);
       memcpy(h.name, n.data(), len);
-      if(!meshmesh::validUtf8((const uint8_t*)h.name, len))
+      if(!wire::validUtf8((const uint8_t*)h.name, len))
         for(size_t k = 0; k < len; k++)
           if(uint8_t(h.name[k]) >= 0x80) h.name[k] = '?';
     }
@@ -190,7 +190,7 @@ void Radar::mergeScan(int n) {
     // SSIDs are raw bytes: keep valid UTF-8, replace anything else by '?'.
     strlcpy(t->name, ssid.c_str(), sizeof(t->name));
     size_t len = strlen(t->name);
-    if(!meshmesh::validUtf8((const uint8_t*)t->name, len))
+    if(!wire::validUtf8((const uint8_t*)t->name, len))
       for(size_t k = 0; k < len; k++)
         if(uint8_t(t->name[k]) >= 0x80) t->name[k] = '?';
     t->channel = channel;

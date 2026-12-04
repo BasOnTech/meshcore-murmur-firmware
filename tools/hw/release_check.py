@@ -20,7 +20,7 @@ def main():
   assert hashlib.sha256(manifest.read_bytes()).hexdigest()==receipt['package_manifest_sha256'][board],'Package changed after hardware suite'
  with ExitStack() as stack:
   devices=[stack.enter_context(connect(p)) for p in [M9_PORT,HELTEC_PORT]]
-  status=[read(d,'status') for d in devices];config=[read(d,'key') for d in devices]
+  status=[read(d,'status') for d in devices];config=[read(d,'config') for d in devices]
   # The network's radio profile is fixed; power and hops are each node's own (user) choice and
   # must only survive the update (M9: the config saved before installation).
   expected=dict(frequency=868.731,bandwidth=62.5,sf=8,cr=6)
@@ -32,7 +32,6 @@ def main():
    for k,v in json.loads(before.read_text()).items():assert config[0][k]==v,('M9 setting changed by the update',k)
   for board,s in zip(['m9','heltec_v4'],status):assert s['build_sha256']==json.loads(Path('artifacts','meshmesh-'+('m9' if board=='m9' else 'heltec-v4')+'-'+VERSION,'manifest.json').read_text())['app_elf_sha256']
   assert [s['board'] for s in status]==['m9','heltec_v4']
-  for board,c in zip(['m9','heltec_v4'],config):assert c['key']==json.loads(Path('backups/before-meshcore-0.3',board+'-key.json').read_text())['key']
   assert all(s['protocol']=='MeshCore' and len(s['public_key'])==64 for s in status)
   prior=load('meshcore-pair-check')['before']
   assert all(new['public_key']==old['public_key'] and new['node']==old['node'] for new,old in zip(status,prior)), 'MeshCore identity changed across reset/installation'

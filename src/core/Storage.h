@@ -196,7 +196,6 @@ inline String flashProbe(bool fsMounted) {
 // USB "fsformat" on ESP32: frees the superblock pair (the first two blocks) of the table's LittleFS region and
 // checks that the flash takes an erase and a write there before littlefs formats it, so a failure names the
 // step. When the flash does not keep the write, the storage goes to the free OTA slot instead (see storage).
-// Formatting over another firmware's bytes works in QEMU.
 inline String homeCheck(String& note) {
   const esp_partition_t* part = storage::partition();
   const size_t span = 2 * SPI_FLASH_SEC_SIZE;

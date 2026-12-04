@@ -19,7 +19,7 @@ struct Channel {
 // Public: the stock MeshCore channel every node knows; its messages keep the destination "ALL".
 extern const uint8_t publicSecret[16];
 // Channel destinations in the chat history: 0xFF in the top byte (node keys never start with it,
-// MeshCore reserves that hash); Public is meshmesh::Broadcast.
+// MeshCore reserves that hash); Public is wire::Broadcast.
 inline bool isChannel(uint64_t id) { return (id >> 56) == 0xFF; }
 uint64_t idOf(const uint8_t secret[16]);
 uint8_t hashOf(const uint8_t secret[16]); // the byte group packets carry

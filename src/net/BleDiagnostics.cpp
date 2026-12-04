@@ -238,7 +238,7 @@ String startBleProbe(JsonObjectConst options) {
   String name = options["name"].as<String>(), message = options["message"] | "";
   uint32_t pin = options["pin"].as<uint32_t>();
   if((!name.startsWith("Murmur ") && !name.startsWith("MeshMesh ") && !name.startsWith("MeshCore-")) || name.length() > 31 || pin > 999999 || message.length() > 151 ||
-     !meshmesh::validUtf8((const uint8_t*)message.c_str(), message.length())) return "ERR probe parameters";
+     !wire::validUtf8((const uint8_t*)message.c_str(), message.length())) return "ERR probe parameters";
   if(!bleActive()) bleToggle();
   if(!bleActive()) return "ERR BLE unavailable";
   radar.releaseBle(); // stop the background counter's scanner before the probe task starts it

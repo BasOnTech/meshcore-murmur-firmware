@@ -507,7 +507,7 @@ void drawTourNew() {
   footer({{"OK", t("Send invitations")}, {"BACK", t("Back")}});
 }
 void tourNameSave() {
-  if(!edit.length() || edit.length() > 32 || !meshmesh::validUtf8((const uint8_t*)edit.c_str(), edit.length())) {
+  if(!edit.length() || edit.length() > 32 || !wire::validUtf8((const uint8_t*)edit.c_str(), edit.length())) {
     notice(t("Name: 1-32 UTF-8 bytes"), bad);
     return;
   }

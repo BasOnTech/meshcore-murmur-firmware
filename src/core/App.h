@@ -8,7 +8,7 @@ String nodesJson();
 // Joined channels and those heard on air; private keys (in "link") only when secrets is true.
 String channelsJson(bool secrets);
 String channelCommand(JsonObjectConst request); // "channel do {JSON}" and POST /api/channels
-String configJson(bool includeKey = false);
+String configJson();
 String applySettings(JsonObjectConst values);
 // Apps of the screen menu (Apps.cpp): uiApps lists the IDs of this interface (Ui.cpp, UiHeltec.cpp) in the
 // default order; config.apps holds the chosen order and folders ("apps" setting): "-" before an ID hides it,

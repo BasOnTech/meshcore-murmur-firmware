@@ -6,7 +6,7 @@
 #include "core/App.h"
 #include "i18n/I18n.h"
 #include "apps/Radar.h"
-#include <Mm1Packet.h>
+#include "core/Wire.h"
 namespace people {
 Settings settings;
 Tally tally;
@@ -21,7 +21,7 @@ Seen seen[2][Max];
 uint32_t fullAt[2] = {}, lost[2] = {}, salt = 0, saveAt = 0;
 bool valid(const Settings& s) { return s.manual >= 0 && s.manual <= 999999 && (s.window == 30 || s.window == 60 || s.window == 300) && s.rssi >= -100 && s.rssi <= -30; }
 bool nameOk(const char* v, size_t n) {
-  if(n > NameBytes || !meshmesh::validUtf8((const uint8_t*)v, n)) return false;
+  if(n > NameBytes || !wire::validUtf8((const uint8_t*)v, n)) return false;
   for(size_t i = 0; i < n; i++)
     if(uint8_t(v[i]) < 32) return false;
   return true;

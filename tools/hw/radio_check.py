@@ -55,7 +55,7 @@ def main():
         m9 = stack.enter_context(connect(args.m9))
         heltec = stack.enter_context(connect(args.heltec))
         if args.configure:
-            previous = read(heltec, 'key')
+            previous = read(heltec, 'config')
             path = Path('backups/heltec-meshmesh-config-before-radio-test.json')
             path.parent.mkdir(parents=True, exist_ok=True)
             path.touch(mode=0o600, exist_ok=True)

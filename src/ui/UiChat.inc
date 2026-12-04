@@ -109,7 +109,6 @@ String hopText(const ChatMessage& m) {
                                                                                                                  : count(m.hops, "hop", "hops");
     if(m.outgoing && m.tries > 1) s += m.status == ChatMessage::Delivered ? String(t(" · try ")) + String(m.tries) : " " + String(m.tries) + "/3";
   }
-  if(m.protocol == 1) s = "MM/1 " + s;
   return s;
 }
 // A picked message (^v in a chat; OK or MNU opens its menu, UiChannels.inc). It is held by what it is, not by its
@@ -407,7 +406,7 @@ void chatKey(int key) {
     return;
   }
   if(key == Erase) {
-    composer.remove(meshmesh::previousCharacter(composer.c_str(), composer.length()));
+    composer.remove(wire::previousCharacter(composer.c_str(), composer.length()));
     return;
   }
   if(key == KeyRight) {

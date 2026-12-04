@@ -2,7 +2,7 @@
 #include <Arduino.h>
 #include <RadioLib.h>
 #include <ArduinoJson.h>
-#include <Mm1Packet.h>
+#include "core/Wire.h"
 #include "hw/Board.h"
 #include "hw/BoardPins.h"
 #include "mesh/Channels.h"
@@ -33,7 +33,7 @@ struct RegionAccess;
 #endif
 #endif
 struct ChatMessage {
-  uint64_t source = 0, destination = meshmesh::Broadcast;
+  uint64_t source = 0, destination = wire::Broadcast;
   uint32_t session = 0, id = 0, timestamp = 0;
   char name[25] = {}, text[161] = {};
   bool outgoing = false;
@@ -118,7 +118,7 @@ class MeshRadio {
   // Our channel post that no repeater passed on: channels have no ACK, so the board listens for a repeater sending
   // its packet again; 30 s (the window notifications wait too) without one: nothing in range relayed it.
   static bool notRepeated(const ChatMessage& m);
-  static uint64_t chatId(const char* text) { return !strcmp(text, "ALL") ? meshmesh::Broadcast : strtoull(text, nullptr, 16); } // as idText() writes it
+  static uint64_t chatId(const char* text) { return !strcmp(text, "ALL") ? wire::Broadcast : strtoull(text, nullptr, 16); } // as idText() writes it
   // History indices in time order (out: a buffer of the history's own, valid until the next call), their count:
   // the newest `recent` messages, the newest of every older conversation and all of conversation `chat`
   // (0: none). recent 0 with a chat: only that conversation.
@@ -177,7 +177,7 @@ class MeshRadio {
   // Power off (Power.cpp): delayed writes now, then the transceiver sleeps until the next boot.
   void flush();
   void sleep();
-  bool sendMessage(const String& text, uint64_t destination = meshmesh::Broadcast);
+  bool sendMessage(const String& text, uint64_t destination = wire::Broadcast);
   uint32_t sendGame(const String& text, uint64_t destination); // message ID for delivery, 0 when refused
   // A wardrive ping (Wardrive.h): a channel message kept out of the history; its packet hash goes to wardrive.
   uint32_t sendProbe(const String& text, uint64_t channel);
@@ -185,7 +185,6 @@ class MeshRadio {
   bool sendPosition();
   bool selfTest();
   String diagnosticFrame() const;
-  bool diagnosticIngest(const uint8_t* data, size_t size);
   uint32_t diagnosticRx = 0;
   bool busy() const;
   void cancelPending();
@@ -220,7 +219,7 @@ class MeshRadio {
   bool nodeSign(uint8_t sig[64], const uint8_t* data, size_t size) const;
   static bool nodeVerify(const uint8_t key[32], const uint8_t sig[64], const uint8_t* data, size_t size);
   bool learnContact(const uint8_t key[32], const char* name, uint8_t type = 1, int32_t lat = 0, int32_t lon = 0, uint8_t telemetry = 0); // a chat contact from its key (a tournament opponent)
-  unsigned messageLimit(uint64_t destination = meshmesh::Broadcast) const;
+  unsigned messageLimit(uint64_t destination = wire::Broadcast) const;
   String routeText(const ChatMessage& m, bool brief = false) const; // e.g. "via 2 rpt · 2/3"; empty when unknown
   // A copy of a flood packet heard again (the mesh tables): a message of the history counts it as a repeat.
   void echo(uint32_t packet, uint8_t pathLen, const uint8_t* path);

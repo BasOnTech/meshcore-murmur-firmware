@@ -20,7 +20,7 @@ static void wishlistChecks(){
  meshRadio.historyClear();for(unsigned i=0;i<100;i++)meshRadio.sendMessage("direct "+String(i),peerId(0));
  must(meshRadio.historyCount==64&&String(meshRadio.history[0].text)=="direct 36","a direct chat keeps its newest 64");
  for(unsigned i=0;i<20;i++)meshRadio.sendMessage("low priority "+String(i));
- unsigned low=0,direct=0;for(unsigned i=0;i<meshRadio.historyCount;i++){low+=meshRadio.history[i].destination==meshmesh::Broadcast;direct+=meshRadio.history[i].destination==peerId(0);}
+ unsigned low=0,direct=0;for(unsigned i=0;i<meshRadio.historyCount;i++){low+=meshRadio.history[i].destination==wire::Broadcast;direct+=meshRadio.history[i].destination==peerId(0);}
  must(meshRadio.historyCount==72&&low==8&&direct==64,"a busy bounded channel keeps its eight and leaves the direct chat its 64");
  // The board's room full: the oldest direct message gives up its slot; a channel keeps its own.
  meshRadio.historyClear();
@@ -75,7 +75,7 @@ static void wishlistChecks(){
  people::tally=tally;people::flush();
  people::settings=peopleSettings;people::resetWindow();hardware.fsOk=fs;
  notifications::Event event;while(notifications::take(event)){}
- ChatMessage sent;sent.destination=meshmesh::Broadcast;sent.packet=12345;notifications::emit(notifications::Transmitted,sent);notifications::repeatPacket(12345);fakeMillis+=30001;notifications::tick();while(notifications::take(event))must(event.kind!=notifications::Unconfirmed,"repeat outside retained history cancels timeout");
+ ChatMessage sent;sent.destination=wire::Broadcast;sent.packet=12345;notifications::emit(notifications::Transmitted,sent);notifications::repeatPacket(12345);fakeMillis+=30001;notifications::tick();while(notifications::take(event))must(event.kind!=notifications::Unconfirmed,"repeat outside retained history cancels timeout");
  must(appsOldDefault("chats nodes chess pet dice quick people radar gps ble settings health wardrive")&&appsOldDefault("chats map nodes nav connect radar health settings solitaire chess pet dice quick people wardrive"),"old default orders reset");
  must(!appsOldDefault("")&&!appsOldDefault("settings chats nodes")&&!appsOldDefault("chats map nodes -pet")&&!appsOldDefault("chats quick nodes nav map radar"),"chosen orders stay");
  printf("wishlist module checks passed\n");

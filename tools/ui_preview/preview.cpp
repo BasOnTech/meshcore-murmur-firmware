@@ -31,7 +31,7 @@ static uint32_t fakeMillis=100000;
 uint32_t millis(){return fakeMillis;}
 Config config;Hardware hardware;MeshRadio meshRadio;Maps maps;Navigation navigation;
 void Config::load(){}bool Config::save(){return true;}bool Config::valid() const{return true;}
-String Config::keyHex() const{return String("00");}bool Config::setKey(const String&){return false;}
+
 bool Config::quietNow() const{time_t at=time(nullptr);if(!quiet||quietFrom==quietUntil||at<1700000000)return false;unsigned m=(at+utcOffset*60)/60%1440;return quietFrom<quietUntil?m>=quietFrom&&m<quietUntil:m>=quietFrom||m<quietUntil;} // as Config.cpp
 static bool wifiOn=false,bleOn=false;
 bool portalActive(){return wifiOn;}String portalPassword(){return "k7pm3xq9rt4w";}void portalToggle(){wifiOn=!wifiOn;}
@@ -43,7 +43,7 @@ bool login(uint64_t,const String&,bool){return true;}bool status(uint64_t){retur
 bool traceable(uint64_t id){Peer* p=nullptr;for(unsigned i=0;i<meshRadio.peerCount;i++)if(meshRadio.peers[i].id==id)p=&meshRadio.peers[i];return p&&(p->type==2||(p->pathLength!=255&&(p->pathLength&63)));}
 bool saved(uint64_t){return true;}void tick(){}String json(){return "{}";}String usbCommand(const String&){return "OK";}}
 String bleName(){return String("MeshCore-")+config.name+" 5EA1";}void bleRename(){}
-String configJson(bool){return "{}";}
+String configJson(){return "{}";}
 // The switches the checks read back and the Screen & device values, so a save in the simulator keeps them.
 String applySettings(JsonObjectConst v){if(v.containsKey("double_back"))config.doubleBack=v["double_back"];
  if(v.containsKey("sound"))config.sound=v["sound"];if(v.containsKey("quiet"))config.quiet=v["quiet"];
@@ -73,9 +73,9 @@ uint32_t MeshRadio::sendProbe(const String&,uint64_t channel){txCount++;return c
 bool MeshRadio::sendPosition(){return hardware.gpsFix();}
 bool MeshRadio::selfTest(){return true;}
 bool MeshRadio::busy() const{return false;}
-String MeshRadio::idText(uint64_t id) const{if(id==meshmesh::Broadcast)return "ALL";char b[17];snprintf(b,sizeof b,"%012llX",(unsigned long long)id);return b;}
+String MeshRadio::idText(uint64_t id) const{if(id==wire::Broadcast)return "ALL";char b[17];snprintf(b,sizeof b,"%012llX",(unsigned long long)id);return b;}
 String MeshRadio::publicKeyText() const{return "5a1f0c9e77d24b0e8a41c3f2d9b6e0717a3c55e2b1d04f86c9e2a7b3d1f06e44";}
-unsigned MeshRadio::messageLimit(uint64_t d) const{return d==meshmesh::Broadcast?151-4:151;}
+unsigned MeshRadio::messageLimit(uint64_t d) const{return d==wire::Broadcast?151-4:151;}
 void MeshRadio::tick(){compactHistoryTick();}
 void MeshRadio::pathJson(JsonObject,const ChatMessage&){}
 void MeshRadio::pathRead(JsonObjectConst,ChatMessage&){}
@@ -151,7 +151,7 @@ int main(int argc,char** argv){
  auto add=[&](uint64_t src,uint64_t dst,const char* name,const char* text,bool out,ChatMessage::Status st,int ago){ChatMessage m;m.source=src;m.destination=dst;strcpy(m.name,name);strcpy(m.text,text);m.outgoing=out;m.status=st;m.timestamp=now-ago;m.id=++nextId;if(ChatMessage* s=meshRadio.historyPush())*s=m;};
  // How the last added message travelled: hop count (255 unknown), route, repeats heard
  auto via=[&](uint8_t hops,ChatMessage::Route r,uint8_t heard=0){auto& m=meshRadio.history[meshRadio.historyCount-1];m.hops=hops;m.route=r;m.heard=heard;};
- uint64_t B=meshmesh::Broadcast;
+ uint64_t B=wire::Broadcast;
  add(peerId(5),B,"Linda","Hi all! 👋 Anyone on air near the Dam?",false,ChatMessage::Received,5400);via(2,ChatMessage::RouteFlood);
  add(meshRadio.nodeId,B,"M9","On air, M9 near the Dam",true,ChatMessage::Sent,5300);via(255,ChatMessage::RouteFlood,3);
  add(peerId(0),meshRadio.nodeId,"Heltec V4","Radio test V4 → M9: 1790746076",false,ChatMessage::Received,3600);via(0,ChatMessage::RouteFlood);
@@ -161,7 +161,7 @@ int main(int argc,char** argv){
  add(peerId(3),meshRadio.nodeId,"John T-Deck","Be there in 10 minutes 🚗💨",false,ChatMessage::Received,120);via(3,ChatMessage::RouteFlood);
  add(meshRadio.nodeId,peerId(3),"M9","Waiting at the entrance 😊☕️",true,ChatMessage::Sent,60);via(255,ChatMessage::RouteFlood);
  // Channels: Public, a hashtag and a private one with messages; two more heard on air.
- meshRadio.channelCount=1;strcpy(meshRadio.channelList[0].name,"Public");memcpy(meshRadio.channelList[0].secret,channels::publicSecret,16);meshRadio.channelList[0].id=meshmesh::Broadcast;
+ meshRadio.channelCount=1;strcpy(meshRadio.channelList[0].name,"Public");memcpy(meshRadio.channelList[0].secret,channels::publicSecret,16);meshRadio.channelList[0].id=wire::Broadcast;
  {uint64_t tag,priv;meshRadio.joinHashtag("amsterdam",&tag);uint8_t k[16];for(int i=0;i<16;i++)k[i]=uint8_t(200-i*9);meshRadio.addChannel("Friends",k,&priv);
   add(peerId(3),tag,"John T-Deck","Who is going to the Vondelpark on Saturday?",false,ChatMessage::Received,2400);via(2,ChatMessage::RouteFlood);
   add(peerId(5),priv,"Linda","Meeting at 19:00 🔥🎉 🇳🇱🦖",false,ChatMessage::Received,900);via(1,ChatMessage::RouteFlood);

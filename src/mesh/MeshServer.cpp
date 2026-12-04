@@ -18,7 +18,7 @@
 #include <helpers/RegionMap.h>
 #include <helpers/SimpleMeshTables.h>
 #include <helpers/TxtDataHelpers.h>
-#include <Mm1Packet.h>
+#include "core/Wire.h"
 #include <ArduinoJson.h>
 #include <LittleFS.h>
 #include <Preferences.h>
@@ -174,7 +174,7 @@ uint8_t maxLoopMinimal[] = {0, 4, 2, 1}, maxLoopModerate[] = {0, 2, 1, 1}, maxLo
 bool isShare(const mesh::Packet* p) { return p->hasTransportCodes() && p->transport_codes[0] == 0 && p->transport_codes[1] == 0; } // codes {0,0}: "send to nowhere"
 bool validName(const char* name) {
   size_t n = strnlen(name, sizeof(Config::name));
-  return n && n < sizeof(Config::name) && meshmesh::validUtf8((const uint8_t*)name, n);
+  return n && n < sizeof(Config::name) && wire::validUtf8((const uint8_t*)name, n);
 }
 // Copies at most cap-1 bytes without splitting a UTF-8 character.
 void copyText(char* dest, const char* src, size_t cap) {
@@ -298,7 +298,7 @@ class ServerMesh : public mesh::Mesh, public CommonCLICallbacks {
     getRTCClock()->setCurrentTime(getRTCClock()->getCurrentTimeUnique());
     mesh::Packet* p = createAdvert(self_id, data, n);
     if(!p) return nullptr;
-    uint32_t stamp = meshmesh::get32(p->payload + PUB_KEY_SIZE);
+    uint32_t stamp = wire::get32(p->payload + PUB_KEY_SIZE);
     Preferences nvs;
     if(!nvs.begin("meshmesh-mc", false)) {
       releasePacket(p);
@@ -1132,7 +1132,7 @@ class RoomMesh : public ServerMesh {
       for(unsigned i = 0; i < f->count; i++) {
         auto& r = f->posts[i];
         r.text[maxPostText] = 0;
-        if(!meshmesh::validUtf8((const uint8_t*)r.text, strlen(r.text))) continue;
+        if(!wire::validUtf8((const uint8_t*)r.text, strlen(r.text))) continue;
         auto& p = posts[nextPostIdx];
         p.author = mesh::Identity(r.author);
         p.post_timestamp = r.stamp;
@@ -1398,7 +1398,7 @@ void MeshServer::configChanged() {
   node->savePrefs();
 }
 bool MeshServer::advertise(bool flood) { return node && node->announce(flood); }
-bool MeshServer::post(const String& text) { return room() && text.length() <= maxPostText && meshmesh::validUtf8((const uint8_t*)text.c_str(), text.length()) && static_cast<RoomMesh*>(node)->post(text.c_str()); }
+bool MeshServer::post(const String& text) { return room() && text.length() <= maxPostText && wire::validUtf8((const uint8_t*)text.c_str(), text.length()) && static_cast<RoomMesh*>(node)->post(text.c_str()); }
 const mesh::LocalIdentity* MeshServer::identity() const { return node ? &node->self_id : nullptr; }
 String MeshServer::command(const String& line) {
   if(!node) return "ERR server role is not running";

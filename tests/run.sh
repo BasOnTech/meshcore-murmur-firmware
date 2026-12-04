@@ -3,7 +3,6 @@
 # tests/web/*_check.cjs need data from a board (a history dump, .mmmap files) and the tools/hw/ checks need the boards.
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd);B=$(mktemp -d);trap 'rm -rf "$B"' EXIT
-sh "$ROOT/tests/protocol/protocol_check.sh"
 sh "$ROOT/tests/chess/rules_check.sh"
 sh "$ROOT/tests/chess/rating_check.sh"
 node "$ROOT/tests/chess/companion_check.cjs"

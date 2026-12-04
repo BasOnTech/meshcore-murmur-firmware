@@ -1,5 +1,5 @@
 # Close to the existing style of src/: 2-space indent, " public:", "Type* name", "if(".
-# Applied to src/, tests/ and lib/MeshProtocol (lib/MeshCore and lib/CayenneLPP are vendored and left as is).
+# Applied to src/ and tests/ (lib/MeshCore and lib/CayenneLPP are vendored and left as is).
 # Keep it applied: clang-format -i FILE, or format-on-save.
 # ColumnLimit 0 keeps the line breaks that are already there; clang-format still adds spaces around operators.
 BasedOnStyle: LLVM
