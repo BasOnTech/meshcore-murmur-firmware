@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 """Chess between the site's companion page and an M9 on Murmur, over physical LoRa.
 
-A board runs the official MeshCore companion (USB build: the Heltec as in docs/repeater.md, or the
-GAT562 with upstream GAT562_30S_Mesh_Kit_companion_radio_usb). web/chess-companion.js, the code of the site's chess page, runs in Node
+A board runs the official MeshCore companion (USB build: the Heltec as in docs/repeater.md). web/chess-companion.js, the code of the site's chess page, runs in Node
 (tools/hw/chess_companion_node.cjs) and reaches the companion through tools/hw/usb_tcp_bridge.py with the
 frames Web Serial carries. Game 1: the page challenges M9 and mates; a repeat and an illegal move
 typed as text are ignored. Game 2: M9 challenges the page, a draw is offered on M9 and accepted on

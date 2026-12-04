@@ -9,5 +9,4 @@ __pycache__/
 .env
 .env.*
 
-# Kotlin compiler session cache
 node_modules/

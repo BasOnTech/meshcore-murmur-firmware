@@ -36,7 +36,7 @@ async def run(args):
                 await client.read_gatt_char(TX)
                 break
             except (TimeoutError, BleakError) as error:
-                # ESP32 (NimBLE) answers insufficient encryption, nRF52 (SoftDevice) insufficient authentication.
+                # NimBLE answers "insufficient encryption" or "insufficient authentication" until paired.
                 if isinstance(error, BleakError) and 'is insufficient' not in str(error):
                     raise
                 if asyncio.get_running_loop().time() >= deadline:
