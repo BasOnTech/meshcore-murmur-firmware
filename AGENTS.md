@@ -104,7 +104,7 @@ changes into separate commits (e.g. build flags apart from the code fixes they n
 ## Protocol and compatibility
 
 Murmur uses MeshCore from 0.3.0 onwards (`docs/meshcore-migration.md`, `lib/MeshCore`). The archived 0.2.0 used
-MM/1 (`lib/MeshProtocol/Mm1Packet.h`). Meshtastic is not supported.
+its own MM/1 protocol, removed from this fork. Meshtastic is not supported.
 Since 0.9.0 the board implements the MeshCore companion protocol itself (`src/mesh/Companion.inc`,
 `docs/companion.md`): BLE Nordic UART and the name `MeshCore-<name> XXXX` (4 characters of the key) always (our own
 service still answers; the advertisement carries the `MM` tag of company 0xFFFF), USB frames `<`/`>`; login to
@@ -156,7 +156,7 @@ of all networks: each device has one LoRa transceiver, different radio profiles 
   access, flashing, bridges, maps upload and every check on real boards; they import each other), `ui_preview/` (host
   UI and simulator). A tool that imports from another folder adds it to `sys.path`
   (e.g. `tools/hw/flash.py` → `tools/build/version.py`). Run them from the repository root.
-- `tests/` — checks that run on the computer alone, against the real sources: `protocol/` (MM/1 packets), `chess/`
+- `tests/` — checks that run on the computer alone, against the real sources: `chess/`
   (rules, rated results, the companion page against `Chess.cpp`), `duel_check.py` (checkers and sea battle), `web/`
   (the device page's chat filter and map codec, on data taken from a board). `sh tests/run.sh` runs all of them but
   `web/` (needs `pio run -e m9` first for the libraries).

@@ -128,9 +128,7 @@ Python:
   still read, as the `channels` format did not change;
 - the web page through `tools/hw/web_usb_bridge.py` in a browser: the "Region" field of the radio settings (saving and
   clearing), the search with its progress, the channel card's region (`sao`, `*`, reset; an invalid name is
-  refused) — checked through the DOM and the board's replies, no screenshot of the page taken;
-- QEMU: the T-LoRa image (classic ESP32, the search buffers on the heap) boots, `regions`, `config`, `channels`
-  answer.
+  refused) — checked through the DOM and the board's replies, no screenshot of the page taken.
 
 Screens: the `tools/ui_preview` preview (M9, T-Deck, Heltec, GAT562, T114).
 

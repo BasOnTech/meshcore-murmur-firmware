@@ -103,4 +103,4 @@ If the node key could not be read (home network, older firmware), `identity_erro
 
 `tools/site/web_demo.py` answers the commands of the backup: saving and restoring were checked in a browser (the file's
 content, the preview of changes, the ticks for another board, the order and content of the commands). The firmware
-commands were built for all boards; the backup has not been checked on hardware yet (see `docs/verification.md`).
+commands build for both boards; a full backup and restore has not been checked on hardware yet.

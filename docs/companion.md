@@ -83,17 +83,14 @@ In the repeater and room modes only the device information request answers: thos
 
 ## Verification
 
-- `pio run` for all 15 boards.
-- QEMU emulator (ESP32, board `tlora_v2_1_6`, built with `MM_EMULATOR`; no radio in the emulator):
-  the third-party `meshcore` 2.3.15 Python library, over a TCP bridge to the UART, gets device and node
-  information, the contact list, channels (reading, joining `#mmtest`), time (read and set), battery and
-  storage, the exported card, statistics, and adds, finds, resets the path of and removes a contact;
-  an unsupported command answers with an error. Text commands work after frames.
-- The Heltec V4 and T114 over USB frames (`tools/hw/companion_check.py`, both ways): direct messages with
-  ACKs, replies, Public, one copy on the peer.
-- 0.10.0, the `meshcore` 2.3.15 library on the Heltec V4 over USB, the T114 as a room and as a repeater:
+Checked on MeshMesh 0.9.0–0.10.0, before the fork, and not rerun on Murmur as a whole:
+
+- the Heltec V4 and a T114 over USB frames (`tools/hw/companion_check.py`, both ways): direct messages with
+  ACKs, replies, Public, one copy on the peer;
+- the `meshcore` 2.3.15 Python library on the Heltec V4 over USB, the T114 as a room and as a repeater:
   admin login, status, CLI (`ver`, `get name`), room and repeater telemetry (voltage, temperature), a room
   post with ACK, the room's post with its author, the board's own telemetry, path trace through the T114
   (6 of 6 in a row), path discovery to the repeater. A wrong password: the repeater does not answer and
   the app waits for its timeout (as with stock firmware).
-- Not checked from a phone over Bluetooth.
+
+Not checked from a phone over Bluetooth.

@@ -35,8 +35,8 @@ Run `python tools/hw/power_check.py --port PORT --peer PEER_PORT`. It temporaril
 screen timeout, checks real advert reception during idle, USB and simulated UI wake-up, then
 restores the setting.
 `python tools/hw/power_pair_check.py PORT1 PORT2` checks three direct messages and ACKs in each
-direction without receiver USB polling until ACK, then restores the original roles. See `verification.md`
-for results tied to particular images and remaining limitations.
+direction without receiver USB polling until ACK, then restores the original roles. Results are tied to
+the image they ran on.
 
 ## Power off
 

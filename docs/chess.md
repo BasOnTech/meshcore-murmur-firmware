@@ -270,8 +270,9 @@ on Murmur (M9, Heltec V4) or on the same page.
   challenge (“Murmur chess: you play Black”) is English, as from the boards.
 - Chrome or Edge on a computer and Chrome on Android; Safari, iOS and Firefox support neither Web Serial
   nor Web Bluetooth. The page opens a previously allowed USB port by itself on load.
-- Verified on October 2, 2026 (`docs/verification.md`): USB companion v1.17.1 on the GAT562 against the M9 over the radio
-  (`chess_companion_check.py`) and in Chrome over Web Serial. Bluetooth and Chrome on Android were not checked.
+- Last checked on 2 October 2026 on MeshMesh 0.3.3, before the fork: a stock USB companion v1.17.1 against the M9 over
+  the radio (`tools/hw/chess_companion_check.py`) and in Chrome over Web Serial. Not rerun on Murmur; Bluetooth and
+  Chrome on Android were not checked.
 
 ## Notifications
 

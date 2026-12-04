@@ -1,7 +1,5 @@
 # Wardriving: a coverage map of the mesh
 
-Added in firmware 0.20.0. Build and hardware results are in [verification.md](verification.md).
-
 Wardriving is a drive or walk with a node that logs what it hears and where. In Murmur it is first of all a
 MeshCore coverage map: where the mesh can be heard, through which repeater, and where the dead spots are. Logging
 Wi-Fi access points and Bluetooth devices with positions, the classic kind, is an extra part on ESP32 boards.

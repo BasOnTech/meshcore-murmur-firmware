@@ -71,9 +71,8 @@ The interfaces show the actual limit; text is not truncated when sending.
 
 ## Preservation and rollback
 
-The old MM/1 key, history and settings are kept. Old messages are marked
-as the MM/1 archive; old MAC addresses are not automatically turned into new contact
-keys. SD maps and calibration are not formatted. The UI/API show the last
+History and settings are kept. The old MM/1 network key is not: Murmur frees its NVS entry. Old MAC
+addresses are not automatically turned into new contact keys. SD maps and calibration are not formatted. The UI/API show the last
 64 messages; bounded history logs remain on the storage.
 Snapshots of data and sources before the migration are in `backups/before-meshcore-0.3`;
 known working 0.2.0 packages are kept separately in `artifacts`.

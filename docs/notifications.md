@@ -1,7 +1,5 @@
 # Notifications, quick send and counting
 
-Introduced in firmware 0.19.0. Build and hardware results are recorded in [verification.md](verification.md).
-
 ## Notifications
 
 LED, screen wake and incoming-message pop-up are independent: off, all messages or mentions. Each channel may override or inherit them. Configure them on the web page's Notifications settings; compact boards also have a Notifications settings page. M9 screen settings expose wake and pop-up controls.

@@ -173,7 +173,7 @@ A sheet is up to 64 blocks of 102 bytes and 2048 bytes of descriptions; only the
 Checked on a computer (`tools/ui_preview`, `dice checks passed`): formula rules, R.E.T. dice (chained
 successes, failure, penalty levels, d100), D&D modifiers rounded down, derived values, reference loops, an
 ability's cost, templates, the sheet line both ways (with escapes), upload in pieces, sending in acknowledged
-parts and gathering them at the receiver, the conversion of a 0.24 `dice.bin`, reply sizes; the M9, T-Deck
-(with touch), Heltec, GAT562 and T114 screens. The web section — in a browser against a mock API that runs the
+parts and gathering them at the receiver, the conversion of a 0.24 `dice.bin`, reply sizes; the M9 and Heltec
+screens. The web section — in a browser against a mock API that runs the
 same `Dice.cpp` (rolls, the builder, a cost, sending and receiving). The conversion of old counters was
-confirmed on the M9. Results on the devices are in [verification.md](verification.md).
+confirmed on the M9.

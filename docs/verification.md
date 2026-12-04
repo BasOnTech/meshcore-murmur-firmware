@@ -46,5 +46,6 @@ Open for the current firmware on the M9 and Heltec V4:
 
 ## Before the fork
 
-Murmur is a fork of [MeshMesh](https://github.com/IKrasnodymov/meshmesh). The checks of its releases 0.2–0.33,
-on boards this fork no longer builds as well, are kept in [verification-upstream.md](verification-upstream.md).
+Murmur is a fork of [MeshMesh](https://github.com/IKrasnodymov/meshmesh). The checks of its releases 0.2–0.33 are
+not kept here: they were made on other images, partly on boards this fork does not build. They remain in the Git
+history of this file.
