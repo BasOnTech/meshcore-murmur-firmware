@@ -1,5 +1,5 @@
 {
   "private": true,
-  "description": "Tools of Murmur that need Node packages: web_i18n.cjs parses web/index.html.",
+  "description": "Tools of Murmur that need Node packages: web_i18n.cjs parses the device page in web/.",
   "dependencies": { "acorn": "8.14.0" }
 }

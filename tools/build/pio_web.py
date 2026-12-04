@@ -1,5 +1,5 @@
 # PlatformIO extra script: the device page for the firmware's web server, made at build time as PortalWeb.h
-# in the build folder: web/index.html and the page's dictionaries (i18n/web/<lang>.json), each compressed
+# in the build folder: the page assembled from web/ (tools/build/web_page.py) and the page's dictionaries (i18n/web/<lang>.json), each compressed
 # with gzip and sent as gzip content (src/net/Portal.cpp). The header is rewritten only when its contents change.
 # The dictionaries share their keys, the English text, which is most of each: i18n/keys.js has them once, and
 # i18n/<lang>.js the translations in their order; it loads keys.js and makes globalThis.MeshMeshWebDict as
@@ -7,6 +7,7 @@
 import gzip
 import json
 import os
+import sys
 
 try:
     Import('env')  # noqa: F821
@@ -45,9 +46,10 @@ def dictionaries(root):
 def build(env):
     root = env.subst('$PROJECT_DIR')  # noqa: F821
     out_dir = os.path.join(env.subst('$BUILD_DIR'), 'web')  # noqa: F821
-    with open(os.path.join(root, 'web', 'index.html'), 'rb') as f:
-        page = f.read()
-    header = ['#pragma once\n// Made by tools/build/pio_web.py: web/index.html and i18n/web, gzip.\n#include <stdint.h>\n#include <stddef.h>\n',
+    sys.path.insert(0, os.path.join(root, 'tools', 'build'))
+    from web_page import page as web_page
+    page = web_page(root).encode()
+    header = ['#pragma once\n// Made by tools/build/pio_web.py: the page of web/ and i18n/web, gzip.\n#include <stdint.h>\n#include <stddef.h>\n',
               array('portalPage', packed(page)), 'static const size_t portalPageSize=sizeof(portalPage);\n']
     langs = []
     keys, files = dictionaries(root)

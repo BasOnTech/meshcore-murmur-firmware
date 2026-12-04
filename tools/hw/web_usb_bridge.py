@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Serve web/index.html on this computer and answer its /api calls with USB commands of a board.
+"""Serve the device page (web/) on this computer and answer its /api calls with USB commands of a board.
 
 For checking the web page in a desktop or headless browser without joining the device's Wi-Fi:
 GET APIs map to the same JSON as the device's HTTP server, POST /api/command runs the USB command
@@ -9,11 +9,14 @@ and Wi-Fi are checked separately by wifi_probe.py. Usage: web_usb_bridge.py --po
 import argparse
 import base64
 import json
+import sys
 import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 from device import connect, command
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'build'))
+from web_page import page as web_page  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
 GETS = {'/api/status': 'status', '/api/messages': 'messages', '/api/nodes': 'nodes', '/api/config': 'config',
@@ -47,7 +50,7 @@ def main():
             url = urlparse(self.path)
             try:
                 if url.path == '/':
-                    self.reply(200, (ROOT / 'web/index.html').read_bytes(), 'text/html; charset=utf-8')
+                    self.reply(200, web_page().encode(), 'text/html; charset=utf-8')
                 elif url.path == '/api/chess':
                     query = parse_qs(url.query);game = query.get('id', [''])[0]
                     self.reply(200, usb('chess rating') if 'rating' in query else usb(f'chess show {game}') if game else usb('chess web'))

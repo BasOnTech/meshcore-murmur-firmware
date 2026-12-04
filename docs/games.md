@@ -10,7 +10,7 @@ Code: `src/games/duel/Checkers.cpp` (draughts rules), `src/games/duel/Sea.cpp` (
 commands, resending, storage in `/meshmesh/duels.0|1`: format `MMD2`, whose move has room for a
 13-square capture chain; an `MMD1` file from 1.2.0 or older is converted once on start), screens — `src/games/duel/UiDuel.inc` (M9),
 `src/games/duel/UiDuelCompact.inc` (Heltec V4, 128×64), the web page — the Checkers and Sea battle sections of
-`web/index.html`; folders — `src/core/Apps.cpp`. Up to six games of both kinds run at once (chess has its own six).
+`web/js/duel.js`; folders — `src/core/Apps.cpp`. Up to six games of both kinds run at once (chess has its own six).
 
 ## Checkers
 

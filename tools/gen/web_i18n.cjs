@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Languages of the device page (i18n/README.md). The English text of web/index.html is the key of
+// Languages of the device page (i18n/README.md). The English text of the page (web/index.html and web/js/) is the key of
 // i18n/web/<lang>.json:
 //   L('text'), L`text ${x}` (the key has {0}, {1}… for the values) and the markup of web/index.html;
 //   plural(n,'{n} message','{n} messages') — the key "{n} message|{n} messages", its value the forms of the language with {n};
@@ -34,8 +34,10 @@ function keys(){
     else if(!f.every(a=>a.type==='Identifier'))throw Error(`${line}: plural() takes the forms as strings`)}
    for(const k in n){const c=n[k];if(Array.isArray(c))c.forEach(walk);else if(c&&typeof c.type==='string')walk(c)}};
   walk(ast)};
- // web/index.html: the scripts and the markup.
- const html=fs.readFileSync(path.join(ROOT,'web/index.html'),'utf8');
+ // The page (tools/build/web_page.cjs): the scripts of web/index.html and of its parts, and its markup.
+ const web=require(path.join(ROOT,'tools/build/web_page.cjs'));
+ const html=web.shell().replace(web.INCLUDE,'\n');
+ for(const f of web.parts())if(f.endsWith('.js'))scan(fs.readFileSync(path.join(ROOT,'web',f),'utf8'),'web/'+f);
  let markup=html;
  for(const m of html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)){scan(m[1],'web/index.html',html.slice(0,m.index+m[0].indexOf('>')+1).split('\n').length-1);markup=markup.replace(m[0],'')}
  markup=markup.replace(/<style[\s\S]*?<\/style>/g,'').replace(/(<textarea[^>]*>)[\s\S]*?(<\/textarea>)/g,'$1$2');

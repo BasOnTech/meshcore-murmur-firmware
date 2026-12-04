@@ -2,7 +2,7 @@
 """Build the site's chess page for a stock MeshCore companion: OUTDIR/chess/.
 
 tools/site/chess_site.py OUTDIR   (tools/site/pages.py calls it for GitHub Pages)
-The page is web/index.html, the boards' own page, with web/chess-companion.js and the tab icon
+The page is the boards' own page (web/, assembled by tools/build/web_page.py), with web/chess-companion.js and the tab icon
 web/chess-icon.svg: the rules, the games
 and the companion link run in the browser (docs/chess.md). Web Serial and Web Bluetooth need HTTPS,
 so the page works from the site, not from a board's access point.
@@ -14,17 +14,19 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'build'))
+from web_page import page as web_page  # noqa: E402
 def build(out):
     target = Path(out)/'chess'
     target.mkdir(parents=True, exist_ok=True)
-    page = (ROOT/'web/index.html').read_text()
+    page = web_page()
     for marker in ('<title>Murmur</title>', '</script></body>', 'let companion=null;'):
         if page.count(marker) != 1:
-            raise SystemExit(f'web/index.html: expected one {marker!r}')
+            raise SystemExit(f'the device page: expected one {marker!r}')
     page = page.replace('<title>Murmur</title>', '<title>Murmur Chess</title><link rel="icon" href="icon.svg" type="image/svg+xml">')
     page = page.replace('</script></body>', '</script><script src="companion.js"></script></body>')
     (target/'index.html').write_text(page)
-    # The page's own dictionaries (i18n/web), loaded by web/index.html as i18n/<lang>.js.
+    # The page's own dictionaries (i18n/web), loaded by the page as i18n/<lang>.js.
     (target/'i18n').mkdir(exist_ok=True)
     for f in sorted((ROOT/'i18n/web').glob('*.json')):
         d = {k: v for k, v in json.loads(f.read_text()).items() if (v if isinstance(v, str) else any(v.values()))}

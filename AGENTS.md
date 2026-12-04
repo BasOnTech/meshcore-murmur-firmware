@@ -8,9 +8,9 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
 - Chats and channels (hashtag, link/QR, key, invitations) — `src/mesh/Channels.cpp`, `docs/channels.md`.
 - Regions (default and per channel, search at neighbouring repeaters, companion commands 54/55/63/64) —
   `src/mesh/Regions.cpp`, `src/mesh/RegionSearch.inc`, `docs/regions.md`, check `tools/hw/region_check.py`.
-- Radio settings test and previous profile — `radio try|keep|revert|previous`, `renderNet` in `web/index.html`.
+- Radio settings test and previous profile — `radio try|keep|revert|previous`, `renderNet` in `web/js/settings.js`.
 - Offline maps on the SD (relief and contour lines from Terrain Tiles during preparation; node map without a base
-  layer — `drawMap` in `web/index.html`) — `docs/maps-format.md`.
+  layer — `drawMap` in `web/js/map.js`) — `docs/maps-format.md`.
 - Signal radar and Wi-Fi CSI motion sensor — `src/apps/Radar*.cpp`.
 - Chess with contacts over MeshCore direct messages: rated ELO games signed by both nodes' keys
   (`src/games/chess/ChessRating.cpp`), Swiss tournaments (`src/games/chess/ChessTour.cpp`), `docs/chess.md`. The site
@@ -22,14 +22,14 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
 - Dice (DIC3R): RPG rolls and formulas, Warhammer grid, character sheets, D&D and R.E.T. templates, sending a sheet —
   `src/games/dice/`, `docs/dice.md`.
 - A message's packet path (repeaters by path hash, SNR/RSSI, repeats of our own messages) — `MeshRadio::echo`,
-  `renderMsg` in `web/index.html`.
+  `renderMsg` in `web/js/chats.js`.
 - Notifications (kinds, mentions, per-chat settings, quiet hours, feed) — `src/ui/Notifications.cpp`, `alertFor` in
-  `web/index.html`, `docs/notifications.md`.
+  `web/js/core.js`, `docs/notifications.md`.
 - Repeater and room modes (chosen at boot) — `src/mesh/MeshServer.cpp`, `docs/repeater.md`.
 - Wardriving (packet log with position, `#wardrive` pings with repeater echoes, CSV/GeoJSON/KML/WiGLE export) —
   `src/apps/Wardrive.cpp`, `docs/wardrive.md`. Record only with a trusted position (`gpsFix`).
 - Backup (settings, node key, channels, contacts, quick send, counters, sheets in one JSON; selective restore) —
-  `backup*` in `web/index.html`, `docs/backup.md`.
+  `backup*` in `web/js/settings.js`, `docs/backup.md`.
 - Spectrum analyser (M9 only; Mesh and Full presets; the mesh is deaf while it sweeps, `MeshRadio::hold/release`)
   — `src/apps/Spectrum.cpp`, `src/ui/UiSpectrum.inc`, USB `spectrum`, `docs/spectrum.md`.
 - Low battery: warnings at 20 %/10 %, safe power-off at 3 % (both boards; Heltec only after a healthy battery was
@@ -49,7 +49,7 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
 - Packet log (last 64 RX/TX packets) and airtime vs the EU duty cycle — `src/mesh/PacketLog.cpp`,
   `src/mesh/Airtime.cpp`, M9 Home → Packets and Settings → Radio, USB `packets`/`airtime`, `docs/packets.md`.
 - Battery log (48 h chart, estimated use per function since the last charge; M9 Home → Battery, web Modules,
-  USB `battery log`) — `src/apps/BatteryLog.cpp`, `src/ui/UiBattery.inc`, `renderBattery` in `web/index.html`,
+  USB `battery log`) — `src/apps/BatteryLog.cpp`, `src/ui/UiBattery.inc`, `renderBattery` in `web/js/device.js`,
   `docs/power.md`. The per-function currents are assumptions, not measurements.
 - Diagnostics, the screen UI (emoji — `src/ui/Emoji.cpp`, `tools/gen/emoji.py`), the device web page and the site.
 
@@ -144,8 +144,13 @@ of all networks: each device has one LoRa transceiver, different radio profiles 
   dice) are closed while paging through — a click goes to the next screen, a hold opens it (`appOpen`); add new such
   screens to `appPage()`. With `config.doubleBack` (NVS `dbl_back`, off by default) a click waits 0.4 s and a second
   click is `stepBack()`: add new nested states to `stepBack()`.
-- `web/index.html` — the source of the web interface. The firmware serves it and the dictionaries compressed (gzip):
-  `tools/build/pio_web.py` generates `PortalWeb.h` in the build folder at build time; it is not in Git. The page is
+- `web/` — the source of the web interface, one page written in parts: `web/index.html` (the markup) names
+  `web/css/page.css` and the script files `web/js/*.js` with `<!--@include PATH-->` lines. The scripts run in that
+  order as one script, so a part may use what an earlier one defines at the top level; a new section goes into the
+  file of its area or a new file named in `index.html`. `tools/build/web_page.py` (and `web_page.cjs` for the Node
+  tools) assembles the page; everything that serves, ships or checks it — the firmware build, `web_demo.py`,
+  `web_usb_bridge.py`, `chess_site.py`, `tests/web/`, `web_i18n.cjs` — reads it through them. The firmware serves the
+  page and the dictionaries compressed (gzip): `tools/build/pio_web.py` generates `PortalWeb.h` in the build folder at build time; it is not in Git. The page is
   English; a further language's dictionary is packed with its keys once (`/i18n/keys.js`) and `/i18n/<lang>.js`
   carrying the translations in order (`MeshMeshWebDict`). Page text — `L('…')`/`` L`…${x}` `` and `plural(n,…)`
   (section "Languages"). Do not rebuild sections redrawn on a timer under a focused input field. Demo without a
@@ -224,7 +229,7 @@ and read with `trText()`. A further language (Dutch is planned) goes to the end 
 `tools/gen/i18n.py check`, build, and review the screens with `tools/site/site_shots.py OUTDIR <lang>`.
 
 Site — `site/i18n/en.json`; the detailed documents in `docs/` are English. The device web page — English: the English
-text in the code is the dictionary key of `i18n/web/<lang>.json` for a further language; in `web/index.html` write
+text in the code is the dictionary key of `i18n/web/<lang>.json` for a further language; in `web/` write
 `L('…')`, `` L`…${x}` `` (do not glue a phrase together from pieces), `plural(n,'{n} game','{n} games')`. Then
 `node tools/gen/web_i18n.cjs sync`, `node tools/gen/web_i18n.cjs check` (needs `npm ci --prefix tools`). The page
 language — `?lang=`, chosen on the login screen/in "Settings" (`mm-lang`), otherwise the browser language. Page
@@ -392,7 +397,7 @@ Rules from earlier releases that still apply to the M9 and Heltec:
   modifiers, flags as letters, a frame for emoji without a picture, `mono()` for monochrome screens. Drawn by `glyph()`
   in `src/ui/Ui.cpp` and `emojiGlyph()`/`glyph()` in `src/ui/UiHeltec.cpp`; width — `glyphCells()` (2). New emoji go
   into the generator's `EMOJI` list.
-- Backup (`renderBackup`/`backupSave`/`backupRestore` in `web/index.html`): assembled with ordinary commands, writes
+- Backup (`renderBackup`/`backupSave`/`backupRestore` in `web/js/settings.js`): assembled with ordinary commands, writes
   back only what is ticked, the node key last (`identity set` restarts the board after 1.5 s; `restartTick` calls
   `meshRadio.flush()` first). Commands `identity` (128 hex), `identity set`, `contact add {JSON}`
   (`MeshRadio::privateKeyText/restoreKey/learnContact`); over Wi-Fi the key is returned only via the access point

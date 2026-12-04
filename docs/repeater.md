@@ -92,7 +92,7 @@ Code:
   1.17.1 examples (MIT);
 - `src/mesh/MeshServer.h`;
 - `src/ui/UiServer.inc` (M9 screen), `src/ui/UiHeltec.cpp` (Heltec);
-- the server section in `web/index.html`;
+- the server section of the web page, `web/js/refresh.js`;
 - MeshCore helper modules in `lib/MeshCore/src/helpers/` (see `lib/MeshCore/UPSTREAM.md`,
   `PATCHES.md`);
 - `lib/CayenneLPP` (telemetry encoder).

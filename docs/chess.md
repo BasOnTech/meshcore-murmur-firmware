@@ -9,7 +9,7 @@ authenticated by a key.
 
 Code: `src/games/chess/Chess.cpp` (rules), `src/games/chess/ChessNet.cpp` (games, commands, storage),
 `src/games/chess/UiChess.inc` (M9 screen), `src/games/chess/UiChessCompact.inc` (128×64 OLED), the “Chess” section of the web page
-(`web/index.html`). You play on the screen of any board that has one, or on the web page;
+(`web/js/chess.js`). You play on the screen of any board that has one, or on the web page;
 the USB commands `chess ...` exist on every board.
 
 ## The 128×64 screen: one button
@@ -251,7 +251,7 @@ on Murmur (M9, Heltec V4) or on the same page.
 
 - The rules and games run in the browser: `web/chess-companion.js` is a port of `src/games/chess/Chess.cpp` and
   `src/games/chess/ChessNet.cpp` (the same commands, reception, retries, automatic resending of undelivered commands).
-  `tools/site/chess_site.py` builds the page from `web/index.html` and this file
+  `tools/site/chess_site.py` builds the page from the device page (`web/`) and this file
   (`tools/site/pages.py` puts it into `chess/` on the website); the file is not part of the firmware.
 - The companion protocol (MeshCore `companion-v1.17.1`, `examples/companion_radio/MyMesh.cpp`):
   `DEVICE_QUERY` (version 3), `APP_START`, setting the clock (forward only, as in the app),

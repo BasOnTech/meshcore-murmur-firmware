@@ -1,5 +1,5 @@
 // Murmur Chess through a stock MeshCore companion (docs/chess.md, "With a stock MeshCore companion").
-// The site's chess page is web/index.html with this file (tools/site/chess_site.py). The rules port
+// The site's chess page is the device page (web/) with this file (tools/site/chess_site.py). The rules port
 // src/games/chess/Chess.cpp and the games src/games/chess/ChessNet.cpp: the same text commands, ACKs and resending, so a game
 // with an M9 or a Heltec on Murmur goes as between two boards. The radio is the
 // companion's: USB (Web Serial) or Bluetooth (Web Bluetooth), frames of the MeshCore companion
@@ -477,7 +477,7 @@ const api={Position,Game,ChessNet,Companion,StreamFramer,player,uci,Delivered,Fa
 if(typeof module!=='undefined'&&module.exports){module.exports=api;return}
 globalThis.MeshMeshChess=api;
 
-// ---- The page (web/index.html): only the chess pages, the radio is the companion ----
+// ---- The page (web/js/): only the chess pages, the radio is the companion ----
 if(typeof document==='undefined'||!document.getElementById('p-chess'))return;
 const storage={get:k=>{try{return localStorage.getItem(k)}catch{return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch{}}};
 const link=new Companion(),game=player(link,storage),net=game.net,others=[];

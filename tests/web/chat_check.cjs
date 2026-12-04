@@ -1,6 +1,6 @@
 // Check production browser conversation filtering against the actual device JSON.
 const fs=require('fs'),vm=require('vm'),assert=require('assert');
-const html=fs.readFileSync('web/index.html','utf8'),source=html.split('<script>')[1].split('</script>')[0];
+const html=require('../../tools/build/web_page.cjs').page(),source=html.split('<script>')[1].split('</script>')[0];
 function element(){return{value:'',dataset:{},classList:{toggle(){}},getContext(){return{}}}}
 const ids=new Map(),context={document:{addEventListener(){},documentElement:{outerHTML:html},getElementById(id){if(!ids.has(id))ids.set(id,element());return ids.get(id)},querySelectorAll(){return[]},createElement:element},TextDecoder,TextEncoder,Uint8Array,Uint8ClampedArray,DataView,Map,Set,JSON,Math,Number,Date,setTimeout,clearTimeout,URL:{},Blob,fetch(){throw Error('No network expected')}};
 vm.createContext(context);vm.runInContext(source,context);

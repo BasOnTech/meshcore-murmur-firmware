@@ -7,7 +7,7 @@ A new language (Dutch is planned) is added to the end of the language lists with
 |---|---|---|
 | Device screens (firmware) | `t("English")`, `tr("English")`, `count(n,"one","many")`, `N_("...")` in tables, in `src/` | `i18n/firmware/<lang>.json` |
 | Website | `site/i18n/en.json` | `site/i18n/<lang>.json` |
-| Device web page and the site's chess page | the English text of `web/index.html` (`L(...)`, `plural(...)`, markup) | `i18n/web/<lang>.json` |
+| Device web page and the site's chess page | the English text of the page in `web/` (`L(...)`, `plural(...)`, markup) | `i18n/web/<lang>.json` |
 | Overview and detailed documents | `README.md`, `docs/*.md` | — (English only) |
 
 The website's chess page (`tools/site/chess_site.py`) is the device page with `web/chess-companion.js`; it uses the

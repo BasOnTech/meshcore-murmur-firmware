@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The device page with made-up data, for screenshots of the site (tools/site/web_shots.py) and for looking at
-the page in any language without a board: web/index.html, its dictionaries (i18n/web) and /api/* answers
+the page in any language without a board: the device page (web/), its dictionaries (i18n/web) and /api/* answers
 of an imaginary M9 with contacts, channels, messages, a chess game, checkers and sea battle and the radar.
 Nothing here comes from a real device: names, keys, places and messages are invented.
 
@@ -14,6 +14,7 @@ import argparse
 import json
 import random
 import subprocess
+import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -21,6 +22,8 @@ from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'build'))
+from web_page import page as web_page  # noqa: E402
 VERSION = dict(l.split('=', 1) for l in (ROOT/'versions.properties').read_text().split('\n') if '=' in l and not l.startswith('#'))['firmware'].strip()
 LANGS = ['en']
 NOW = 1791800000  # a fixed clock: the same pictures every time
@@ -466,7 +469,7 @@ class Handler(BaseHTTPRequestHandler):
         url = urlparse(self.path)
         query = parse_qs(url.query)
         if url.path == '/':
-            page = (ROOT / 'web/index.html').read_text()
+            page = web_page()
             # Signed in already: the page keeps a login across a reload of the language this way.
             page = page.replace('<script id="i18n">', "<script>sessionStorage.setItem('mm-auth','Basic demo');"
                                 "const mmErr=m=>{document.documentElement.dataset.errors=(document.documentElement.dataset.errors||'')+m+' | '};"
