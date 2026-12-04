@@ -13,7 +13,7 @@ struct Saved {
 constexpr uint32_t Magic = 0x4d4d5002;
 // Before the sound setting (0.33.0): the same file without it; read once and kept as the new record on the next save.
 struct PolicyV1 {
-  uint8_t led, wake, popup, priority, deviceLimit, appLimit;
+  uint8_t led, wake, popup, priority, deviceLimit, unused;
 };
 struct EntryV1 {
   uint64_t id = 0;
@@ -23,7 +23,7 @@ struct SavedV1 {
   EntryV1 entries[channels::Max];
 };
 constexpr uint32_t MagicV1 = 0x4d4d5001;
-bool valid(const channels::Policy& p) { return p.sound <= 1 && p.led <= 3 && p.wake <= 3 && p.popup <= 3 && p.priority <= 2 && (p.deviceLimit == 0 || p.deviceLimit == 8 || p.deviceLimit == 16) && (p.appLimit == 0 || p.appLimit == 8 || p.appLimit == 16 || p.appLimit == 32); }
+bool valid(const channels::Policy& p) { return p.sound <= 1 && p.led <= 3 && p.wake <= 3 && p.popup <= 3 && p.priority <= 2 && (p.deviceLimit == 0 || p.deviceLimit == 8 || p.deviceLimit == 16); }
 }
 void load() {
   Saved s{};
@@ -33,7 +33,7 @@ void load() {
     for(unsigned i = 0; i < channels::Max; i++) {
       const auto& o = old.entries[i].policy;
       s.entries[i].id = old.entries[i].id;
-      s.entries[i].policy = {o.led, o.wake, o.popup, o.priority, o.deviceLimit, o.appLimit, 1};
+      s.entries[i].policy = {o.led, o.wake, o.popup, o.priority, o.deviceLimit, 0, 1};
     }
   }
   for(const auto& e : s.entries) {
@@ -56,11 +56,11 @@ String set(uint64_t id, JsonObjectConst values) {
     else if(key == "popup") next.popup = n;
     else if(key == "priority") next.priority = n;
     else if(key == "device_limit") next.deviceLimit = n;
-    else if(key == "app_limit") next.appLimit = n;
+    else if(key == "app_limit") continue; // a former setting, still in older backups
     else if(key == "sound") next.sound = n;
     else return "ERR unknown policy setting";
   }
-  if(!valid(next)) return "ERR policy: modes 0..3, priority 0..2, limits 0|8|16 (app also 32), sound 0|1";
+  if(!valid(next)) return "ERR policy: modes 0..3, priority 0..2, limit 0|8|16, sound 0|1";
   Saved saved{};
   for(unsigned i = 0; i < meshRadio.channelCount; i++) {
     saved.entries[i].id = meshRadio.channelList[i].id;

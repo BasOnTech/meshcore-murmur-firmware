@@ -5,7 +5,7 @@
 // green at or over the threshold. Sheet: the character's blocks in rows of twelve columns; the arrows move, OK
 // rolls a stat's check or an ability, marks pips, +/- change a value, V types one, I shows the note. P picks the
 // character (A: new from a template, S: send the sheet to a contact, O: a sheet a contact sent), M (or 1-3,
-// or a tap on a tab) changes the mode. Blocks are built on the web page or in the app.
+// or a tap on a tab) changes the mode. Blocks are built on the web page.
 enum DiceSheet : uint8_t { DiceMain,
                            DiceSaved,
                            DiceHeroes,

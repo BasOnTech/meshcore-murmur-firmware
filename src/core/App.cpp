@@ -249,7 +249,6 @@ String channelsJson(bool secrets) {
     policy["popup"] = c.policy.popup;
     policy["priority"] = c.policy.priority;
     policy["device_limit"] = c.policy.deviceLimit;
-    policy["app_limit"] = c.policy.appLimit;
     policy["sound"] = c.policy.sound;
   }
   a = d.createNestedArray("heard");

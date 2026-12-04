@@ -15,7 +15,7 @@ Settings settings;
 namespace {
 constexpr uint32_t Magic = 0x4d4d5701;
 constexpr uint8_t TypeAdvert = 4; // MeshCore PAYLOAD_TYPE_ADVERT
-constexpr uint32_t PhoneValid = 30000, PingWindow = 30000, QueueLimit = 60000, Batch = 30000;
+constexpr uint32_t PingWindow = 30000, QueueLimit = 60000, Batch = 30000;
 constexpr unsigned PointCap = 4096, NetCap = 2048, RecentMax = 256, NetSeen = 128;
 // One log: the current file and the previous one; records wait in RAM until 16 or 30 s. A file whose size is no
 // multiple of its record (a reset in the middle of a write) becomes the previous one: whole records stay readable.
@@ -120,8 +120,8 @@ struct Log {
 };
 Log<Point> pointLog("/meshmesh/wd-mesh.bin", "/meshmesh/wd-mesh.old", PointCap);
 Log<Net> netLog("/meshmesh/wd-nets.bin", "/meshmesh/wd-nets.old", NetCap);
-uint32_t phoneAt = 0, noFix = 0, pingsSent = 0, pingsHeard = 0, pingsFailed = 0, lastPingAt = 0, retryAt = 0;
-int32_t phoneLat = 0, phoneLon = 0, pingLat = 0, pingLon = 0;
+uint32_t noFix = 0, pingsSent = 0, pingsHeard = 0, pingsFailed = 0, lastPingAt = 0, retryAt = 0;
+int32_t pingLat = 0, pingLon = 0;
 bool havePing = false;
 #if !defined(MM_UI_PREVIEW)
 bool heldRadar = false;
@@ -129,7 +129,6 @@ bool heldRadar = false;
 struct Probe {
   uint32_t id = 0, hash = 0, queuedAt = 0, sentAt = 0, time = 0;
   int32_t lat = 0, lon = 0;
-  bool phone = false;
   uint8_t count = 0, size = 0, hash3[3] = {}, seen[8][3] = {}, seenSize[8] = {};
   int8_t best = -128;
 } probe;
@@ -212,13 +211,12 @@ void noteRepeater(const uint8_t* hash, uint8_t size, int8_t snr, bool echo) {
   } else if(r->rx < 65535) r->rx++;
   r->at = millis() ? millis() : 1;
 }
-Point start(Kind kind, int32_t lat, int32_t lon, bool phone) {
+Point start(Kind kind, int32_t lat, int32_t lon) {
   Point p{};
   p.time = clockNow();
   p.lat = lat;
   p.lon = lon;
   p.kind = kind;
-  p.flags = phone ? FromPhone : 0;
   p.snr = -128;
   p.rssi = -128;
   return p;
@@ -248,8 +246,7 @@ bool pingChannel(uint64_t& id) {
 }
 bool sendPing() {
   int32_t lat, lon;
-  bool phone;
-  if(probe.id || !position(lat, lon, phone)) return false;
+  if(probe.id || !position(lat, lon)) return false;
   uint64_t channel;
   if(!pingChannel(channel)) {
     meshRadio.event = "Wardrive: no room for #wardrive";
@@ -268,7 +265,6 @@ bool sendPing() {
   probe.time = clockNow();
   probe.lat = lat;
   probe.lon = lon;
-  probe.phone = phone;
   lastPingAt = millis();
   pingLat = lat;
   pingLon = lon;
@@ -276,7 +272,7 @@ bool sendPing() {
   return true;
 }
 void finishPing() {
-  Point p = start(Ping, probe.lat, probe.lon, probe.phone);
+  Point p = start(Ping, probe.lat, probe.lon);
   p.time = probe.time;
   p.count = probe.count;
   p.snr = probe.best;
@@ -322,17 +318,10 @@ unsigned recent(const Recent*& out) {
 }
 uint32_t points() { return pointLog.total(); }
 uint32_t nets() { return netLog.total(); }
-bool position(int32_t& lat, int32_t& lon, bool& phone) {
+bool position(int32_t& lat, int32_t& lon) {
   if(config.gps && hardware.gpsFix() && (!hardware.gps.hdop.isValid() || hardware.gps.hdop.hdop() <= 5)) {
     lat = lround(hardware.gps.location.lat() * 1e6);
     lon = lround(hardware.gps.location.lng() * 1e6);
-    phone = false;
-    return true;
-  }
-  if(phoneAt && millis() - phoneAt < PhoneValid) {
-    lat = phoneLat;
-    lon = phoneLon;
-    phone = true;
     return true;
   }
   return false;
@@ -356,8 +345,7 @@ void tick() {
   if(probe.sentAt && now - probe.sentAt >= PingWindow) finishPing();
   if(settings.ping && !probe.id && (!retryAt || int32_t(now - retryAt) >= 0)) {
     int32_t lat, lon;
-    bool phone;
-    if(position(lat, lon, phone) && (!havePing || (now - lastPingAt >= settings.interval * 1000UL && metres(pingLat, pingLon, lat, lon) >= settings.distance)))
+    if(position(lat, lon) && (!havePing || (now - lastPingAt >= settings.interval * 1000UL && metres(pingLat, pingLon, lat, lon) >= settings.distance)))
       if(!sendPing()) retryAt = now + 5000;
   }
 #if !defined(MM_UI_PREVIEW)
@@ -374,12 +362,11 @@ void tick() {
 void heard(uint32_t hash, uint8_t type, bool flood, uint8_t pathLen, const uint8_t* path, const uint8_t* payload, size_t length, float snr, float rssi) {
   if(!settings.passive || (probe.hash && hash == probe.hash)) return; // copies of our ping are its echoes
   int32_t lat, lon;
-  bool phone;
-  if(!position(lat, lon, phone)) {
+  if(!position(lat, lon)) {
     noFix++;
     return;
   }
-  Point p = start(Rx, lat, lon, phone);
+  Point p = start(Rx, lat, lon);
   p.type = type;
   p.snr = quarter(snr);
   p.rssi = dbm(rssi);
@@ -422,7 +409,7 @@ void echo(uint32_t packet, uint8_t pathLen, const uint8_t* path, float snr) {
     memset(probe.hash3, 0, 3);
     memcpy(probe.hash3, last, n);
   }
-  Point p = start(Echo, probe.lat, probe.lon, probe.phone);
+  Point p = start(Echo, probe.lat, probe.lon);
   p.time = probe.time;
   p.snr = q;
   p.hops = count;
@@ -446,8 +433,7 @@ void probeFailed(uint32_t id) {
 void wifi(const uint8_t* mac, const char* ssid, uint8_t channel, uint8_t auth, int rssi) {
   if(!settings.nets) return;
   int32_t lat, lon;
-  bool phone;
-  if(!position(lat, lon, phone)) return;
+  if(!position(lat, lon)) return;
   uint32_t key = blob::checksum(mac, 6) & ~1u;
   if(!fresh(macs, NetSeen, macNext, key, lat, lon, 100, 300000)) return;
   Net n{};
@@ -459,15 +445,13 @@ void wifi(const uint8_t* mac, const char* ssid, uint8_t channel, uint8_t auth, i
   n.channel = channel;
   n.rssi = dbm(rssi);
   n.auth = auth;
-  n.flags = phone ? FromPhone : 0;
   strlcpy(n.name, ssid, sizeof n.name);
   netLog.add(n);
 }
 void ble(uint64_t address, const char* name, int rssi) {
   if(!settings.nets) return;
   int32_t lat, lon;
-  bool phone;
-  if(!position(lat, lon, phone)) return;
+  if(!position(lat, lon)) return;
   uint8_t mac[6];
   for(int i = 0; i < 6; i++) mac[i] = uint8_t(address >> (8 * (5 - i)));
   uint32_t key = blob::checksum(mac, 6) | 1u;
@@ -479,7 +463,6 @@ void ble(uint64_t address, const char* name, int rssi) {
   memcpy(n.mac, mac, 6);
   n.kind = 1;
   n.rssi = dbm(rssi);
-  n.flags = phone ? FromPhone : 0;
   strlcpy(n.name, name ? name : "", sizeof n.name);
   netLog.add(n);
 }
@@ -499,14 +482,12 @@ String json() {
     if(c) d["channel_name"] = c->name;
   }
   int32_t lat, lon;
-  bool phone;
-  if(position(lat, lon, phone)) {
+  if(position(lat, lon)) {
     JsonObject p = d.createNestedObject("position");
     p["lat"] = lat / 1e6;
     p["lon"] = lon / 1e6;
-    p["source"] = phone ? "phone" : "gps";
+    p["source"] = "gps";
   } else d["position"] = nullptr;
-  if(phoneAt) d["phone_age"] = (millis() - phoneAt) / 1000;
   d["gps_fix"] = hardware.gpsFix();
   d["clock"] = MeshRadio::clockSet();
   d["points"] = pointLog.total();
@@ -547,16 +528,6 @@ String command(JsonObjectConst v) {
   String action = v["action"] | "";
   if(action == "ping") return !settings.ping && !running() ? "ERR wardrive is off" : ping() ? "OK ping queued"
                                                                                             : "ERR ping: one under way, too soon, no position or no free send slot";
-  if(action == "fix") {
-    if(!v["lat"].is<double>() || !v["lon"].is<double>()) return "ERR fix: lat, lon (degrees), accuracy (m)";
-    double lat = v["lat"], lon = v["lon"], acc = v["accuracy"] | 1e9;
-    if(!isfinite(lat) || !isfinite(lon) || fabs(lat) > 85 || fabs(lon) > 180 || (lat == 0 && lon == 0)) return "ERR fix coordinates";
-    if(!(acc <= 50)) return "ERR fix: accuracy over 50 m";
-    phoneLat = lround(lat * 1e6);
-    phoneLon = lround(lon * 1e6);
-    phoneAt = millis() ? millis() : 1;
-    return "OK position";
-  }
   if(action == "clear") {
     flush();
     pointLog.clear();
@@ -579,7 +550,7 @@ String command(JsonObjectConst v) {
     meshRadio.dirty = true;
     return "OK wardrive stopped";
   }
-  if(action != "settings") return "ERR wardrive action: settings|ping|fix|clear|stop";
+  if(action != "settings") return "ERR wardrive action: settings|ping|clear|stop";
   Settings next = settings;
   for(JsonPairConst kv : v) {
     String k = kv.key().c_str();

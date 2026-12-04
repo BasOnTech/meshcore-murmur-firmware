@@ -25,7 +25,7 @@
 // One PRG button: click = next screen or next menu item; hold = the screen's action, or its menu
 // (chess on the board: click = next choice, hold = take it; UiChessCompact.inc).
 // Folders (App.h): a folder is a screen of the cycle with its apps listed; a hold enters it, then clicks go through its apps and after the last one back to the folder screen; Back (or a
-// double click) returns to it. Folders are made on the web page and in the app.
+// double click) returns to it. Folders are made on the web page.
 namespace {
 enum Page { Home,
             Messages,
@@ -751,9 +751,8 @@ String wdMode() {
 }
 String wdPosition() {
   int32_t lat, lon;
-  bool phone;
-  if(!wardrive::position(lat, lon, phone)) return t("No position: GPS/phone");
-  return String(phone ? t("Phone ") : "GPS ") + String(lat / 1e6, 5) + " " + String(lon / 1e6, 5);
+  if(!wardrive::position(lat, lon)) return t("No position: no GPS fix");
+  return "GPS " + String(lat / 1e6, 5) + " " + String(lon / 1e6, 5);
 }
 String wdCounts() {
   String s = plural(wardrive::points(), "point", "points");
@@ -880,7 +879,7 @@ constexpr unsigned MenuMax = 14;
 #if MM_DICE
 #include "games/dice/UiDiceCompact.inc"
 #endif
-// Channels are added on the web page or in the app; here: an invitation in a message and a hashtag heard on air.
+// Channels are added on the web page or over USB; here: an invitation in a message and a hashtag heard on air.
 const HeardChannel* heardTag() {
   for(unsigned i = 0; i < meshRadio.heardCount; i++)
     if(meshRadio.heard[i].name[0]) return &meshRadio.heard[i];
@@ -1279,8 +1278,7 @@ void run(Act a) {
   }
   case ActWardrivePing: {
     int32_t lat, lon;
-    bool phone;
-    notice(wardrive::ping() ? t("Ping queued") : !wardrive::position(lat, lon, phone) ? t("No position yet")
+    notice(wardrive::ping() ? t("Ping queued") : !wardrive::position(lat, lon) ? t("No position yet")
                                                                                       : t("A ping is under way"));
     break;
   }

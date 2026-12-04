@@ -101,12 +101,12 @@ CONFIG = {
 }
 CHANNELS = {'max': 8, 'channels': [
     {'id': 'ALL', 'name': 'Public', 'kind': 'public', 'hash': '11', 'link': '', 'region': '',
-     'policy': {'led': 3, 'wake': 3, 'popup': 3, 'priority': 1, 'device_limit': 0, 'app_limit': 0}},
+     'policy': {'led': 3, 'wake': 3, 'popup': 3, 'priority': 1, 'device_limit': 0}},
     {'id': 'FF9C8B7A6D5E4F30', 'name': 'Friends', 'kind': 'private', 'hash': '3C', 'region': '',
      'link': 'meshcore://channel/add?name=Friends&secret=00112233445566778899aabbccddeeff',
-     'policy': {'led': 3, 'wake': 3, 'popup': 3, 'priority': 1, 'device_limit': 0, 'app_limit': 0}},
+     'policy': {'led': 3, 'wake': 3, 'popup': 3, 'priority': 1, 'device_limit': 0}},
     {'id': 'FF1A2B3C4D5E6F70', 'name': '#hiking', 'kind': 'hashtag', 'hash': '7A', 'link': '', 'region': '',
-     'policy': {'led': 3, 'wake': 3, 'popup': 3, 'priority': 1, 'device_limit': 0, 'app_limit': 0}}],
+     'policy': {'led': 3, 'wake': 3, 'popup': 3, 'priority': 1, 'device_limit': 0}}],
     'heard': [], 'samples': 0, 'region': '', 'regions': {'state': 'idle', 'repeaters': 0, 'answered': 0, 'found': []}}
 FEN = 'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4'
 GAME = {'id': '3F2A', 'peer': 'B0B5A11E7C42D9E3', 'name': 'Bob V4', 'color': 'white', 'plies': 6, 'state': 'playing',

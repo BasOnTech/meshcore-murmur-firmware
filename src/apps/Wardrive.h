@@ -3,8 +3,7 @@
 #include <ArduinoJson.h>
 #include "core/Modules.h"
 // Wardriving (docs/wardrive.md): a log of where the mesh is heard. It records only with a trusted position: a GPS
-// fix (gpsFix: a date past the build, no conflict with the phone/NTP clock) or the phone's position sent by the app
-// within the last 30 s. Three parts, each switched on its own:
+// fix (gpsFix: a date past the build, no conflict with the phone/NTP clock). Three parts, each switched on its own:
 // - passive: the packets this node hears, with the last repeater of a flood packet (or the sender of a zero-hop
 //   advert) and the signal; the same repeater is logged again only after 1/4 of the ping distance or 2 minutes;
 // - ping: a short message to a channel (#wardrive, joined on the first ping) every `distance` metres, at most once
@@ -18,7 +17,7 @@ namespace wardrive {
 enum Kind : uint8_t { Rx,
                       Ping,
                       Echo };
-enum Flag : uint8_t { FromPhone = 1,
+enum Flag : uint8_t { Unused1 = 1, // set on older records with a position sent from a phone
                       SenderKey = 2,
                       Direct = 4 };
 // time: UTC (0 while the clock is unset); position in 1e-6 degrees; snr in quarter dB. Rx: payload type, hops and
@@ -72,8 +71,8 @@ void tick();
 void flush();
 bool running();
 bool holdsRadar();
-bool position(int32_t& lat, int32_t& lon, bool& phone);
-// USB, web and the app: status, settings and actions, and the log in parts.
+bool position(int32_t& lat, int32_t& lon);
+// USB and web: status, settings and actions, and the log in parts.
 String json();
 String command(JsonObjectConst values);
 String log(const String& args);

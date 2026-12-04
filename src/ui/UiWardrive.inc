@@ -10,11 +10,11 @@ String wardriveMode() {
 }
 void drawWardrive() {
   int32_t lat, lon;
-  bool phone, fix = wardrive::position(lat, lon, phone), on = wardrive::running();
+  bool fix = wardrive::position(lat, lon), on = wardrive::running();
   panel(8, 26, 304, 44, surfaceCard, radiusCard);
   icon(IcTower, 26, 48, 9, on ? ok : iconSubtle, surfaceCard);
   text(44, 44, fit(wardriveMode(), 256, bold), on ? textPrimary : textMuted, bold);
-  text(44, 61, fit(fix ? (phone ? t("Phone: ") : "GPS: ") + String(lat / 1e6, 5) + ", " + String(lon / 1e6, 5) : t("No position: GPS fix or phone app"), 256, small), fix ? textMuted : warn, small);
+  text(44, 61, fit(fix ? "GPS: " + String(lat / 1e6, 5) + ", " + String(lon / 1e6, 5) : t("No position: needs a GPS fix"), 256, small), fix ? textMuted : warn, small);
   panel(8, 74, 304, 42, surfaceCard, radiusCard);
   String counts = count(wardrive::points(), "point", "points");
   if(wardrive::settings.nets || wardrive::nets()) counts += " · Wi-Fi/BLE " + String(wardrive::nets());
@@ -59,8 +59,7 @@ bool wardriveKey(int key) {
   }
   if(key == 'p' || key == 'P') {
     int32_t lat, lon;
-    bool phone;
-    notice(wardrive::ping() ? t("Ping queued") : !wardrive::position(lat, lon, phone) ? t("No position yet")
+    notice(wardrive::ping() ? t("Ping queued") : !wardrive::position(lat, lon) ? t("No position yet")
                                                                                       : t("Wait: a ping is under way"),
            wardrive::pinging() ? accent : warn);
     return true;

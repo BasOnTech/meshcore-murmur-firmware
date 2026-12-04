@@ -158,7 +158,7 @@ String bleName() {
   return "MeshCore-" + name + " " + tag;
 }
 bool webRadarActive() { return webRadar; }
-// The page's radar over USB or BLE (the Android app): the same hold, JSON and actions as /api/radar.
+// The page's radar over USB or BLE: the same hold, JSON and actions as /api/radar.
 // Unlike the diagnostic "radar", it carries network and device names, as the web page does.
 String webRadarCommand(const String& line) {
   if(line == "radar web") {
