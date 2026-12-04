@@ -7,8 +7,30 @@ uint16_t kindHue(uint8_t kind) {
 }
 // The icon of a kind in its colour; hole: the colour behind it.
 void kindIcon(int cx, int cy, int s, uint8_t kind, uint16_t hole) { icon(kindIcons[kind], cx, cy, s, kindHue(kind), hole); }
-// The menu: a row per kind with its nodes and the ones heard in the last 30 minutes; under it the contacts kept.
+// The menu: the search bar (row 0: OK or typing opens the search), then a row per kind (1..NodeKinds) with its nodes
+// and the ones heard in the last 30 minutes; under them the contacts kept. Users is selected on entry, one Up from the bar.
+const int nodeKindTop = 55;
+// The search bar, the same on the menu and over the search's list: a magnifier, what was typed (the placeholder when
+// nothing) and, focused, an accent outline and the cursor; right: a note such as the number of matches.
+void nodeSearchBar(bool focus, const String& typed, const String& note = String()) {
+  panel(8, 24, 304, 27, surfaceWell, radiusRowCompact);
+  if(focus) ring(8, 24, 304, 27, radiusRowCompact, accent);
+  else g().drawRoundRect(8, 24, 304, 27, radiusRowCompact, border);
+  uint16_t lens = focus ? accent : iconMuted; // a magnifier: a ring and its handle
+  g().drawCircle(22, 36, 5, lens);
+  g().drawCircle(22, 36, 4, lens);
+  g().drawLine(26, 40, 29, 43, lens);
+  g().drawLine(25, 41, 28, 44, lens);
+  if(note.length()) textRight(304, 41, note, textMuted, small);
+  String shown = fit(typed, 258 - (note.length() ? measure(note, small) + 8 : 0));
+  if(focus) g().drawFastVLine(40 + measure(shown), 31, 13, accent); // the cursor, after the text
+  if(shown.length()) text(40, 42, shown, textPrimary);
+  else text(focus ? 44 : 40, 42, t("Search names"), textMuted);
+}
 void drawNodes() {
+  bool barFocus = selected == 0;
+  nodeSearchBar(barFocus, String());
+  target(8, 24, 304, 27, 0);
   unsigned total[NodeKinds] = {}, near[NodeKinds] = {};
   uint32_t now = millis();
   for(unsigned i = 0; i < meshRadio.peerCount; i++) {
@@ -18,10 +40,11 @@ void drawNodes() {
     if(p.heard && now - p.seen < 1800000) near[k]++;
   }
   for(int i = 0; i < NodeKinds; i++)
-    menuRow(24 + i * tileRowH, i, kindIcons[i], kindHue(i), nodeKindName(i),
+    menuRow(nodeKindTop + i * tileRowH, i + 1, kindIcons[i], kindHue(i), nodeKindName(i),
             total[i] ? count(total[i], "node", "nodes") + " · " + String(near[i]) + t(" near") : t("None yet"));
-  textCenter(160, 24 + NodeKinds * tileRowH + 22, String(meshRadio.peerCount) + " / " + String(MAX_CONTACTS) + t(" contacts kept"), textMuted, small);
-  footer({{"A-Z", t("Search")}, {"MNU", t("Menu")}, {tr("hold GPS"), t("Announce")}});
+  textCenter(160, nodeKindTop + NodeKinds * tileRowH + 15, String(meshRadio.peerCount) + " / " + String(MAX_CONTACTS) + t(" contacts kept"), textMuted, small);
+  if(barFocus) footer({{"OK", t("Search")}, {"MNU", t("Menu")}, {tr("hold GPS"), t("Announce")}});
+  else footer({{"A-Z", t("Search")}, {"MNU", t("Menu")}, {tr("hold GPS"), t("Announce")}});
 }
 // A kind's nodes (nodeKind) or the search's (nodeSearch: every kind, the name holds what was typed under the bar),
 // favourites (a star) first, then most recently heard.
@@ -29,13 +52,8 @@ void drawNodeList() {
   sortNodes();
   int top = 24, rows = 4;
   if(nodeSearch) {
-    panel(8, 25, 304, 22, surfaceWell, radiusRowCompact);
-    String shown = count(nodeTotal, "match", "matches");
-    textRight(304, 40, shown, textMuted, small);
-    String typed = fit(nodeQuery, 270 - measure(shown, small));
-    text(16, 41, typed, textPrimary);
-    g().drawFastVLine(17 + measure(typed), 30, 13, accent); // the cursor
-    top = 52;
+    nodeSearchBar(true, nodeQuery, count(nodeTotal, "match", "matches"));
+    top = 55;
     rows = 3;
     if(!nodeTotal) {
       textCenter(160, 120, t("No node names match"), textPrimary);
@@ -269,7 +287,14 @@ bool nodesKey(int key) {
       return true;
     }
     if(key != Enter && key != KeyHold) return false;
-    nodeKind = constrain(selected, 0, NodeKinds - 1);
+    if(selected == 0) { // the search bar: every node until a name is typed
+      nodeSearch = true;
+      nodeQuery = "";
+      focusNode = 0;
+      change(NodeList);
+      return true;
+    }
+    nodeKind = constrain(selected - 1, 0, NodeKinds - 1);
     nodeSearch = false;
     change(NodeList);
     return true;

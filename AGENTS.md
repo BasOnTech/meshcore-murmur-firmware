@@ -37,7 +37,8 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
 - Blocking nodes (by key; channel senders by name; up to 16) — `src/mesh/Blocklist.cpp`, M9 chat MNU, web node card,
   message page and Settings, USB `block`, `docs/blocking.md`.
 - Contact search and favourites: typing on the M9 Nodes page searches every kind by name (`nodeSearch` in
-  `src/ui/Ui.cpp`; P is typed there, not "on map"), the web Nodes page has a search box. A favourite (M9 Nodes MNU,
+  `src/ui/Ui.cpp`; P is typed there, not "on map"); its search bar is row 0 above the kinds (Users, row 1, is
+  selected on entry; OK on the bar lists every node), the web Nodes page has a search box. A favourite (M9 Nodes MNU,
   web node card, USB `favourite ID on|off`, the MeshCore app's star) is listed first with a star on every screen,
   never overwritten when the table is full and kept by "Erase all nodes". Stored as bit 7 of MeshCore's contact flags
   (bit 0, MeshCore's own favourite bit, is our "do not overwrite" mark; the app sees bit 7 as bit 0) and as bit 3 of

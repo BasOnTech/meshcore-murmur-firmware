@@ -999,7 +999,7 @@ void change(Page next, bool back = false) {
   page = next;
   selected = back && next == Home ? homeSelected : back && next == Folder   ? folderSelected
                                                  : back && next == Settings ? settingsSelected
-                                                 : back && next == Nodes    ? nodeKind
+                                                 : next == Nodes            ? (back && nodeSearch ? 0 : back ? nodeKind + 1 : 1) // 0: the search bar
                                                                             : 0;
   chatOffset = 0;
   action = 0;
@@ -1935,7 +1935,7 @@ void uiKey(int key) {
     if(page == Threads) threads();
     if(page == NodeList) sortNodes();
     int total = page == Threads ? conversationCount : page == ChannelAdd               ? addRows()
-                                                    : page == Nodes                    ? NodeKinds
+                                                    : page == Nodes                    ? NodeKinds + 1
                                                     : page == NodeList                 ? nodeTotal
                                                     : page == Settings                 ? settingsCount
                                                     : editorPage()                     ? settingRows()

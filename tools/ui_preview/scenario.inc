@@ -156,6 +156,11 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
   // Typing on Nodes searches every kind by name: "am" finds the repeater and the room; DEL corrects, past the last letter back to Nodes.
   key(0x86);key('a');key('m');if(!has("\"page\":\"node_list\"")||!has("\"node_search\":\"am\""))fail("typing did not search");shot("nodes-search");
   key('x');shot("nodes-search-none");key(8);key(8);if(!has("\"node_search\":\"a\""))fail("DEL did not correct the search");key(8);if(!has("\"page\":\"nodes\""))fail("DEL past the search did not return to Nodes");
+  // The search bar above the kinds: Users is selected on entry, Up reaches the bar, OK lists every node, DEL returns to the bar.
+  key(0x86);tile("nodes");key(13);if(!has("\"selected\":1"))fail("Users is not selected on entry");
+  key(0xb5);if(!has("\"selected\":0"))fail("Up did not reach the search bar");shot("nodes-search-bar");
+  key(13);if(!has("\"page\":\"node_list\"")||!has("\"node_search\":\"\""))fail("OK on the bar did not open the search");shot("nodes-search-empty");
+  key(8);if(!has("\"page\":\"nodes\"")||!has("\"selected\":0"))fail("DEL on an empty search did not return to the bar");
   // The search finds Linda; P is typed, not "on map"; her card shows the star, BACK returns to the search.
   key('l');key('P');if(!has("\"node_search\":\"lP\""))fail("P was not typed into the search");key(8);key('i');if(!has(linda))fail("the search did not find Linda");
   key(13);if(!has("\"page\":\"node\"")||!has("\"node_search\":\"li\""))fail("the card lost the search");shot("node-favourite");
