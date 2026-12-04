@@ -1,6 +1,6 @@
 # Comparison with MeshCore and WadaMesh
 
-State of MeshMesh 0.3.2 from the sources as of 30 September 2026. Sources:
+State of Murmur 1.4.0 from the sources as of 4 December 2026. Sources:
 MeshCore `companion-v1.17.1` (companion, repeater, room server, secure chat) and
 WadaMesh (firmware with the MeshCore core and an LVGL interface for the M9).
 “Yes” means implemented in code. What is confirmed on hardware is listed in
@@ -8,67 +8,66 @@ WadaMesh (firmware with the MeshCore core and an LVGL interface for the M9).
 
 ## MeshCore protocol
 
-| Feature | MeshMesh | Where |
+| Feature | Murmur | Where |
 | --- | --- | --- |
 | Ed25519 key, signed adverts, receiving other nodes' adverts | Yes | `src/mesh/MeshRadio.cpp` |
-| GPS position in the advert and the advert on a hold of the GPS key; as in the stock companion, no periodic adverts: the node advertises itself only with a new key or a new name after boot | Yes | `MeshCoreBackend::advertise` |
+| GPS position in the advert and the advert on a hold of the GPS key; as in the stock companion, no periodic adverts: the node advertises itself only with a new key or a new name after boot. The position goes out only with "Share position in adverts" and at the chosen precision ([privacy.md](privacy.md)) | Yes | `MeshCoreBackend::advertise`, `src/mesh/Position.h` |
 | Direct messages TXT_MSG, ACK, 3 attempts, direct/flood along the known path | Yes | `startMessage`, `processAck` |
 | Public channel (GRP_TXT) | Yes | `onChannelMessageRecv` |
+| Hashtag and private channels (`#name`, own key, link/QR, invitations) | Yes, up to 8 including Public ([channels.md](channels.md)) | `src/mesh/Channels.cpp` |
 | Relaying with our relay limit, duplicate suppression | Yes | `allowPacketForward` |
-| Contacts: auto-add, node type, path, saving in NVS | Yes, up to 24 | `saveContacts` |
-| Path reset and contact deletion | Yes since 0.3.1 (node card) | `MeshRadio::resetPath/removeContact` |
-| Hashtag and private channels (`#name`, own key) | No: `MAX_GROUP_CHANNELS=1` | — |
-| Server modes: repeater and room server, like the stock `simple_repeater` / `simple_room_server` (login, status, telemetry, neighbours, ACL, CLI, posts, regions) | Yes since 0.3.3: separate modes, chosen at boot ([repeater.md](repeater.md)) | `src/mesh/MeshServer.cpp` |
-| Login to another node's room server/repeater from normal mode (ANON_REQ), room posts (SIGNED_PLAIN) | Yes since 0.13.0: screen, web page, USB `remote` ([repeater.md](repeater.md)) | `src/mesh/Remote.inc`, `src/ui/UiRemote.inc` |
-| Commands to another node's repeater from normal mode (CLI, TXT_TYPE_CLI_DATA) | Yes since 0.13.0 (M9, web; not the Heltec V4) | `src/mesh/Remote.inc` |
-| Status, telemetry (CayenneLPP) and neighbour requests; replies to other nodes' requests | Telemetry replies (battery, position at the owner's precision, chip temperature) to the contacts allowed, per contact and off by default ([privacy.md](privacy.md#telemetry-for-contacts)); status and neighbour replies: no | `onContactRequest` |
-| Trace path, path discovery, discover neighbours (CONTROL) | Trace from the screen and web page since 0.13.0; path discovery in the MeshCore app; neighbour discovery: no | `src/mesh/Remote.inc` |
-| Share contact (zero-hop), export/import, `meshcore://` | Own contact as the app's QR code (`meshcore://contact/add`) since 1.1.0+: M9 Nodes → MNU, web Nodes; zero-hop share, export/import: no | `channels::contactLink`, `src/ui/UiNodes.inc` |
+| Contacts: auto-add, node type, path, saving | Yes, up to 192 in LittleFS (`/meshmesh/contacts.bin`); a full table overwrites the node heard longest ago, never a chat node or one with chat history or a chess game | `src/mesh/MeshRadio.cpp` |
+| Path reset, contact deletion, erasing all nodes | Yes; "Erase all nodes" can be undone for 60 s | `MeshRadio::resetPath/removeContact/removeAllContacts` |
+| Blocking nodes | Yes, up to 16, by key (channel senders by name) ([blocking.md](blocking.md)) | `src/mesh/Blocklist.cpp` |
+| Server modes: repeater and room server, like the stock `simple_repeater` / `simple_room_server` (login, status, telemetry, neighbours, ACL, CLI, posts, regions) | Yes: separate modes, chosen at boot ([repeater.md](repeater.md)) | `src/mesh/MeshServer.cpp` |
+| Login to another node's room server/repeater from normal mode (ANON_REQ), room posts (SIGNED_PLAIN) | Yes: M9 screen, web page, USB `remote` | `src/mesh/Remote.inc`, `src/ui/UiRemote.inc` |
+| Commands to another node's repeater from normal mode (CLI, TXT_TYPE_CLI_DATA) | Yes (M9, web; not the Heltec V4 screen) | `src/mesh/Remote.inc` |
+| Status, telemetry (CayenneLPP) and neighbour requests to other nodes | Yes: screen, web page, USB, MeshCore apps | `src/mesh/Remote.inc` |
+| Replies to other nodes' requests | Telemetry (battery, position at the owner's precision, chip temperature) to the contacts allowed, per contact and off by default ([privacy.md](privacy.md#telemetry-for-contacts)); status and neighbour replies: no | `onContactRequest` |
+| Trace path, path discovery, discover neighbours (CONTROL) | Trace from the screen and web page; path discovery from MeshCore apps; zero-hop control packets only for the region search; neighbour discovery: no | `src/mesh/Remote.inc`, `src/mesh/RegionSearch.inc` |
+| Share contact (zero-hop), export/import, `meshcore://` | Own contact as a QR code (`meshcore://contact/add`): M9 Nodes → MNU, web Nodes. Zero-hop share and card export/import from MeshCore apps; on the board only through backups and USB `contact add {JSON}` | `channels::contactLink`, `src/mesh/Companion.inc` |
 | Favourite contacts, manual add, auto-add settings | No | — |
-| Regions (flood scope): default, per channel, search among repeaters, the app's commands ([regions.md](regions.md)) | Yes since 0.15.0 | `src/mesh/Regions.cpp`, `src/mesh/RegionSearch.inc` |
-| Path hash size | Yes since 0.11.0 | `src/mesh/MeshRadio.cpp` |
-| Multi-ACK, GRP_DATA, raw | No | — |
-| Companion API (the official app over BLE/USB/TCP) | Yes over BLE and USB; since 0.10.0 repeater and room logins, CLI, status, telemetry, trace and path discovery; no TCP ([companion.md](companion.md)) | `src/mesh/Companion.inc`, `src/net/Portal.cpp` |
+| Regions (flood scope): default, per channel, search among repeaters, MeshCore apps' commands ([regions.md](regions.md)) | Yes | `src/mesh/Regions.cpp`, `src/mesh/RegionSearch.inc` |
+| Path hash size | Yes, 1–3 bytes, 2 by default | `src/mesh/MeshRadio.cpp` |
+| Multi-ACK, GRP_DATA, raw packets | No (GRP_DATA is only named in the packet log) | — |
+| Companion API (the official apps over BLE/USB/TCP) | Yes over BLE and USB, no TCP ([companion.md](companion.md)) | `src/mesh/Companion.inc` |
 
-Consequences for exchange with third-party nodes: in normal mode MeshMesh sees
-repeaters, room servers and sensors as contacts, but cannot log in to a room server, read
-its posts, request telemetry or answer such requests. In repeater
-or room server mode, the official MeshCore app logs in to MeshMesh with a password and controls
-it through the CLI; in normal mode the app can only exchange messages with it over the radio.
+Consequences for exchange with third-party nodes: in normal mode Murmur exchanges direct and channel messages,
+logs in to repeaters and room servers, reads room posts and requests status and telemetry. It answers telemetry
+only to the contacts allowed, and answers no status or neighbour requests. In repeater or room server mode, the
+official MeshCore app logs in with a password and controls the board through the CLI.
 
 ## WadaMesh interface on the M9
 
-After the 0.3.1 rework MeshMesh has: a status bar with unread messages,
-GPS, Wi-Fi/BLE, signal level from the SNR of the last packet, clock and battery;
-avatars with initials and unread badges; ✓ / ✓✓ / error marks on
-direct messages; a byte counter; a node card (write, on the map, path reset,
-delete); distance and bearing to the node with a fresh GPS fix; a map with nodes,
-compass heading and a scale bar; a lock screen with clock, date and
-an unread summary; key help; since 0.3.2 — a Wi-Fi/LoRa signal
-radar with RSSI-based bearing (WadaMesh has none); since 0.16.0 — the packet path in the web interface:
-tapping the time under a message shows the repeaters it came through (by the path hashes,
-named and placed from the contacts), SNR/RSSI, the sender's and reception time, the number of copies
-heard, and for your own messages the repeaters that repeated them, with SNR. The device keeps this for
-the 64 messages each conversation keeps and across restarts; a packet on a known (direct) route arrives without
-the list of repeaters, only its hop count is known.
+Murmur has: a status bar with unread messages, GPS, Wi-Fi/BLE, signal level from the SNR of the last packet,
+clock and battery; avatars with initials and unread badges; ✓ / ✓✓ / error marks on direct messages and a mark
+when no repeater passed a post on; a byte counter; replies, copy and paste between chats, pinned and unread chats;
+a node card (write, on the map, path reset, telemetry permissions, delete); blocking from a chat's menu; per-kind node lists (users,
+repeaters, rooms, sensors), most recently heard first; distance and bearing to a node with a fresh GPS fix; a map
+with nodes, compass heading and a scale bar, offline maps with relief and contour lines on the SD and online OSM
+tiles over Wi-Fi; regional radio presets (the MeshCore app's community list), a radio settings test and the
+previous profile; a lock screen with clock, date and an unread summary; key help. Beyond WadaMesh: a Wi-Fi/BLE/LoRa
+signal radar and a Wi-Fi CSI motion sensor, a spectrum analyser, a packet log with airtime against the EU duty
+cycle, a battery log, wardriving, notifications with quiet hours, the packet path of a message (repeaters by
+path hash, SNR/RSSI, repeats of our own messages), backups, and games (chess, draughts, battleship, solitaire,
+dice, a network pet).
 
 Missing compared with WadaMesh:
 
-- Contacts: search, sorting and filters, favourites, a list of discovered nodes separate from contacts.
+- Contacts: search, favourites, sorting other than by last heard, a list of discovered nodes separate from
+  contacts.
 - Room servers and repeaters: telemetry with charts, range test.
-- Radio: 21 regional presets, airtime factor.
-- Device: first-run wizard, day/high-contrast theme, interface size,
-  keyboard backlight, control centre, OTA, 14 languages (we have English).
-- Other: Lua apps and a store, terminal, file manager, web browser,
-  remote control/VNC, MQTT, console mode, online and topographic maps.
+- Radio: the airtime factor in normal mode (repeater and room modes have it in the CLI).
+- Device: first-run wizard, a day or high-contrast theme (Midnight is the only one), interface size, keyboard
+  backlight, control centre, OTA updates, more languages (we have English).
+- Other: Lua apps and a store, terminal, file manager, web browser, remote control/VNC, MQTT, console mode.
 
 ## What to add first
 
-1. Contacts: favourites, search and sorting.
+1. Contacts: search and favourites.
 2. Telemetry charts for repeaters and a range test with a selected node.
-3. Regional radio presets after checking the values against the official list.
-7. Answers to telemetry requests and neighbour discovery (CONTROL).
+3. OTA updates through the web page.
+4. Answers to status requests and neighbour discovery (CONTROL).
 
-Each network item is tested with a third-party MeshCore node: adverts in both
-directions, addresses, keys, messages and delivery receipts. Receiving a packet does not prove
-that the exchange works.
+Each network item is tested with a third-party MeshCore node: adverts in both directions, addresses, keys,
+messages and delivery receipts. Receiving a packet does not prove that the exchange works.
