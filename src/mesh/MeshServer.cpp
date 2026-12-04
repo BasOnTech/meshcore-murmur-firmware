@@ -341,7 +341,8 @@ class ServerMesh : public mesh::Mesh, public CommonCLICallbacks {
   }
   bool floodLimited(const mesh::Packet* p) {
     uint8_t hops = p->getPathHashCount();
-    return hops >= prefs.flood_max || (p->getRouteType() == ROUTE_TYPE_FLOOD && hops >= prefs.flood_max_unscoped) || (p->getPayloadType() == PAYLOAD_TYPE_ADVERT && hops >= prefs.flood_max_advert);
+    bool unscoped = p->getRouteType() == ROUTE_TYPE_FLOOD || (p->getRouteType() == ROUTE_TYPE_TRANSPORT_FLOOD && p->transport_codes[0] == 0); // scope 0 counts as unscoped
+    return hops >= prefs.flood_max || (unscoped && hops >= prefs.flood_max_unscoped) || (p->getPayloadType() == PAYLOAD_TYPE_ADVERT && hops >= prefs.flood_max_advert);
   }
   bool forwardAllowed(const mesh::Packet* p) {
     auto& f = forwarded[nextForwarded];
@@ -436,7 +437,9 @@ class ServerMesh : public mesh::Mesh, public CommonCLICallbacks {
     return getRNG()->nextInt(0, 5 * t + 1);
   }
   mesh::DispatcherAction onRecvPacket(mesh::Packet* p) override {
-    if(p->getRouteType() == ROUTE_TYPE_TRANSPORT_FLOOD) recvPktRegion = regionMap.findMatch(p, REGION_DENY_FLOOD);
+    // Scope 0 (first transport code 0) floods as unscoped, like stock repeaters since 1.18; a share (codes {0,0},
+    // "send to nowhere") still goes nowhere, which upstream's findMatch no longer ensures.
+    if(p->getRouteType() == ROUTE_TYPE_TRANSPORT_FLOOD) recvPktRegion = isShare(p) ? nullptr : regionMap.findMatch(p, REGION_DENY_FLOOD);
     else if(p->getRouteType() == ROUTE_TYPE_FLOOD) recvPktRegion = regionMap.getWildcard().flags & REGION_DENY_FLOOD ? nullptr : &regionMap.getWildcard();
     else recvPktRegion = nullptr;
     return Mesh::onRecvPacket(p);

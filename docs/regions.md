@@ -107,7 +107,10 @@ Moscow districts: `cao`, `sao`, `svao`, `vao`, `uvao`, `uao`, `uzao`, `zao`, `sz
 children first. Give a repeater only the regions where it stands: a node on a border may have two, a node with all
 regions makes one big network again.
 
-A Murmur repeater answers the region search and forwards by its regions as the stock one does.
+A Murmur repeater answers the region search and forwards by its regions as the stock one does. A flood packet whose
+region code is 0 (no region key gives 0) counts as unscoped, as on stock repeaters since MeshCore 1.18: it is forwarded
+when `*` allows flooding, within the unscoped hop limit (`flood.max.unscoped`). A shared advert (codes 0 and 0, "send
+to nowhere") is still not forwarded; stock 1.18+ repeaters do forward it.
 
 ## Checked (9 October 2026, Heltec V4, firmware 0.15.0, boots 211–215)
 
