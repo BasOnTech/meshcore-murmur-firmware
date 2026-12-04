@@ -96,7 +96,7 @@ async function backupSave(){
   task(L('Settings…'));const c=await request('/api/config');b.settings={};for(const k in c)if(!BK_SKIP.includes(k))b.settings[k]=c[k];
   if($('bkKey').checked){task(L('Node key…'));try{b.identity={private_key:bkJson(await bkCommand('identity')).private_key}}catch(e){b.identity_error=bkErr(e)}}
   if(normal){task(L('Channels…'));b.channels=bkJson(await command('channels')).channels.map(x=>({id:x.id,name:x.name,kind:x.kind,link:x.link,region:x.region,policy:x.policy}));
-   task(L('Contacts…'));b.contacts=bkJson(await command('nodes')).filter(p=>p.public_key&&p.type).map(p=>({key:p.public_key,name:p.name,type:p.type,...p.position?{lat:p.latitude,lon:p.longitude}:{},...p.telemetry?{telemetry:p.telemetry}:{}}))}
+   task(L('Contacts…'));b.contacts=bkJson(await command('nodes')).filter(p=>p.public_key&&p.type).map(p=>({key:p.public_key,name:p.name,type:p.type,...p.position?{lat:p.latitude,lon:p.longitude}:{},...p.telemetry?{telemetry:p.telemetry}:{},...p.favourite?{favourite:true}:{}}))}
   if(status.quick_send){task(L('Quick Send…'));const q=bkJson(await command('quick'));b.quick={to:q.to,gps:q.gps,presets:q.presets}}
   if(status.people_counter){task(L('Counters…'));const p=bkJson(await command('people'));b.counters={current:p.current,counters:p.counters,settings:{ble:p.ble,...p.wifi_supported?{wifi:p.wifi}:{},personal_only:p.personal_only,window:p.window,rssi:p.rssi}}}
   if(hasModule('dice')){const d=diceJson(await command('dice')),now=d.character;b.sheets=[];
@@ -159,7 +159,7 @@ async function backupRestore(todo){
      if(c.policy&&(!old||JSON.stringify(old.policy)!==JSON.stringify(c.policy)))await command('channel do '+JSON.stringify({action:'policy',channel:id,...c.policy}))}
     catch(e){failed++;say(false,`${c.name}: ${bkErr(e)}`)}}
    say(!failed,L`Channels: ${added} added`);chans=null}
-  if(on('contacts')){let n=0;for(const p of todo.contacts)try{await bkCommand('contact add '+JSON.stringify({key:p.key,name:p.name,type:p.type,...p.lat!==undefined?{lat:p.lat,lon:p.lon}:{},...p.telemetry?{telemetry:p.telemetry}:{}}));n++}catch(e){say(false,`${p.name}: ${bkErr(e)}`)}
+  if(on('contacts')){let n=0;for(const p of todo.contacts)try{await bkCommand('contact add '+JSON.stringify({key:p.key,name:p.name,type:p.type,...p.lat!==undefined?{lat:p.lat,lon:p.lon}:{},...p.telemetry?{telemetry:p.telemetry}:{},...p.favourite?{favourite:true}:{}}));n++}catch(e){say(false,`${p.name}: ${bkErr(e)}`)}
    say(n===todo.contacts.length,L`Contacts: ${n} of ${todo.contacts.length}`)}
   if(on('quick')){const q=b.quick,failed=[];
    for(let i=0;i<q.presets.length;i++)if(q.presets[i]!==cur.quick.presets[i])try{await command('quick do '+JSON.stringify({action:'set',index:i,text:q.presets[i]}))}catch(e){failed.push(bkErr(e))}

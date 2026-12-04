@@ -31,6 +31,7 @@ constexpr Theme themeMidnight{
   .secondary = midnight::violet,
   .secondaryDeep = midnight::violetDeep,
   .tertiary = midnight::pink,
+  .favourite = midnight::amber,
   .info = midnight::blue,
   .ok = midnight::green,
   .okDeep = midnight::greenDeep,

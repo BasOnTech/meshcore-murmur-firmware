@@ -88,6 +88,7 @@ struct Peer {
   bool position = false, heard = false;
   uint8_t publicKey[32] = {}, type = 0, pathLength = 255;
   uint8_t telemetry = 0; // what this contact may ask of our telemetry (MeshRadio::Telemetry*); 0: nothing, the default
+  bool favourite = false; // starred by the owner: listed first, never overwritten by a new node, kept by "Erase all"
 };
 class MeshRadio {
  public:
@@ -202,9 +203,12 @@ class MeshRadio {
   // precision (mesh/Position.h).
   static constexpr uint8_t TelemetryBattery = 1, TelemetryPosition = 2, TelemetrySensors = 4, TelemetryAll = 7;
   bool setTelemetry(uint64_t id, uint8_t bits); // saved; false: no such contact
+  // A favourite (the MeshCore app's star, its flags bit 0): listed first, never overwritten when the table is full and
+  // kept by removeAllContacts. Saved; false: no such contact.
+  bool setFavourite(uint64_t id, bool on);
   uint32_t telemetryServed = 0; // telemetry requests answered since boot
-  // Every contact but those with a message still being sent (kept), saved once; the count removed. Their adverts add
-  // them again; chat history stays.
+  // Every contact but the favourites and those with a message still being sent (kept), saved once; the count removed.
+  // Their adverts add them again; chat history stays.
   unsigned removeAllContacts(unsigned& kept);
   // For a minute after removeAllContacts: the seconds left (0: no undo), and putting the erased contacts back (those
   // heard again meanwhile keep their new entry); the count restored, -1 when there is nothing to undo.
@@ -218,7 +222,7 @@ class MeshRadio {
   const uint8_t* nodeKey() const;
   bool nodeSign(uint8_t sig[64], const uint8_t* data, size_t size) const;
   static bool nodeVerify(const uint8_t key[32], const uint8_t sig[64], const uint8_t* data, size_t size);
-  bool learnContact(const uint8_t key[32], const char* name, uint8_t type = 1, int32_t lat = 0, int32_t lon = 0, uint8_t telemetry = 0); // a chat contact from its key (a tournament opponent)
+  bool learnContact(const uint8_t key[32], const char* name, uint8_t type = 1, int32_t lat = 0, int32_t lon = 0, uint8_t telemetry = 0, bool favourite = false); // a chat contact from its key (a tournament opponent)
   unsigned messageLimit(uint64_t destination = wire::Broadcast) const;
   String routeText(const ChatMessage& m, bool brief = false) const; // e.g. "via 2 rpt · 2/3"; empty when unknown
   // A copy of a flood packet heard again (the mesh tables): a message of the history counts it as a repeat.

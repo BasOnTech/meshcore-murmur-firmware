@@ -212,6 +212,7 @@ String nodesJson() {
     j["heard"] = p.heard;
     j["path_length"] = p.pathLength;
     j["telemetry"] = p.telemetry; // MeshRadio::Telemetry* bits this contact may request
+    j["favourite"] = p.favourite;
     j["id"] = meshRadio.idText(p.id);
     j["name"] = p.name;
     j["rssi"] = p.rssi;
@@ -704,8 +705,8 @@ String executeCommand(const String& input) {
     const char* k = nullptr;
     bool ok = !deserializeJson(d, line.substring(12)) && (k = d["key"]) && strlen(k) == 64;
     for(int i = 0; ok && i < 64; i++) ok = isxdigit((unsigned char)k[i]);
-    if(!ok || !mesh::Utils::fromHex(key, 32, k)) return "ERR contact add {key,name[,type,lat,lon,telemetry]}";
-    return meshRadio.learnContact(key, d["name"] | "", d["type"] | 1, lroundf((d["lat"] | 0.0f) * 1e6f), lroundf((d["lon"] | 0.0f) * 1e6f), d["telemetry"] | 0) ? "OK contact saved" : "ERR contact: the normal mode, type 1..4";
+    if(!ok || !mesh::Utils::fromHex(key, 32, k)) return "ERR contact add {key,name[,type,lat,lon,telemetry,favourite]}";
+    return meshRadio.learnContact(key, d["name"] | "", d["type"] | 1, lroundf((d["lat"] | 0.0f) * 1e6f), lroundf((d["lon"] | 0.0f) * 1e6f), d["telemetry"] | 0, d["favourite"] | false) ? "OK contact saved" : "ERR contact: the normal mode, type 1..4";
   }
   if(line == "wardrive") return wardrive::json();
   if(line.startsWith("wardrive do ")) {
@@ -786,11 +787,26 @@ String executeCommand(const String& input) {
   }
   if(line == "forget all") { // the Nodes menu's "Erase all nodes" (M9 MNU on Nodes)
     unsigned kept, n = meshRadio.removeAllContacts(kept);
-    return "OK contacts removed: " + String(n) + (kept ? ", kept while sending: " + String(kept) : String()) + "; adverts add them again" + (meshRadio.undoSeconds() ? "; \"forget undo\" within " + String(meshRadio.undoSeconds()) + " s puts them back" : String());
+    return "OK contacts removed: " + String(n) + (kept ? ", kept (favourites, sending): " + String(kept) : String()) + "; adverts add them again" + (meshRadio.undoSeconds() ? "; \"forget undo\" within " + String(meshRadio.undoSeconds()) + " s puts them back" : String());
   }
   if(line == "forget undo") { // within a minute of "forget all" or the menu's erase
     int n = meshRadio.undoErase();
     return n < 0 ? String("ERR nothing to undo (a minute after erasing)") : "OK contacts restored: " + String(n);
+  }
+  // A favourite contact: "favourite NODE_ID" shows it, "on" or "off" sets it (MeshRadio::setFavourite).
+  if(line.startsWith("favourite ")) {
+    String rest = line.substring(10);
+    rest.trim();
+    int at = rest.indexOf(' ');
+    String hex = at < 0 ? rest : rest.substring(0, at), what = at < 0 ? String() : rest.substring(at + 1);
+    what.trim();
+    char* end = nullptr;
+    uint64_t id = strtoull(hex.c_str(), &end, 16);
+    if(!id || !end || *end || hex.length() > 16 || (what.length() && what != "on" && what != "off")) return "ERR favourite NODE_ID [on|off]";
+    Peer* p = meshRadio.contact(id);
+    if(!p) return "ERR no such contact";
+    if(what.length() && !meshRadio.setFavourite(id, what == "on")) return "ERR favourite not saved";
+    return "OK favourite " + meshRadio.idText(id) + ": " + (p->favourite ? "on" : "off");
   }
   // What a contact may request of this node's telemetry: "telemetry NODE_ID" shows it, then "none", "all" or a
   // comma-separated list of battery, position and sensors (position and sensors include the battery).
@@ -861,5 +877,5 @@ String executeCommand(const String& input) {
     if(deserializeJson(d, line.substring(4)) || !d.is<JsonObject>()) return "ERR set {JSON object}";
     return applySettings(d.as<JsonObjectConst>());
   }
-  return "Commands: status, role, role normal|repeater|room, server, server secrets, server cli TEXT, server post TEXT, config, key, identity, identity set HEX, contact add {JSON}, connections, messages, message delete SOURCE SESSION ID, quick, quick do {JSON}, people, people do {JSON}, wardrive, wardrive do {JSON}, wardrive log mesh|nets FROM, radar, radar web, radar do {JSON}, set {JSON}, radio try {JSON}|keep|revert|previous, send ALL|NODE_ID|CHANNEL_ID text, sendjson {JSON}, channels, channel do {JSON}, regions, regions find, chess, duel, duel invite NODE_ID checkers|sea, pet, pet adopt|release|cuddle|feed|heal|mortal on|off|name NAME|skip SECONDS, hello, position, resetpath NODE_ID, forget NODE_ID, telemetry NODE_ID [none|all|battery,position,sensors], selftest, wifi, internet, ble, remote, remote login|status|cli|trace NODE_ID [text], recalibrate, fsformat, restart, poweroff";
+  return "Commands: status, role, role normal|repeater|room, server, server secrets, server cli TEXT, server post TEXT, config, identity, identity set HEX, contact add {JSON}, connections, messages, message delete SOURCE SESSION ID, quick, quick do {JSON}, people, people do {JSON}, wardrive, wardrive do {JSON}, wardrive log mesh|nets FROM, radar, radar web, radar do {JSON}, set {JSON}, radio try {JSON}|keep|revert|previous, send ALL|NODE_ID|CHANNEL_ID text, sendjson {JSON}, channels, channel do {JSON}, regions, regions find, chess, duel, duel invite NODE_ID checkers|sea, pet, pet adopt|release|cuddle|feed|heal|mortal on|off|name NAME|skip SECONDS, hello, position, resetpath NODE_ID, forget NODE_ID, telemetry NODE_ID [none|all|battery,position,sensors], favourite NODE_ID [on|off], selftest, wifi, internet, ble, remote, remote login|status|cli|trace NODE_ID [text], recalibrate, fsformat, restart, poweroff";
 }

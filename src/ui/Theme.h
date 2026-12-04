@@ -17,6 +17,7 @@ struct Theme {
   uint32_t accent, accentDeep;                                    // focus and the brand colour; its dark fill behind accent icons
   uint32_t secondary, secondaryDeep;                              // the second category: private channels, repeaters, nodes, LoRa, tournaments
   uint32_t tertiary;                                              // a third: the pet, BLE devices
+  uint32_t favourite;                                             // a favourite contact's star
   uint32_t info, ok, okDeep, warn, warnDeep, alert, bad, badDeep; // state, from neutral to worst (alert: between warn and bad)
   uint32_t avatarHues[8];                                         // contact avatars, by key
   // Corner radii; fillRoundRect caps a radius at half the shorter side, so a large one gives round ends.

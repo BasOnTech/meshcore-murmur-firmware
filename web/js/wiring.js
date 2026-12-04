@@ -29,6 +29,7 @@ if(typeof window!=='undefined'&&window.addEventListener){
   if(el.dataset.tourpick){const id=el.dataset.tourpick;if(el.checked){if(f.picked.length>=9){el.checked=false;notify(L('At most 9 opponents'),'warn');return}f.picked.push(id)}else f.picked=f.picked.filter(x=>x!==id);renderTours()}
   else if(el.id==='tourRounds')f.rounds=+el.value;else if(el.id==='tourHours')f.hours=+el.value});
  $('chessArchive').addEventListener('toggle',()=>{if($('chessArchive').open)loadArchive()});
+ $('nodeSearch').addEventListener('input',renderNodes);
  $('chessToursView').addEventListener('input',e=>{if(e.target.id==='tourName'&&tourForm)tourForm.name=e.target.value});
  $('netBox').onclick=e=>{const b=e.target.closest('[data-net-do]');if(!b||b.disabled)return;netAction(b.dataset.netDo,b)};
  $('regionBox').onclick=e=>{if(e.target.id==='regionFind'){findRegions();return}const b=e.target.closest('[data-region]'),f=$('set-region');if(b&&f){f.value=b.dataset.region;draft.region=b.dataset.region;editorState('radio');f.scrollIntoView({block:'center'})}};

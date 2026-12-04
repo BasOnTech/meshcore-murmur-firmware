@@ -13,7 +13,7 @@ The page reads and writes the copy with the board's ordinary commands, so the sa
 - **Node key** (optional, ticked by default): the MeshCore private key in MeshCore's export format — 64 bytes as
   hexadecimal digits. With it a restored or new board stays the same node for your contacts.
 - **Channels** with their links and keys, region and notification settings; for Public, its region and notifications.
-- **Contacts**: public key, name, type, position. The path to a node is not kept: after a restore the first message
+- **Contacts**: public key, name, type, position, telemetry permission and the favourite star. The path to a node is not kept: after a restore the first message
   goes through the whole mesh (flood) and the path is found again.
 - **Quick Send**: templates, recipient, position in the message.
 - **Quick counter**: cards (name, value, colour), the open card, the device counting settings.
@@ -57,7 +57,7 @@ New firmware commands (USB, BLE, `/api/command`):
 |---|---|
 | `identity` | `{"private_key":"<128 hex>","public_key":"<64 hex>"}` |
 | `identity set <128 hex>` | `OK identity saved; restarting`, `OK identity unchanged`, `ERR identity: …` |
-| `contact add {"key":"<64 hex>","name":"…","type":1,"lat":55.79,"lon":49.12}` | `OK contact saved` (a contact already known stays as it is) |
+| `contact add {"key":"<64 hex>","name":"…","type":1,"lat":55.79,"lon":49.12,"favourite":true}` | `OK contact saved` (a contact already known stays as it is, but gets the star of `"favourite":true`) |
 
 Over Wi-Fi, `identity` and `identity set` work only through the board's access point: on a home network the page
 travels unencrypted, and the board answers `ERR the key is given out on the device access point only`. A key is

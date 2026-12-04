@@ -26,7 +26,9 @@ WadaMesh (firmware with the MeshCore core and an LVGL interface for the M9).
 | Replies to other nodes' requests | Telemetry (battery, position at the owner's precision, chip temperature) to the contacts allowed, per contact and off by default ([privacy.md](privacy.md#telemetry-for-contacts)); status and neighbour replies: no | `onContactRequest` |
 | Trace path, path discovery, discover neighbours (CONTROL) | Trace from the screen and web page; path discovery from MeshCore apps; zero-hop control packets only for the region search; neighbour discovery: no | `src/mesh/Remote.inc`, `src/mesh/RegionSearch.inc` |
 | Share contact (zero-hop), export/import, `meshcore://` | Own contact as a QR code (`meshcore://contact/add`): M9 Nodes → MNU, web Nodes. Zero-hop share and card export/import from MeshCore apps; on the board only through backups and USB `contact add {JSON}` | `channels::contactLink`, `src/mesh/Companion.inc` |
-| Favourite contacts, manual add, auto-add settings | No | — |
+| Favourite contacts | Yes: listed first with a star, never overwritten, kept by "Erase all nodes"; the MeshCore app's star is the same flag | `MeshRadio::setFavourite`, `src/mesh/Companion.inc` |
+| Contact search | Yes: by name, on the M9 (type on the Nodes page) and the web page | `sortNodes` in `src/ui/Ui.cpp`, `web/js/nodes.js` |
+| Manual add, auto-add settings | No | — |
 | Regions (flood scope): default, per channel, search among repeaters, MeshCore apps' commands ([regions.md](regions.md)) | Yes | `src/mesh/Regions.cpp`, `src/mesh/RegionSearch.inc` |
 | Path hash size | Yes, 1–3 bytes, 2 by default | `src/mesh/MeshRadio.cpp` |
 | Multi-ACK, GRP_DATA, raw packets | No (GRP_DATA is only named in the packet log) | — |
@@ -54,8 +56,8 @@ dice, a network pet).
 
 Missing compared with WadaMesh:
 
-- Contacts: search, favourites, sorting other than by last heard, a list of discovered nodes separate from
-  contacts.
+- Contacts: sorting other than by favourites and last heard, a list of discovered nodes separate from contacts;
+  search and starring on the Heltec's own screen.
 - Room servers and repeaters: telemetry with charts, range test.
 - Radio: the airtime factor in normal mode (repeater and room modes have it in the CLI).
 - Device: first-run wizard, a day or high-contrast theme (Midnight is the only one), interface size, keyboard
@@ -64,10 +66,9 @@ Missing compared with WadaMesh:
 
 ## What to add first
 
-1. Contacts: search and favourites.
-2. Telemetry charts for repeaters and a range test with a selected node.
-3. OTA updates through the web page.
-4. Answers to status requests and neighbour discovery (CONTROL).
+1. Telemetry charts for repeaters and a range test with a selected node.
+2. OTA updates through the web page.
+3. Answers to status requests and neighbour discovery (CONTROL).
 
 Each network item is tested with a third-party MeshCore node: adverts in both directions, addresses, keys,
 messages and delivery receipts. Receiving a packet does not prove that the exchange works.

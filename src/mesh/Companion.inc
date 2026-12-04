@@ -172,7 +172,7 @@ struct CompanionCore {
     start(code);
     put(c.id.pub_key, 32);
     u8(c.type);
-    u8(c.flags);
+    u8((c.flags & 0x0E) | (c.flags & ContactFavourite ? 1 : 0)); // the app's star is the owner's favourite, not our keep bit
     u8(c.out_path_len);
     put(c.out_path, MAX_PATH_SIZE);
     field(c.name, 32);
@@ -603,7 +603,7 @@ struct CompanionCore {
     uint32_t lastmod = coreRtc.getCurrentTime();
     memcpy(c.id.pub_key, frame + 1, 32);
     c.type = frame[33];
-    c.flags = frame[34];
+    c.flags = (frame[34] & 0x0E) | (frame[34] & 1 ? ContactFavourite | ContactKeep : 0); // the app's star: a favourite
     c.out_path_len = frame[35];
     memcpy(c.out_path, frame + 36, MAX_PATH_SIZE);
     memcpy(c.name, frame + 100, 32);
@@ -621,7 +621,7 @@ struct CompanionCore {
     ContactInfo* old = core()->lookupContactByPubKey(c.id.pub_key, 32);
     if(old) {
       old->type = c.type;
-      old->flags = c.flags;
+      old->flags = c.flags | (old->flags & ContactKeep); // protectContacts() sets bit 0 again in a few seconds
       old->out_path_len = c.out_path_len;
       memcpy(old->out_path, c.out_path, MAX_PATH_SIZE);
       memcpy(old->name, c.name, 32);

@@ -135,16 +135,36 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
   if(uiStatus().indexOf(want)<0){printf("FAIL repeater not in the node list: %s\n",uiStatus().c_str());exit(1);}}
  key(13);shot("node-repeater");key(13);if(uiStatus().indexOf("\"page\":\"remote\"")<0){printf("FAIL server page: %s\n",uiStatus().c_str());exit(1);}shot("remote");key(0x86);key(0x86);key(0x86);
  // MNU on a node's card adds its telemetry permission: off by default, OK steps battery, + position, + sensors, off.
- tile("nodes");key(13);key(13);key(13);key(0x83);key(0xb6);
+ tile("nodes");key(13);key(13);key(13);key(0x83);key(0xb6);key(0xb6);
  if(uiStatus().indexOf("\"menu_row\":\"telemetry\"")<0||uiStatus().indexOf("\"menu_telemetry\":0")<0){fprintf(stderr,"the card's menu has no telemetry row, off: %s\n",uiStatus().c_str());exit(1);}
  // Right steps up, Left steps down, wrapping; OK changes nothing.
  {int keys[]={0xb7,0xb7,13,0xb7,0xb7,0xb4,0xb4};const char* steps[]={"1","3","3","7","0","7","3"};for(int i=0;i<7;i++){key(keys[i]);if(uiStatus().indexOf(String("\"menu_telemetry\":")+steps[i])<0){fprintf(stderr,"telemetry step %d: %s\n",i,uiStatus().c_str());exit(1);}if(i==1)shot("node-telemetry");}
   key(0xb4);key(0xb4);if(uiStatus().indexOf("\"menu_telemetry\":0")<0){fprintf(stderr,"telemetry back to off: %s\n",uiStatus().c_str());exit(1);}}
  key(0x86);key(0x86);key(0x86);
  // The same row for the node highlighted in a list.
- tile("nodes");key(13);key(13);key(0x83);key(0xb6);
+ tile("nodes");key(13);key(13);key(0x83);key(0xb6);key(0xb6);
  if(uiStatus().indexOf("\"menu_row\":\"telemetry\"")<0){fprintf(stderr,"MNU on a node list has no telemetry row: %s\n",uiStatus().c_str());exit(1);}
  key(0x86);key(0x86);key(0x86);
+ // Favourites: MNU on Linda (third of the users, heard longest ago) stars her; the list puts her first with a star.
+ {auto has=[](const String& s){return uiStatus().indexOf(s)>=0;};
+  auto fail=[](const char* what){fprintf(stderr,"%s: %s\n",what,uiStatus().c_str());exit(1);};
+  String linda=String("\"selected_node\":\"")+meshRadio.idText(peerId(5))+"\"";
+  tile("nodes");key(13);key(13);key(0xb6);key(0xb6);if(!has(linda))fail("Linda is not third of the users");
+  key(0x83);key(0xb6);if(!has("\"menu_row\":\"favourite\"")||!has("\"menu_favourite\":false"))fail("no favourite row, off");
+  key(13);if(!has("\"menu_favourite\":true")||!meshRadio.contact(peerId(5))->favourite)fail("OK did not star the node");shot("node-favourite-row");
+  key(0x86);if(!has("\"page\":\"node_list\"")||!has(linda)||!has("\"selected\":0"))fail("the favourite is not first");shot("nodes-favourite");
+  // Typing on Nodes searches every kind by name: "am" finds the repeater and the room; DEL corrects, past the last letter back to Nodes.
+  key(0x86);key('a');key('m');if(!has("\"page\":\"node_list\"")||!has("\"node_search\":\"am\""))fail("typing did not search");shot("nodes-search");
+  key('x');shot("nodes-search-none");key(8);key(8);if(!has("\"node_search\":\"a\""))fail("DEL did not correct the search");key(8);if(!has("\"page\":\"nodes\""))fail("DEL past the search did not return to Nodes");
+  // The search finds Linda; P is typed, not "on map"; her card shows the star, BACK returns to the search.
+  key('l');key('P');if(!has("\"node_search\":\"lP\""))fail("P was not typed into the search");key(8);key('i');if(!has(linda))fail("the search did not find Linda");
+  key(13);if(!has("\"page\":\"node\"")||!has("\"node_search\":\"li\""))fail("the card lost the search");shot("node-favourite");
+  // Erase all keeps the favourite; undo brings the others back. Then MNU unstars her again.
+  key(0x83);key(0xb6);key(0xb6);key(0xb6);{unsigned before=meshRadio.peerCount;key(13);key(13);if(meshRadio.peerCount!=1||!meshRadio.contact(peerId(5)))fail("erase all did not keep the favourite");
+   key(13);if(meshRadio.peerCount!=before)fail("undo did not restore the nodes");}
+  key(0x86);if(!has("\"page\":\"nodes\""))fail("BACK after the erase did not return to Nodes");
+  key('l');key('i');key(13);key(0x83);key(0xb6);key(0xb7);if(meshRadio.contact(peerId(5))->favourite)fail("the arrow did not unstar the node");
+  key(0x86);key(0x86);key(0x86);key(0x86);}
  // The Nodes menu (MNU): my contact as the MeshCore app's QR code, and erasing every node after a second OK.
  tile("nodes");key(13);key(0x83);if(uiStatus().indexOf("\"page\":\"nodes_menu\"")<0){fprintf(stderr,"MNU did not open the Nodes menu: %s\n",uiStatus().c_str());exit(1);}shot("nodes-tools");
  key(13);if(uiStatus().indexOf("\"menu_qr\":true")<0){fprintf(stderr,"OK did not show the contact QR: %s\n",uiStatus().c_str());exit(1);}shot("nodes-my-qr");

@@ -242,6 +242,10 @@ bool writeStored(const char* path, const char* temp, const void* data, size_t si
   }
   return LittleFS.rename(temp, path);
 }
+// ContactInfo.flags: bit 0 protects a contact from being overwritten when the table is full (MeshCore's favourite bit:
+// set here for the favourites and the contacts keep() names), bits 1-3 the telemetry permissions, bit 7 the owner's
+// favourite (ours; the MeshCore app sees it as bit 0, Companion.inc).
+constexpr uint8_t ContactKeep = 0x01, ContactFavourite = 0x80;
 class MeshCoreBackend : public BaseChatMesh {
   friend struct CompanionCore;
   friend struct RemoteAccess;
@@ -257,7 +261,7 @@ class MeshCoreBackend : public BaseChatMesh {
     uint8_t key[32];
     char name[32];
     uint8_t type, pathLength, path[64];
-    uint8_t telemetry; // MeshRadio::Telemetry* bits; was padding (zero) in files before it, so they read as "none"
+    uint8_t telemetry; // MeshRadio::Telemetry* bits, 8 a favourite; was padding (zero) in older files: "none", no favourite
     uint32_t advert;
     int32_t lat, lon;
   };
@@ -345,6 +349,7 @@ class MeshCoreBackend : public BaseChatMesh {
     p->type = c.type;
     p->pathLength = c.out_path_len;
     p->telemetry = (c.flags >> 1) & MeshRadio::TelemetryAll;
+    p->favourite = c.flags & ContactFavourite;
     p->position = c.gps_lat || c.gps_lon;
     p->latitude = c.gps_lat / 1e6f;
     p->longitude = c.gps_lon / 1e6f;
@@ -358,7 +363,8 @@ class MeshCoreBackend : public BaseChatMesh {
     owner.dirty = true;
   }
   // A full table makes room for a new node: MeshCore overwrites the contact heard longest ago that
-  // is not a favourite. Favourites here are chat nodes and any node with chat history or a chess game.
+  // is not a favourite (flags bit 0). That bit is set here for the owner's favourites, chat nodes and any node with
+  // chat history or a game.
   uint32_t protectedAt = 0;
   // The nodes with chat history, gathered again only when the history changes (it holds thousands of messages).
   uint64_t talked[MAX_CONTACTS + 8];
@@ -396,7 +402,7 @@ class MeshCoreBackend : public BaseChatMesh {
       ContactInfo c;
       if(!getContactByIdx(i, c)) continue;
       ContactInfo* p = lookupContactByPubKey(c.id.pub_key, 32);
-      if(p) p->flags = (p->flags & ~1) | (keep(aliasOf(p->id.pub_key), p->type) ? 1 : 0);
+      if(p) p->flags = (p->flags & ~ContactKeep) | ((p->flags & ContactFavourite) || keep(aliasOf(p->id.pub_key), p->type) ? ContactKeep : 0);
     }
     protectedAt = millis();
   }
@@ -420,7 +426,7 @@ class MeshCoreBackend : public BaseChatMesh {
  public:
   // A contact known only by its key (no advert heard yet): messages to it go by flood until a path is found.
   // A backup (docs/backup.md) also gives the type and the position.
-  bool learn(const uint8_t key[32], const char* name, uint8_t type = ADV_TYPE_CHAT, int32_t lat = 0, int32_t lon = 0, uint8_t telemetry = 0) {
+  bool learn(const uint8_t key[32], const char* name, uint8_t type = ADV_TYPE_CHAT, int32_t lat = 0, int32_t lon = 0, uint8_t telemetry = 0, bool favourite = false) {
     uint64_t id = aliasOf(key);
     if(owner.contact(id) || !memcmp(key, self_id.pub_key, 32)) return true;
     ContactInfo c = {};
@@ -431,10 +437,19 @@ class MeshCoreBackend : public BaseChatMesh {
     c.lastmod = uint32_t(time(nullptr));
     c.gps_lat = lat;
     c.gps_lon = lon;
-    c.flags = (telemetry & MeshRadio::TelemetryAll) << 1;
+    c.flags = (telemetry & MeshRadio::TelemetryAll) << 1 | (favourite ? ContactFavourite | ContactKeep : 0);
     if(!addContact(c)) return false;
     updateContact(c, false);
     contactsDue = millis() + 2000;
+    return true;
+  }
+  bool setFavourite(const uint8_t* key, bool on) {
+    ContactInfo* c = lookupContactByPubKey(key, 32);
+    if(!c) return false;
+    c->flags = on ? c->flags | ContactFavourite | ContactKeep : c->flags & ~ContactFavourite;
+    updateContact(*c, false);
+    protectContacts(); // bit 0 again for a contact no longer starred
+    saveContacts();
     return true;
   }
   // A contact's telemetry permission (bits 1-3 of its flags, as the stock companion keeps them; bit 0 is ours).
@@ -789,7 +804,7 @@ class MeshCoreBackend : public BaseChatMesh {
       c.lastmod = min(saved.advert, coreRtc.getCurrentTime());
       c.gps_lat = saved.lat;
       c.gps_lon = saved.lon;
-      c.flags = (saved.telemetry & MeshRadio::TelemetryAll) << 1;
+      c.flags = (saved.telemetry & MeshRadio::TelemetryAll) << 1 | (saved.telemetry & 8 ? ContactFavourite | ContactKeep : 0);
       if(!addContact(c)) continue;
       updateContact(c, false);
       added++;
@@ -838,7 +853,7 @@ class MeshCoreBackend : public BaseChatMesh {
       dest.advert = c.last_advert_timestamp;
       dest.lat = c.gps_lat;
       dest.lon = c.gps_lon;
-      dest.telemetry = (c.flags >> 1) & MeshRadio::TelemetryAll;
+      dest.telemetry = ((c.flags >> 1) & MeshRadio::TelemetryAll) | (c.flags & ContactFavourite ? 8 : 0);
     }
     mesh::Utils::sha256(blob->hash, 32, (const uint8_t*)blob, offsetof(ContactBlob, hash));
   }
@@ -1014,7 +1029,11 @@ bool MeshRadio::nodeVerify(const uint8_t key[32], const uint8_t sig[64], const u
   mesh::Identity id(key);
   return id.verify(sig, data, size);
 }
-bool MeshRadio::learnContact(const uint8_t key[32], const char* name, uint8_t type, int32_t lat, int32_t lon, uint8_t telemetry) { return core && type >= ADV_TYPE_CHAT && type <= ADV_TYPE_SENSOR && core->learn(key, name, type, lat, lon, telemetry); }
+bool MeshRadio::learnContact(const uint8_t key[32], const char* name, uint8_t type, int32_t lat, int32_t lon, uint8_t telemetry, bool favourite) { return core && type >= ADV_TYPE_CHAT && type <= ADV_TYPE_SENSOR && core->learn(key, name, type, lat, lon, telemetry, favourite) && (!favourite || core->setFavourite(key, true)); } // a contact known already gets the star too
+bool MeshRadio::setFavourite(uint64_t id, bool on) {
+  Peer* p = contact(id);
+  return p && core && core->setFavourite(p->publicKey, on);
+}
 bool MeshRadio::setTelemetry(uint64_t id, uint8_t bits) {
   Peer* p = contact(id);
   return p && core && core->setTelemetry(p->publicKey, bits);
@@ -1091,7 +1110,7 @@ unsigned MeshRadio::removeAllContacts(unsigned& kept) {
   for(unsigned i = peerCount; i-- > 0;) {
     bool sending = false;
     for(auto& wait : pending) sending |= wait.active && wait.message.destination == peers[i].id;
-    if(sending || !core->forget(peers[i].publicKey, false)) {
+    if(sending || peers[i].favourite || !core->forget(peers[i].publicKey, false)) {
       kept++;
       continue;
     }

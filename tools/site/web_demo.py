@@ -75,8 +75,11 @@ def messages(lang):
 def nodes():
     return [{'public_key': key + '0' * 56, 'type': kind, 'heard': True, 'path_length': path, 'id': nid, 'name': name,
              'rssi': rssi, 'snr': snr, 'age_seconds': ago * 60, 'hops': path,
-             'position': bool(lat), **({'latitude': lat, 'longitude': lon} if lat else {})}
+             'position': bool(lat), **({'latitude': lat, 'longitude': lon} if lat else {}), 'favourite': nid in FAVOURITES}
             for nid, name, kind, key, lat, lon, snr, rssi, ago, path in NODES]
+
+
+FAVOURITES = {NODES[0][0]}  # the demo's starred nodes ("favourite ID on|off")
 
 
 CHANNEL_COUNT = 3
@@ -382,6 +385,10 @@ def backup_command(line):
         return 'OK channel added 0000C0FFEE01'
     if line.startswith('identity set '):
         return 'OK identity unchanged'
+    if line.startswith('favourite '):
+        nid, _, on = line[10:].partition(' ')
+        (FAVOURITES.add if on == 'on' else FAVOURITES.discard)(nid)
+        return f'OK favourite {nid}: {on}'
     if line == 'fsformat':
         if STATUS['storage']:
             return 'ERR filesystem already mounted; no format'

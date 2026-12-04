@@ -176,13 +176,16 @@ uint64_t conversations[65];
 unsigned conversationCount = 1;
 unsigned nodeOrder[MAX_CONTACTS], nodeTotal = 0;
 uint8_t nodeKind = 0; // the list opened from the Nodes menu: NodeKind
+// Typing on the Nodes menu opens the search instead: a list of every kind, the nodes whose name holds what was typed.
+bool nodeSearch = false;
+String nodeQuery;
 
 // Palette: the active theme (ui/Theme.h, ui/themes/) as RGB565 and its corner radii; theme keeps its 0xRRGGBB values for mix().
 constexpr uint16_t rgb(uint32_t v) { return ((v >> 8) & 0xf800) | ((v >> 5) & 0x07e0) | ((v >> 3) & 0x1f); }
 const Theme* theme = themes[0];
 uint16_t surfacePage, surfaceBar, surfaceCard, surfaceFocus, surfaceSubbar, surfaceWell, border, gridLine, accent, accentDeep;
 uint16_t textPrimary, textMuted, textSubtle, iconPrimary, iconMuted, iconSubtle, graphicPrimary, graphicMuted, graphicSubtle, onFill;
-uint16_t secondary, secondaryDeep, tertiary, info, ok, okDeep, warn, warnDeep, alert, bad, badDeep;
+uint16_t secondary, secondaryDeep, tertiary, favourite, info, ok, okDeep, warn, warnDeep, alert, bad, badDeep;
 uint16_t avatarHues[8];
 uint8_t radiusDialog, radiusCard, radiusRow, radiusRowCompact, radiusField, radiusWell, radiusToast, radiusOverlay, radiusKey, radiusPill, radiusBar, radiusStripe;
 const int buttonGap = 8; // the space above a menu's closing button (Save, Erase...): set apart from the rows above it
@@ -194,7 +197,7 @@ void applyTheme(const Theme& t) {
   graphicPrimary = rgb(t.graphicPrimary), graphicMuted = rgb(t.graphicMuted), graphicSubtle = rgb(t.graphicSubtle);
   onFill = rgb(t.onFill);
   accent = rgb(t.accent), accentDeep = rgb(t.accentDeep);
-  secondary = rgb(t.secondary), secondaryDeep = rgb(t.secondaryDeep), tertiary = rgb(t.tertiary), info = rgb(t.info);
+  secondary = rgb(t.secondary), secondaryDeep = rgb(t.secondaryDeep), tertiary = rgb(t.tertiary), favourite = rgb(t.favourite), info = rgb(t.info);
   ok = rgb(t.ok), okDeep = rgb(t.okDeep), warn = rgb(t.warn), warnDeep = rgb(t.warnDeep), alert = rgb(t.alert), bad = rgb(t.bad), badDeep = rgb(t.badDeep);
   for(unsigned i = 0; i < 8; i++) avatarHues[i] = rgb(t.avatarHues[i]);
   radiusDialog = t.radiusDialog, radiusCard = t.radiusCard, radiusRow = t.radiusRow, radiusRowCompact = t.radiusRowCompact;
@@ -451,6 +454,22 @@ void tri(int x, int y, int dir, int s, uint16_t c) {
     else if(dir == 1) g().drawFastVLine(x - d, y - w, 2 * w + 1, c);
     else g().drawFastVLine(x + d, y - w, 2 * w + 1, c);
   }
+}
+// A five-pointed star (a favourite), point up, outer radius r: filled pixel by pixel, so it stays even when small.
+void star(int cx, int cy, int r, uint16_t c) {
+  float px[10], py[10];
+  for(int i = 0; i < 10; i++) {
+    float a = -float(M_PI) / 2 + i * float(M_PI) / 5, l = i % 2 ? r * 0.45f : r;
+    px[i] = cx + l * cosf(a);
+    py[i] = cy + l * sinf(a);
+  }
+  for(int y = cy - r; y <= cy + r; y++)
+    for(int x = cx - r; x <= cx + r; x++) {
+      bool in = false;
+      for(int i = 0, j = 9; i < 10; j = i++)
+        if((py[i] > y) != (py[j] > y) && x < (px[j] - px[i]) * (y - py[i]) / (py[j] - py[i]) + px[i]) in = !in;
+      if(in) g().drawPixel(x, y, c);
+    }
 }
 void thickLine(int x0, int y0, int x1, int y1, uint16_t c) {
   g().drawLine(x0, y0, x1, y1, c);
@@ -878,13 +897,23 @@ String nodeKindName(uint8_t kind) {
   const char* names[] = {tr("Users"), tr("Repeaters"), tr("Rooms"), tr("Sensors"), tr("Other")};
   return names[kind < NodeKinds ? kind : KindOther];
 }
-// A node list (nodeKind): most recently heard first; focus follows the node, not its row.
+// Whether a node's name holds q, ASCII letters in either case.
+bool nameHas(const char* name, const String& q) {
+  size_t n = strlen(name), m = q.length();
+  for(size_t i = 0; i + m <= n; i++) {
+    size_t k = 0;
+    while(k < m && tolower((unsigned char)name[i + k]) == tolower((unsigned char)q[k])) k++;
+    if(k == m) return true;
+  }
+  return false;
+}
+// A node list (nodeKind, or the search's): favourites first, then most recently heard; focus follows the node, not its row.
 void sortNodes() {
   nodeTotal = 0;
   for(unsigned i = 0; i < meshRadio.peerCount; i++)
-    if(nodeKindOf(meshRadio.peers[i].type) == nodeKind) nodeOrder[nodeTotal++] = i;
+    if(nodeSearch ? nameHas(meshRadio.peers[i].name, nodeQuery) : nodeKindOf(meshRadio.peers[i].type) == nodeKind) nodeOrder[nodeTotal++] = i;
   uint32_t now = millis();
-  auto before = [&](const Peer& a, const Peer& b) {if(a.heard!=b.heard)return a.heard;return a.heard&&now-a.seen<now-b.seen; };
+  auto before = [&](const Peer& a, const Peer& b) {if(a.favourite!=b.favourite)return a.favourite;if(a.heard!=b.heard)return a.heard;return a.heard&&now-a.seen<now-b.seen; };
   for(unsigned i = 1; i < nodeTotal; i++)
     for(unsigned j = i; j > 0 && before(meshRadio.peers[nodeOrder[j]], meshRadio.peers[nodeOrder[j - 1]]); j--) std::swap(nodeOrder[j], nodeOrder[j - 1]);
   if(!nodeTotal) {
@@ -985,8 +1014,14 @@ void change(Page next, bool back = false) {
   }
   if(next == Library) deserializeJson(library, maps.areas());
   // A card opened from elsewhere (a server's page, a chat) goes back to the list of its kind.
-  if(next == Node)
+  if(next == Node && page != NodeList && page != NodesMenu && page != Node) {
+    nodeSearch = false;
     if(Peer* p = focusedPeer()) nodeKind = nodeKindOf(p->type);
+  }
+  if(next == Nodes) {
+    nodeSearch = false;
+    nodeQuery = "";
+  }
   if(next == NodeList) sortNodes();
   if(next == NetList) internet.rescan();
 }
@@ -1088,7 +1123,7 @@ String title() {
   case Chat: return nameOf(recipient);
   case Map: return t("Map");
   case Nodes: return t("Nodes");
-  case NodeList: return nodeKindName(nodeKind) + (nodeTotal ? " (" + String(nodeTotal) + ")" : String());
+  case NodeList: return (nodeSearch ? String(t("Search")) : nodeKindName(nodeKind)) + (nodeTotal ? " (" + String(nodeTotal) + ")" : String());
   case Node: {
     Peer* p = focusedPeer();
     return p ? String(p->name) : t("Node");
@@ -1595,6 +1630,7 @@ String uiStatus() {
   if(appFolder >= 0) d["from_folder"] = appFolder;
   if(page == Node) d["play_menu"] = playMenu;
   if(page == Nodes || page == NodeList) d["node_kind"] = nodeKind;
+  if(nodeSearch && (page == NodeList || page == Node)) d["node_search"] = nodeQuery;
   if((page == NodeList || page == Node) && focusNode) d["selected_node"] = meshRadio.idText(focusNode);
   if(page == Node) {
     d["action"] = action;

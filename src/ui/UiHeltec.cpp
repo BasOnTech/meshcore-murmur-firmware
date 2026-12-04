@@ -273,12 +273,12 @@ bool distanceTo(const Peer& p, float& metres, float& bearing) {
   bearing = fmod(atan2(sin(dl) * cos(la2), cos(la1) * sin(la2) - sin(la1) * cos(la2) * cos(dl)) * 180 / M_PI + 360, 360);
   return true;
 }
-// Nodes, most recently heard first.
+// Nodes: the favourites (set on the web page, over USB or in the MeshCore app) first, then most recently heard.
 unsigned sortedNodes(unsigned* order) {
   unsigned n = meshRadio.peerCount;
   uint32_t now = millis();
   for(unsigned i = 0; i < n; i++) order[i] = i;
-  auto before = [&](const Peer& a, const Peer& b) {if(a.heard!=b.heard)return a.heard;return a.heard&&now-a.seen<now-b.seen; };
+  auto before = [&](const Peer& a, const Peer& b) {if(a.favourite!=b.favourite)return a.favourite;if(a.heard!=b.heard)return a.heard;return a.heard&&now-a.seen<now-b.seen; };
   for(unsigned i = 1; i < n; i++)
     for(unsigned j = i; j > 0 && before(meshRadio.peers[order[j]], meshRadio.peers[order[j - 1]]); j--) std::swap(order[j], order[j - 1]);
   return n;
@@ -2027,7 +2027,7 @@ void draw() {
     Peer* p = shownNode();
     title = t("Nodes") + (n ? " " + String(nodeIndex % n + 1) + "/" + String(n) : "");
     if(p) {
-      say(0, 23, clipped(p->name, 21), bold);
+      say(0, 23, p->favourite ? "* " + clipped(p->name, 19) : clipped(p->name, 21), bold); // * a favourite
       say(0, 33, typeText(p->type) + ", " + pathText(*p), small);
       String login = remoteLogin(*p), result = remoteResult(*p);
       if(login.length() || result.length()) {
