@@ -757,7 +757,7 @@ class MeshCoreBackend : public BaseChatMesh {
     // from the repeater role has not been announced yet; otherwise adverts are manual (ADV, position, "hello").
     if(p.getString("adv_name", "") != config.name || p.getUChar("adv_type", ADV_TYPE_CHAT) != ADV_TYPE_CHAT) announce = true;
     restoreClockFloor(p);
-    // Contacts live in MeshMesh storage; the 24-contact list of an older firmware (file or NVS) is not read, its NVS copy is freed.
+    // Contacts live in Murmur storage; the 24-contact list of an older firmware (file or NVS) is not read, its NVS copy is freed.
     {
       ContactBlob* blob = new ContactBlob;
       bool found = readStored(ContactsFile, ContactsTemp, blob, sizeof(*blob)) && validBlob(*blob);
@@ -845,7 +845,7 @@ class MeshCoreBackend : public BaseChatMesh {
   void saveContacts() {
     ContactBlob* blob = new ContactBlob;
     fillBlob(*blob);
-    // Without MeshMesh storage (another firmware's LittleFS) the contacts are not kept: the list is too large for NVS.
+    // Without Murmur storage (another firmware's LittleFS) the contacts are not kept: the list is too large for NVS.
     owner.contactsSaved = writeStored(ContactsFile, ContactsTemp, blob, sizeof(*blob));
     delete blob;
     contactsDue = 0;

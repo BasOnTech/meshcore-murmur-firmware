@@ -60,13 +60,13 @@ static int live(){
  int scale=max(1,960/W);if(const char* s=getenv("SIM_SCALE"))scale=max(1,atoi(s)); // about 960 px wide by default
  if(SDL_Init(SDL_INIT_VIDEO)!=0){fprintf(stderr,"SDL: %s\n",SDL_GetError());return 1;}
  SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY,"0"); // sharp pixels
- SDL_Window* win=SDL_CreateWindow("MeshMesh M9",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,W*scale,H*scale,SDL_WINDOW_ALLOW_HIGHDPI);
+ SDL_Window* win=SDL_CreateWindow("Murmur M9",SDL_WINDOWPOS_CENTERED,SDL_WINDOWPOS_CENTERED,W*scale,H*scale,SDL_WINDOW_ALLOW_HIGHDPI);
  SDL_Renderer* ren=SDL_CreateRenderer(win,-1,SDL_RENDERER_ACCELERATED|SDL_RENDERER_PRESENTVSYNC);
  if(!win||!ren){fprintf(stderr,"SDL: %s\n",SDL_GetError());return 1;}
  SDL_RenderSetLogicalSize(ren,W,H);
  SDL_Texture* tex=SDL_CreateTexture(ren,SDL_PIXELFORMAT_RGB565,SDL_TEXTUREACCESS_STREAMING,W,H);
  SDL_StartTextInput();
- printf("MeshMesh simulator %dx%d\n"
+ printf("Murmur simulator %dx%d\n"
   " arrows: move  Return: OK  Shift+Return: hold OK  Esc: BACK  Backspace: DEL\n"
   " F1 HOME  F2 MSG  F3 MAP  F4 SET  F5 GPS  F6 hold GPS  F7 MNU  F8 MIC/lock  F12 screenshot\n"
   " stdin: recv PEER TEXT | all PEER TEXT | key CODE | status\n",W,H);
@@ -87,7 +87,7 @@ static int live(){
   SDL_UpdateTexture(tex,nullptr,liveFrame(W,H),W*2);
   SDL_RenderClear(ren);SDL_RenderCopy(ren,tex,nullptr,nullptr);SDL_RenderPresent(ren);
   if(fakeMillis-lastTitle>500){lastTitle=fakeMillis;StaticJsonDocument<1024> d;deserializeJson(d,uiStatus().c_str());
-   std::string t=std::string("MeshMesh M9 — ")+(const char*)(d["page"]|"?");if(t!=title){title=t;SDL_SetWindowTitle(win,t.c_str());}}
+   std::string t=std::string("Murmur M9 — ")+(const char*)(d["page"]|"?");if(t!=title){title=t;SDL_SetWindowTitle(win,t.c_str());}}
   SDL_Delay(16);}
  SDL_DestroyTexture(tex);SDL_DestroyRenderer(ren);SDL_DestroyWindow(win);SDL_Quit();return 0;
 }

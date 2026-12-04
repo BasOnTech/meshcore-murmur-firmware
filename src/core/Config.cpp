@@ -164,7 +164,7 @@ void Config::load() {
     power = 10;
     hops = 3;
     pathHash = 2;
-    strcpy(name, "MeshMesh");
+    strcpy(name, "Murmur");
     region[0] = 0;
     memset(regionKey, 0, 16);
   }

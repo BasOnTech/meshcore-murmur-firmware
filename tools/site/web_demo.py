@@ -383,7 +383,7 @@ def backup_command(line):
         if STATUS['storage']:
             return 'ERR filesystem already mounted; no format'
         STATUS.update(storage=True, radio=True)
-        return 'OK MeshMesh filesystem initialized'
+        return 'OK Murmur filesystem initialized'
     if line.startswith('set ') and not STATUS['storage']:
         return 'ERR settings storage; restored previous'
     if line.startswith('set '):

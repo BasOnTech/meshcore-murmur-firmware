@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Chess between the site's companion page and an M9 on MeshMesh, over physical LoRa.
+"""Chess between the site's companion page and an M9 on Murmur, over physical LoRa.
 
 A board runs the official MeshCore companion (USB build: the Heltec as in docs/repeater.md, or the
 GAT562 with upstream GAT562_30S_Mesh_Kit_companion_radio_usb). web/chess-companion.js, the code of the site's chess page, runs in Node
@@ -157,7 +157,7 @@ def main():
             report['game2'] = {'id': gid2, 'challenge': 'M9 → page', 'moves': ['d2d4', 'd7d5'], 'result': 'draw agreed (offer on M9)'}
 
             # A plain message is not chess: it is kept for the page's "other messages".
-            text = f'MeshMesh chess check {int(time.time())}'
+            text = f'Murmur chess check {int(time.time())}'
             ok(f'send {m9_node} {text}')
             wait('plain message on the page', lambda: any(o['text'] == text for o in page.ask('self')['others']))
             others = [o['text'] for o in page.ask('self')['others']]

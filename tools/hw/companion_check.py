@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MeshCore companion protocol of MeshMesh over USB frames (docs/companion.md), against a second MeshMesh board.
+"""MeshCore companion protocol of Murmur over USB frames (docs/companion.md), against a second Murmur board.
 
   .venv/bin/python tools/hw/companion_check.py --port APP_PORT --peer PEER_PORT
 

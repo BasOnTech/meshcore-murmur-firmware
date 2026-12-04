@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify the physical Wi-Fi portal and map upload using a second MeshMesh board."""
+"""Verify the physical Wi-Fi portal and map upload using a second Murmur board."""
 import argparse,json,time
 from pathlib import Path
 from contextlib import ExitStack
@@ -27,7 +27,7 @@ with ExitStack() as stack:
   time.sleep(.5)
  else:raise TimeoutError('Physical Wi-Fi probe timed out')
  after=[json.loads(command(d,'status')) for d in [server,client]]
- report={'transport':'physical MeshMesh Wi-Fi client → MeshMesh access point; HTTP authentication; map upload if server has SD','result':result,'before':before,'after':after}
+ report={'transport':'physical Murmur Wi-Fi client → Murmur access point; HTTP authentication; map upload if server has SD','result':result,'before':before,'after':after}
  p=args.output;p.touch(mode=0o600,exist_ok=True);p.chmod(0o600);p.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
  assert not result['error'],result
  assert all(result[k] for k in ['homepage','auth_rejected','apis']),result

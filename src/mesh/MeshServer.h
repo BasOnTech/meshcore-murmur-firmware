@@ -12,7 +12,7 @@ class LocalIdentity;
 class ServerMesh;
 // Server roles: the MeshCore repeater and room server, with stock simple_repeater / simple_room_server
 // behaviour (forwarding rules, admin and guest login, remote CLI, status, telemetry; neighbours for the
-// repeater, posts for the room) on MeshMesh's radio, clock, storage and screen. The network profile and
+// repeater, posts for the room) on Murmur's radio, clock, storage and screen. The network profile and
 // name stay in Config; the server's own settings are MeshCore's /prefs.json.
 struct ServerView {
   bool running = false, room = false, forwarding = false, readOnlyLogin = false;
@@ -27,7 +27,7 @@ class MeshServer {
   bool room() const;
   void tick();
   void flush();                         // delayed writes (logins, posts) now: before power off
-  void configChanged();                 // radio, power or name changed in MeshMesh settings
+  void configChanged();                 // radio, power or name changed in Murmur settings
   bool advertise(bool flood = true);
   bool post(const String& text);        // the room: a post by the room itself, as "room.post"
   String command(const String& line);   // the MeshCore CLI as the local admin (USB, web, screen)

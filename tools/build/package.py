@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Package a completed PlatformIO build for a specific MeshMesh board."""
+"""Package a completed PlatformIO build for a specific Murmur board."""
 import argparse
 import hashlib
 import json

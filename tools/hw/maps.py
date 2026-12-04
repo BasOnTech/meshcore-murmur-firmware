@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build offline street maps from OSM vector data and preload MeshMesh over USB."""
+"""Build offline street maps from OSM vector data and preload Murmur over USB."""
 import argparse,base64,json,math,struct,time,urllib.request,urllib.parse,zlib
 from pathlib import Path
 from PIL import Image,ImageDraw,ImageFont
@@ -41,7 +41,7 @@ def pack_write(path,manifest,records):
 
 def pack_read(path):
  raw=path.read_bytes()
- if raw[:6]!=MAGIC or len(raw)<10:raise ValueError('Not a MeshMesh map package')
+ if raw[:6]!=MAGIC or len(raw)<10:raise ValueError('Not a Murmur map package')
  n=struct.unpack_from('<I',raw,6)[0]
  if n>2048 or len(raw)<10+n:raise ValueError('Invalid manifest size')
  manifest=json.loads(raw[10:10+n]);records=[];offset=10+n
@@ -60,7 +60,7 @@ def download(bounds,path,endpoint,buildings=False):
  bbox=','.join(f'{v:.7f}' for v in bounds)
  query=f'[out:json][timeout:180];(way[highway]({bbox});way[waterway]({bbox});way[natural=water]({bbox});way[landuse~"forest|grass|meadow|recreation_ground"]({bbox});way[leisure=park]({bbox});way[railway=rail]({bbox});node[place]({bbox}););out geom;'
  if buildings:query=query.replace('node[place]',f'way[building]({bbox});node[place]')
- request=urllib.request.Request(endpoint,data=urllib.parse.urlencode({'data':query}).encode(),headers={'User-Agent':'MeshMesh/0.2 offline maps (personal bounded-area download)'})
+ request=urllib.request.Request(endpoint,data=urllib.parse.urlencode({'data':query}).encode(),headers={'User-Agent':'Murmur offline maps (personal bounded-area download)'})
  with urllib.request.urlopen(request,timeout=240) as response:data=response.read(120_000_001)
  if len(data)>120_000_000:raise ValueError('Area too large; maximum 120 MB of OSM data')
  parsed=json.loads(data)

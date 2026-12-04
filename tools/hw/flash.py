@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Install MeshMesh or restore the verified full backup on the matching device."""
+"""Install Murmur or restore the verified full backup on the matching device."""
 import argparse
 import hashlib
 import json

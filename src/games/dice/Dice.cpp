@@ -1079,7 +1079,7 @@ String Dicer::exportText() const {
 }
 bool Dicer::parseSheet(const String& text, SheetData& d, String& name, String* error) const {
   auto bad = [&](const char* why) {if(error)*error=why;return false; };
-  if(!text.startsWith("MMS1~")) return bad("not a MeshMesh sheet (MMS1)");
+  if(!text.startsWith("MMS1~")) return bad("not a Murmur sheet (MMS1)");
   blank(d);
   name = "";
   unsigned records = split(text, '~', nullptr, 0);

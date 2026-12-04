@@ -8,7 +8,7 @@
 // (stats in shapes, tracks with a maximum, pips, abilities with a roll and a description, notes, headers).
 // A stat follows a rule: D&D gives the modifier of its score, R.E.T. the die of its level (exploding upwards),
 // a bonus is added to d20. Values and rolls refer to other blocks by code: "10+@dex", "d20+@dex+@pb".
-// Character 0 is the general set. The device keeps it all (files in MeshMesh storage), so the screens, the web
+// Character 0 is the general set. The device keeps it all (files in Murmur storage), so the screens, the web
 // page and the app show the same; the hardware generator rolls the dice. A sheet travels to a contact as
 // acknowledged direct messages and waits there until accepted.
 namespace dice {

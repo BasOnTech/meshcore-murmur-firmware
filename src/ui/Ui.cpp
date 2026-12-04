@@ -601,7 +601,7 @@ bool belongs(const ChatMessage& m, uint64_t id) { return channels::isChannel(id)
 // Chats: the pinned chats in the order pinned, the other joined channels (Public first), "add a channel" (ID 0),
 // then the other direct conversations, newest first. A left channel's messages stay in the history but out of the
 // list (and out of the pinned ones); a pinned direct chat stays when its messages are gone.
-// Pinned chats (MNU on Chats): up to PinMax, in a file in MeshMesh storage (loadPins/savePins below); without the
+// Pinned chats (MNU on Chats): up to PinMax, in a file in Murmur storage (loadPins/savePins below); without the
 // storage they last until a restart.
 const unsigned PinMax = 8;
 uint64_t pinned[PinMax];
@@ -672,7 +672,7 @@ String readKey(uint64_t id) {
   while(n) key += b[--n];
   return key;
 }
-// Read marks: one file in MeshMesh storage (NVS is small); a mark an older firmware left in NVS is read
+// Read marks: one file in Murmur storage (NVS is small); a mark an older firmware left in NVS is read
 // once and removed when that chat is read again. Without the storage they stay in NVS.
 struct ReadFile {
   uint32_t version = 1, count = 0;

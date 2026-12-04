@@ -4,7 +4,7 @@
 #include <esp_now.h>
 #include <esp_timer.h>
 #include <math.h>
-// Wi-Fi CSI motion sensing (see Radar.h). The beacon is identified by its payload, so any MeshMesh
+// Wi-Fi CSI motion sensing (see Radar.h). The beacon is identified by its payload, so any Murmur
 // board can be the beacon; the sensor learns the sender address from the first frame it receives.
 namespace {
 constexpr uint8_t channel = 1; // the access point channel, so a board serving Wi-Fi can still be the beacon

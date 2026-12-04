@@ -124,7 +124,7 @@ async function until(cond,what,ms=3000){const end=Date.now()+ms;while(!cond()){i
  ok(link.self.name==='Stock'&&link.self.freq===868.731&&link.self.bw===62.5&&link.self.sf===8&&link.self.cr===6,'self info');
  ok(link.deviceInfo().version==='v1.17.1'&&link.deviceInfo().model==='Heltec V4','device info');
  const peers=link.peers();ok(peers.length===2&&peers[0].id==='BBBBBBBBBBBB'&&peers[0].name==='Bob'&&peers[0].type===1&&peers[0].heard&&peers[0].age_seconds<120&&peers[0].path_length===1,'contacts '+JSON.stringify(peers[0]));
- fake.incoming('♟1A2B new w · MeshMesh chess: you play Black');
+ fake.incoming('♟1A2B new w · Murmur chess: you play Black');
  await until(()=>net.json().length===1&&net.json()[0].state==='invited','a challenge from the radio');
  fake.incoming('Hello',false);await until(()=>others[0]==='Hello','other messages are kept for the page (old frame format)');
  ok(net.command('chess accept 1A2B')==='OK accept','accept through the page command');

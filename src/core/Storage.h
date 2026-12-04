@@ -9,7 +9,7 @@
 #include <esp32s3/rom/spi_flash.h>
 // Storage outside the partition table's LittleFS region, for flash that erases that region (0x610000) but
 // does not keep a write there, with no protection bits set. "fsformat" then puts LittleFS into the OTA slot
-// that is not running (MeshMesh has no OTA update, the slot stays unused) as far as that slot keeps
+// that is not running (Murmur has no OTA update, the slot stays unused) as far as that slot keeps
 // writes, and records the place in NVS. The partition record in RAM is pointed there before mounting, so
 // esp_littlefs and esp_partition_* use it as the LittleFS partition; the partition table is not rewritten.
 namespace storage {
@@ -241,7 +241,7 @@ inline String formatStorage() {
     if(storage::moved().size && !storage::remember({})) return "ERR NVS: the storage place not cleared"; // nothing recorded: NVS not needed
     if(!LittleFS.format()) return "ERR littlefs format failed on a flash that passed the erase and write test";
     if(!LittleFS.begin(false, "/littlefs", 10, "littlefs")) return "ERR littlefs mount after format";
-    return "OK MeshMesh filesystem initialized" + note;
+    return "OK Murmur filesystem initialized" + note;
   }
   // The free OTA slot, 64 KB steps from its start while each step keeps a write, up to the table's size.
   const esp_partition_t* slot = storage::idleSlot();
@@ -271,6 +271,6 @@ inline String formatStorage() {
     return "ERR " + failed + "; NVS: the storage place not saved";
   }
   char s[96];
-  snprintf(s, sizeof(s), "OK MeshMesh filesystem initialized in the free OTA slot at 0x%x, %u KB: ", unsigned(place.at), unsigned(good / 1024));
+  snprintf(s, sizeof(s), "OK Murmur filesystem initialized in the free OTA slot at 0x%x, %u KB: ", unsigned(place.at), unsigned(good / 1024));
   return s + failed;
 }

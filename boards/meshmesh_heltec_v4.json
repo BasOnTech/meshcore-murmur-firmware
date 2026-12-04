@@ -21,7 +21,7 @@
   "frameworks": [
     "arduino"
   ],
-  "name": "MeshMesh / Heltec V4",
+  "name": "Murmur / Heltec V4",
   "upload": {
     "flash_size": "16MB",
     "maximum_ram_size": 327680,

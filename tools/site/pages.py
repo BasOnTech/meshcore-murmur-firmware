@@ -101,7 +101,7 @@ def main():
         parts = [('bootloader.bin', boot), ('partitions.bin', 0x8000), ('boot_app0.bin', 0xe000), ('firmware.bin', 0x10000)]
         for name, _ in parts:
             shutil.copyfile(package/name, target/name)
-        name = board_json['name'].removeprefix('MeshMesh / ')
+        name = board_json['name'].removeprefix('Murmur / ')
         manifest = {'name': f'Murmur — {name}', 'version': f'{version} build {meta["build"]}', 'new_install_prompt_erase': True,
                     'builds': [{'chipFamily': 'ESP32-S3',
                                 'parts': [{'path': n, 'offset': o} for n, o in parts]}]}

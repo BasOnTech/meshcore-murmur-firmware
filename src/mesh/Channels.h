@@ -36,7 +36,7 @@ String keyHex(const uint8_t secret[16]);
 // meshcore://channel/add?name=<url-encoded>&secret=<32 hex>[&region_scope=<region>] (docs.meshcore.io/qr_codes), the format
 // of the MeshCore app; found anywhere in a text, so a received invitation works as well. compact keeps
 // non-ASCII letters as they are (a Cyrillic name takes a third of the room): for invitations that would
-// not fit a message otherwise; MeshMesh reads both.
+// not fit a message otherwise; Murmur reads both.
 String link(const Channel& c, bool compact = false);
 bool parseLink(const String& text, String& name, uint8_t secret[16], String* region = nullptr); // region: its region_scope, raw
 // meshcore://contact/add?name=<url-encoded>&public_key=<64 hex>&type=<1 chat, 2 repeater, 3 room, 4 sensor>

@@ -130,7 +130,7 @@ class AppCallbacks : public NimBLECharacteristicCallbacks {
 };
 AppCallbacks appCallbacks;
 // The advert of stock MeshCore (its service, "MeshCore-<name>" in the scan response): MeshCore apps find the board
-// by the name. The MeshMesh app finds it by the "MM" mark in the manufacturer data (company ID 0xFFFF: no company);
+// by the name. The "MM" mark in the manufacturer data (company ID 0xFFFF: no company) tells our boards apart;
 // our own service still answers.
 void advertise() {
   String name = bleName();
@@ -335,7 +335,7 @@ void bleToggle() {
       meshRadio.event = "BLE: insufficient RAM";
       return;
     }
-    String name = "MeshMesh " + meshRadio.idText(meshRadio.nodeId).substring(6);
+    String name = "Murmur " + meshRadio.idText(meshRadio.nodeId).substring(6);
     NimBLEDevice::init(name.c_str());
     NimBLEDevice::setDeviceName(name.c_str()); // the radar may have started the stack unnamed
     NimBLEDevice::setSecurityAuth(true, true, true);

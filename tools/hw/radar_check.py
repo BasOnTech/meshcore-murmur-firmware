@@ -42,7 +42,7 @@ def main():
   sweep=wait('M9 sweep did not find the Heltec access point',30,lambda:(r:=read(m9,'radar'))['wifi']=='ready' and any(own(t) for t in r['strongest']) and r)
   result['m9_sweep']={k:sweep[k] for k in ('wifi','ble','sweeps','scan_ms','wifi_targets','ble_targets','lora_targets','personal')}
   screenshot(m9,'artifacts/m9-radar.ppm')
-  # Select a MeshMesh target; the list re-sorts by strength, so check the focus after OK.
+  # Select a Murmur target; the list re-sorts by strength, so check the focus after OK.
   def home_in(wanted,what):
    for _ in range(70):
     selected=read(m9,'ui')['radar_selected'];strongest=read(m9,'radar')['strongest']

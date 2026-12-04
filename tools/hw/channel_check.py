@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""MeshCore channels between MeshMesh (M9) and the official MeshCore companion (on the Heltec, flashed
+"""MeshCore channels between Murmur (M9) and the official MeshCore companion (on the Heltec, flashed
 temporarily as for tools/hw/repeater_check.py; see docs/repeater.md for the backup and restore steps).
 
 Over the air, in both directions: a hashtag channel joined on each side by its name, a private channel
-created on MeshMesh and given to the companion by the key from its link, an invitation sent as a direct
-message, a channel MeshMesh has not joined seen on air and opened by probing its hashtag, and leaving a
+created on Murmur and given to the companion by the key from its link, an invitation sent as a direct
+message, a channel Murmur has not joined seen on air and opened by probing its hashtag, and leaving a
 channel. Uses fresh channel names, so no channel other people use is written to. Requires meshcore==2.3.14.
 """
 import asyncio,json,time,hashlib,re,secrets
@@ -57,14 +57,14 @@ async def main():
   text=f'M9 → stock {hashtag} {stamp}';assert command(m9,f'send {tag_id} {text}').startswith('OK')
   await stock_gets(1,before['name']+': '+text)
   checks.append({'check':'hashtag channel joined by name on both sides, messages both ways','channel':hashtag,'id':tag_id,'copies_on_m9':len(rows),'passed':True})
-  # 2. Private channel made on MeshMesh; the companion takes its key from the link.
+  # 2. Private channel made on Murmur; the companion takes its key from the link.
   name='Проверка '+tag;reply=do(action='add',create=name);assert reply.startswith('OK channel added '),reply
   private_id=reply.split()[-1];listed=[c for c in read('channels')['channels'] if c['id']==private_id][0];assert listed['kind']=='private' and listed['name']==name
   query=parse_qs(urlparse(listed['link']).query);assert query['name'][0]==name
   assert (await stock.commands.set_channel(2,name,bytes.fromhex(query['secret'][0]))).type==EventType.OK
   text=f'stock → M9 private {stamp}';assert (await stock.commands.send_chan_msg(2,text)).type==EventType.OK;m9_gets(private_id,text)
   text=f'M9 → stock private {stamp}';assert command(m9,f'send {private_id} {text}').startswith('OK');await stock_gets(2,before['name']+': '+text)
-  checks.append({'check':'private channel created on MeshMesh, key from its link, messages both ways','id':private_id,'passed':True})
+  checks.append({'check':'private channel created on Murmur, key from its link, messages both ways','id':private_id,'passed':True})
   # 3. Invitation: a direct message with the link, delivered with an ACK.
   reply=do(action='invite',channel=private_id,to=stock_node);assert reply.startswith('OK'),reply
   for _ in range(60):
@@ -79,7 +79,7 @@ async def main():
    time.sleep(.3)
   else:raise AssertionError('invitation not acknowledged')
   checks.append({'check':'invitation as a direct message: link with the key received, ACK','passed':True})
-  # 4. A channel MeshMesh has not joined: counted by its hash, opened by probing its hashtag.
+  # 4. A channel Murmur has not joined: counted by its hash, opened by probing its hashtag.
   assert (await stock.commands.set_channel(3,probe)).type==EventType.OK
   probe_hash='%02X'%hashlib.sha256(hashlib.sha256(probe.encode()).digest()[:16]).digest()[0]
   assert (await stock.commands.send_chan_msg(3,f'probe {stamp}')).type==EventType.OK

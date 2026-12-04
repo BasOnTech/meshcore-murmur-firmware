@@ -784,7 +784,7 @@ String ChessNet::pgn(const ChessMatch& m) const {
   }
   const tour::Tour* t = m.tour ? tour::net.find(m.tour) : nullptr;
   String me = config.name, them = m.name;
-  String s = tag("Event", t ? String(t->name) : String(m.rated ? "MeshMesh rated game" : "MeshMesh friendly game")) + tag("Site", "MeshCore LoRa") + tag("Date", date) + tag("Round", m.round ? String(m.round) : String("-")) + tag("White", m.mine == White ? me : them) + tag("Black", m.mine == White ? them : me) + tag("Result", result);
+  String s = tag("Event", t ? String(t->name) : String(m.rated ? "Murmur rated game" : "Murmur friendly game")) + tag("Site", "MeshCore LoRa") + tag("Date", date) + tag("Round", m.round ? String(m.round) : String("-")) + tag("White", m.mine == White ? me : them) + tag("Black", m.mine == White ? them : me) + tag("Result", result);
   if(m.rated && m.sign == ChessMatch::SignStored) {
     const rating::Delta* d = rating::book.delta(m.peer, m.id);
     if(d) {

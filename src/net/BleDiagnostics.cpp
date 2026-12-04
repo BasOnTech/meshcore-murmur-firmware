@@ -122,7 +122,7 @@ void probe(void*) {
       }
     }
     if(!matched) {
-      error("MeshMesh peer not found");
+      error("Murmur peer not found");
       break;
     }
     portENTER_CRITICAL(&guard);
@@ -237,7 +237,7 @@ String startBleProbe(JsonObjectConst options) {
   if(!options["name"].is<const char*>() || !options["pin"].is<uint32_t>()) return "ERR bleprobe needs name and PIN";
   String name = options["name"].as<String>(), message = options["message"] | "";
   uint32_t pin = options["pin"].as<uint32_t>();
-  if((!name.startsWith("MeshMesh ") && !name.startsWith("MeshCore-")) || name.length() > 31 || pin > 999999 || message.length() > 151 ||
+  if((!name.startsWith("Murmur ") && !name.startsWith("MeshMesh ") && !name.startsWith("MeshCore-")) || name.length() > 31 || pin > 999999 || message.length() > 151 ||
      !meshmesh::validUtf8((const uint8_t*)message.c_str(), message.length())) return "ERR probe parameters";
   if(!bleActive()) bleToggle();
   if(!bleActive()) return "ERR BLE unavailable";

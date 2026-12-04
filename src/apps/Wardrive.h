@@ -11,7 +11,7 @@
 //   no repeater heard us there. The message carries the coordinates only with `coords`: the channel then learns them;
 // - nets (ESP32): the radar's Wi-Fi access points and Bluetooth devices, a MAC again after 100 m or 5 minutes; the
 //   radar stays open meanwhile (Wi-Fi then waits for the access point, the probe and the internet client).
-// Each log is two files of MeshMesh storage, the current one and the previous one; a full file becomes the previous.
+// Each log is two files of Murmur storage, the current one and the previous one; a full file becomes the previous.
 // Records wait in RAM for up to 16 or 30 s. Nothing of the log goes on air.
 namespace wardrive {
 enum Kind : uint8_t { Rx,

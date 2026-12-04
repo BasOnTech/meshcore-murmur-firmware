@@ -10,7 +10,7 @@
 // Fifteen species (PetSprites.h, tools/gen/pet_sprites.py), each with a young and a grown look and its own
 // colours; a new egg gets a random one. A pet is optional: a new device has none until the owner starts
 // an egg, and the owner can let it go. The screens draw it from a 16x16 grid of inks (sprite()); the
-// state is a file in MeshMesh storage.
+// state is a file in Murmur storage.
 namespace pet {
 enum Stage : uint8_t { Egg,
                        Baby,

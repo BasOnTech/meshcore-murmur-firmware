@@ -295,6 +295,6 @@ class MeshRadio {
 };
 extern MeshRadio meshRadio;
 void radioIrqPending(); // light sleep: the IRQ line rose while interrupts were held
-// A small file replaced whole through a temporary copy (MeshMesh storage); false without that storage.
+// A small file replaced whole through a temporary copy (Murmur storage); false without that storage.
 bool readStored(const char* path, const char* temp, void* out, size_t size);
 bool writeStored(const char* path, const char* temp, const void* data, size_t size);

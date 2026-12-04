@@ -252,7 +252,7 @@ void Radar::drainBle(uint32_t now) {
     }
   }
 }
-// Bluetooth: our own scan on the MeshMesh BLE service stack, or on a stack the radar starts itself.
+// Bluetooth: our own scan on the Murmur BLE service stack, or on a stack the radar starts itself.
 void Radar::bleTick(uint32_t now) {
   if(bleProbeActive()) {
     if(ble == BleReady) releaseBle();

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the MeshMesh M9 repeater role from independent official MeshCore companion firmware.
+"""Exercise the Murmur M9 repeater role from independent official MeshCore companion firmware.
 
 The M9 must run the repeater role (`role repeater`); the Heltec runs official MeshCore
 companion_radio_usb (temporary, see docs/repeater.md). Over LoRa: adverts, a refused wrong

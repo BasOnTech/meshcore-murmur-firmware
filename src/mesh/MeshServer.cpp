@@ -1,7 +1,7 @@
 // Server roles: the MeshCore repeater and room server. Ported from MeshCore examples/simple_repeater
 // and examples/simple_room_server (MyMesh.cpp, RateLimiter.h; MIT, https://github.com/meshcore-dev/MeshCore,
 // companion-v1.17.1) onto the vendored core-v1.17.4 helpers. What both share is in ServerMesh.
-// MeshMesh replaces the board, radio driver, file system and identity storage; packet handling, replies,
+// Murmur replaces the board, radio driver, file system and identity storage; packet handling, replies,
 // CLI, forwarding rules and post sync keep the stock behaviour. Room posts are also kept on LittleFS.
 // Bridges, OTA and power saving are absent.
 #include "mesh/PacketLog.h"
@@ -189,7 +189,7 @@ void copyText(char* dest, const char* src, size_t cap) {
 }
 
 // What the repeater and the room server share: prefs and CLI, ACL, regions, adverts, logins' replies,
-// requests' routing, settings shared with MeshMesh.
+// requests' routing, settings shared with Murmur.
 class ServerMesh : public mesh::Mesh, public CommonCLICallbacks {
  public:
   NodePrefs prefs;
@@ -287,7 +287,7 @@ class ServerMesh : public mesh::Mesh, public CommonCLICallbacks {
       else sendDirect(a, client->out_path, client->out_path_len, delay);
     }
   }
-  // A location of 0,0 means "not set": MeshMesh leaves it out of the advert instead of announcing it.
+  // A location of 0,0 means "not set": Murmur leaves it out of the advert instead of announcing it.
   mesh::Packet* createSelfAdvert() {
     uint8_t data[MAX_ADVERT_DATA_SIZE], policy = prefs.advert_loc_policy;
     bool share = policy == ADVERT_LOC_SHARE, unset = share ? (sensors.node_lat == 0 && sensors.node_lon == 0) || !hardware.gpsFix() : prefs.node_lat == 0 && prefs.node_lon == 0;
@@ -347,7 +347,7 @@ class ServerMesh : public mesh::Mesh, public CommonCLICallbacks {
     else f.printf("\n");
     f.close();
   }
-  // Settings shared with MeshMesh: name, frequency, bandwidth, SF, CR and power live in Config.
+  // Settings shared with Murmur: name, frequency, bandwidth, SF, CR and power live in Config.
   void syncToConfig() {
     Config next = config;
     memcpy(next.name, prefs.node_name, sizeof(next.name));
@@ -440,7 +440,7 @@ class ServerMesh : public mesh::Mesh, public CommonCLICallbacks {
  public:
   ServerMesh(uint8_t advertType, mesh::Radio& radio, mesh::MillisecondClock& ms, mesh::RNG& rng, mesh::RTCClock& rtc, mesh::PacketManager& pool, mesh::MeshTables& tables)
       : mesh::Mesh(radio, ms, rng, rtc, pool, tables), type(advertType), cliHandler(board, rtc, sensors, regionMap, acl, &prefs, this), regionMap(keyStore), tempMap(keyStore), telemetry(MAX_PACKET_PAYLOAD - 4) {
-    // Stock defaults, except: the name and radio come from MeshMesh, a random admin password replaces
+    // Stock defaults, except: the name and radio come from Murmur, a random admin password replaces
     // "password", and the zero-hop advert repeats every 2 hours rather than every 2 minutes.
     prefs.airtime_factor = 1.0;
     prefs.rx_delay_base = 0;
@@ -607,7 +607,7 @@ class ServerMesh : public mesh::Mesh, public CommonCLICallbacks {
   bool formatFileSystem() override {
     for(auto* f : serverFiles) fs->remove(f);
     return true;
-  } // only the server's files: MeshMesh data shares this file system
+  } // only the server's files: Murmur data shares this file system
   void sendSelfAdvertisement(int delay, bool flood) override {
     mesh::Packet* p = createSelfAdvert();
     if(!p) return;

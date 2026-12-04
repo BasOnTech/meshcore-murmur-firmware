@@ -165,7 +165,7 @@ def main():
         run('map-ui', 'tools/hw/map_ui_check.py')
         run('gps-serial', 'tools/hw/gps_serial_check.py')
         # release_check requires independent protocol evidence for this exact M9 image.
-        # Restore V4's entire flash before its final MeshMesh installation and boot.
+        # Restore V4's entire flash before its final Murmur installation and boot.
         run('meshcore-stock', 'tools/hw/stock_roundtrip.py')
         # User requested the Heltec update after completing M9.
         run('flash-heltec', *flash_heltec)

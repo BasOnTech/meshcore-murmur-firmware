@@ -30,7 +30,7 @@ def summary(status):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--port', required=True)
-    parser.add_argument('--peer', help='another MeshMesh board; used only to send adverts')
+    parser.add_argument('--peer', help='another Murmur board; used only to send adverts')
     parser.add_argument('--output', type=Path, default=Path('artifacts/power-check.json'))
     args = parser.parse_args()
     if args.peer == args.port:

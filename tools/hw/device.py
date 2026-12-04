@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""USB access to MeshMesh with board-specific control lines to avoid reset."""
+"""USB access to Murmur with board-specific control lines to avoid reset."""
 import argparse
 import json
 import time
@@ -48,7 +48,7 @@ def command(s,text,timeout=8):
             if text=='txframe' and all(c in '0123456789abcdef' for c in line):return line
             if text.startswith('server cli '):return line # MeshCore CLI replies have no OK/ERR prefix
     # Report the operation without printing credentials or a partial JSON body.
-    raise TimeoutError(f'No response from MeshMesh to {text.split()[0]} '
+    raise TimeoutError(f'No response from Murmur to {text.split()[0]} '
                        f'({len(pending)} buffered bytes; last line {last_line[:3]!r})')
 
 def screenshot(s,target):

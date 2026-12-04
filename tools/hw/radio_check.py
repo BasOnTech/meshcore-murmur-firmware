@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Verify delivery and ACKs over physical LoRa between two MeshMesh devices."""
+"""Verify delivery and ACKs over physical LoRa between two Murmur devices."""
 import argparse
 import json
 import time

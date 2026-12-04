@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""MeshCore regions (flood scope) of MeshMesh over USB (docs/regions.md).
+"""MeshCore regions (flood scope) of Murmur over USB (docs/regions.md).
 
   .venv/bin/python tools/hw/region_check.py --port PORT [--repeater REPEATER_PORT]
 
-PORT: a MeshMesh board in the normal mode. Its flood packets are taken from "txframe" (the last frame sent; our own
+PORT: a Murmur board in the normal mode. Its flood packets are taken from "txframe" (the last frame sent; our own
 is told from relayed ones by the channel hash) and the transport code is computed here independently:
 HMAC-SHA256(key=SHA-256("#name")[:16], payload type + payload), the first 2 bytes. Checked: the default region of
 the settings (an advert), a channel's own region, "*" (no region) and "default", the MeshCore app's commands
 63/64 (default scope), 54 (the session's scope and its "unscoped" flag), 55 (zero-hop control data) and the region
 search. A temporary private channel carries the test messages and is removed; the region set before is restored.
 
-REPEATER_PORT (optional): a MeshMesh board in the repeater role. Its regions are replaced for the check
+REPEATER_PORT (optional): a Murmur board in the repeater role. Its regions are replaced for the check
 ("region def"), then restored from "region" as it was: a flood scoped to a region it allows is forwarded
 (its TX grows), one it does not allow is not, and the search on PORT lists its regions.
 """

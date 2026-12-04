@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Use a second MeshMesh board as a physical BLE client, then verify LoRa ACK."""
+"""Use a second Murmur board as a physical BLE client, then verify LoRa ACK."""
 import argparse
 import json
 import time

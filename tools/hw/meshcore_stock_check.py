@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise MeshMesh M9 against independent official MeshCore USB firmware.
+"""Exercise Murmur M9 against independent official MeshCore USB firmware.
 
 Only reads/configures the connected test companion; never flashes it. Requires
 meshcore==2.3.14. The user-owned third device is not needed or modified.
@@ -100,7 +100,7 @@ async def main():
   checks.append({'check':'Public channel both directions','ack_claimed':False,'passed':True})
   after=read('status');assert before['boot']==after['boot'] and before['diagnostic_rx']==after['diagnostic_rx']
   assert after['rx']>before['rx'] and after['tx']>before['tx']
-  report={'result':'passed','transport':'physical LoRa; no USB RF packet injection','meshmesh':before['firmware'],'meshmesh_build_sha256':before.get('build_sha256'),'stock':device.payload,'self':info.payload,'checks':checks,'before':before,'after':after,'stock_build':'official companion-v1.17.1 with MeshMesh board JSON, DIO, matching bootloader and identical partition offsets/sizes with the SPIFFS label; protocol sources unchanged'}
+  report={'result':'passed','transport':'physical LoRa; no USB RF packet injection','meshmesh':before['firmware'],'meshmesh_build_sha256':before.get('build_sha256'),'stock':device.payload,'self':info.payload,'checks':checks,'before':before,'after':after,'stock_build':'official companion-v1.17.1 with Murmur board JSON, DIO, matching bootloader and identical partition offsets/sizes with the SPIFFS label; protocol sources unchanged'}
   p=Path('artifacts/meshcore-stock-check.json');p.touch(mode=0o600,exist_ok=True);p.chmod(0o600);p.write_text(json.dumps(report,ensure_ascii=False,indent=2)+'\n')
   print('PASS independent official MeshCore: advertisements, contacts, repeated direct messages/ACKs and Public in both directions',flush=True)
  finally:

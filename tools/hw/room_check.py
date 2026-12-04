@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Exercise the MeshMesh M9 room server role from independent official MeshCore companion firmware.
+"""Exercise the Murmur M9 room server role from independent official MeshCore companion firmware.
 
 The M9 must run the room role (`role room`); the Heltec runs official MeshCore companion_radio_usb
 (temporary, see docs/repeater.md). Over LoRa: the room advert, a refused wrong password, login with

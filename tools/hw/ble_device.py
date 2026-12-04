@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MeshMesh BLE client; macOS asks for the PIN displayed on the device."""
+"""Murmur BLE client; macOS asks for the PIN displayed on the device."""
 import argparse
 import asyncio
 import json
@@ -19,7 +19,7 @@ async def run(args):
         return ours and args.node.upper() in (advertisement.local_name or '').upper()
     device = await BleakScanner.find_device_by_filter(match, timeout=15)
     if device is None:
-        raise RuntimeError('MeshMesh BLE advertisement not found; enable BLE on the device')
+        raise RuntimeError('Murmur BLE advertisement not found; enable BLE on the device')
     response = asyncio.get_running_loop().create_future()
     data = bytearray()
     def received(_, fragment):
@@ -62,7 +62,7 @@ async def run(args):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--node', default='AD4F7C', help='Part of the BLE name: the node name (MeshCore-<name>) or, before 0.9.0, the six hex digits of "MeshMesh XXXXXX"')
+    parser.add_argument('--node', default='AD4F7C', help='Part of the BLE name: the node name (MeshCore-<name>) or, before 0.9.0, the six hex digits of "Murmur XXXXXX"')
     parser.add_argument('--output', type=Path)
     parser.add_argument('command', nargs='?', default='status')
     try:
