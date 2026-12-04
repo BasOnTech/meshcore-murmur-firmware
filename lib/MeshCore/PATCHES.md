@@ -12,6 +12,7 @@ Local bounds fixes (wire format unchanged):
 Backported from upstream MeshCore 1.19.0 (wire format unchanged):
 
 - BaseChatMesh::onAckRecv tests isRouteFlood() before markDoNotRetransmit(), which sets the header to 0xFF and made the reciprocal path retry for a flooded ACK unreachable (meshcore-dev/MeshCore#3903).
+- ContactInfo::isEmptySlot; onAdvertRecv, searchPeersByHash, searchContactsByPrefix, lookupContactByPubKey and removeContact skip unused anonymous slots, whose all-zero key would match hash 0x00 and give an all-zero shared secret (#3639).
 - ClientACL::putClient returns NULL instead of evicting an admin when every entry is an admin; applyPermissions treats that as a failure (#3950).
 
 All other selected upstream sources retain their original implementation.

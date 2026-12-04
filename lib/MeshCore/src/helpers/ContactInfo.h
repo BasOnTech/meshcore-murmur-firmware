@@ -25,6 +25,14 @@ struct ContactInfo {
     }
     return shared_secret;
   }
+  // An unused anonymous slot (the first MAX_ANON_CONTACTS of the table) has an all-zero key: its key exchange
+  // gives an all-zero secret for any private key, and its hash 0x00 would match packets from anyone.
+  bool isEmptySlot() const {
+    for (int i = 0; i < PUB_KEY_SIZE; i++) {
+      if (id.pub_key[i] != 0) return false;
+    }
+    return true;
+  }
 
 private:
   mutable uint8_t shared_secret[PUB_KEY_SIZE];
