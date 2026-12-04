@@ -243,8 +243,8 @@ class ServerMesh : public mesh::Mesh, public CommonCLICallbacks {
     s.err_events = _err_flags;
     s.last_snr = int16_t(_radio->getLastSNR() * 4);
     auto* t = (SimpleMeshTables*)getTables();
-    s.n_direct_dups = t->getNumDirectDups();
-    s.n_flood_dups = t->getNumFloodDups();
+    s.n_direct_dups = min(t->getNumDirectDups(), uint32_t(0xFFFF)); // saturate: the stats field is 16 bits
+    s.n_flood_dups = min(t->getNumFloodDups(), uint32_t(0xFFFF));
   }
   int telemetryReply(ClientInfo* sender, const uint8_t* payload) {
     uint8_t mask = ~payload[1]; // first reserved byte: inverse permission mask
