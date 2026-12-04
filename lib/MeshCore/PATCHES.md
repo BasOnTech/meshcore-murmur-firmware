@@ -13,6 +13,7 @@ Backported from upstream MeshCore 1.19.0 (wire format unchanged):
 
 - BaseChatMesh::onAckRecv tests isRouteFlood() before markDoNotRetransmit(), which sets the header to 0xFF and made the reciprocal path retry for a flooded ACK unreachable (meshcore-dev/MeshCore#3903).
 - ContactInfo::isEmptySlot; onAdvertRecv, searchPeersByHash, searchContactsByPrefix, lookupContactByPubKey and removeContact skip unused anonymous slots, whose all-zero key would match hash 0x00 and give an all-zero shared secret (#3639).
+- From the 1.19.0 security patch (meshcore-dev/MeshCore e4f89eb9): helpers/ReplyEchoGuard.h (new, unchanged), mesh::isValidUtf8TextAndPadding in UTF8Helpers.h, ERR_EVENT_DIAG1 in Dispatcher.h, ClientInfo::last_req_timestamp (requests keep their own replay timestamp, not stored), and BaseChatMesh::onPeerDataRecv drops text that is not valid UTF-8 with zero padding.
 - ClientACL::putClient returns NULL instead of evicting an admin when every entry is an admin; applyPermissions treats that as a failure (#3950).
 
 All other selected upstream sources retain their original implementation.

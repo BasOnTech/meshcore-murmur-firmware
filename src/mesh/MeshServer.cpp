@@ -16,8 +16,10 @@
 #include <helpers/ClientACL.h>
 #include <helpers/CommonCLI.h>
 #include <helpers/RegionMap.h>
+#include <helpers/ReplyEchoGuard.h>
 #include <helpers/SimpleMeshTables.h>
 #include <helpers/TxtDataHelpers.h>
+#include <helpers/UTF8Helpers.h>
 #include "core/Wire.h"
 #include <ArduinoJson.h>
 #include <LittleFS.h>
@@ -210,6 +212,9 @@ class ServerMesh : public mesh::Mesh, public CommonCLICallbacks {
   RegionEntry* loadStack[8] = {};
   RegionEntry* recvPktRegion = nullptr;
   TransportKey defaultScope;
+  // Our CLI replies go out encrypted with the admin's shared secret, the same in both directions: sent back with
+  // the two hash bytes swapped, a reply would decrypt as a command from that admin. Remember the last ones sent.
+  ReplyEchoGuard replyEcho;
   CayenneLPP telemetry;
   float pendingFreq = 0, pendingBw = 0;
   uint8_t pendingSf = 0, pendingCr = 0;
@@ -224,6 +229,15 @@ class ServerMesh : public mesh::Mesh, public CommonCLICallbacks {
   ClientInfo* peer(int senderIdx) {
     int i = matchingPeerIndexes[senderIdx];
     return i >= 0 && i < acl.getNumClients() ? acl.getClientByIdx(i) : nullptr;
+  }
+  // A client's text (CLI command or post) is taken only as valid UTF-8 with zero padding, and never when it is one
+  // of our own CLI replies sent back to us.
+  bool textAccepted(const uint8_t* data, size_t len) {
+    if(!mesh::isValidUtf8TextAndPadding(&data[5], len - 5)) {
+      _err_flags |= ERR_EVENT_DIAG1; // reported in the next stats
+      return false;
+    }
+    return !replyEcho.matches(data, 5 + strnlen((const char*)&data[5], len - 5));
   }
   // Status replies share their first fields; the rest is the role's.
   template <typename T>
@@ -880,17 +894,17 @@ class RepeaterMesh : public ServerMesh {
     if(type == PAYLOAD_TYPE_REQ) { // a request from a known client
       uint32_t timestamp;
       memcpy(&timestamp, data, 4);
-      if(timestamp <= client->last_timestamp) return; // replay
+      if(timestamp <= client->last_req_timestamp) return; // replay
       int n = handleRequest(client, timestamp, &data[4]);
       if(!n) return;
-      client->last_timestamp = timestamp;
+      client->last_req_timestamp = timestamp;
       client->last_activity = now();
       reply(client, secret, p, PAYLOAD_TYPE_RESPONSE, replyData, n, serverResponseDelay, true);
     } else if(type == PAYLOAD_TYPE_TXT_MSG && len > 5 && client->isAdmin()) { // a CLI command
       uint32_t senderTimestamp;
       memcpy(&senderTimestamp, data, 4);
       uint8_t flags = data[4] >> 2;
-      if((flags != TXT_TYPE_PLAIN && flags != TXT_TYPE_CLI_DATA) || senderTimestamp < client->last_timestamp) return;
+      if((flags != TXT_TYPE_PLAIN && flags != TXT_TYPE_CLI_DATA) || !textAccepted(data, len) || senderTimestamp < client->last_timestamp) return;
       bool retry = senderTimestamp == client->last_timestamp;
       client->last_timestamp = senderTimestamp;
       client->last_activity = now();
@@ -910,6 +924,7 @@ class RepeaterMesh : public ServerMesh {
       if(stamp == senderTimestamp) stamp++; // the CLI view needs them different
       memcpy(temp, &stamp, 4);
       temp[4] = TXT_TYPE_CLI_DATA << 2;
+      replyEcho.note(temp, 5 + n);
       reply(client, secret, p, PAYLOAD_TYPE_TXT_MSG, temp, 5 + n, cliReplyDelay, false);
     }
   }
@@ -1195,7 +1210,7 @@ class RoomMesh : public ServerMesh {
       uint32_t senderTimestamp;
       memcpy(&senderTimestamp, data, 4);
       uint8_t flags = data[4] >> 2;
-      if((flags != TXT_TYPE_PLAIN && flags != TXT_TYPE_CLI_DATA) || senderTimestamp < client->last_timestamp) return; // replay; retries still get ACKs
+      if((flags != TXT_TYPE_PLAIN && flags != TXT_TYPE_CLI_DATA) || !textAccepted(data, len) || senderTimestamp < client->last_timestamp) return; // replay; retries still get ACKs
       bool retry = senderTimestamp == client->last_timestamp;
       client->last_timestamp = senderTimestamp;
       uint32_t stamp = getRTCClock()->getCurrentTimeUnique();
@@ -1235,12 +1250,13 @@ class RoomMesh : public ServerMesh {
       if(!n) return;
       if(stamp == senderTimestamp) stamp++; // the CLI view needs them different
       memcpy(temp, &stamp, 4);
+      replyEcho.note(temp, 5 + n);
       reply(client, secret, p, PAYLOAD_TYPE_TXT_MSG, temp, 5 + n, delay + serverResponseDelay, false);
     } else if(type == PAYLOAD_TYPE_REQ && len >= 5) {
       uint32_t senderTimestamp;
       memcpy(&senderTimestamp, data, 4);
-      if(senderTimestamp < client->last_timestamp) return; // replay
-      client->last_timestamp = senderTimestamp;
+      if(senderTimestamp < client->last_req_timestamp) return; // replay
+      client->last_req_timestamp = senderTimestamp;
       client->last_activity = now();
       client->extra.room.push_failures = 0;
       if(data[4] == ReqKeepAlive && p->isRouteDirect()) {
