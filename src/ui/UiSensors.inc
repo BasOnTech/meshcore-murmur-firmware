@@ -1,3 +1,4 @@
+void toggle(int x, int y, bool on); // UiNetwork.inc: an on/off switch, 30 x 16
 // The precision of the positions we send (mesh/Position.h): the Share position hint and the Screen & device row.
 String precisionText(uint8_t p) {
   const char* cells[] = {"", "100 m", "1 km", "5 km"};
@@ -41,9 +42,8 @@ void drawSensors() {
     panel(122, 24, 192, 22, focus ? surfaceFocus : surfaceCard, radiusRowCompact);
     if(focus) ring(122, 24, 192, 22, radiusRowCompact);
     text(130, y, "GPS", textMuted, small);
-    g().fillRoundRect(280, 28, 26, 14, radiusPill, config.gps ? ok : border);
-    g().fillCircle(config.gps ? 298 : 287, 35, 5, graphicPrimary);
-    textRight(274, y, fit(!config.gps ? t("off") : fix                    ? t("fix")
+    toggle(276, 27, config.gps);
+    textRight(270, y, fit(!config.gps ? t("off") : fix                    ? t("fix")
                                                  : hardware.clockConflict ? t("old date")
                                                                           : t("searching"),
                           136),

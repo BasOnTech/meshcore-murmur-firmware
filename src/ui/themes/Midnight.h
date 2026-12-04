@@ -51,6 +51,7 @@ constexpr Theme themeMidnight{
   .radiusOverlay = 4,
   .radiusKey = 3,
   .radiusPill = 2,
+  .radiusSwitch = 8,
   .radiusBar = 3,
   .radiusStripe = 1,
 };

@@ -26,7 +26,8 @@ struct Theme {
   uint8_t radiusRow, radiusRowCompact;                            // list rows and buttons (28 px and up); short rows (20-24 px)
   uint8_t radiusField, radiusWell;                                // text input fields; icon squares
   uint8_t radiusToast, radiusOverlay, radiusKey;                  // the toast; labels and boxes over the map; key caps of the hints
-  uint8_t radiusPill, radiusBar, radiusStripe;                    // badges, counters, switches; progress bars; scrollbar and accent stripe
+  uint8_t radiusPill, radiusSwitch, radiusBar, radiusStripe;      // badges and counters; on/off switches (round ends: half their height or
+                                                                  // more); progress bars; scrollbar and accent stripe
 };
 #include "ui/themes/Midnight.h"
 // The themes to choose from; the first is the default.

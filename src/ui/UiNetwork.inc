@@ -1,6 +1,7 @@
 // Connections (included by Ui.cpp): the access point with its QR codes, BLE, and Internet over Wi-Fi.
+// An on/off switch, 30 x 16 (also on Nodes, Sensors and the server pages).
 void toggle(int x, int y, bool on) {
-  panel(x, y, 30, 16, on ? accent : border, radiusPill);
+  panel(x, y, 30, 16, on ? accent : border, radiusSwitch);
   g().fillCircle(on ? x + 22 : x + 8, y + 8, 6, on ? onFill : graphicMuted);
 }
 // The access point as QR codes, so a phone needs no typing: 0 - joining it (the WIFI: text of camera apps), 1 - the

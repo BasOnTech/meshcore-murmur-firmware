@@ -187,7 +187,7 @@ uint16_t surfacePage, surfaceBar, surfaceCard, surfaceFocus, surfaceSubbar, surf
 uint16_t textPrimary, textMuted, textSubtle, iconPrimary, iconMuted, iconSubtle, graphicPrimary, graphicMuted, graphicSubtle, onFill;
 uint16_t secondary, secondaryDeep, tertiary, favourite, info, ok, okDeep, warn, warnDeep, alert, bad, badDeep;
 uint16_t avatarHues[8];
-uint8_t radiusDialog, radiusCard, radiusRow, radiusRowCompact, radiusField, radiusWell, radiusToast, radiusOverlay, radiusKey, radiusPill, radiusBar, radiusStripe;
+uint8_t radiusDialog, radiusCard, radiusRow, radiusRowCompact, radiusField, radiusWell, radiusToast, radiusOverlay, radiusKey, radiusPill, radiusSwitch, radiusBar, radiusStripe;
 const int buttonGap = 8; // the space above a menu's closing button (Save, Erase...): set apart from the rows above it
 void applyTheme(const Theme& t) {
   theme = &t;
@@ -202,7 +202,7 @@ void applyTheme(const Theme& t) {
   for(unsigned i = 0; i < 8; i++) avatarHues[i] = rgb(t.avatarHues[i]);
   radiusDialog = t.radiusDialog, radiusCard = t.radiusCard, radiusRow = t.radiusRow, radiusRowCompact = t.radiusRowCompact;
   radiusField = t.radiusField, radiusWell = t.radiusWell, radiusToast = t.radiusToast, radiusOverlay = t.radiusOverlay, radiusKey = t.radiusKey;
-  radiusPill = t.radiusPill, radiusBar = t.radiusBar, radiusStripe = t.radiusStripe;
+  radiusPill = t.radiusPill, radiusSwitch = t.radiusSwitch, radiusBar = t.radiusBar, radiusStripe = t.radiusStripe;
 }
 const bool themeApplied = (applyTheme(*themes[0]), true); // before any drawing, also in the host preview
 
