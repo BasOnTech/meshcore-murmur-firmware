@@ -196,12 +196,15 @@ String messagesJson(uint64_t chat) {
   if(s.length() != bytes) return "ERR history response truncated";
   return s;
 }
+// The contacts, one at a time (as the history): a single document for up to 192 of them would need ~65 KB, and a
+// fixed 16 KB one cut the list after about 47.
 String nodesJson() {
-  DynamicJsonDocument d(16384);
-  JsonArray a = d.to<JsonArray>();
+  String s = "[";
+  s.reserve(meshRadio.peerCount * 330 + 2);
+  StaticJsonDocument<768> j;
   for(unsigned i = 0; i < meshRadio.peerCount; i++) {
     auto& p = meshRadio.peers[i];
-    JsonObject j = a.createNestedObject();
+    j.clear();
     char key[65];
     mesh::Utils::toHex(key, p.publicKey, 32);
     j["public_key"] = key;
@@ -221,9 +224,11 @@ String nodesJson() {
       j["latitude"] = p.latitude;
       j["longitude"] = p.longitude;
     }
+    String one;
+    serializeJson(j, one);
+    if(j.overflowed() || !s.concat(i ? "," : "") || !s.concat(one)) return "ERR nodes: out of memory";
   }
-  String s;
-  serializeJson(d, s);
+  s += ']';
   return s;
 }
 String channelsJson(bool secrets) {
