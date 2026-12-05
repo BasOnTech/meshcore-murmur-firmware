@@ -16,6 +16,8 @@ Differences from MeshMesh:
 - Battery drain chart
 - Spectrum analyser
 - Packet viewer
+- Optimized power consumption for bettery battery life
+- Track repeater while walking around to pinpoint their position
 
 ---
 
