@@ -947,7 +947,8 @@ class RepeaterMesh : public ServerMesh {
   }
   void onControlDataRecv(mesh::Packet* p) override {
     uint8_t type = p->payload[0] & 0xf0;
-    if(type == CtlNodeDiscoverReq && p->payload_len >= 6 && !prefs.disable_fwd && discoverLimiter.allow(now())) {
+    // A repeater with both advert intervals at 0 is hidden: it does not answer discovery either (MeshCore 1.18.0).
+    if(type == CtlNodeDiscoverReq && p->payload_len >= 6 && !prefs.disable_fwd && (prefs.advert_interval || prefs.flood_advert_interval) && discoverLimiter.allow(now())) {
       uint8_t filter = p->payload[1];
       uint32_t tag, since = 0;
       memcpy(&tag, &p->payload[2], 4);

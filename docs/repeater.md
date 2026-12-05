@@ -74,6 +74,8 @@ that lets anyone read, a wrong one) stays admin; only `setperm` lowers a role. W
 or read-only login takes the place of another such login and never pushes out a saved member; nobody pushes out an
 admin.
 
+A repeater with both advert intervals at 0 is hidden: it does not answer node discovery either.
+
 Regions (`region def`, `region put`, `region allowf` and the other MeshCore 1.17 commands) are set through the
 CLI; an example for the Moscow region scheme and the region search from a normal board are in `docs/regions.md`.
 
