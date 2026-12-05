@@ -140,7 +140,7 @@ the board does not sleep while USB is connected to a computer. Bluetooth turned 
 Deaf receiver guard (in every mode): after 10 minutes without a received packet the transceiver is set
 up again as at boot (reset, calibration, settings) and the message queue is kept; at most once in
 10 minutes and never in the middle of a packet. In server modes the stock `agc.reset.interval`
-(seconds, a multiple of 4; 0 is off) does the same. The USB command `recalibrate` does it at once,
+(seconds, a multiple of 4, up to 1020; 0 is off) does the same. The USB command `recalibrate` does it at once,
 and `status` counts it in `radio_recal`.
 
 ## Testing against stock MeshCore
