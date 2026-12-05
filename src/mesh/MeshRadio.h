@@ -253,6 +253,11 @@ class MeshRadio {
   } pending[4];
   uint32_t sequence = 0, autoHelloDue = 0;
   bool transmitting = false;
+  // Listen before talk: a packet is on the air from its preamble to its end (receiving()). A preamble without a
+  // header within rxHeaderMs, or a header older than rxPayloadMs (the longest packet), is a stuck flag.
+  uint8_t rxStage = 0; // 0 - quiet, 1 - preamble, 2 - header
+  uint32_t rxStageAt = 0, rxHeaderMs = 0, rxPayloadMs = 0;
+  bool receiving();
   uint8_t lastFrame[255] = {};
   size_t lastFrameSize = 0;
   uint32_t queue(const String& text, uint64_t destination, bool game, bool probe = false);

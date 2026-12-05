@@ -66,8 +66,10 @@ void control(const mesh::Packet* packet); // a zero-hop control packet (node dis
 }
 #if defined(MM_RADIO_SX1262)
 constexpr uint32_t irqTxDone = RADIOLIB_SX126X_IRQ_TX_DONE, irqPreamble = RADIOLIB_SX126X_IRQ_PREAMBLE_DETECTED, irqRxDone = RADIOLIB_SX126X_IRQ_RX_DONE;
+constexpr uint32_t irqHeader = RADIOLIB_SX126X_IRQ_HEADER_VALID, irqRxStarted = irqPreamble | irqHeader | RADIOLIB_SX126X_IRQ_SYNC_WORD_VALID;
 #else
 constexpr uint32_t irqTxDone = RADIOLIB_LR11X0_IRQ_TX_DONE, irqPreamble = RADIOLIB_LR11X0_IRQ_PREAMBLE_DETECTED, irqRxDone = RADIOLIB_LR11X0_IRQ_RX_DONE;
+constexpr uint32_t irqHeader = RADIOLIB_LR11X0_IRQ_SYNC_WORD_HEADER_VALID, irqRxStarted = irqPreamble | irqHeader;
 #endif
 static volatile bool radioIrq = false;
 static void IRAM_ATTR onRadioIrq() {
@@ -139,7 +141,7 @@ class MeshCoreRadioAdapter : public mesh::Radio {
     owner.startReceiving();
   }
   bool isInRecvMode() const override { return owner.ready && !owner.transmitting; }
-  bool isReceiving() override { return !owner.transmitting && (owner.radio.getIrqFlags() & irqPreamble); }
+  bool isReceiving() override { return owner.receiving(); }
   void resetAGC() override { owner.recalibrate(); } // the server's agc.reset.interval
   float getLastRSSI() const override { return owner.lastRssi; }
   float getLastSNR() const override { return owner.lastSnr; }
@@ -1008,9 +1010,29 @@ class MeshCoreBackend : public BaseChatMesh {
     if(undo) undoLeft(); // an undo past its minute frees its PSRAM
   }
 };
+// The preamble flag is latched too (not on the IRQ line): receiving() needs it for listen before talk.
 int16_t MeshRadio::startReceiving() {
   constexpr uint32_t mask = (1UL << RADIOLIB_IRQ_RX_DONE) | (1UL << RADIOLIB_IRQ_CRC_ERR) | (1UL << RADIOLIB_IRQ_HEADER_ERR) | (1UL << RADIOLIB_IRQ_TIMEOUT);
-  return radio.startReceive(UINT32_MAX, RADIOLIB_IRQ_RX_DEFAULT_FLAGS, mask);
+  rxStage = 0;
+  return radio.startReceive(UINT32_MAX, RADIOLIB_IRQ_RX_DEFAULT_FLAGS | (1UL << RADIOLIB_IRQ_PREAMBLE_DETECTED), mask);
+}
+// A packet is coming in: the Dispatcher holds our sends (up to 4 s) and recalibrate() waits. Noise can raise the
+// preamble flag, and a packet can end without RX done: such flags are cleared after the time a header or the longest
+// packet takes (upstream MeshCore 1.17.0, CustomSX1262/CustomLR1110::isReceiving). A header error raises the IRQ line,
+// recvRaw() restarts reception.
+bool MeshRadio::receiving() {
+  if(!ready || transmitting) return false;
+  uint32_t irq = radio.getIrqFlags(), now = millis();
+  uint8_t stage = (irq & irqHeader) ? 2 : (irq & irqPreamble) ? 1 : 0;
+  if(stage != rxStage) {
+    rxStage = stage;
+    rxStageAt = now;
+  }
+  if(!stage) return false;
+  if(now - rxStageAt <= (stage == 2 ? rxPayloadMs : rxHeaderMs)) return true;
+  radio.clearIrqFlags(irqRxStarted);
+  rxStage = 0;
+  return false;
 }
 String MeshRadio::idText(uint64_t id) const {
   if(id == wire::Broadcast) return "ALL";
@@ -1217,7 +1239,7 @@ void MeshRadio::release() {
   recalFailed = !startRadio(true);
 }
 bool MeshRadio::recalibrate() {
-  if(transmitting || radioIrq || (ready && (radio.getIrqFlags() & (irqPreamble | irqRxDone)))) return false; // not in the middle of a packet
+  if(transmitting || radioIrq || receiving() || (ready && (radio.getIrqFlags() & irqRxDone))) return false; // not in the middle of a packet
   recalAt = millis();
   recalibrations++;
   recalFailed = !startRadio(true);
@@ -1233,6 +1255,12 @@ bool MeshRadio::startRadio(bool quiet) {
   }
   ready = radioError == 0;
   if(ready) {
+    // receiving(): preamble, sync word and header (8 symbols + 4.25), and the rest of the longest packet at CR 4/8
+    // (the sender's coding rate is in its header).
+    float symbolMs = float(1UL << r.sf) / r.bandwidth;
+    rxHeaderMs = uint32_t((preamble + 8 + 4.25f) * symbolMs) + 1;
+    uint32_t longestMs = radio.getTimeOnAir(MAX_TRANS_UNIT) / 1000;
+    rxPayloadMs = (longestMs > rxHeaderMs ? longestMs - rxHeaderMs : 4000) * 8 / constrain(r.cr, 5, 8) + 1;
 #if defined(MM_HELTEC_V4)
     extern int heltecFemTx;
     radio.setRfSwitchPins(RADIOLIB_NC, heltecFemTx);
