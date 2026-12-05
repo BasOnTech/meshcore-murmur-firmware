@@ -151,24 +151,18 @@ void drawServer() {
     ServerRow r = serverRow(i);
     target(8, y, 304, 21, i);
     if(r == RowAnnounce || r == RowPost) {
-      panel(8, y, 304, 21, focus ? accent : surfaceCard, radiusRowCompact);
-      textCenter(160, y + 15, serverName(r), focus ? onFill : textPrimary, bold);
+      buttonRow(y, 21, serverName(r), focus, accent, surfaceCard);
       continue;
     }
-    listRow(y, 21, focus);
-    text(24, y + 15, serverName(r), focus ? textPrimary : textMuted);
+    settingRow(y, 21, serverName(r), focus);
     if(r == RowForward || r == RowReadOnly) {
       toggle(274, y + 3, r == RowForward ? v.forwarding : v.readOnlyLogin);
       continue;
     }
     String value = serverValue(v, r);
     bool opens = r == RowMode || r == RowAdmin || r == RowGuest;
-    if(focus && (r == RowAdvert || r == RowFlood)) {
-      int w = measure(value, bold);
-      tri(300, y + 10, 1, 4, accent);
-      text(292 - w, y + 15, value, accent, bold);
-      tri(284 - w, y + 10, 3, 4, accent);
-    } else {
+    if(focus && (r == RowAdvert || r == RowFlood)) stepValue(y, 21, value);
+    else {
       textRight(opens ? 292 : 300, y + 15, fit(value, 140), focus ? accent : textPrimary, focus ? bold : body);
       if(opens) tri(302, y + 10, 1, 4, focus ? accent : iconSubtle);
     }

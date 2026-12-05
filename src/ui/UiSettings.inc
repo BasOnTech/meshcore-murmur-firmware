@@ -179,23 +179,16 @@ void drawEditor() {
     bool focus = selected == i;
     target(8, y, 304, 21, i);
     if(i == rows - 1) {
-      panel(8, y, 304, 21, changed ? (focus ? accent : accentDeep) : surfaceCard, radiusRowCompact);
-      if(focus && !changed) ring(8, y, 304, 21, radiusRowCompact, border);
-      textCenter(160, y + 15, changed ? t("Save changes") : t("No changes"), changed ? (focus ? onFill : textPrimary) : textMuted, bold);
+      buttonRow(y, 21, changed ? t("Save changes") : t("No changes"), focus, accent, accentDeep, changed);
       continue;
     }
-    listRow(y, 21, focus);
     String value = settingValue(draft, i);
     bool diff = !(page == Radio && i == RowAir) && value != settingValue(config, i);
+    settingRow(y, 21, settingName(i), focus);
     if(diff) g().fillCircle(17, y + 10, 2, accent);
-    text(24, y + 15, settingName(i), focus ? textPrimary : textMuted);
     bool listed = page == Radio && (i == RowPreset || i == RowRegion); // OK opens a list (UiPick.inc)
-    if(focus && !listed && !(page == Radio && (i == RowName || i == RowFind || i == RowPrev || i == RowAir))) {
-      int w = measure(value, bold);
-      tri(300, y + 10, 1, 4, accent);
-      text(292 - w, y + 15, value, accent, bold);
-      tri(284 - w, y + 10, 3, 4, accent);
-    } else {
+    if(focus && !listed && !(page == Radio && (i == RowName || i == RowFind || i == RowPrev || i == RowAir))) stepValue(y, 21, value);
+    else {
       uint16_t color = diff ? accent : textPrimary;
       if(page == Radio && i == RowAir && airtime::limitPercent() > 0 && airtime::txPercent() >= airtime::limitPercent() * .8f) color = airtime::txPercent() >= airtime::limitPercent() ? bad : warn; // near or over the limit
       textRight(300, y + 15, fit(value, 150), color, focus ? bold : body);

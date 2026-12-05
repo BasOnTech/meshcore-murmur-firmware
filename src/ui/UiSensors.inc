@@ -1,4 +1,3 @@
-void toggle(int x, int y, bool on); // UiNetwork.inc: an on/off switch, 30 x 16
 // The precision of the positions we send (mesh/Position.h): the Share position hint and the Screen & device row.
 String precisionText(uint8_t p) {
   const char* cells[] = {"", "100 m", "1 km", "5 km"};

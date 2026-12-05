@@ -564,14 +564,9 @@ void drawChatMenu() {
     int y = 25 + (i - first) * 25 + (row == MenuErase ? buttonGap : 0);
     bool focus = selected == i;
     target(8, y, 304, 23, i);
-    listRow(y, 23, focus);
     if(row == MenuErase) {
       unsigned n = chatMessages();
-      panel(8, y, 304, 23, n ? (focus ? bad : badDeep) : surfaceCard, radiusRowCompact);
-      if(focus && !n) ring(8, y, 304, 23, radiusRowCompact, border);
-      textCenter(160, y + 16, !n ? t("No messages") : deleteArmed ? t("Sure? OK again")
-                                                                  : t("Erase messages") + " (" + String(n) + ")",
-                 n ? (focus ? onFill : textPrimary) : textMuted, bold);
+      buttonRow(y, 23, !n ? t("No messages") : deleteArmed ? t("Sure? OK again") : t("Erase messages") + " (" + String(n) + ")", focus, bad, badDeep, n);
       continue;
     }
     String name, value;
@@ -610,13 +605,9 @@ void drawChatMenu() {
       color = focus ? (deleteArmed ? bad : textPrimary) : bad;
       break;
     }
-    text(24, y + 16, name, color);
-    if(focus && pick) {
-      int w = min(measure(value, bold), 140);
-      tri(300, y + 11, 1, 4, accent);
-      text(292 - w, y + 16, fit(value, 140, bold), accent, bold);
-      tri(284 - w, y + 11, 3, 4, accent);
-    } else if(value.length()) textRight(300, y + 16, fit(value, 140), focus ? textPrimary : textMuted, focus ? bold : body);
+    settingRow(y, 23, name, color, focus);
+    if(focus && pick) stepValue(y, 23, fit(value, 140, bold));
+    else if(value.length()) textRight(300, rowBaseline(y, 23), fit(value, 140), focus ? textPrimary : textMuted, focus ? bold : body);
   }
   scrollbar(first, 6, rows, 25, 158);
   ChatMenuRow row = chatMenuRow(selected);

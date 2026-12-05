@@ -373,7 +373,6 @@ uint8_t stepTelemetry(uint8_t bits, int dir) {
   return telemetryLevels[(at + dir + n) % n];
 }
 int drawQr(const String& text, int x0, int y0); // UiChannels.inc: the code on white, its side in pixels (0: too long)
-void toggle(int x, int y, bool on);              // UiNetwork.inc: an on/off switch, 30 x 16
 String ownContactLink() { return channels::contactLink(config.name, meshRadio.publicKeyText()); }
 void openNodesMenu() {
   nodesMenuFrom = page;
@@ -416,40 +415,27 @@ void drawNodesMenu() {
     bool focus = selected == k;
     target(8, y, 304, 23, k);
     if(i == NodesFavourite) { // a switch, as on the Connections page
-      listRow(y, 23, focus);
-      text(24, y + 16, t("Favourite"), focus ? textPrimary : textMuted);
+      settingRow(y, 23, t("Favourite"), focus);
       toggle(270, y + 4, nodesMenuPeer()->favourite);
       continue;
     }
     if(i == NodesTelemetry) {
-      Peer* p = nodesMenuPeer();
-      listRow(y, 23, focus);
-      text(24, y + 16, t("Telemetry"), focus ? textPrimary : textMuted);
-      String value = fit(telemetryText(p->telemetry), 170, bold);
-      if(focus) { // as a Settings value: arrows on both sides
-        int w = measure(value, bold);
-        tri(300, y + 11, 1, 4, accent);
-        text(292 - w, y + 16, value, accent, bold);
-        tri(284 - w, y + 11, 3, 4, accent);
-      } else textRight(300, y + 16, value, textPrimary);
+      settingRow(y, 23, t("Telemetry"), focus);
+      String value = fit(telemetryText(nodesMenuPeer()->telemetry), 170, bold);
+      if(focus) stepValue(y, 23, value);
+      else textRight(300, rowBaseline(y, 23), value, textPrimary);
       continue;
     }
     if(i == NodesErase && meshRadio.undoSeconds()) {
-      panel(8, y, 304, 23, focus ? accent : accentDeep, radiusRowCompact);
-      textCenter(160, y + 16, t("Undo erase") + " (" + String(meshRadio.undoSeconds()) + t(" s") + ")", focus ? onFill : textPrimary, bold);
+      buttonRow(y, 23, t("Undo erase") + " (" + String(meshRadio.undoSeconds()) + t(" s") + ")", focus, accent, accentDeep);
       continue;
     }
     if(i == NodesErase) {
       unsigned n = meshRadio.peerCount;
-      panel(8, y, 304, 23, n ? (focus ? bad : badDeep) : surfaceCard, radiusRowCompact);
-      if(focus && !n) ring(8, y, 304, 23, radiusRowCompact, border);
-      textCenter(160, y + 16, !n ? t("No nodes") : deleteArmed ? t("Sure? OK again")
-                                                               : t("Erase all nodes") + " (" + String(n) + ")",
-                 n ? (focus ? onFill : textPrimary) : textMuted, bold);
+      buttonRow(y, 23, !n ? t("No nodes") : deleteArmed ? t("Sure? OK again") : t("Erase all nodes") + " (" + String(n) + ")", focus, bad, badDeep, n);
       continue;
     }
-    listRow(y, 23, focus);
-    text(24, y + 16, t("Show my contact QR"), focus ? textPrimary : textMuted);
+    settingRow(y, 23, t("Show my contact QR"), focus);
   }
   bool undo = meshRadio.undoSeconds();
   String hint = row == NodesMyQr        ? t("Others add this node by scanning it")

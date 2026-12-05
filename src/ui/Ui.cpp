@@ -1318,6 +1318,35 @@ void newGameRow(int cy, int r, int hintY, const String& hint, int hintW) {
   text(56, hintY, fit(hint, hintW, small), textMuted, small);
 }
 
+// Menu and settings rows (Settings, the server page, a chat's and the nodes' menus): 304 wide at x 8, 21 or 23 high.
+// The text's baseline is y + 15 in a 21-high row, y + 16 in a 23-high one.
+int rowBaseline(int y, int h) { return y + (h + 9) / 2; }
+// The highlight and the row's name at the left.
+void settingRow(int y, int h, const String& name, uint16_t color, bool focus) {
+  listRow(y, h, focus);
+  text(24, rowBaseline(y, h), name, color);
+}
+void settingRow(int y, int h, const String& name, bool focus) { settingRow(y, h, name, focus ? textPrimary : textMuted, focus); }
+// A focused value that Left/Right change: right-aligned with an arrow on each side. Fit a long value before.
+void stepValue(int y, int h, const String& value) {
+  int w = measure(value, bold);
+  tri(300, y + h / 2, 1, 4, accent);
+  text(292 - w, rowBaseline(y, h), value, accent, bold);
+  tri(284 - w, y + h / 2, 3, 4, accent);
+}
+// A row that is an action, its label centred: `fill` when focused, `rest` otherwise. An inactive one (nothing to
+// save or erase) is a plain card with a ring when focused.
+void buttonRow(int y, int h, const String& label, bool focus, uint16_t fill, uint16_t rest, bool active = true) {
+  panel(8, y, 304, h, active ? (focus ? fill : rest) : surfaceCard, radiusRowCompact);
+  if(focus && !active) ring(8, y, 304, h, radiusRowCompact, border);
+  textCenter(160, rowBaseline(y, h), label, active ? (focus ? onFill : textPrimary) : textMuted, bold);
+}
+// An on/off switch, 30 x 16 (Connections, Sensors, the server page, the nodes' menu).
+void toggle(int x, int y, bool on) {
+  panel(x, y, 30, 16, on ? accent : border, radiusSwitch);
+  g().fillCircle(on ? x + 22 : x + 8, y + 8, 6, on ? onFill : graphicMuted);
+}
+
 // Module health: the same eight modules as the diagnostics page.
 unsigned moduleStates(bool* state) {
   bool s[] = {meshRadio.ready, hardware.keyboardOk, hardware.sdOk, hardware.fsOk, hardware.rtcValid, hardware.gps.passedChecksum() > 0, hardware.compassSample, hardware.imuSample};
