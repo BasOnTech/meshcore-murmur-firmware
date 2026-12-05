@@ -475,6 +475,7 @@ class ServerMesh : public mesh::Mesh, public CommonCLICallbacks {
     prefs.flood_max = 64;
     prefs.flood_max_unscoped = 64;
     prefs.flood_max_advert = 8;
+    prefs.loop_detect = LOOP_DETECT_MINIMAL; // upstream default since MeshCore 1.18.0
     prefs.bridge_enabled = 0;
     prefs.bridge_delay = 500;
     prefs.bridge_baud = 115200;
