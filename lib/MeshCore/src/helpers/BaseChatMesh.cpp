@@ -477,6 +477,21 @@ mesh::Packet* BaseChatMesh::composeMsgPacket(const ContactInfo& recipient, uint3
   return pkt;
 }
 
+// A new text supersedes our previous one: if that is still queued, it must not go out after this one. Only that
+// packet is dropped (by its hash); text packets this node relays for others stay in the queue.
+void BaseChatMesh::dropQueuedOwnText(uint32_t own_hash4, bool valid) {
+  if (!valid) return;
+  for (int i = _mgr->getOutboundTotal() - 1; i >= 0; --i) {
+    mesh::Packet* q = _mgr->getOutboundByIdx(i);
+    if (!q || q->getPayloadType() != PAYLOAD_TYPE_TXT_MSG) continue;
+    uint8_t hash[MAX_HASH_SIZE];
+    q->calculatePacketHash(hash);
+    if (memcmp(hash, &own_hash4, sizeof(own_hash4)) != 0) continue;
+    mesh::Packet* rm = _mgr->removeOutboundByIdx(i);
+    if (rm) _mgr->free(rm);
+  }
+}
+
 void BaseChatMesh::initTxtTxUniquenessFromRng() {
   mesh::RNG* g = getRNG();
   if (!g) return;
@@ -494,6 +509,8 @@ void BaseChatMesh::initTxtTxUniquenessFromRng() {
 int  BaseChatMesh::sendMessage(const ContactInfo& recipient, uint32_t timestamp, uint8_t attempt, const char* text, uint32_t& expected_ack, uint32_t& est_timeout, uint32_t* out_packet_hash4, TxtTxDebugInfo* out_dbg) {
   (void)timestamp;
   (void)attempt;
+  uint32_t prev_hash4 = last_txt_tx_hash4;   // our previous text, for dropQueuedOwnText()
+  bool had_prev = has_last_txt_tx_hash4;
   static uint8_t s_txt_attempt = 4;
   uint32_t uniq_ts = getRTCClock()->getCurrentTimeUnique();
   uint32_t millis_floor = (uint32_t)(_ms->getMillis() / 1000u);
@@ -554,14 +571,7 @@ int  BaseChatMesh::sendMessage(const ContactInfo& recipient, uint32_t timestamp,
 
   uint32_t t = _radio->getEstAirtimeFor(pkt->getRawLength());
 
-  // Drop any queued plain TXT so a stale frame cannot go out ahead of this send (direct queue + retries).
-  for (int i = _mgr->getOutboundTotal() - 1; i >= 0; --i) {
-    mesh::Packet* q = _mgr->getOutboundByIdx(i);
-    if (q && q->getPayloadType() == PAYLOAD_TYPE_TXT_MSG) {
-      mesh::Packet* rm = _mgr->removeOutboundByIdx(i);
-      if (rm) _mgr->free(rm);
-    }
-  }
+  dropQueuedOwnText(prev_hash4, had_prev);
 
   int rc;
   if (recipient.out_path_len == OUT_PATH_UNKNOWN) {
@@ -579,6 +589,8 @@ int  BaseChatMesh::sendMessage(const ContactInfo& recipient, uint32_t timestamp,
 int  BaseChatMesh::sendCommandData(const ContactInfo& recipient, uint32_t timestamp, uint8_t attempt, const char* text, uint32_t& est_timeout, uint32_t* out_packet_hash4, TxtTxDebugInfo* out_dbg) {
   int text_len = strlen(text);
   if (text_len > MAX_TEXT_LEN) return MSG_SEND_FAILED;
+  uint32_t prev_hash4 = last_txt_tx_hash4;   // our previous text, for dropQueuedOwnText()
+  bool had_prev = has_last_txt_tx_hash4;
 
   uint8_t temp[5+MAX_TEXT_LEN+2+4];   // mirror composeMsgPacket: +1 null +1 nonce +4 seq in encrypted region
   memcpy(temp, &timestamp, 4);   // mostly an extra blob to help make packet_hash unique
@@ -614,13 +626,7 @@ int  BaseChatMesh::sendCommandData(const ContactInfo& recipient, uint32_t timest
   }
 
   uint32_t t = _radio->getEstAirtimeFor(pkt->getRawLength());
-  for (int i = _mgr->getOutboundTotal() - 1; i >= 0; --i) {
-    mesh::Packet* q = _mgr->getOutboundByIdx(i);
-    if (q && q->getPayloadType() == PAYLOAD_TYPE_TXT_MSG) {
-      mesh::Packet* rm = _mgr->removeOutboundByIdx(i);
-      if (rm) _mgr->free(rm);
-    }
-  }
+  dropQueuedOwnText(prev_hash4, had_prev);
   int rc;
   if (recipient.out_path_len == OUT_PATH_UNKNOWN) {
     sendFloodScoped(recipient, pkt);
