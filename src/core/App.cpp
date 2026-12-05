@@ -772,6 +772,10 @@ String executeCommand(const String& input) {
     restartAt = millis() + 1000;
     return "OK restarting";
   }
+  if(line == "power usbsleep on" || line == "power usbsleep off") {
+    powerSleepOnUsb(line.endsWith("on"));
+    return powerSleepOnUsb() ? "OK normal mode sleeps on USB power until restart; send CR first" : "OK normal mode stays awake on USB power";
+  }
   if(line == "poweroff") return powerOff(); // e.g. after fsformat: the settings are read at boot
   if(line == "flashstatus") return flashInfo();
   if(line == "flashprobe") {

@@ -142,6 +142,8 @@ uint32_t powerRadioEvents() { return radioEvents; }
 #include "hw/BoardPins.h"
 #include "mesh/MeshRadio.h"
 #include "mesh/MeshServer.h"
+#include "mesh/Companion.h"
+#include "hw/Hardware.h"
 #include "apps/Radar.h"
 #include "net/Internet.h"
 #include "apps/People.h"
@@ -156,6 +158,12 @@ constexpr uint32_t Fast = 240, Slow = 80;
 constexpr uint32_t AwakeAfterInput = 30000; // no light sleep this long after a key, USB or BLE command
 constexpr uint32_t FirstSleep = 60000;      // after boot: time for the role choice, the advert and USB checks
 constexpr uint32_t SleepMs = 500;           // timer wake: keys, room pushes and adverts run at least this often
+#if defined(MM_COMPACT)
+constexpr uint32_t NormalSleepMs = SleepMs; // the button wakes the board itself
+#else
+constexpr uint32_t NormalSleepMs = 100; // the M9 keyboard has no interrupt line: it is read on each wake
+#endif
+bool sleepOnUsb = false; // USB `power usbsleep on`: sleep on USB power too, to measure it with a USB meter
 uint32_t sleeps = 0, slowAt = 0;
 uint64_t sleptUs = 0, slowMs = 0;
 void clock(uint32_t mhz) {
@@ -179,8 +187,16 @@ bool inUse() {
 #endif
          || millis() - inputAt < 10000;
 }
+// Normal mode sleeps too, but only where nothing is lost: the GPS resting (its UART bytes would be), no app linked
+// (the bytes that wake the board over USB-UART are), and off USB power on the M9 (a host there may send at any time;
+// battery life does not matter then). The Heltec's native USB is checked below.
+bool normalMaySleep() {
+  if(companion::connected() || hardware.gpsOn()) return false;
+  return sleepOnUsb || hardware.usbPower != 1;
+}
 bool maySleep(bool usbIdle) {
-  if(config.role == RoleNormal || !meshServer.running() || bleActive() || !usbIdle || meshRadio.busy()) return false;
+  if(bleActive() || !usbIdle || meshRadio.busy()) return false;
+  if(config.role == RoleNormal ? !normalMaySleep() : !meshServer.running()) return false;
   if(millis() < FirstSleep || millis() - inputAt < AwakeAfterInput) return false;
 #if defined(MM_NATIVE_USB)
   if(HWCDC::isPlugged()) return false; // light sleep would drop the USB Serial/JTAG link of a computer
@@ -198,7 +214,7 @@ void lightSleep() {
   uart_set_wakeup_threshold(UART_NUM_0, 3);
   esp_sleep_enable_uart_wakeup(0); // the waking bytes are lost
 #endif
-  esp_sleep_enable_timer_wakeup(SleepMs * 1000ULL);
+  esp_sleep_enable_timer_wakeup((config.role == RoleNormal ? NormalSleepMs : SleepMs) * 1000ULL);
 #if defined(MM_POWER_DEBUG)
   if(sleeps < 5) Serial.printf("PWR sleep %lu at %lu\n", sleeps, millis());
 #endif
@@ -248,6 +264,8 @@ void powerTick(bool usbIdle) {
   } else waitForRadio(usbIdle);
 }
 uint8_t powerMhz() { return getCpuFrequencyMhz(); }
+void powerSleepOnUsb(bool on) { sleepOnUsb = on; }
+bool powerSleepOnUsb() { return sleepOnUsb; }
 const char* powerHeldBy() { // inUse() without the screen and recent input
   if(esp_bt_controller_get_status() != ESP_BT_CONTROLLER_STATUS_IDLE || bleProbeActive()) return "BLE";
   if(radar.active || radar.csi != Radar::CsiOff) return "radar";

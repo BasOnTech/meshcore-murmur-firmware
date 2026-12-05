@@ -3,6 +3,16 @@
 What was checked on the boards for each Murmur release, newest first. Building or packaging an image is not a
 hardware check, and a result belongs to the image it was taken on, not to every image with the same version.
 
+> **After 1.5.0, M9 (5 December 2026): light sleep in normal mode.** Installed on the user's M9 (v1.1, `-dirty`
+> on a783dd8) with `pio run -e m9 -t upload`; the Heltec V4 was only built, not flashed. The full pass was not run.
+> Measured with a USB power meter on the M9's USB input (5 V, battery full, so the charger's own draw is included),
+> screen dark and Bluetooth off, normal mode: 62 mA (0.326 W) awake at 80 MHz as before, 39 mA (0.20 W) with
+> `power usbsleep on`. Before a restart with Bluetooth switched off (the controller holding 240 MHz) and still
+> charging: 1.3 W; screen lit: 1.48 W. In 900 s the board slept 5751 times for 568 s (the GPS's first 5-minute
+> search kept it awake) and received 168 packets meanwhile; no restart. A physical key press woke the screen as
+> before while it slept (0.1 s keyboard poll). Not checked: the current drawn from the cell on battery, messages and
+> ACKs to a sleeping board, the Heltec's normal-mode sleep (button wake, native USB).
+
 > **After 1.5.0, M9 (5 December 2026): homing on a repeater ("Track").** Installed on the user's M9 (v1.1, build
 > 408, `-dirty`) with `pio run -e m9 -t upload`; the Heltec V4 and V4-R8 were only built, not flashed. The full pass
 > was not run. Homing on a repeater sends a zero-hop trace with its 2-byte hash every 7 s (5 s minimum, 50 times the

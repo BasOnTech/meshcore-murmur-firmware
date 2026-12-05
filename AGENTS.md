@@ -312,7 +312,8 @@ Battery voltage on the Heltec V4: 2.5 dB attenuation and a 4.9 × 1.045 divider.
 owner's voltmeter, not against another firmware; not yet checked on hardware.
 
 `src/core/Power.cpp`: 80 MHz with the screen off and no Wi-Fi/radar, light sleep in repeater and room modes
-(`docs/repeater.md`). The transceiver's IRQ line has a RadioLib edge interrupt: set the level type for wake-up only
+(`docs/repeater.md`) and in normal mode with the screen off, the GPS resting, no app linked and no USB power (M9:
+keyboard polled on a 0.1 s timer wake; USB `power usbsleep on` to measure with a USB meter). The transceiver's IRQ line has a RadioLib edge interrupt: set the level type for wake-up only
 inside a critical section and restore `GPIO_INTR_POSEDGE` after sleep — otherwise an interrupt storm (interrupt
 watchdog on the M9) or lost reception. Bytes that woke the board over USB-UART are lost: send a CR before a command
 (`tools/hw/device.py`). Do not change the frequency while the Wi-Fi driver or the Bluetooth controller is running:

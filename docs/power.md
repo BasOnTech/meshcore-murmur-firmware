@@ -26,6 +26,19 @@ screen is off ("Screen off": 80 MHz, or 240 in the warning colour with what hold
 `powerHeldBy()` in `src/core/Power.cpp`). USB `status`: `cpu_mhz`, and `cpu_held_by` when something holds 240 MHz. The choice (NVS `ble_on`) survives restarts; a board updated from a version that
 had Bluetooth on by default keeps it on.
 
+## Light sleep in normal mode
+
+Normal (chat) mode light-sleeps between packets as the repeater and room do, when all of these hold: the screen is
+off, the GPS is resting (its serial bytes would be lost), Bluetooth is off, no app is linked, nothing is being sent,
+no input for 30 s, and no USB power on the M9 (a host there may send at any time; the bytes that wake the board are
+lost). The Heltec stays awake while a computer is attached to its native USB. A LoRa packet, the Heltec button, USB-UART
+bytes and a timer wake the board: 0.1 s on the M9, whose keyboard has no interrupt line and is read on each wake;
+0.5 s on the Heltec. USB `power usbsleep on` lets it sleep on USB power too until the next restart, to measure it
+with a USB meter; `sleeps` and `sleep_ms` in `status` count the sleeps.
+
+Measured on the M9's USB input (5 V, battery full, screen dark, Bluetooth off): 62 mA awake at 80 MHz, 39 mA with
+light sleep. The meter includes the charger; the current from the cell on battery was not measured.
+
 `status` fields `idle_waits`, `idle_wait_ms` and `idle_radio_events` count task waits, their elapsed
 time and LoRa notifications received while waiting. They do not measure current or CPU sleep.
 `sleeps`, `sleep_ms` and `slow_ms` remain separate ESP32 counters. A lit screen and active use
@@ -69,8 +82,8 @@ send and the status bar until the next one is due (10 minutes); after that the p
 lost. `status` reports `gps_resting`,
 `gps_held` and `gps_wakes`. The Heltec V4 keeps its GPS on as before. The current saved and how
 quickly the receiver gets a fix again after a rest have not been measured.
-LoRa reception remains continuous. Murmur current and battery-life gains are unmeasured;
-other firmware's measurements do not establish our results.
+LoRa reception remains continuous. Apart from the USB-input readings above, Murmur current and battery-life gains
+are unmeasured; other firmware's measurements do not establish our results.
 
 ## Battery log
 

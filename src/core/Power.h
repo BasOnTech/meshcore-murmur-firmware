@@ -5,11 +5,15 @@
 // Power saving on ESP32 boards:
 // CPU clock: 240 MHz while someone uses the device (screen lit, Wi-Fi, radar, recent USB or BLE
 // commands) or the Wi-Fi driver or Bluetooth controller has been started, 80 MHz otherwise. Repeater and room modes also enter light sleep between packets:
-// the LoRa IRQ line, the button, USB-UART bytes and a 0.5 s timer wake the board. A USB-UART host
+// the LoRa IRQ line, the button, USB-UART bytes and a 0.5 s timer wake the board. Normal mode does the same with the
+// screen off, the GPS resting, Bluetooth off, no app linked and no USB power (M9; 0.1 s timer: the keyboard is polled). A USB-UART host
 // sends a few CR first (the board ignores CR) and waits ~50 ms: the bytes that wake it are lost.
 void powerWake();             // input arrived: full clock now, no light sleep for a while
 void powerTick(bool usbIdle); // end of each loop pass; usbIdle: no USB output or baud change pending
 uint8_t powerMhz();
+// Normal mode light-sleeps on USB power too (not saved): lets a USB meter measure it. Off after a restart.
+void powerSleepOnUsb(bool on);
+bool powerSleepOnUsb();
 // What keeps the full clock once the screen is off and the keys are left alone: "BLE" (the Bluetooth controller,
 // up until a restart), "Wi-Fi", "radar", "web" (internet over Wi-Fi), or nullptr: the board drops to 80 MHz.
 const char* powerHeldBy();
