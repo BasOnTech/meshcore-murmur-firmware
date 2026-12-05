@@ -20,5 +20,7 @@ Backported from upstream MeshCore 1.19.0 (wire format unchanged):
 - ClientACL::putClient evicts unsaved entries (permissions 0, which save() skips) before saved ones, and with `guest` set never evicts a saved entry (meshcore-dev/MeshCore@0b1713f8, 1.19.0; without upstream's RAM-only shared_login flag: our guest and read-only logins already have permissions 0).
 - CommonCLI `set af` accepts only 0-9 (#3389) and `set agc.reset.interval` is limited to 0-1020 s, which fit its byte (#3469), both MeshCore 1.18.0.
 - StaticPoolPacketManager ignores NULL packets in free/queueOutbound/queueInbound, reports a free into a full pool (a double free), and PacketQueue::get/itemAt reject a negative or past-the-end index (#3393, MeshCore 1.18.0).
+- BaseChatMesh::sendMessage/sendCommandData drop only our previous text from the send queue (by packet hash); the meshcomod snapshot dropped every queued TXT_MSG, including direct messages relayed for other nodes.
+- MAX_SEARCH_RESULTS is 24 instead of 8, as in MeshCore 1.19.0: more contacts sharing a 1-byte hash are tried.
 
 All other selected upstream sources retain their original implementation.
