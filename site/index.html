@@ -669,7 +669,7 @@ function renderVersion(){
  document.getElementById('newsText').innerHTML=fmt('news.latest',{v:esc(VERSION),n:BUILD});
  document.getElementById('news').hidden=false;
 }
-fetch('firmware/boards.json').then(r=>r.json()).then(j=>{VERSION=j.version;BUILD=j.build;BUILD_DATE=j.date;BOARDS=j.boards;board=pickBoard();renderVersion();renderBoards()}).catch(()=>{document.getElementById('boards').innerHTML=`<p class="unsup">${L('boards.publishing')}</p>`});
+const boardsReady=fetch('firmware/boards.json').then(r=>r.json()).then(j=>{VERSION=j.version;BUILD=j.build;BUILD_DATE=j.date;BOARDS=j.boards;board=pickBoard();renderVersion();renderBoards()}).catch(()=>{document.getElementById('boards').innerHTML=`<p class="unsup">${L('boards.publishing')}</p>`});
 // changelog.json (tools/site/changelog.py): newest version first. The latest version (with its newer builds) is open
 // and a long one shows its first changes until opened; older versions are folded to their header until clicked.
 let CHANGES=null;const opened=new Set(),unfolded=new Set();
@@ -703,8 +703,16 @@ function openLatest(){
 }
 addEventListener('hashchange',openLatest);
 document.addEventListener('click',e=>{if(e.target.closest('a[href="#changes"]'))setTimeout(openLatest)});
-fetch('changelog.json').then(r=>r.json()).then(j=>{CHANGES=j;openLatest();renderChanges()}).catch(()=>renderChanges());
-setLang(pickLang(),false).then(heroStart);
+const changesReady=fetch('changelog.json').then(r=>r.json()).then(j=>{CHANGES=j;openLatest();renderChanges()}).catch(()=>renderChanges());
+const langReady=setLang(pickLang(),false).then(heroStart);
+// The browser jumps to a #section on load, before the texts, boards and changelog above it are filled in, which moves
+// it down (most on a phone's single column): jump again once they are, unless the visitor has scrolled meanwhile.
+let moved=false;
+for(const ev of ['wheel','touchmove','keydown'])addEventListener(ev,()=>moved=true,{once:true,passive:true});
+Promise.allSettled([langReady,boardsReady,changesReady]).then(()=>requestAnimationFrame(()=>{
+ const t=location.hash.length>1&&document.getElementById(location.hash.slice(1));
+ if(t&&!moved)t.scrollIntoView({behavior:'instant'});
+}));
 setTimeout(()=>document.documentElement.classList.remove('loading'),2500); // never stay hidden
 </script>
 </body>
