@@ -75,6 +75,14 @@ String radarAction(JsonObjectConst v) {
     return "OK radar released";
   }
   if(!radar.active) return "ERR radar is not open";
+  if(action == "track" && v["node"].is<const char*>()) { // a contact by ID, heard lately or not; a repeater is asked
+    String hex = v["node"].as<const char*>();
+    char* end = nullptr;
+    uint64_t id = strtoull(hex.c_str(), &end, 16);
+    if(!id || !end || *end || hex.length() > 16) return "ERR node ID";
+    if(!radar.trackNode(id)) return "ERR unknown node";
+    return radar.asking ? "OK homing, asking the repeater" : "OK homing";
+  }
   if(action == "track") {
     int i = radarIndex(v["ref"] | 0u, v["kind"] | "");
     if(i < 0 || !radar.track(i)) return "ERR signal is gone";

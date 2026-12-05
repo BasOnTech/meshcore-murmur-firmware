@@ -34,6 +34,21 @@ struct Trace {
   uint8_t hops = 0, hashes[16] = {};
   int8_t snr[17] = {};
 };
+// Homing on a repeater (the radar): a zero-hop trace naming only its 2-byte hash. A repeater in range that forwards
+// appends the SNR it heard us at and sends it out again; we measure that retransmission. One short packet each way,
+// no login, nothing of our identity in it. Firmware older than MeshCore 1.11 compares the first byte only and still
+// answers. Another repeater in range with the same 2-byte hash would answer too: the first answer counts.
+struct Ping {
+  uint64_t id = 0;
+  State state = Idle;
+  uint32_t tag = 0, at = 0, due = 0, air = 0; // air: our packet's estimated time on air, ms
+  uint32_t answeredAt = 0;
+  int8_t heardUs = 0, snr = 0; // x4: the repeater's SNR of our packet, ours of its retransmission
+  int16_t rssi = 0;            // ours of its retransmission
+};
+extern Ping ping;
+bool pingable(uint64_t id); // a repeater contact
+bool pingRepeater(uint64_t id);
 constexpr unsigned MaxSessions = 3;
 extern Session sessions[MaxSessions];
 extern Trace trace;

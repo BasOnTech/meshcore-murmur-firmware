@@ -3,6 +3,16 @@
 What was checked on the boards for each Murmur release, newest first. Building or packaging an image is not a
 hardware check, and a result belongs to the image it was taken on, not to every image with the same version.
 
+> **After 1.5.0, M9 (5 December 2026): homing on a repeater ("Track").** Installed on the user's M9 (v1.1, build
+> 408, `-dirty`) with `pio run -e m9 -t upload`; the Heltec V4 and V4-R8 were only built, not flashed. The full pass
+> was not run. Homing on a repeater sends a zero-hop trace with its 2-byte hash every 7 s (5 s minimum, 50 times the
+> 141 ms ping on air); a repeater in direct range answered 14 of 14 pings in 93 s, 0.2–0.6 s after each, with its
+> SNR of us (+9.5…+11.25 dB) and our RSSI of it (−90…−93 dBm); standing still, the trend stayed "steady". A
+> repeater the M9 hears but that does not hear it (no answer to the 1-byte trace either) and one out of range got no
+> answers, and the screen stayed on "No answer yet". Started from a repeater's card through USB keys (Track, then
+> homing; BACK back to the card) and over USB (`radar do {"action":"track","node":ID}`); pings stop when homing
+> ends. Not checked: the trend while walking, the airtime pause near the EU limit, the Heltec's "Track (radar)".
+
 > **After 1.1.0, M9 (1 December 2026): battery log, spectrum analyser, low battery, blocking, airtime, packet log.**
 > Installed on the user's M9 (v1.1) with `pio run -e m9 -t upload` (application only; settings and data kept); the
 > Heltec V4 and V4-R8 were only built, not flashed. The full pass (`finish_on_hardware.py`) was not run.
@@ -37,6 +47,7 @@ Open for the current firmware on the M9 and Heltec V4:
 - a GPS fix under open sky, compass accuracy and axis orientation;
 - LoRa range, forwarding through a third repeater, a repeater forwarding or refusing by region;
 - radar direction finding and the CSI motion threshold with a person walking between the boards;
+- homing on a repeater while walking (the trend towards and away from it), and its pause near the airtime limit;
 - the physical buttons of the boards (checks use USB key events);
 - the MeshCore apps from a phone over Bluetooth;
 - the Heltec V4 battery voltage against a voltmeter, battery drain over a night on battery;

@@ -11,7 +11,9 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
 - Radio settings test and previous profile — `radio try|keep|revert|previous`, `renderNet` in `web/js/settings.js`.
 - Offline maps on the SD (relief and contour lines from Terrain Tiles during preparation; node map without a base
   layer — `drawMap` in `web/js/map.js`) — `docs/maps-format.md`.
-- Signal radar and Wi-Fi CSI motion sensor — `src/apps/Radar*.cpp`.
+- Signal radar and Wi-Fi CSI motion sensor — `src/apps/Radar*.cpp`. Homing on a repeater (radar, or "Track" on its
+  card) asks it to answer: a zero-hop trace with its 2-byte hash (`remote::pingRepeater`), paced by airtime
+  (`Radar::askTick`); its answer is a sample, not its advertised position (often faked).
 - Chess with contacts over MeshCore direct messages: rated ELO games signed by both nodes' keys
   (`src/games/chess/ChessRating.cpp`), Swiss tournaments (`src/games/chess/ChessTour.cpp`), `docs/chess.md`. The site
   page `chess/` plays through a stock MeshCore companion over Web Serial/Bluetooth — `web/chess-companion.js`,

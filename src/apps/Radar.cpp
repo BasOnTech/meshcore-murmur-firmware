@@ -6,6 +6,8 @@
 #include "net/BleDiagnostics.h"
 #include "net/Internet.h"
 #include "apps/Wardrive.h"
+#include "mesh/Airtime.h"
+#include "mesh/Remote.h"
 #include "core/Wire.h"
 #include <WiFi.h>
 #include <esp_wifi.h>
@@ -298,6 +300,8 @@ bool Radar::track(unsigned index) {
     const Peer* p = meshRadio.findContact(focus.id);
     loraSeen = p ? p->seen : 0;
   }
+  asking = focus.kind == RadarTarget::Lora && remote::pingable(focus.id);
+  askPaused = false;
   addSample(focus.rssi, focus.seen); // the sweep reading, with its real age
   windowSum = 0;
   windowCount = 0;
@@ -305,9 +309,29 @@ bool Radar::track(unsigned index) {
   rateFrames = 0;
   return true;
 }
+// A contact the sweep does not list (not heard directly for 30 min) starts without a sample: a repeater is asked.
+bool Radar::trackNode(uint64_t id) {
+  for(unsigned i = 0; i < count; i++)
+    if(targets[i].kind == RadarTarget::Lora && targets[i].id == id) return track(i);
+  const Peer* p = meshRadio.findContact(id);
+  if(!p) return false;
+  untrack();
+  focus = RadarTarget();
+  focus.kind = RadarTarget::Lora;
+  focus.id = id;
+  strlcpy(focus.name, p->name, sizeof(focus.name));
+  reset();
+  tracking = true;
+  loraSeen = p->seen;
+  asking = remote::pingable(id);
+  askPaused = false;
+  dirty = true;
+  return true;
+}
 void Radar::untrack() {
   if(!tracking) return;
   sniff(false);
+  asking = false;
   tracking = false;
   reset();
   lastSweep = 0;
@@ -401,11 +425,42 @@ void Radar::tick() {
         rate++;
       }
     }
+    if(asking) askTick(now);
   }
   if(now - loraAt >= 500) {
     loraAt = now;
     refreshLora(now);
     prune(now);
     sort();
+  }
+}
+// One ping at a time: the answer is a sample, a missed one only counts. The pace is the slower of 5 s and 2 % of the
+// airtime (50 times the ping's time on air), 30 s once our transmissions reach 80 % of the EU duty-cycle limit,
+// none over it.
+void Radar::askTick(uint32_t now) {
+  remote::Ping& p = remote::ping;
+  if(p.id == focus.id && p.state == remote::Done) {
+    p.state = remote::Idle;
+    answered++;
+    heardUs = p.heardUs;
+    addSample(p.rssi, p.answeredAt);
+    rate++;
+  } else if(p.id == focus.id && p.state == remote::Silent) {
+    p.state = remote::Idle;
+    dirty = true;
+  }
+  if(p.state == remote::Waiting) return;
+  float limit = airtime::limitPercent(), used = airtime::txPercent();
+  bool paused = limit > 0 && used >= limit;
+  if(paused != askPaused) dirty = true;
+  askPaused = paused;
+  if(paused) return;
+  askEvery = max<uint32_t>(5000, p.air * 50);
+  if(limit > 0 && used >= limit * .8f) askEvery = max<uint32_t>(askEvery, 30000);
+  if(askAt && now - askAt < askEvery) return;
+  askAt = now; // a ping that could not go out is tried again after the same pause
+  if(remote::pingRepeater(focus.id)) {
+    asked++;
+    dirty = true;
   }
 }

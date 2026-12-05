@@ -12,6 +12,7 @@ struct RemoteAccess {
 namespace remote {
 Session sessions[MaxSessions];
 Trace trace;
+Ping ping;
 namespace {
 // Passwords that logged in: the first 8 bytes of the server's key and the password.
 struct SavedLogin {
@@ -171,6 +172,30 @@ bool traceTo(uint64_t id) {
   meshRadio.dirty = true;
   return true;
 }
+bool pingable(uint64_t id) {
+  ContactInfo* c = contactOf(id);
+  return c && c->type == ADV_TYPE_REPEATER;
+}
+bool pingRepeater(uint64_t id) {
+  ContactInfo* c = contactOf(id);
+  if(!c || c->type != ADV_TYPE_REPEATER || !ready()) return false;
+  uint32_t tag;
+  coreRandom.random((uint8_t*)&tag, 4);
+  mesh::Packet* p = core()->createTrace(tag, 0, 1); // flags 1: 2-byte hashes
+  if(!p) return false;
+  core()->sendDirect(p, c->id.pub_key, 2);
+  uint32_t air = coreRadio.getEstAirtimeFor(p->payload_len + 3); // header, path length and the SNR it adds
+  ping.id = id;
+  ping.state = Waiting;
+  ping.at = millis();
+  ping.tag = tag;
+  ping.air = air;
+  // Our packet, the repeater's random delay (MeshServer: up to 5 times its airtime by direct.txdelay, 0.2-1) and its
+  // retransmission, with 2 s for queues and listening before talk. Answers came 0.2-0.6 s after a ping at 141 ms on
+  // air; the 10 s base of a message's timeout held the next ping back after each lost one.
+  ping.due = ping.at + 2000 + air * 8;
+  return true;
+}
 void tick() {
   uint32_t now = millis();
   for(auto& s : sessions)
@@ -193,6 +218,7 @@ void tick() {
     trace.state = Silent;
     meshRadio.dirty = true;
   }
+  if(ping.state == Waiting && int32_t(now - ping.due) >= 0) ping.state = Silent;
 }
 String json() {
   DynamicJsonDocument d(3072);
@@ -309,6 +335,16 @@ void onCli(const ContactInfo& c, const char* text) {
   meshRadio.dirty = true;
 }
 bool onTrace(const mesh::Packet* packet, uint32_t tag, uint8_t flags, const uint8_t* snrs, const uint8_t* hashes, uint8_t pathLen) {
+  // A homing ping: one hop, its SNR of us in the path. A late answer (after Silent) is not taken: a new ping is out.
+  if(ping.state == Waiting && tag == ping.tag) {
+    if(packet->path_len != 1) return true;
+    ping.heardUs = int8_t(snrs[0]);
+    ping.snr = int8_t(packet->getSNR() * 4);
+    ping.rssi = int16_t(lroundf(meshRadio.lastRssi));
+    ping.answeredAt = millis();
+    ping.state = Done;
+    return true;
+  }
   if(trace.state != Waiting || tag != trace.tag || (flags & 3)) return false;
   uint8_t n = min<uint8_t>(pathLen, 16);
   trace.hops = n;

@@ -31,7 +31,12 @@ bool Radar::track(unsigned index){if(index>=count)return false;focus=targets[ind
  // A walk towards the access point: noisy approach, then a short step back.
  for(int i=0;i<90;i++){int r=-78+i/3+int((i*37)%7)-3-(i>80?(i-80)*2:0);addSample(r,millis()-(90-i)*100);}
  lastSample=millis()-300;rate=21;return true;}
-void Radar::untrack(){tracking=false;reset();}
+void Radar::untrack(){tracking=false;asking=false;reset();}
+// "Track" on a repeater: asked every 6 s while walking back towards it; two pings went unanswered.
+bool Radar::trackNode(uint64_t id){const Peer* p=meshRadio.findContact(id);if(!p)return false;focus=RadarTarget();focus.kind=RadarTarget::Lora;focus.id=id;strcpy(focus.name,p->name);
+ reset();tracking=true;asking=p->type==2;askEvery=6000;askPaused=false;
+ for(int i=0;i<24;i++){asked++;if(i==7||i==15)continue;answered++;addSample(-109+i+int((i*37)%5)-2,millis()-(24-i)*6000);}
+ heardUs=26;lastSample=millis()-2100;return true;}
 // Chess: the real ChessNet with its saved games kept in memory; sent commands only get an ID.
 #include "games/chess/ChessNet.h"
 #include <vector>

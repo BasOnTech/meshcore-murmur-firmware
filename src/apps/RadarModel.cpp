@@ -33,6 +33,8 @@ void Radar::reset() {
   rate = 0;
   trendState = candidate = 0;
   candidateAt = 0;
+  asked = answered = askAt = 0;
+  heardUs = -128;
 }
 void Radar::addSample(int rssi, uint32_t at) {
   int8_t r = constrain(rssi, -127, 0);
@@ -86,7 +88,8 @@ void Radar::addSample(int rssi, uint32_t at) {
   } else if(at - candidateAt >= 1200) trendState = raw;
 }
 int8_t Radar::sample(unsigned i) const { return history[(samples - historyCount() + i) % HistorySize]; }
-bool Radar::fresh() const { return tracking && samples && millis() - lastSample < (focus.kind == RadarTarget::Lora ? 600000UL : 1500UL); }
+// A repeater that is asked answers every few seconds: three missed answers (at least 20 s) mean it is lost.
+bool Radar::fresh() const { return tracking && samples && millis() - lastSample < (asking ? max(20000UL, 3UL * askEvery) : focus.kind == RadarTarget::Lora ? 600000UL : 1500UL); }
 int Radar::trend() const { return fresh() ? trendState : 0; }
 unsigned Radar::counted(RadarTarget::Kind kind) const {
   unsigned n = 0;
@@ -194,6 +197,13 @@ String Radar::json() const {
     f["peak"] = serialized(String(peak, 1));
     f["trend"] = trend();
     f["fresh"] = fresh();
+    if(asking) {
+      f["asked"] = asked;
+      f["answered"] = answered;
+      f["ask_every_ms"] = askEvery;
+      f["ask_paused"] = askPaused;
+      if(heardUs != -128) f["heard_us_snr"] = heardUs / 4.0f;
+    }
   }
   const char* roles[] = {"off", "beacon", "sensor"};
   JsonObject c = d.createNestedObject("csi");
@@ -252,6 +262,13 @@ String Radar::webJson() const {
     f["trend"] = trend();
     f["fresh"] = fresh();
     f["sample_age_ms"] = samples ? now - lastSample : 0;
+    if(asking) {
+      f["asked"] = asked;
+      f["answered"] = answered;
+      f["ask_every_ms"] = askEvery;
+      f["ask_paused"] = askPaused;
+      if(heardUs != -128) f["heard_us_snr"] = heardUs / 4.0f;
+    }
     JsonArray h = f.createNestedArray("history");
     for(unsigned i = 0; i < historyCount(); i++) h.add(sample(i));
   }

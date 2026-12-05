@@ -1910,7 +1910,7 @@ void uiKey(int key) {
                                         : page == ChatMenu    ? Chat
                                         : page == NodesMenu   ? nodesMenuFrom
                                         : page == NetList     ? Network
-                                        : page == Homing      ? Scope
+                                        : page == Homing      ? homingReturn
                                         : page == Chat        ? chatReturn
                                         : page == Node        ? NodeList
                                         : page == NodeList    ? Nodes

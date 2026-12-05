@@ -133,6 +133,8 @@ static void scenario(){
  key(0x83);if(uiStatus().indexOf("\"pick\":\"nodes\"")<0){fprintf(stderr,"MNU on the map did not open its node list: %s\n",uiStatus().c_str());exit(1);}shot("map-nodes");key(0xb6);key(13);if(uiStatus().indexOf("\"page\":\"map\"")<0){fprintf(stderr,"choosing a node left the map: %s\n",uiStatus().c_str());exit(1);}shot("map-node-focus");
 key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
  tile("nodes");key(13);shot("nodes-menu");key(13);shot("nodes");key(13);shot("node");for(int i=0;i<4;i++)key(0xb7);key(13);shot("node-forget");key(0x86);key(0x86);
+ // Track on a repeater's card (a node heard through others): homing on it, asked every few seconds; BACK returns to the card.
+ tile("nodes");key(13);key(0xb6);key(13);key(13);key(0xb7);shot("node-repeater-track");key(13);shot("homing-repeater");key(0x86);shot("homing-repeater-back");
  // A repeater's card and its server page: login, status, CLI replies and the trace (fake answers of the preview).
  tile("nodes");key(13);key(0xb6);key(13);
  {String want=String("\"selected_node\":\"")+meshRadio.idText(peerId(1))+"\"";for(int i=0;i<8&&uiStatus().indexOf(want)<0;i++)key(0xb6);

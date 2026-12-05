@@ -869,6 +869,7 @@ enum Act { ActFormat,
            ActRemoteLogin,
            ActRemoteStatus,
            ActTrace,
+           ActTrackNode,
            ActWardriveRun,
            ActWardrivePing,
            ActWardriveView,
@@ -938,6 +939,7 @@ unsigned actions(Act* out) {
         out[n++] = ActRemoteLogin;
         out[n++] = ActRemoteStatus;
       } // with the saved password, else as a guest
+      if(p->type == 2) out[n++] = ActTrackNode; // homing on the radar, asking it to answer
       if(remote::traceable(p->id)) out[n++] = ActTrace;
       if(p->pathLength != 255) out[n++] = ActResetPath;
     }
@@ -1150,6 +1152,7 @@ String actName(Act a) {
   }
   case ActRemoteStatus: return t("Server status");
   case ActTrace: return t("Trace route");
+  case ActTrackNode: return t("Track (radar)");
   case ActGps: return config.gps ? t("Turn GPS off") : t("Turn GPS on");
   case ActPosition: return t("Share position");
   case ActPosAdvert: return config.posAdvert ? t("Adverts: with position") : t("Adverts: no position");
@@ -1457,6 +1460,18 @@ void run(Act a) {
     break;
   }
   case ActStopHoming: radar.untrack(); break;
+  case ActTrackNode: {
+    Peer* p = shownNode();
+    uint64_t id = p ? p->id : 0;
+    if(!id) break;
+    showPage(Signals); // opens the radar
+    signalManual = true;
+    if(radar.trackNode(id)) {
+      pingedSamples = radar.samples;
+      notice(t("Homing started"));
+    }
+    break;
+  }
   case ActResetPeak:
     radar.resetPeak();
     notice(t("Peak reset"));
@@ -2091,7 +2106,10 @@ void draw() {
         int px = 1 + int(125 * signalLevel(lroundf(radar.peak)));
         c.drawFastVLine(px, 43, 10, 1);
       }
-      String st = f.kind == RadarTarget::Lora ? String(radar.samples) + t(" pkts") : String(radar.rate) + t("/s");
+      // A repeater that is asked: answers of pings sent, or the airtime pause.
+      String st = radar.asking ? (radar.askPaused ? t("airtime pause") : String(radar.answered) + "/" + String(radar.asked) + t(" ans"))
+                  : f.kind == RadarTarget::Lora ? String(radar.samples) + t(" pkts")
+                                                : String(radar.rate) + t("/s");
       say(30, 62, st, small);
     } else {
       bool beacon = radar.csi == Radar::CsiBeacon;

@@ -51,6 +51,14 @@ class Radar {
   uint16_t rate = 0;
   float peak = -127;
   uint32_t samples = 0, lastSample = 0;
+  // Homing on a repeater asks it to answer (remote::pingRepeater, a zero-hop trace) instead of waiting for it to
+  // transmit: each answer is a sample of how we hear it, and it reports the SNR it heard us at. One ping at a time,
+  // at most every 5 s and at most 2 % of the airtime; slower near the EU duty-cycle limit and paused over it.
+  bool asking = false;       // the focus is a repeater: pings go out
+  bool askPaused = false;    // over the airtime limit
+  uint32_t asked = 0, answered = 0, askEvery = 0, askAt = 0;
+  int8_t heardUs = -128;     // x4, its SNR of our last answered ping; -128 none yet
+  bool trackNode(uint64_t id); // home on a contact, heard recently or not (Nodes menu "Track")
   void open();
   void close();
   void tick();
@@ -131,6 +139,7 @@ class Radar {
   void sniff(bool on);
   void mergeScan(int n);
   void refreshLora(uint32_t now);
+  void askTick(uint32_t now);
   void bleTick(uint32_t now);
   void drainBle(uint32_t now);
 };

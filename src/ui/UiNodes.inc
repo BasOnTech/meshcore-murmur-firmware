@@ -101,15 +101,19 @@ enum NodeAction { ActWrite,
                   ActForget,
                   ActServer,
                   ActTrace,
-                  ActPlay };
+                  ActPlay,
+                  ActTrack };
 // A room's posts open as its chat; a repeater or room has its server page, a chat node behind repeaters a trace.
-// A chat node can be invited to a game ("Play": chess, checkers, sea battle).
+// A chat node can be invited to a game ("Play": chess, checkers, sea battle). A repeater can be tracked: homing on
+// it with the radar, asking it to answer every few seconds.
 unsigned nodeActions(const Peer& p, NodeAction* out) {
   unsigned n = 0;
   if(p.type == 1 || p.type == 3) out[n++] = ActWrite;
   if(p.type == 1) out[n++] = ActPlay;
-  if(p.type == 2 || p.type == 3) out[n++] = ActServer;
-  else if(remote::traceable(p.id)) out[n++] = ActTrace;
+  if(p.type == 2 || p.type == 3) {
+    out[n++] = ActServer;
+    if(p.type == 2) out[n++] = ActTrack;
+  } else if(remote::traceable(p.id)) out[n++] = ActTrace;
   if(p.position) out[n++] = ActMap;
   if(p.pathLength != 255) out[n++] = ActResetPath;
   out[n++] = ActForget;
@@ -171,7 +175,7 @@ void drawNode() {
     textRight(306, y, fit(rows[i][1], 180), textPrimary);
     if(i < 4) d.drawFastHLine(14, y + (two ? 4 : 5), 292, surfaceCard);
   }
-  const String names[] = {p->type == 3 ? t("Room") : t("Message"), t("On map"), t("Reset path"), deleteArmed ? t("Sure?") : t("Forget"), t("Manage"), t("Trace"), t("Play")};
+  const String names[] = {p->type == 3 ? t("Room") : t("Message"), t("On map"), t("Reset path"), deleteArmed ? t("Sure?") : t("Forget"), t("Manage"), t("Trace"), t("Play"), t("Track")};
   unsigned per = two ? (n + 1) / 2 : n;
   for(unsigned i = 0; i < n; i++) {
     unsigned row = i / per, k = i % per, inRow = min(per, n - row * per);
@@ -193,6 +197,7 @@ void drawNode() {
 }
 void openPick(Page p, uint64_t peer); // UiDuel.inc
 void openRemote(); // UiRemote.inc
+void homeOnNode(uint64_t id); // UiRadar.inc
 void playChoose() {
   Peer* p = focusedPeer();
   playMenu = false;
@@ -224,6 +229,9 @@ void runNodeAction() {
   case ActPlay:
     playMenu = true;
     playSel = 0;
+    break;
+  case ActTrack:
+    homeOnNode(p->id);
     break;
   case ActTrace:
     openRemote();

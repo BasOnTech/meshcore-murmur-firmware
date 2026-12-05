@@ -5,6 +5,7 @@ uint64_t scopeId = 0;
 RadarTarget::Kind scopeKind = RadarTarget::Wifi;
 bool radarSound = true;
 uint32_t pingAt = 0, pingedSamples = 0;
+Page homingReturn = Scope; // BACK on homing: the radar list, or the node card "Track" came from
 void scopeSelect(int i) {
   if(i < 0 || i >= int(radar.count)) return;
   scopeId = radar.targets[i].id;
@@ -143,10 +144,11 @@ void drawHoming() {
        26, 43, 7, hue, surfaceWell);
   text(46, 40, fit(targetName(f), 258, bold), textPrimary, bold);
   String vendor = vendorText(f.vendor);
-  text(46, 54, fit(lora ? "LoRa · " + meshRadio.idText(f.id) + t(" · direct packets only") : bt ? "Bluetooth · " + deviceText(f) + (vendor.length() ? " · " + vendor : String()) + t(" · address changes over time")
-                                                                                                : "Wi-Fi · " + t("channel ") + String(f.channel) + " · " + macText(f.id),
+  String asking = radar.askPaused ? t(" · paused: airtime limit") : t(" · asked every ") + String((radar.askEvery + 500) / 1000) + t(" s");
+  text(46, 54, fit(lora ? (radar.asking ? t("LoRa repeater · ") + meshRadio.idText(f.id) + asking : "LoRa · " + meshRadio.idText(f.id) + t(" · direct packets only")) : bt ? "Bluetooth · " + deviceText(f) + (vendor.length() ? " · " + vendor : String()) + t(" · address changes over time")
+                                                                                                                                                                         : "Wi-Fi · " + t("channel ") + String(f.channel) + " · " + macText(f.id),
                    258, small),
-       textMuted, small);
+       radar.asking && radar.askPaused ? warn : textMuted, small);
   int x = text(14, 112, radar.samples ? String(int(lroundf(radar.fast))) : String("--"), fresh ? textPrimary : textSubtle, digits);
   text(x + 4, 112, "dBm", textMuted, small);
   // Homing indicator: the fast average against the slow one, as in the RSSI tracker.
@@ -154,6 +156,7 @@ void drawHoming() {
   panel(186, 66, 126, 46, surfaceCard, radiusCard);
   if(f.kind == RadarTarget::Wifi && radar.wifi != Radar::WifiReady) text(196, 93, fit(wifiState(), 108, small), warn, small);
   else if(bt && radar.ble != Radar::BleReady) text(196, 93, fit(bleState(), 108, small), warn, small);
+  else if(!fresh && radar.asking && !radar.answered) text(196, 93, radar.asked ? t("No answer yet") : t("Asking"), radar.asked >= 3 ? warn : textMuted, bold);
   else if(!fresh) text(196, 93, radar.samples > 1 ? t("Lost") : t("No signal"), warn, bold);
   else {
     uint16_t c = trend > 0 ? ok : trend < 0 ? bad
@@ -198,14 +201,17 @@ void drawHoming() {
   }
   if(!n) textCenter(160, 181, t("Waiting for samples"), textSubtle, small);
   uint32_t age = radar.samples ? millis() - radar.lastSample : 0;
-  String stats = lora ? count(radar.samples, "packet", "packets") : String(radar.rate) + (bt ? t(" adverts/s") : t(" beacons/s"));
+  // A repeater that is asked: how many pings it answered and how well it heard the last one.
+  String stats = radar.asking ? t("answered ") + String(radar.answered) + "/" + String(radar.asked) + (radar.heardUs != -128 ? t(" · hears you ") + String(radar.heardUs / 4.f, 1) + " dB" : String())
+               : lora         ? count(radar.samples, "packet", "packets")
+                              : String(radar.rate) + (bt ? t(" adverts/s") : t(" beacons/s"));
   int sx = text(12, 216, stats, textMuted, small);
   // Sample age: green up to 0.5 s, yellow up to 1.5 s, then red (LoRa counts in minutes).
   if(radar.samples) text(sx, 216, " · " + (age < 60000 ? String(age / 1000.f, 1) + t(" s ago") : ago(age)), lora ? textMuted : age < 500  ? ok
                                                                                                                              : age < 1500 ? warn
                                                                                                                                           : bad,
                          small);
-  footer({{"OK", radarSound ? t("Mute") : t("Sound")}, {"<>", t("Reset peak")}, {"BACK", t("List")}});
+  footer({{"OK", radarSound ? t("Mute") : t("Sound")}, {"<>", t("Reset peak")}, {"BACK", homingReturn == Scope ? t("List") : t("Back")}});
 }
 // CSI motion: one board is the beacon, this one the sensor (or the other way round).
 uint32_t motionBeepAt = 0;
@@ -315,6 +321,7 @@ bool radarKey(int key) {
     if(i >= 0 && radar.track(i)) {
       scopeManual = true;
       pingedSamples = radar.samples;
+      homingReturn = Scope;
       change(Homing);
     } else notice(t("No signal selected"), warn);
   } else if(page == Motion) {
@@ -327,4 +334,17 @@ bool radarKey(int key) {
     notice(radarSound ? (config.sound ? t("Ping on") : t("Device sound is off in settings")) : t("Ping off"), radarSound && !config.sound ? warn : graphicMuted);
   }
   return true;
+}
+// "Track" on a repeater's card: homing on it whether or not it was heard lately; it is asked to answer.
+void homeOnNode(uint64_t id) {
+  Page from = page;
+  change(Homing); // opens the radar
+  if(!radar.trackNode(id)) {
+    change(from, true);
+    notice(t("Node not found"), warn);
+    return;
+  }
+  scopeManual = true;
+  pingedSamples = radar.samples;
+  homingReturn = from;
 }
