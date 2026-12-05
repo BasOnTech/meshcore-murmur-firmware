@@ -69,6 +69,11 @@ stock `password`. It is shown on the screen and on the web page. The guest passw
 empty by default, as in the stock firmware. On the repeater, login with an empty password gives read-only guest
 access. On the room server, an empty password lets in members who can write.
 
+A password login never lowers a known client's role: an admin who logs in with the guest password (or, in a room
+that lets anyone read, a wrong one) stays admin; only `setperm` lowers a role. When the access list is full, a guest
+or read-only login takes the place of another such login and never pushes out a saved member; nobody pushes out an
+admin.
+
 Regions (`region def`, `region put`, `region allowf` and the other MeshCore 1.17 commands) are set through the
 CLI; an example for the Moscow region scheme and the region search from a normal board are in `docs/regions.md`.
 

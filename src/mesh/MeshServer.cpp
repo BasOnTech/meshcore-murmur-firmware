@@ -107,6 +107,13 @@ class DeviceBoard : public mesh::MainBoard {
   uint8_t getStartupReason() const override { return 0; }
 };
 
+// A password login never lowers a known client's role: a saved admin who types the guest password, or a wrong one
+// where a room lets anyone read, keeps admin (their key already proves who they are; a blank password lets them in).
+// Only setperm lowers a role.
+static void raiseRole(ClientInfo* c, uint8_t role) {
+  if(role > (c->permissions & PERM_ACL_ROLE_MASK)) c->permissions = (c->permissions & ~PERM_ACL_ROLE_MASK) | role;
+}
+
 // GPS for the CLI ("gps", "gps setloc", "gps advert share") and for telemetry with location permission. Everything
 // here goes to other nodes (admins, the advert), so it is at the owner's precision (mesh/Position.h).
 static void sharedFix(double& lat, double& lon) {
@@ -746,14 +753,14 @@ class RepeaterMesh : public ServerMesh {
       if(!strcmp((const char*)data, prefs.password)) perms = PERM_ACL_ADMIN;
       else if(!strcmp((const char*)data, prefs.guest_password)) perms = PERM_ACL_GUEST;
       else return 0;
-      client = acl.putClient(sender, 0);
+      client = acl.putClient(sender, 0, perms == PERM_ACL_GUEST);
       if(!client || senderTimestamp <= client->last_timestamp) return 0; // table full, or a replayed login
       client->last_timestamp = senderTimestamp;
-      client->last_activity = now();
-      client->permissions = (client->permissions & ~0x03) | perms;
+      raiseRole(client, perms);
       memcpy(client->shared_secret, secret, PUB_KEY_SIZE);
       if(perms != PERM_ACL_GUEST) dirtyContactsExpiry = futureMillis(lazyContactsWrite); // keep flash writes few
     }
+    client->last_activity = now();
     if(isFlood) client->out_path_len = OUT_PATH_UNKNOWN; // rediscover the path
     uint32_t stamp = getRTCClock()->getCurrentTimeUnique();
     memcpy(replyData, &stamp, 4);
@@ -1182,17 +1189,17 @@ class RoomMesh : public ServerMesh {
       else if(!strcmp(pass, prefs.guest_password)) perm = PERM_ACL_READ_WRITE; // the room password
       else if(prefs.allow_read_only) perm = PERM_ACL_GUEST;
       else return; // no reply: the client times out
-      client = acl.putClient(sender, 0);
+      client = acl.putClient(sender, 0, perm == PERM_ACL_GUEST);
       if(!client || senderTimestamp <= client->last_timestamp) return; // table full, or a replayed login
       client->last_timestamp = senderTimestamp;
       client->extra.room.sync_since = syncSince;
       client->extra.room.pending_ack = 0;
       client->extra.room.push_failures = 0;
-      client->last_activity = now();
-      client->permissions = (client->permissions & ~0x03) | perm;
+      raiseRole(client, perm);
       memcpy(client->shared_secret, secret, PUB_KEY_SIZE);
       dirtyContactsExpiry = futureMillis(lazyContactsWrite);
     }
+    client->last_activity = now();
     if(p->isRouteFlood()) client->out_path_len = OUT_PATH_UNKNOWN; // rediscover the path
     uint32_t stamp = getRTCClock()->getCurrentTimeUnique();
     memcpy(replyData, &stamp, 4);

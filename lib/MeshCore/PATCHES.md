@@ -17,6 +17,7 @@ Backported from upstream MeshCore 1.19.0 (wire format unchanged):
 - RegionMap::findMatch returns the wildcard region (when it allows the mask) for a packet whose first transport code is 0: scope 0 is un-scoped (meshcore-dev/MeshCore@01f9293b, MeshCore 1.18.0, and @bd882a2a, 1.19.0). Unlike upstream, src/mesh/MeshServer.cpp keeps a share (codes {0,0}) from matching.
 - From the 1.19.0 security patch (meshcore-dev/MeshCore e4f89eb9): helpers/ReplyEchoGuard.h (new, unchanged), mesh::isValidUtf8TextAndPadding in UTF8Helpers.h, ERR_EVENT_DIAG1 in Dispatcher.h, ClientInfo::last_req_timestamp (requests keep their own replay timestamp, not stored), and BaseChatMesh::onPeerDataRecv drops text that is not valid UTF-8 with zero padding.
 - ClientACL::putClient returns NULL instead of evicting an admin when every entry is an admin; applyPermissions treats that as a failure (#3950).
+- ClientACL::putClient evicts unsaved entries (permissions 0, which save() skips) before saved ones, and with `guest` set never evicts a saved entry (meshcore-dev/MeshCore@0b1713f8, 1.19.0; without upstream's RAM-only shared_login flag: our guest and read-only logins already have permissions 0).
 - CommonCLI `set af` accepts only 0-9 (#3389) and `set agc.reset.interval` is limited to 0-1020 s, which fit its byte (#3469), both MeshCore 1.18.0.
 
 All other selected upstream sources retain their original implementation.

@@ -53,7 +53,7 @@ public:
   bool clear();
 
   ClientInfo* getClient(const uint8_t* pubkey, int key_len);
-  ClientInfo* putClient(const mesh::Identity& id, uint8_t init_perms);
+  ClientInfo* putClient(const mesh::Identity& id, uint8_t init_perms, bool guest=false);  // NULL: table full of admins (or of saved entries, for a guest)
   bool applyPermissions(const mesh::LocalIdentity& self_id, const uint8_t* pubkey, int key_len, uint8_t perms);
 
   int getNumClients() const { return num_clients; }
