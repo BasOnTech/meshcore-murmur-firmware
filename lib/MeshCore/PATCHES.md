@@ -19,5 +19,6 @@ Backported from upstream MeshCore 1.19.0 (wire format unchanged):
 - ClientACL::putClient returns NULL instead of evicting an admin when every entry is an admin; applyPermissions treats that as a failure (#3950).
 - ClientACL::putClient evicts unsaved entries (permissions 0, which save() skips) before saved ones, and with `guest` set never evicts a saved entry (meshcore-dev/MeshCore@0b1713f8, 1.19.0; without upstream's RAM-only shared_login flag: our guest and read-only logins already have permissions 0).
 - CommonCLI `set af` accepts only 0-9 (#3389) and `set agc.reset.interval` is limited to 0-1020 s, which fit its byte (#3469), both MeshCore 1.18.0.
+- StaticPoolPacketManager ignores NULL packets in free/queueOutbound/queueInbound, reports a free into a full pool (a double free), and PacketQueue::get/itemAt reject a negative or past-the-end index (#3393, MeshCore 1.18.0).
 
 All other selected upstream sources retain their original implementation.
