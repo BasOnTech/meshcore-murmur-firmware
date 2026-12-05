@@ -695,7 +695,15 @@ function renderChanges(){
 document.getElementById('releases').addEventListener('click',e=>{
  const f=e.target.closest('[data-fold]');if(f){const i=+f.dataset.fold;unfolded.has(i)?unfolded.delete(i):unfolded.add(i);renderChanges();return}
  const b=e.target.closest('[data-rel]');if(b){opened.add(+b.dataset.rel);renderChanges()}});
-fetch('changelog.json').then(r=>r.json()).then(j=>{CHANGES=j;renderChanges()}).catch(()=>renderChanges());
+// A visit or link to #changes (the news banner, the menu) shows the latest version's changes in full.
+function openLatest(){
+ if(!CHANGES||location.hash!=='#changes')return;
+ CHANGES.releases.forEach((r,i)=>{if(r.version===CHANGES.releases[0].version)opened.add(i)});
+ renderChanges();
+}
+addEventListener('hashchange',openLatest);
+document.addEventListener('click',e=>{if(e.target.closest('a[href="#changes"]'))setTimeout(openLatest)});
+fetch('changelog.json').then(r=>r.json()).then(j=>{CHANGES=j;openLatest();renderChanges()}).catch(()=>renderChanges());
 setLang(pickLang(),false).then(heroStart);
 setTimeout(()=>document.documentElement.classList.remove('loading'),2500); // never stay hidden
 </script>
