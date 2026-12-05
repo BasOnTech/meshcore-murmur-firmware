@@ -3,6 +3,14 @@
 What was checked on the boards for each Murmur release, newest first. Building or packaging an image is not a
 hardware check, and a result belongs to the image it was taken on, not to every image with the same version.
 
+> **1.6.0, M9 (5 December 2026): GPS rest kept while the board is still.** Installed on the user's M9 (v1.1,
+> `-dirty`) with `pio run -e m9 -t upload`; the Heltec V4 was only built (it has no motion sensor and is unchanged).
+> The full pass was not run. Indoors, no fix: logged once a minute for 40 minutes without a restart. Lying still, the
+> accelerometer's noise never counted as motion (0.04 g threshold); two touches by hand were seen. A touch during
+> the 10-minute rest started the next search on time (900 s); untouched through the following 15-minute rest, the
+> GPS stayed off when it was due (`gps_still_rests` 1, still off 5 minutes later). Not checked: a fix held while
+> still (needs sky), gentle motion such as a slow car, the one-hour search, the current saved.
+
 > **After 1.5.0, M9 (5 December 2026): light sleep in normal mode.** Installed on the user's M9 (v1.1, `-dirty`
 > on a783dd8) with `pio run -e m9 -t upload`; the Heltec V4 was only built, not flashed. The full pass was not run.
 > Measured with a USB power meter on the M9's USB input (5 V, battery full, so the charger's own draw is included),

@@ -79,8 +79,12 @@ least 3 satellites has held for 5 s, or for at most 5 minutes (a start from powe
 it is switched off for 5 minutes. Each search without a fix doubles the rest, up to 15 minutes (no
 sky, indoors); a fix brings it back to 5. The last fix stays usable for adverts, telemetry, quick
 send and the status bar until the next one is due (10 minutes); after that the position counts as
-lost. `status` reports `gps_resting`,
-`gps_held` and `gps_wakes`. The Heltec V4 keeps its GPS on as before. The current saved and how
+lost. The M9's motion sensor (accelerometer, read every second) extends the rest: when a rest is over but the board
+has not moved since it began (no change over 0.04 g between two samples), the receiver stays off, at most an hour
+since the rest began. The last search's answer stands: a fix stays held (adverts keep the position), and a spot
+without sky is not searched again. Picking the board up or carrying it ends such a rest at once. `status` reports
+`gps_resting`, `gps_held`, `gps_wakes`, `gps_still_rests` (rests kept for stillness) and `moved_s` (seconds since the
+last motion; -1 none since boot). The Heltec V4 keeps its GPS on as before. The current saved and how
 quickly the receiver gets a fix again after a rest have not been measured.
 LoRa reception remains continuous. Apart from the USB-input readings above, Murmur current and battery-life gains
 are unmeasured; other firmware's measurements do not establish our results.

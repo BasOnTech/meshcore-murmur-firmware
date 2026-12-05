@@ -66,6 +66,8 @@ class Hardware {
   bool gpsOn() const { return gpsPowered; }
 #endif
   uint32_t gpsWakes = 0;
+  // M9: rests the motion sensor kept going because the board had not moved (gpsSave); time of the last motion.
+  uint32_t gpsStillRests = 0, movedAt = 0;
   uint32_t clockSyncAt = 0;
   uint32_t clockAge() const { return clockSyncAt ? uint32_t(millis() - clockSyncAt) : UINT32_MAX; }
   bool gpsTime(); // the receiver's date and time may set the clock
@@ -89,6 +91,7 @@ class Hardware {
  private:
   uint32_t lastSample = 0, lastProbe = 0, lastGpsBaud = 0;
   bool gpsEnabled = false, gpsPowered = false;
+  bool movedSinceRest = true, stillCounted = false, accelPrimed = false;
   uint32_t gpsWokeAt = 0, gpsFixAt = 0, gpsRestAt = 0, gpsHeldUntil = 0;
   void gpsPower(bool on);
   void gpsSave();

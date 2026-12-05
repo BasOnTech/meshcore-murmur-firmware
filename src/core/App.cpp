@@ -132,6 +132,10 @@ String statusJson() {
   d["gps_held"] = hardware.gpsHeld();
   d["gps_resting"] = hardware.gpsResting();
   d["gps_wakes"] = hardware.gpsWakes;
+#if !defined(MM_COMPACT)
+  d["gps_still_rests"] = hardware.gpsStillRests;
+  d["moved_s"] = hardware.movedAt ? long((millis() - hardware.movedAt) / 1000) : -1L;
+#endif
   d["satellites"] = hardware.gps.satellites.value();
   if(d["gps_fix"].as<bool>()) {
     d["latitude"] = hardware.gps.location.lat();

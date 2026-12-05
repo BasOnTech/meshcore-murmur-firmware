@@ -308,6 +308,7 @@ probes, in all roles. After a USB/BLE command or a button press the fast loop is
 the ACK. After a message the screen may turn off again on its timer — a late read of `screen_off` does not prove there
 was no wake-up. `docs/power.md`; RXPS is not implemented yet. The M9 GPS rests between fixes once the clock has a time
 (`Hardware::gpsSave`; `status` `gps_resting`, `gps_held`, `gps_wakes`); while it rests `gpsFix()` keeps the last fix.
+A board the motion sensor found still since the rest began keeps resting, up to an hour (`gps_still_rests`, `moved_s`).
 Battery voltage on the Heltec V4: 2.5 dB attenuation and a 4.9 × 1.045 divider. Check new multipliers against the
 owner's voltmeter, not against another firmware; not yet checked on hardware.
 

@@ -100,6 +100,7 @@ void Hardware::gpsPower(bool on) {
   } else {
     Serial1.end();
     gpsRestAt = millis();
+    movedSinceRest = stillCounted = false;
   }
 }
 void Hardware::setGps(bool enabled) {
@@ -109,6 +110,8 @@ void Hardware::setGps(bool enabled) {
 }
 namespace {
 constexpr uint32_t GpsRestMs = 5 * 60000, GpsRestMaxMs = 15 * 60000, GpsSearchMs = 5 * 60000, GpsSettleMs = 5000;
+constexpr uint32_t GpsStillMaxMs = 60 * 60000; // still: search at least this often anyway
+constexpr float MotionG = 0.04f;               // a change between two 1 s accelerometer samples that counts as moving
 uint32_t gpsRest = GpsRestMs;
 }
 // GPS power saving. The receiver stays on while the clock has no time (GPS is its source then), while the screen is
@@ -116,12 +119,21 @@ uint32_t gpsRest = GpsRestMs;
 // for the clock) or for at most 5 minutes (a start from power-off is slow), then it rests 5 minutes; each search
 // without a fix doubles the rest up to 15 minutes (no sky, indoors), a fix brings it back to 5. The last fix stays
 // usable (gpsFix) until the next one is due, so adverts, telemetry and the status bar keep the position meanwhile.
+// With the motion sensor, a board that has not moved since the rest began keeps resting (up to an hour): the last
+// search's answer stands, so a fix stays held and a spot without sky is not searched again.
 void Hardware::gpsSave() {
   if(!gpsEnabled) return;
   uint32_t now = millis();
   bool keep = time(nullptr) < 1735689600 || !uiScreenOff() || wardrive::running();
   if(!gpsPowered) {
-    if(keep || now - gpsRestAt >= gpsRest) gpsPower(true);
+    bool due = now - gpsRestAt >= gpsRest;
+    if(due && !keep && imuOk && accelPrimed && !movedSinceRest && now - gpsRestAt < GpsStillMaxMs) {
+      if(gpsHeld()) gpsHeldUntil = (now + GpsRestMs + GpsSearchMs) | 1;
+      if(!stillCounted) gpsStillRests++;
+      stillCounted = true;
+      return;
+    }
+    if(keep || due) gpsPower(true);
     return;
   }
   bool fixed = gpsTime() && !clockConflict;
@@ -245,7 +257,17 @@ void Hardware::tick() {
     compassSample = true;
   }
   if(imuOk && read(Wire, 0x6b, 0x2e, &status, 1) && (status & 1) && read(Wire, 0x6b, 0x35, data, 6)) {
-    for(int i = 0; i < 3; i++) accel[i] = int16_t(uint16_t(data[2 * i]) | (uint16_t(data[2 * i + 1]) << 8)) / 16384.0f;
+    bool moved = false;
+    for(int i = 0; i < 3; i++) {
+      float g = int16_t(uint16_t(data[2 * i]) | (uint16_t(data[2 * i + 1]) << 8)) / 16384.0f;
+      moved = moved || fabsf(g - accel[i]) > MotionG;
+      accel[i] = g;
+    }
+    if(moved && accelPrimed) {
+      movedAt = millis();
+      movedSinceRest = true;
+    }
+    accelPrimed = true;
     imuSample = true;
   }
   if(!keyboardOk && millis() - lastProbe > 2000) {
