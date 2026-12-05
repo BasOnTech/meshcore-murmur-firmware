@@ -106,8 +106,10 @@ changes into separate commits (e.g. build flags apart from the code fixes they n
   the transceiver (`MM_RADIO_*`), native USB (`MM_NATIVE_USB`) and one button (`MM_ONE_BUTTON`). Pins —
   `src/hw/BoardPins.h`, board properties — `src/hw/Board.h`; the Heltec — `src/hw/HardwareHeltec.cpp` with
   `src/ui/UiHeltec.cpp`, the M9 — `src/hw/Hardware.cpp` with `src/ui/Ui.cpp`.
-- Find the ports with `tools/hw/ports.py` (by USB bridge). Check that the devices are present and are the expected
-  ones; port names change after reconnecting.
+- Find the ports with `tools/hw/ports.py` (by USB bridge; a module that prints nothing: read `ports.M9_PORT` and
+  `ports.HELTEC_PORT`). Check that the devices are present and are the expected ones; port names change after
+  reconnecting. The owner's M9 (v1.1) is usually at `/dev/cu.wchusbserial8310`: confirm with `status` (`board`,
+  `revision`) before using it.
 - Preserve the user's radio profile and per-board power, hops and relay settings on update; checks compare only the
   profile between boards.
 
