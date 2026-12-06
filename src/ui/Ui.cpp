@@ -340,14 +340,41 @@ int glyph(int x, int y, uint32_t cp, const Face& f, uint16_t color, bool paint) 
   u.setForegroundColor(color);
   return u.drawGlyph(x, y, cp);
 }
+// A flag (two regional indicators, e.g. NL): their letters in the small face on an outlined badge, so it reads as a
+// flag and not as the text "NL". A lone indicator stays a plain letter (glyph()).
+int flagBadge(int x, int y, char a, char b, const Face& f, uint16_t color, bool paint) {
+  char letters[3] = {a, b, 0};
+  int w = 0;
+  for(char* c = letters; *c; c++) w += glyph(0, 0, uint8_t(*c), small, 0, false);
+  int bw = w + 5, h = f.aa.capHeight + 4;
+  if(paint) {
+    hardware.canvas->drawRoundRect(x + 1, y - h + 2, bw, h, 2, graphicMuted);
+    int lx = x + 4;
+    for(char* c = letters; *c; c++) lx += glyph(lx, y - 1, uint8_t(*c), small, color, true);
+  }
+  return bw + 3;
+}
+// The next character of s from i: a flag pair as one badge, otherwise glyph().
+int nextGlyph(int x, int y, const String& s, unsigned& i, const Face& f, uint16_t color, bool paint) {
+  uint32_t cp = nextCp(s, i);
+  if(char a = emoji::flagLetter(cp)) {
+    unsigned j = i;
+    if(j < s.length())
+      if(char b = emoji::flagLetter(nextCp(s, j))) {
+        i = j;
+        return flagBadge(x, y, a, b, f, color, paint);
+      }
+  }
+  return glyph(x, y, cp, f, color, paint);
+}
 int measure(const String& text, const Face& f = body) {
   const String& s = text;
   int w = 0;
-  for(unsigned i = 0; i < s.length();) w += glyph(0, 0, nextCp(s, i), f, 0, false);
+  for(unsigned i = 0; i < s.length();) w += nextGlyph(0, 0, s, i, f, 0, false);
   return w;
 }
 int text(int x, int y, const String& s, uint16_t color = textPrimary, const Face& f = body) {
-  for(unsigned i = 0; i < s.length();) x += glyph(x, y, nextCp(s, i), f, color, true);
+  for(unsigned i = 0; i < s.length();) x += nextGlyph(x, y, s, i, f, color, true);
   return x;
 }
 void textRight(int x, int y, const String& s, uint16_t color = textPrimary, const Face& f = body) { text(x - measure(s, f), y, s, color, f); }
@@ -358,7 +385,7 @@ String fit(String s, int px, const Face& f = body) {
   int dots = measure("...", f), w = 0;
   unsigned i = 0, end = 0;
   while(i < s.length()) {
-    int g = glyph(0, 0, nextCp(s, i), f, 0, false);
+    int g = nextGlyph(0, 0, s, i, f, 0, false);
     if(w + g + dots > px) break;
     w += g;
     end = i;
@@ -382,9 +409,9 @@ unsigned wrap(const String& s, String* rows, unsigned maxRows, int px, const Fac
     unsigned start = i;
     int w = 0;
     while(i < s.length() && s[i] != '\n') {
-      uint32_t cp = nextCp(s, i);
-      w += glyph(0, 0, cp, f, 0, false);
-      if(cp == ' ') break;
+      bool space = s[i] == ' ';
+      w += nextGlyph(0, 0, s, i, f, 0, false);
+      if(space) break;
     }
     String word = s.substring(start, i);
     if(rowW + w <= px) {
@@ -403,7 +430,7 @@ unsigned wrap(const String& s, String* rows, unsigned maxRows, int px, const Fac
     }
     for(unsigned j = 0; j < word.length();) {
       unsigned at = j;
-      int g = glyph(0, 0, nextCp(word, j), f, 0, false);
+      int g = nextGlyph(0, 0, word, j, f, 0, false);
       if(rowW + g > px) {
         push();
         if(count >= maxRows) break;
