@@ -52,8 +52,16 @@ bool chatInvite(String& name, uint8_t key[16]) {
     if(belongs(meshRadio.history[i], recipient) && channels::parseLink(meshRadio.history[i].text, name, key)) return true;
   return false;
 }
-// Left in a chat: join the channel of an invitation in it, or open the channel it leads to (its settings: @).
+// A picked post by someone else in a channel or room can be replied to: its menu's first row, or < in the chat.
+const ChatMessage* replyable() {
+  const ChatMessage* m = chatPicked ? pickedMessage() : nullptr;
+  bool group = channels::isChannel(recipient) || isRoom(recipient);
+  return m && !m->outgoing && group && m->name[0] ? m : nullptr;
+}
+// Left in a chat: reply to the picked message, join the channel of an invitation in it, or open the channel it leads
+// to (its settings: @).
 String chatLeftAction() {
+  if(replyable()) return t("Reply");
   String name;
   uint8_t key[16];
   bool invite = chatInvite(name, key), in = invite && meshRadio.channel(channels::idOf(key));
@@ -62,6 +70,10 @@ String chatLeftAction() {
 }
 bool intoComposer(const String& before, const String& after);
 void chatLeft() {
+  if(const ChatMessage* m = replyable()) {
+    intoComposer("@[" + String(m->name) + "] ", "");
+    return;
+  }
   String name;
   uint8_t key[16];
   bool invite = chatInvite(name, key);
@@ -719,8 +731,7 @@ int messageMenuList(MessageRow* out) {
   const ChatMessage* m = pickedMessage();
   if(!m) return 0;
   int n = 0;
-  bool group = channels::isChannel(recipient) || isRoom(recipient);
-  if(!m->outgoing && group && m->name[0]) out[n++] = MsgReply;
+  if(replyable()) out[n++] = MsgReply;
   out[n++] = MsgInfo;
   if(mapPathBuild(*m, recipient)) out[n++] = MsgMap;
   out[n++] = MsgCopy;

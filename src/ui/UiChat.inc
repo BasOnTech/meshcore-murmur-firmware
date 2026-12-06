@@ -255,7 +255,8 @@ void drawChat() {
   String counter = String(used) + "/" + String(limit);
   textRight(306, boxY + boxH - 3, counter, used * 10 >= limit * 9 ? (used >= limit ? bad : warn) : textSubtle, small);
   String left = chatLeftAction();
-  if(chatPicked) footer({{"OK", t("Options")}, {"^v", t("Select")}, {"BACK", t("Back")}});
+  if(chatPicked && left == t("Reply")) footer({{"OK", t("Options")}, {"<", left}, {"^v", t("Select")}, {"BACK", t("Back")}});
+  else if(chatPicked) footer({{"OK", t("Options")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(left.length()) footer({{"OK", t("Send")}, {"<", left}, {"BACK", t("Back")}});
   else footer({{"OK", t("Send")}, {"MNU", t("Settings")}, {"BACK", t("Back")}});
 }
@@ -375,8 +376,8 @@ void threadsMenuKey(int key) {
 }
 // A chat takes every key that reaches it: OK sends, ^v pick a message (^ from the composer the newest, then older
 // ones; v past the newest back to the composer) and OK or MNU opens the picked one's menu, > on an empty composer
-// opens the quick replies (after a letter: its case), < the chat's left action; letters go into the composer and let
-// go of the pick.
+// opens the quick replies (after a letter: its case), < the chat's left action (on a picked post by someone else in a
+// channel or room: reply); letters go into the composer and let go of the pick.
 void chatKey(int key) {
   if(key == KeyUp || key == KeyDown) {
     int list[64], total = chatList(list), j = pickedIn(list, total);
