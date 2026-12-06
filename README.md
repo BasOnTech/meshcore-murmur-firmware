@@ -10,13 +10,14 @@ Murmur is a fork of [MeshMesh](https://github.com/IKrasnodymov/meshmesh) by IKra
 Differences from MeshMesh:
 - Murmur supports ThinkNode M9 and Heltec v4
 - Murmur supports English
+- Battery usage, Murmur draws a lot less power
 - List interface for quick navigating
 - Compact chat message list
 - Quiet hours for notifications
 - Battery drain chart
 - Spectrum analyser
 - Packet viewer
-- Optimized power consumption for bettery battery life
+- Optimized power consumption for better battery life
 - Track repeater while walking around to pinpoint their position
 
 ---
