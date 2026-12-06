@@ -63,8 +63,12 @@ def main():
         for f in shots.glob('*.png'):
             shutil.copyfile(f, out/'img'/f.name)
         # Every screen a feature card shows must have been made (tools/site/site_shots.py lists them by name).
-        cards = (ROOT/'site'/'index.html').read_text().split('const FEATURES=')[1].split('];')[0]
-        missing = sorted(n for n in set(re.findall(r"'((?:m9|heltec)-[a-z0-9-]+)'", cards)) if not (out/'img'/f'{n}-en.png').exists())
+        page = (ROOT/'site'/'index.html').read_text()
+        found = re.search(r'const\s+FEATURES\s*=\s*\[(.*?)\n\s*\];', page, re.S)
+        if not found:
+            raise SystemExit('site/index.html: const FEATURES = [...] not found')
+        names = set(re.findall(r"""['"]((?:m9|heltec)-[a-z0-9-]+)['"]""", found[1]))
+        missing = sorted(n for n in names if not (out/'img'/f'{n}-en.png').exists())
         if missing:
             raise SystemExit('feature screenshots missing (add them to tools/site/site_shots.py): ' + ' '.join(missing))
     web_shots = ROOT/'artifacts'/'web-shots'
