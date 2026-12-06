@@ -272,7 +272,6 @@
  "changes.title": "What's new",
  "changes.lead": "The installer always writes the latest build. Your board shows its version and build when it starts, on the diagnostics screen in Settings and at the bottom of its web page.",
  "changes.version": "{v} · build {n}",
- "changes.later": "Newer builds of {v}",
  "changes.build": "build {n}",
  "changes.latest": "Latest",
  "changes.new": "New",

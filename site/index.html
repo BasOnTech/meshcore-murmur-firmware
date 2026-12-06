@@ -670,7 +670,7 @@ function renderVersion(){
  document.getElementById('news').hidden=false;
 }
 const boardsReady=fetch('firmware/boards.json').then(r=>r.json()).then(j=>{VERSION=j.version;BUILD=j.build;BUILD_DATE=j.date;BOARDS=j.boards;board=pickBoard();renderVersion();renderBoards()}).catch(()=>{document.getElementById('boards').innerHTML=`<p class="unsup">${L('boards.publishing')}</p>`});
-// changelog.json (tools/site/changelog.py): newest version first. The latest version (with its newer builds) is open
+// changelog.json (tools/site/changelog.py): newest version first, each with its newer builds. The latest version is open
 // and a long one shows its first changes until opened; older versions are folded to their header until clicked.
 let CHANGES=null;const opened=new Set(),unfolded=new Set();
 function renderChanges(){
@@ -679,7 +679,7 @@ function renderChanges(){
  const kinds={feat:'changes.new',fix:'changes.fixed',perf:'changes.faster'};
  const item=c=>`<li><span class="kind ${c.kind}">${L(kinds[c.kind])}</span><span>${c.breaking?`<span class="brk">${L('changes.breaking')}</span> `:''}${esc(c.text)}</span><small>${fmt('changes.build',{n:c.build})}</small></li>`;
  box.innerHTML=CHANGES.releases.map((r,i)=>{
-  const title=r.later?fmt('changes.later',{v:esc(r.version)}):'Murmur '+esc(r.version);
+  const title='Murmur '+esc(r.version);
   const when=r.date?`<small>${fdate(r.date)} · ${fmt('changes.build',{n:r.build})}</small>`:'';
   if(r.version!==CHANGES.releases[0].version){ // an older version: its header, the changes once clicked
    const open=unfolded.has(i),count=fmt(r.changes.length===1?'changes.one':'changes.count',{n:r.changes.length});

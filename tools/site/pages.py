@@ -128,7 +128,7 @@ def main():
                        'verified': env in VERIFIED, 'community': False, 'langs': True,
                        'bytes': meta['firmware.bin']['bytes'], 'zip': f'firmware/{archive.name}'})
     first = next(iter(releases.values()))
-    log = changelog()  # changelog.json: tools/site/changelog.py; the site shows it next to the installer
+    log = changelog(first['revision'].removesuffix('-dirty'))  # changelog.json: tools/site/changelog.py; the site shows it next to the installer
     # Packages of an earlier commit only when everything since it is site-only (tools/site/site_only.py).
     if log['build'] != first['build'] and not site_only(first['revision']):
         raise SystemExit('Packages were built from another commit than the changelog')
