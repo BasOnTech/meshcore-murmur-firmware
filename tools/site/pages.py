@@ -28,6 +28,7 @@ from package import TARGETS  # noqa: E402
 from chess_site import build as build_chess  # noqa: E402
 from changelog import changelog  # noqa: E402
 from i18n import CODES  # noqa: E402
+from site_only import site_only  # noqa: E402
 from version import VERSION, check  # noqa: E402
 
 LANG_AT = 0xc00  # in the partition table sector; the table itself ends before it
@@ -128,7 +129,8 @@ def main():
                        'bytes': meta['firmware.bin']['bytes'], 'zip': f'firmware/{archive.name}'})
     first = next(iter(releases.values()))
     log = changelog()  # changelog.json: tools/site/changelog.py; the site shows it next to the installer
-    if log['build'] != first['build']:
+    # Packages of an earlier commit only when everything since it is site-only (tools/site/site_only.py).
+    if log['build'] != first['build'] and not site_only(first['revision']):
         raise SystemExit('Packages were built from another commit than the changelog')
     date = subprocess.check_output(['git', 'show', '-s', '--format=%cs', first['revision'].removesuffix('-dirty')],
                                    cwd=ROOT, text=True).strip()

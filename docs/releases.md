@@ -51,6 +51,11 @@ A push to `main` or manual `.github/workflows/pages.yml` run:
 5. Deploys the complete artifact to GitHub Pages only after every required job succeeds and while
    the commit is still the head of `main`. Failure leaves the previously published site available.
 
+A push that changes only the site skips steps 2 and 3: when every file changed since the revision of the last
+successful run's packages is listed in `tools/site/site_only.py` (`site/`, `docs/`, Markdown files, the site
+assembly and changelog tools), the site is assembled with those packages and screenshots, and `release.json`
+keeps their revision. Any other file, a missing or expired artifact, or a manual run builds every board.
+
 The site's `release.json` ties versions to the source revision and board image hashes. After
 publishing, compare it with the pushed commit. Passing CI is
 not hardware verification; record actual board results separately in `docs/verification.md`.

@@ -7,6 +7,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'build'))  # version.py
 from package import TARGETS
 from version import VERSION
+from site_only import site_only  # same folder; packages of an earlier commit when only the site changed since
 
 root = Path(sys.argv[1])
 release = json.loads((root / 'release.json').read_text())
@@ -14,6 +15,7 @@ if release['firmware'] != VERSION:
     raise SystemExit('Site versions differ from canonical versions')
 if set(release['boards']) != set(TARGETS):
     raise SystemExit('Missing board')
-if os.environ.get('GITHUB_ACTIONS') == 'true' and release['revision'] != os.environ['GITHUB_SHA']:
+if (os.environ.get('GITHUB_ACTIONS') == 'true' and release['revision'] != os.environ['GITHUB_SHA']
+        and not site_only(release['revision'])):
     raise SystemExit('Site does not match this clean commit')
 print('PASS complete site, consistent versions/revisions')

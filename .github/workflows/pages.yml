@@ -1,4 +1,6 @@
 # Builds every board and the site, then publishes them to GitHub Pages.
+# A push that changes only the site (tools/site/site_only.py) skips the boards: the site is published with the
+# packages and screenshots of the last successful run, whose revision it checks. A manual run always builds all.
 name: Site and firmware
 
 on:
@@ -8,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  actions: read  # the previous run's packages (plan)
   pages: write
   id-token: write
 
@@ -29,8 +32,52 @@ jobs:
           npm ci --prefix tools
           node tools/gen/web_i18n.cjs check
 
+  # Whether the boards must be built: not when everything since the last published packages is site-only.
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      reuse: ${{ steps.plan.outputs.reuse }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_EVENT_NAME" = push || exit 0
+          run=$(gh run list -R "$GITHUB_REPOSITORY" --workflow pages.yml --branch main --status success \
+            --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          test -n "$run" || exit 0
+          gh run download "$run" -R "$GITHUB_REPOSITORY" --pattern 'package-*' --dir previous || exit 0
+          revs=$(cat previous/package-*/meshmesh-*/manifest.json | jq -r .revision | sort -u) || exit 0
+          test "$(ls -d previous/package-* | wc -l)" = 3 && test "$(echo "$revs" | wc -l)" = 1 || exit 0
+          test -d previous/package-m9/site-shots && test -d previous/package-m9/web-shots || exit 0
+          python tools/site/site_only.py "$revs" || exit 0
+          echo "reuse=$run" >> "$GITHUB_OUTPUT"
+      # Passed on under the same names, so the next site-only run finds them in this one.
+      - if: steps.plan.outputs.reuse
+        uses: actions/upload-artifact@v7
+        with:
+          name: package-m9
+          path: previous/package-m9/
+      - if: steps.plan.outputs.reuse
+        uses: actions/upload-artifact@v7
+        with:
+          name: package-heltec_v4
+          path: previous/package-heltec_v4/
+      - if: steps.plan.outputs.reuse
+        uses: actions/upload-artifact@v7
+        with:
+          name: package-heltec_v4_r8
+          path: previous/package-heltec_v4_r8/
+
   firmware:
-    needs: validate
+    needs: [validate, plan]
+    if: needs.plan.outputs.reuse == ''
     runs-on: ubuntu-latest
     strategy:
       fail-fast: true
@@ -71,7 +118,11 @@ jobs:
           path: artifacts/
 
   site:
-    needs: firmware
+    needs: [validate, plan, firmware]
+    # The boards built now, or skipped because plan passed on the previous packages.
+    if: >-
+      !cancelled() && needs.validate.result == 'success' && needs.plan.result == 'success' &&
+      (needs.firmware.result == 'success' || (needs.firmware.result == 'skipped' && needs.plan.outputs.reuse != ''))
     runs-on: ubuntu-latest
     steps:
       # The full history: the changelog and build numbers come from the commits (tools/site/changelog.py).
@@ -96,6 +147,7 @@ jobs:
 
   deploy:
     needs: site
+    if: ${{ !cancelled() && needs.site.result == 'success' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages

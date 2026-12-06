@@ -229,7 +229,9 @@ locally), `build_sha256`; packages and the site include the build, revision and 
 from `feat`/`fix`/`perf` commit subjects (`tools/site/changelog.py`; reword or hide a line in
 `tools/site/changelog_edits.json`), so write those summaries for users. Do not treat an identical SemVer as proof of an identical image.
 A push to `main` runs `.github/workflows/pages.yml`: version and translation checks (screens, page, chess), all boards
-and language packages, screenshots, tests, the site, then Pages. Any required failure blocks publishing. After
+and language packages, screenshots, tests, the site, then Pages. Any required failure blocks publishing. A push that
+changes only site files (`tools/site/site_only.py`) skips the boards, screenshots and tests and republishes the
+site with the last successful run's packages; `release.json` then names that older revision. After
 pushing, check that Actions finished and check the public `release.json`. The build/deploy does not flash boards.
 Update the documentation and these instructions by hand from actual results before committing.
 
