@@ -1077,9 +1077,32 @@ String timeText(uint32_t at) {
   else snprintf(b, sizeof b, "%d:%02d", v.tm_hour, v.tm_min);
   return b;
 }
-String dateText() {
+// A local time's hour and minute, "9:05"; empty without a clock time.
+String hourText(uint32_t at) {
   tm v;
-  if(!localTime(time(nullptr), v)) return t("Clock not set");
+  if(!localTime(at, v)) return "";
+  char b[8];
+  snprintf(b, sizeof b, "%d:%02d", v.tm_hour, v.tm_min);
+  return b;
+}
+// The local day of a time, counted from 1970; -1 without a clock time.
+long dayNumber(uint32_t at) {
+  tm v;
+  if(!localTime(at, v)) return -1;
+  return (long(at) + config.utcOffset * 60L) / 86400;
+}
+String dateText(uint32_t at);
+// A chat's day line: "Today", "Yesterday", else the date ("Thursday, December 4").
+String dayText(uint32_t at) {
+  long day = dayNumber(at), today = dayNumber(time(nullptr));
+  if(day >= 0 && day == today) return t("Today");
+  if(day >= 0 && day == today - 1) return t("Yesterday");
+  return dateText(at);
+}
+String dateText() { return dateText(time(nullptr)); }
+String dateText(uint32_t at) {
+  tm v;
+  if(!localTime(at, v)) return t("Clock not set");
   const char* days[] = {tr("Sunday"), tr("Monday"), tr("Tuesday"), tr("Wednesday"), tr("Thursday"), tr("Friday"), tr("Saturday")};
   // Month names as the date below uses them (Russian: genitive).
   const char* months[] = {tr("January"), tr("February"), tr("March"), tr("April"), tr("May"), tr("June"), tr("July"), tr("August"), tr("September"), tr("October"), tr("November"), tr("December")};

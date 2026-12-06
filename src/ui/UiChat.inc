@@ -172,11 +172,16 @@ void drawChat() {
   };
   auto sameSender = [&](const ChatMessage& a, const ChatMessage& b) { return a.outgoing == b.outgoing && (a.outgoing || (a.source == b.source && !strcmp(a.name, b.name))) && close(a, b); };
   auto textWidth = [&](int j) { return right - textX - (cont[j] && meshRadio.history[indices[j]].outgoing ? 16 : 0); };
+  // A day line ("Today", "Yesterday", a date) above the first message of each day; it ends a merge.
+  const int dayH = 18;
+  bool newDay[64] = {};
   int heights[64], content = 0;
   for(int j = 0; j < total; j++) {
-    cont[j] = config.mergeMessages && j && sameSender(meshRadio.history[indices[j]], meshRadio.history[indices[j - 1]]);
+    long day = dayNumber(meshRadio.history[indices[j]].timestamp);
+    newDay[j] = day >= 0 && (!j || dayNumber(meshRadio.history[indices[j - 1]].timestamp) != day);
+    cont[j] = !newDay[j] && config.mergeMessages && j && sameSender(meshRadio.history[indices[j]], meshRadio.history[indices[j - 1]]);
     String lines[7];
-    heights[j] = (cont[j] ? 0 : 11) + wrap(bubbleText(meshRadio.history[indices[j]]), lines, 7, textWidth(j)) * pitch;
+    heights[j] = (newDay[j] ? dayH : 0) + (cont[j] ? 0 : 11) + wrap(bubbleText(meshRadio.history[indices[j]]), lines, 7, textWidth(j)) * pitch;
     content += heights[j] + (j ? (cont[j] ? mergedGap : gap) : 0);
   }
   int floor = boxY - 5, view = floor - top - 8, range = max(0, content - view); // 4 px clear of the bars at either end
@@ -196,11 +201,21 @@ void drawChat() {
     bottom = y - (cont[j] ? mergedGap : gap);
     if(y > floor) continue; // under the composer
     auto& m = meshRadio.history[indices[j]];
+    if(newDay[j]) {
+      String day = dayText(m.timestamp);
+      int w = measure(day, small), mid = y + 8;
+      d.drawFastHLine(12, mid - 3, 148 - w / 2 - 12, gridLine);
+      d.drawFastHLine(172 + w / 2, mid - 3, 308 - 172 - w / 2, gridLine);
+      textCenter(160, mid, day, textSubtle, small);
+      y += dayH;
+      h -= dayH;
+      hy = y + 8;
+    }
     String lines[7];
     unsigned n = wrap(bubbleText(m), lines, 7, textWidth(j));
     if(cont[j]) { // no header: the text from the top, our ticks beside its first line
       if(j == pick) d.fillRoundRect(2, y - 3, 316, h + 5, radiusRowCompact, surfaceFocus);
-      if(j != total - 1 && !cont[j + 1]) d.drawFastHLine(4, y + h + 3, right - 4, gridLine);
+      if(j != total - 1 && !cont[j + 1] && !newDay[j + 1]) d.drawFastHLine(4, y + h + 3, right - 4, gridLine); // a day line parts them itself
       if(m.outgoing) {
         d.fillRoundRect(4, y - mergedGap, 2, h + mergedGap, radiusStripe, accent); // the stripe runs on from the one above
         statusMark(right - 10, y + 12, m);
@@ -208,10 +223,10 @@ void drawChat() {
       for(unsigned k = 0; k < n; k++) text(textX, y + 12 + k * pitch, lines[k]);
       continue;
     }
-    String when = timeText(m.timestamp), state = hopText(m);
+    String when = hourText(m.timestamp), state = hopText(m); // the day is on the day line
     int metaW = measure(when, small) + (m.outgoing ? 14 : 0) + (state.length() ? measure(state, small) + 4 : 0);
     if(j == pick) d.fillRoundRect(2, y - 3, 316, h + 5, radiusRowCompact, surfaceFocus);
-    if(j != total - 1 && !cont[j + 1]) d.drawFastHLine(4, y + h + 3, right - 4, gridLine);
+    if(j != total - 1 && !cont[j + 1] && !newDay[j + 1]) d.drawFastHLine(4, y + h + 3, right - 4, gridLine); // a day line parts them itself
     if(m.outgoing) d.fillRoundRect(4, y, 2, h, radiusStripe, accent);
     String name = m.outgoing ? String(t("You")) : group && m.name[0] ? String(m.name) : nameOf(recipient);
     text(textX, hy, fit(name, right - textX - metaW - 8, small), m.outgoing ? accent : avatarHues[(m.source ^ m.source >> 17 ^ m.source >> 41) % 8] | 0x4208, small);

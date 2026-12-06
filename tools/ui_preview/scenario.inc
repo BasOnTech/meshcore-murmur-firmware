@@ -97,6 +97,14 @@ static void scenario(){
   for(auto& l:lines){ChatMessage m=base;m.timestamp=time(nullptr)-ago[&l-lines];m.uptime=0;m.outgoing=l[0][0]=='o';m.source=m.outgoing?meshRadio.nodeId:to;m.destination=m.outgoing?to:meshRadio.nodeId;strcpy(m.name,m.outgoing?"M9":"John T-Deck");strcpy(m.text,l[1]);m.status=m.outgoing?ChatMessage::Delivered:ChatMessage::Received;m.id=900+(&l-lines);if(ChatMessage* s=meshRadio.historyPush())*s=m;}
   config.mergeMessages=true;key(0xb6);shot("chat-merged");config.mergeMessages=false;key(0xb6);shot("chat-unmerged");
   meshRadio.eraseHistory([](const ChatMessage& m,uint64_t){return m.id>=900&&m.id<906;},0);}
+ // Day lines: "Today", "Yesterday" and an older date above the first message of each day; the headers keep the time.
+ {String st=uiStatus();int at=st.indexOf("\"recipient\":\"")+13;uint64_t to=strtoull(st.substring(at,at+16).c_str(),nullptr,16);
+  ChatMessage base=meshRadio.history[meshRadio.historyCount-1];
+  const char* lines[]={"See you at the market","Rain all day here","Back home"};
+  const long ago[]={3*86400L,86400L,0};
+  for(int k=0;k<3;k++){ChatMessage m=base;m.timestamp=time(nullptr)-ago[k]-60;m.uptime=0;m.outgoing=k==1;m.source=m.outgoing?meshRadio.nodeId:to;m.destination=m.outgoing?to:meshRadio.nodeId;strcpy(m.name,m.outgoing?"M9":"John T-Deck");strcpy(m.text,lines[k]);m.status=m.outgoing?ChatMessage::Delivered:ChatMessage::Received;m.id=920+k;if(ChatMessage* s=meshRadio.historyPush())*s=m;}
+  key(0xb6);shot("chat-days");
+  meshRadio.eraseHistory([](const ChatMessage& m,uint64_t){return m.id>=920&&m.id<923;},0);}
  // A message nobody passed on (out of range?): a failed direct message without repeats says so in Details; our
  // channel post without a repeat after 30 s gets an orange tick and "no repeat".
  {auto must=[](bool ok,const char* why){if(!ok){printf("FAIL no repeat: %s: %s\n",why,uiStatus().c_str());exit(1);}};
