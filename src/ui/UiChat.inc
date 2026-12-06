@@ -113,16 +113,19 @@ String hopText(const ChatMessage& m) {
 }
 // A picked message (^v in a chat; OK or MNU opens its menu, UiChannels.inc). It is held by what it is, not by its
 // place in the history, so a message arriving or the oldest one leaving does not move the pick to another message.
+// Incoming messages all have id 0: the sender's timestamp (session) tells a repeated text from the same sender (a
+// channel bot) apart, or ^ would land back on the newest copy and stop there.
 struct PickMark {
   uint64_t source = 0;
-  uint32_t id = 0;
+  uint32_t id = 0, session = 0;
   bool outgoing = false;
   char text[sizeof(ChatMessage::text)] = {};
 } pickMark;
-bool sameMessage(const ChatMessage& m, const PickMark& k) { return m.source == k.source && m.id == k.id && m.outgoing == k.outgoing && !strcmp(m.text, k.text); }
+bool sameMessage(const ChatMessage& m, const PickMark& k) { return m.source == k.source && m.id == k.id && m.session == k.session && m.outgoing == k.outgoing && !strcmp(m.text, k.text); }
 void pickMessage(const ChatMessage& m) {
   pickMark.source = m.source;
   pickMark.id = m.id;
+  pickMark.session = m.session;
   pickMark.outgoing = m.outgoing;
   strlcpy(pickMark.text, m.text, sizeof pickMark.text);
   chatPicked = true;
