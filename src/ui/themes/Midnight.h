@@ -1,7 +1,7 @@
 #pragma once
 // Midnight, the default: neutral dark surfaces, colour reserved for focus and state.
 namespace midnight {
-constexpr uint32_t night = 0x080c11, light = 0xe4e9ee, grey = 0x8d99a6, greyDark = 0x56626e;
+constexpr uint32_t night = 0x080c11, light = 0xe4e9ee, grey = 0x8d99a6, greyMid = 0x77838f, greyDark = 0x56626e;
 constexpr uint32_t teal = 0x1fc2ae, tealDeep = 0x14524b, blue = 0x4f9df7, green = 0x4cc26b, greenDeep = 0x1d3b26;
 constexpr uint32_t amber = 0xe9b13b, amberDeep = 0x3b3016, orange = 0xf08a4b, red = 0xe5564d, redDeep = 0x521a1a;
 constexpr uint32_t violet = 0xa78bfa, violetDeep = 0x2e2450, pink = 0xf472b6, hotPink = 0xff3d9a;
@@ -18,7 +18,7 @@ constexpr Theme themeMidnight{
   .gridLine = 0x223040,
   .textPrimary = midnight::light,
   .textMuted = midnight::grey,
-  .textSubtle = midnight::greyDark,
+  .textSubtle = midnight::greyMid, // 5.1:1 on the page, 4.5:1 on a card: small hint text stays legible
   .iconPrimary = midnight::light,
   .iconMuted = midnight::grey,
   .iconSubtle = midnight::greyDark,
