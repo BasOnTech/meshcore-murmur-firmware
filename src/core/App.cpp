@@ -780,6 +780,8 @@ String executeCommand(const String& input) {
     powerSleepOnUsb(line.endsWith("on"));
     return powerSleepOnUsb() ? "OK normal mode sleeps on USB power until restart; send CR first" : "OK normal mode stays awake on USB power";
   }
+  if(line == "power fast 160" || line == "power fast 240")
+    return powerSetFast(line.substring(11).toInt()) ? "OK clock in use " + line.substring(11) + " MHz until restart" : "ERR Wi-Fi or Bluetooth is up: the clock must not change";
   if(line == "poweroff") return powerOff(); // e.g. after fsformat: the settings are read at boot
   if(line == "flashstatus") return flashInfo();
   if(line == "flashprobe") {

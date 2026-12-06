@@ -134,6 +134,7 @@ void appSetup() {
   Serial.setRxBufferSize(2048);
   Serial.setTxBufferSize(2048);
   Serial.begin(115200);
+  powerWake(); // the in-use clock before Wi-Fi or Bluetooth can start: they keep the clock they start with
   delay(300);
   Serial.printf("\n" MESHMM_FIRMWARE " / " MM_BOARD_NAME " / reset=%d\n", esp_reset_reason());
   BOOT("config");

@@ -154,7 +154,10 @@ uint32_t powerRadioEvents() { return radioEvents; }
 #endif
 
 namespace {
-constexpr uint32_t Fast = 240, Slow = 80;
+constexpr uint32_t Slow = 80;
+// The clock while in use. 160 MHz: drawing a frame on the M9 took 25.7 ms against 21.3 ms at 240 (PSRAM and the
+// display bus bound), the UI felt the same. USB `power fast 160|240` (not saved) compares them.
+uint32_t Fast = 160;
 constexpr uint32_t AwakeAfterInput = 30000; // no light sleep this long after a key, USB or BLE command
 constexpr uint32_t FirstSleep = 60000;      // after boot: time for the role choice, the advert and USB checks
 constexpr uint32_t SleepMs = 500;           // timer wake: keys, room pushes and adverts run at least this often
@@ -166,8 +169,10 @@ constexpr uint32_t NormalSleepMs = 100; // the M9 keyboard has no interrupt line
 bool sleepOnUsb = false; // USB `power usbsleep on`: sleep on USB power too, to measure it with a USB meter
 uint32_t sleeps = 0, slowAt = 0;
 uint64_t sleptUs = 0, slowMs = 0;
+bool radiosUp();
 void clock(uint32_t mhz) {
   if(getCpuFrequencyMhz() == mhz) return;
+  if(radiosUp()) return; // the Wi-Fi driver or Bluetooth controller keeps the clock it started with
   if(mhz == Slow) slowAt = millis();
   else slowMs += millis() - slowAt;
   setCpuFrequencyMhz(mhz);
@@ -264,7 +269,15 @@ void powerTick(bool usbIdle) {
   } else waitForRadio(usbIdle);
 }
 uint8_t powerMhz() { return getCpuFrequencyMhz(); }
+uint32_t powerFastMhz() { return Fast; }
 void powerSleepOnUsb(bool on) { sleepOnUsb = on; }
+// Never under a running Wi-Fi driver or Bluetooth controller: the clock must not change there (radiosUp).
+bool powerSetFast(uint32_t mhz) {
+  if((mhz != 160 && mhz != 240) || radiosUp()) return false;
+  Fast = mhz;
+  if(getCpuFrequencyMhz() != Slow) clock(Fast);
+  return true;
+}
 bool powerSleepOnUsb() { return sleepOnUsb; }
 const char* powerHeldBy() { // inUse() without the screen and recent input
   if(esp_bt_controller_get_status() != ESP_BT_CONTROLLER_STATUS_IDLE || bleProbeActive()) return "BLE";

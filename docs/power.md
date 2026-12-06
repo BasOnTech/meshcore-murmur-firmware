@@ -14,16 +14,22 @@ remain forbidden with active Wi-Fi/Bluetooth. Native USB attached to a computer 
 light sleep, but does not block task waits. Light-sleep IRQ handling is unchanged.
 
 Bluetooth is off on a new install. The Bluetooth controller starts once per boot and is never
-deinitialised (`src/net/Portal.cpp`), so with it running the CPU stays at 240 MHz even with the screen
-dark. Switching Bluetooth off at runtime stops advertising and connections but saves the 80 MHz drop only
+deinitialised (`src/net/Portal.cpp`), so with it running the CPU stays at the in-use clock (160 MHz) even with the
+screen dark. Switching Bluetooth off at runtime stops advertising and connections but saves the 80 MHz drop only
 after the next restart. Until then the board says so (`bleRestartSaves()`): a warning notice when it is turned
 off and "Off · restart to save battery" on the M9 Connections row, "Restart to save battery" on the Heltec
 Bluetooth page, the web page's Connections card and notice (`status.ble_restart`), and the USB `ble` reply
 `OK BLE off; restart to save battery`.
 
-M9 Home → Module health shows the CPU clock now ("CPU", 240 MHz while the screen is lit) and the clock once the
-screen is off ("Screen off": 80 MHz, or 240 in the warning colour with what holds it — BLE, Wi-Fi, radar or web,
-`powerHeldBy()` in `src/core/Power.cpp`). USB `status`: `cpu_mhz`, and `cpu_held_by` when something holds 240 MHz. The choice (NVS `ble_on`) survives restarts; a board updated from a version that
+The clock in use (screen lit, recent input, Wi-Fi or Bluetooth up) is 160 MHz since 1.6.0, 240 before: drawing a
+frame on the M9 takes 25.7 ms against 21.3 ms at 240 MHz (the frame buffer in PSRAM and the display bus set the
+pace), and the UI felt the same. It is set at the start of setup, before Wi-Fi or Bluetooth can start, and never
+changes while either runs. USB `power fast 160|240` changes it until the next restart (refused with a radio up), to
+compare.
+
+M9 Home → Module health shows the CPU clock now ("CPU", 160 MHz while the screen is lit) and the clock once the
+screen is off ("Screen off": 80 MHz, or the clock in the warning colour with what holds it — BLE, Wi-Fi, radar or web,
+`powerHeldBy()` in `src/core/Power.cpp`). USB `status`: `cpu_mhz`, and `cpu_held_by` when something holds the in-use clock. The choice (NVS `ble_on`) survives restarts; a board updated from a version that
 had Bluetooth on by default keeps it on.
 
 ## Light sleep in normal mode
@@ -92,7 +98,7 @@ are unmeasured; other firmware's measurements do not establish our results.
 ## Battery log
 
 `src/apps/BatteryLog.cpp` keeps the battery voltage every 5 minutes for 48 hours (576 points) and, for each
-point, what was on for most of it: USB power, the screen, Bluetooth, Wi-Fi, the GPS and the CPU at 240 MHz.
+point, what was on for most of it: USB power, the screen, Bluetooth, Wi-Fi, the GPS and the CPU above 80 MHz.
 It also counts how long each function has been on since the last charge: the counters restart when USB power
 goes away after the battery reached 4.1 V or gained 0.1 V. The log is saved to LittleFS
 (`/meshmesh/battery.0|1`) every hour and on power off; a restart leaves a gap in the line.
@@ -105,7 +111,7 @@ goes away after the battery reached 4.1 V or gained 0.1 V. The log is saved to L
 
 The line is measured; the list is **estimated**. The board has no current sensor, so each function's time on is
 multiplied by a typical current for its parts (the table `Ma` in `BatteryLog.cpp`: processor 22 mA awake at 80 MHz
-and 18 mA more at 240 MHz; its time is the time awake, light sleep adds 1 mA to its charge but not to its time; M9 backlight 10–60 mA by brightness, GPS 15 mA on the M9 and 25 mA on the Heltec, BLE
+and 18 mA more at 240 MHz, scaled to the clock (9 mA at 160); its time is the time awake, light sleep adds 1 mA to its charge but not to its time; M9 backlight 10–60 mA by brightness, GPS 15 mA on the M9 and 25 mA on the Heltec, BLE
 10 mA plus 10 mA with a connection, Wi-Fi 90 mA, LoRa receive 5–6 mA, transmit 120 mA (M9) or 250 mA (Heltec)
 for the packets' time on air, other parts 3–5 mA). These numbers have not been measured on our boards; replace
 them with measurements from a USB power meter when they exist. The drain rate is a straight line through the

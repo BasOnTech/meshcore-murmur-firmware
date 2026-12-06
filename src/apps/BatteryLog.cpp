@@ -161,7 +161,7 @@ void account(uint32_t dt, uint32_t asleep, bool usb, bool screen, bool ble, bool
     // Processor: its time awake; light sleep adds only its small charge.
     add(Cpu, true, dt - asleep, Ma[Cpu]);
     st.mas[Cpu] += asleep * SleepMa;
-    add(CpuFast, fast, dt, Ma[CpuFast]);
+    add(CpuFast, fast, dt, useMa(CpuFast));
     add(Screen, screen, dt, screenMa());
     add(Gps, gps, dt, Ma[Gps]);
     add(Ble, ble, dt, Ma[Ble]);
@@ -182,7 +182,11 @@ const char* useName(Use u) {
   static const char* const names[UseCount] = {N_("Processor"), N_("Processor at full speed"), N_("Screen"), "GPS", "Bluetooth", N_("Bluetooth connection"), "Wi-Fi", N_("LoRa receive"), N_("LoRa transmit"), N_("Other parts")};
   return u < UseCount ? names[u] : "";
 }
-uint16_t useMa(Use u) { return u == Screen ? screenMa() : u < UseCount ? Ma[u] : 0; }
+// CpuFast: Ma is the extra at 240 MHz; it scales with the clock above 80 MHz (powerFastMhz, 160 by default).
+uint16_t useMa(Use u) {
+  if(u == CpuFast) return Ma[CpuFast] * (max<uint32_t>(powerMhz(), 80) - 80) / 160;
+  return u == Screen ? screenMa() : u < UseCount ? Ma[u] : 0;
+}
 uint32_t useSeconds(Use u) { return u < UseCount ? st.secs[u] : 0; }
 float useMah(Use u) { return u < UseCount ? st.mas[u] / 3600.0f : 0; }
 uint32_t sinceSeconds() { return st.since; }
