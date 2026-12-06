@@ -27,6 +27,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / 'vendor-cache' / 'twemoji'
 URL = 'https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/72x72/{}.png'
+TEST_URL = 'https://unicode.org/Public/emoji/15.1/emoji-test.txt'  # the emoji version Twemoji 15.1 draws
 N = 12
 
 # Twemoji's colours (5 bits: 1..31).
@@ -47,11 +48,34 @@ TM TN TO TR TT TV TW TZ UA UG UM UN US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT
 '''.split()
 
 
+def singles():
+    """Every emoji that is one code point and an emoji by default (Unicode's emoji-test.txt, fully-qualified
+    without U+FE0F), skin tone and hair components left out. Text-default ones (™, ↔, ▶ unless U+FE0F follows)
+    stay text, apart from those the hand-picked EMOJI list has always drawn (❤, ☀...)."""
+    path = CACHE / 'emoji-test-15.1.txt'
+    if not path.exists():
+        CACHE.mkdir(parents=True, exist_ok=True)
+        with urllib.request.urlopen(TEST_URL, timeout=60) as r:
+            path.write_bytes(r.read())
+    out = []
+    for line in path.read_text(encoding='utf-8').splitlines():
+        if '; fully-qualified' not in line:
+            continue
+        cps = line.split(';')[0].split()
+        if len(cps) != 1:
+            continue
+        cp = int(cps[0], 16)
+        if 0x1F3FB <= cp <= 0x1F3FF or 0x1F9B0 <= cp <= 0x1F9B3 or 0x1F1E6 <= cp <= 0x1F1FF:
+            continue
+        out.append(f'{cp:x}')
+    return out
+
+
 def flagCode(region):
     return '-'.join(f'{0x1F1E6 + ord(c) - 65:x}' for c in region)
 
 
-# The set: faces, hearts, hands, nature, animals, food, things, travel, signs (single code points only;
+# Hand-picked, kept with singles(): faces, hearts, hands, nature, animals, food, things, travel, signs (single code points only;
 # skin tones and variation selectors are drawn as nothing, so a toned hand shows the yellow one).
 EMOJI = """
 1f600 1f603 1f604 1f601 1f606 1f605 1f923 1f602 1f642 1f643 1f609 1f60a 1f607 1f970 1f60d 1f929 1f618 1f617 1f61a
@@ -90,7 +114,7 @@ def picture(code):
             with urllib.request.urlopen(URL.format(code), timeout=60) as r:
                 path.write_bytes(r.read())
         except urllib.error.HTTPError as e:
-            if e.code == 404 and '-' in code:
+            if e.code == 404:
                 return None
             raise
     return Image.open(path).convert('RGBA')
@@ -226,11 +250,18 @@ def main():
     args = p.parse_args()
     if len(set(EMOJI)) != len(EMOJI):
         raise SystemExit('duplicate emoji')
-    for code in EMOJI:
+    every = list(dict.fromkeys(EMOJI + singles()))
+    for code in every:
         cp = int(code, 16)
-        if not (cp < 0xF000 or 0x1F000 <= cp <= 0x1FFFF):
+        if not (cp < 0xE000 or 0x1F000 <= cp <= 0x1FFFF):
             raise SystemExit(f'{code}: outside the keyed ranges')
-    art = {c: pixels(picture(c)) for c in EMOJI}
+    art = {}
+    for c in every:
+        image = picture(c)
+        if image is None:
+            print(f'{c}: no Twemoji picture, skipped')
+            continue
+        art[c] = pixels(image)
     flags = 0
     for region in FLAGS:
         image = picture(flagCode(region))
