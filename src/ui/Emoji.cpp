@@ -1,9 +1,8 @@
 #define EMOJI_DATA_DEFINE
 #include "ui/Emoji.h"
 namespace emoji {
-int find(uint32_t cp) {
-  uint32_t k = cp >= 0x1f000 && cp <= 0x1ffff ? cp - 0x10000 : cp;
-  if(k >= 0xf000 && cp < 0x1f000) return -1;
+namespace {
+int search(uint32_t k) {
   int lo = 0, hi = Count - 1;
   while(lo <= hi) {
     int mid = (lo + hi) / 2;
@@ -12,6 +11,16 @@ int find(uint32_t cp) {
     else hi = mid - 1;
   }
   return -1;
+}
+}
+int find(uint32_t cp) {
+  uint32_t k = cp >= 0x1f000 && cp <= 0x1ffff ? cp - 0x10000 : cp;
+  if(k >= 0xe000 && cp < 0x1f000) return -1; // 0xE000-0xEFFF key the flags, 0xF000 up the U+1Fxxx emoji
+  return search(k);
+}
+int findFlag(char a, char b) {
+  if(a < 'A' || a > 'Z' || b < 'A' || b > 'Z') return -1;
+  return search(0xe000 + (a - 'A') * 26 + (b - 'A'));
 }
 bool decode(int index, uint8_t px[Size * Size]) {
   if(index < 0 || unsigned(index) >= Count) return false;

@@ -414,9 +414,11 @@ Rules from earlier releases that still apply to the M9 and Heltec:
   restart brings it back): only frequency, BW, SF and CR change.
 - Emoji: `tools/gen/emoji.py` builds `src/ui/EmojiData.h` from Twemoji 15.1 (CC-BY 4.0, attribution in the README and
   the header; cached in `vendor-cache/twemoji`). `src/ui/Emoji.cpp` — lookup and decoder, `src/ui/Emoji.h` —
-  modifiers, flags as letters, a frame for emoji without a picture, `mono()` for monochrome screens. Drawn by `glyph()`
-  in `src/ui/Ui.cpp` and `emojiGlyph()`/`glyph()` in `src/ui/UiHeltec.cpp`; width — `glyphCells()` (2). New emoji go
-  into the generator's `EMOJI` list.
+  modifiers, a frame for emoji without a picture, `mono()` for monochrome screens. Flags (two regional indicators) are
+  pictures too (`findFlag`, keys 0xE000 + the letters, the generator's `FLAGS`); on the M9 `nextGlyph()` draws a pair
+  as one, a letter badge when it has no picture; the Heltec shows the letters. Drawn by `glyph()` in `src/ui/Ui.cpp`
+  and `emojiGlyph()`/`glyph()` in `src/ui/UiHeltec.cpp`; width — `glyphCells()` (2). New emoji go into the
+  generator's `EMOJI` list.
 - Backup (`renderBackup`/`backupSave`/`backupRestore` in `web/js/settings.js`): assembled with ordinary commands, writes
   back only what is ticked, the node key last (`identity set` restarts the board after 1.5 s; `restartTick` calls
   `meshRadio.flush()` first). Commands `identity` (128 hex), `identity set`, `contact add {JSON}`

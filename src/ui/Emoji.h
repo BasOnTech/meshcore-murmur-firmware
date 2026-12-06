@@ -1,11 +1,13 @@
 #pragma once
-// Emoji on the screens: 12x12 pixel art of about 300 common emoji (EmojiData.h, tools/gen/emoji.py; Twemoji,
+// Emoji on the screens: 12x12 pixel art of about 300 common emoji and the flags (EmojiData.h, tools/gen/emoji.py; Twemoji,
 // CC-BY 4.0). Colour screens draw the palette colours; monochrome ones light the main colour group.
 #include <stdint.h>
 #include "ui/EmojiData.h"
 namespace emoji {
 // Index of the code point in the set, or -1.
 int find(uint32_t cp);
+// Index of a flag (two regional indicator letters, 'N','L'), or -1 when it has no picture.
+int findFlag(char a, char b);
 // The picture, row by row: 0 transparent, else palette index + 1. False if the data is damaged.
 bool decode(int index, uint8_t px[Size * Size]);
 // Monochrome: 1 for the lit pixels. Two groups of clearly different brightness (a face and its eyes, a
@@ -13,7 +15,7 @@ bool decode(int index, uint8_t px[Size * Size]);
 void mono(uint8_t px[Size * Size]);
 // Marks that only change the emoji before them (variation selectors, skin tones, joiner, keycap, tags).
 inline bool modifier(uint32_t cp) { return cp == 0xfe0f || cp == 0xfe0e || cp == 0x200d || cp == 0x20e3 || (cp >= 0x1f3fb && cp <= 0x1f3ff) || (cp >= 0xe0020 && cp <= 0xe007f); }
-// A regional indicator (two of them make a flag) is drawn as its letter: "RU".
+// A regional indicator: two make a flag (findFlag); one alone, or a pair without a picture, shows its letter.
 inline char flagLetter(uint32_t cp) { return cp >= 0x1f1e6 && cp <= 0x1f1ff ? char('A' + (cp - 0x1f1e6)) : 0; }
 // Emoji blocks without a picture here: a placeholder keeps them visible.
 inline bool pictograph(uint32_t cp) { return (cp >= 0x1f000 && cp <= 0x1faff) || (cp >= 0x2600 && cp <= 0x27bf) || (cp >= 0x2b00 && cp <= 0x2bff); }

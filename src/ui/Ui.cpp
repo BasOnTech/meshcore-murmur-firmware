@@ -295,6 +295,12 @@ const char* substitute(uint32_t cp) {
 }
 // Emoji (Emoji.h): the picture in its colours, 12 px (8 px in the small face) from 1 px under the baseline,
 // 2 px apart (the pictures fill their squares).
+int emojiPicture(int x, int y, int e, const Face& f, bool paint) {
+  int s = f.main == small.main ? 8 : emoji::Size;
+  uint8_t px[emoji::Size * emoji::Size];
+  if(paint && emoji::decode(e, px)) emoji::draw(px, x, y - s + 1 + s / 12, s, [](int a, int b, uint8_t v) { hardware.canvas->drawPixel(a, b, rgb(emoji::palette[v - 1])); });
+  return s + 2;
+}
 int glyph(int x, int y, uint32_t cp, const Face& f, uint16_t color, bool paint) {
   auto& u = hardware.font;
   const uint8_t* use = nullptr;
@@ -302,12 +308,7 @@ int glyph(int x, int y, uint32_t cp, const Face& f, uint16_t color, bool paint) 
   if(cp >= 0x203c) {
     if(emoji::modifier(cp)) return 0;
     int e = emoji::find(cp);
-    if(e >= 0) {
-      int s = f.main == small.main ? 8 : emoji::Size;
-      uint8_t px[emoji::Size * emoji::Size];
-      if(paint && emoji::decode(e, px)) emoji::draw(px, x, y - s + 1 + s / 12, s, [](int a, int b, uint8_t v) { hardware.canvas->drawPixel(a, b, rgb(emoji::palette[v - 1])); });
-      return s + 2;
-    }
+    if(e >= 0) return emojiPicture(x, y, e, f, paint);
   }
   if(const AaGlyph* a = aaFind(f.aa, cp)) return paint ? aaDraw(x, y, *a, f.aa, color) : a->advance;
   if(cp <= 0xffff) {
@@ -340,8 +341,8 @@ int glyph(int x, int y, uint32_t cp, const Face& f, uint16_t color, bool paint) 
   u.setForegroundColor(color);
   return u.drawGlyph(x, y, cp);
 }
-// A flag (two regional indicators, e.g. NL): their letters in the small face on an outlined badge, so it reads as a
-// flag and not as the text "NL". A lone indicator stays a plain letter (glyph()).
+// A flag (two regional indicators, e.g. NL) without a picture: its letters in the small face on an outlined badge,
+// so it reads as a flag and not as the text "NL". A lone indicator stays a plain letter (glyph()).
 int flagBadge(int x, int y, char a, char b, const Face& f, uint16_t color, bool paint) {
   char letters[3] = {a, b, 0};
   int w = 0;
@@ -362,7 +363,8 @@ int nextGlyph(int x, int y, const String& s, unsigned& i, const Face& f, uint16_
     if(j < s.length())
       if(char b = emoji::flagLetter(nextCp(s, j))) {
         i = j;
-        return flagBadge(x, y, a, b, f, color, paint);
+        int e = emoji::findFlag(a, b);
+        return e >= 0 ? emojiPicture(x, y, e, f, paint) : flagBadge(x, y, a, b, f, color, paint);
       }
   }
   return glyph(x, y, cp, f, color, paint);
