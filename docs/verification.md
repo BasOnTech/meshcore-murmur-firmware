@@ -9,7 +9,11 @@ hardware check, and a result belongs to the image it was taken on, not to every 
 > accelerometer's noise never counted as motion (0.04 g threshold); two touches by hand were seen. A touch during
 > the 10-minute rest started the next search on time (900 s); untouched through the following 15-minute rest, the
 > GPS stayed off when it was due (`gps_still_rests` 1, still off 5 minutes later). Not checked: a fix held while
-> still (needs sky), gentle motion such as a slow car, the one-hour search, the current saved.
+> still (needs sky), gentle motion such as a slow car, the one-hour search.
+> On battery overnight (the M9's battery log, 15.5 h, screen mostly dark, Bluetooth off, indoors): 4331 → 4029 mV;
+> the GPS was on 2259 s (18 rests kept for stillness, 21 searches). The same 4200 → 4070 mV took 7.5 h with this
+> image and 5 h the night before with 1.5.0 (no normal-mode sleep, GPS searching every 20 minutes): about a third
+> less drain, in line with 62 → 39 mA on the USB meter. One night each, different traffic: not a lab measurement.
 
 > **After 1.5.0, M9 (5 December 2026): light sleep in normal mode.** Installed on the user's M9 (v1.1, `-dirty`
 > on a783dd8) with `pio run -e m9 -t upload`; the Heltec V4 was only built, not flashed. The full pass was not run.
