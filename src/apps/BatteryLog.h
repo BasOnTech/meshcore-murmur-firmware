@@ -13,7 +13,8 @@ struct Sample {
   uint16_t mv = 0; // 0: no data (the board was off or restarting)
   uint8_t flags = 0, spare = 0;
 };
-// The functions of the usage list. Cpu: the processor at 80 MHz, always; CpuFast: the extra at 240 MHz.
+// The functions of the usage list. Cpu: the processor awake at 80 MHz (its time; light sleep adds about 1 mA to its
+// charge, not to its time); CpuFast: the extra at 240 MHz.
 enum Use : uint8_t { Cpu, CpuFast, Screen, Gps, Ble, BleLink, Wifi, LoraRx, LoraTx, Other, UseCount };
 const char* useName(Use u);      // English; the screens translate with trText()
 uint16_t useMa(Use u);           // the typical current assumed for it, mA (the screen: at the current brightness)

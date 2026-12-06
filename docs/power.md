@@ -104,8 +104,8 @@ goes away after the battery reached 4.1 V or gained 0.1 V. The log is saved to L
   `drain`, `since` and `use` with `ma`, `s` and `mah` for each function).
 
 The line is measured; the list is **estimated**. The board has no current sensor, so each function's time on is
-multiplied by a typical current for its parts (the table `Ma` in `BatteryLog.cpp`: processor 22 mA at 80 MHz and
-18 mA more at 240 MHz, M9 backlight 10–60 mA by brightness, GPS 15 mA on the M9 and 25 mA on the Heltec, BLE
+multiplied by a typical current for its parts (the table `Ma` in `BatteryLog.cpp`: processor 22 mA awake at 80 MHz
+and 18 mA more at 240 MHz; its time is the time awake, light sleep adds 1 mA to its charge but not to its time; M9 backlight 10–60 mA by brightness, GPS 15 mA on the M9 and 25 mA on the Heltec, BLE
 10 mA plus 10 mA with a connection, Wi-Fi 90 mA, LoRa receive 5–6 mA, transmit 120 mA (M9) or 250 mA (Heltec)
 for the packets' time on air, other parts 3–5 mA). These numbers have not been measured on our boards; replace
 them with measurements from a USB power meter when they exist. The drain rate is a straight line through the

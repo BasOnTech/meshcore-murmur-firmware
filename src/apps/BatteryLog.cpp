@@ -26,6 +26,7 @@ struct Store {
 Store st;
 // The current period (PeriodS seconds) and the accounting state.
 uint32_t lastTick = 0, newestAt = 0, periodS = 0, mvSum = 0, mvN = 0, txMsSeen = 0, txRest = 0, gpsBytesSeen = 0, gpsBytesAt = 0;
+uint32_t sleptSeen = 0, sleepRest = 0; // light sleep (Power.cpp) in ms, not yet counted
 uint16_t onS[6] = {}; // seconds of each flag in this period: usb, screen, ble, wifi, gps, fast
 bool booted = true, onUsb = false, loaded = false;
 uint16_t usbFromMv = 0; // the voltage when USB power came, to tell a charge from a short plug-in
@@ -83,6 +84,8 @@ constexpr uint16_t Ma[UseCount] = {22, 18, 0, 25, 10, 10, 90, 5, 250, 3}; // Hel
 #else
 constexpr uint16_t Ma[UseCount] = {22, 18, 0, 15, 10, 10, 90, 6, 120, 5}; // M9: LR1110, AG3335, TFT backlight
 #endif
+// The processor in light sleep (Power.cpp): the ESP32-S3 itself draws well under 1 mA; rounded up for what it keeps on.
+constexpr uint16_t SleepMa = 1;
 uint16_t screenMa() {
 #if defined(MM_COMPACT)
   return 8 + 12u * config.brightness / 255;  // OLED: about the share of lit pixels, contrast barely matters
@@ -127,7 +130,8 @@ void close() {
   memset(onS, 0, sizeof onS);
   if(++sinceSave >= 12) save();
 }
-void account(uint32_t dt, bool usb, bool screen, bool ble, bool link, bool wifi, bool gps, bool fast, uint32_t txMs) {
+// asleep: seconds of dt the processor spent in light sleep.
+void account(uint32_t dt, uint32_t asleep, bool usb, bool screen, bool ble, bool link, bool wifi, bool gps, bool fast, uint32_t txMs) {
   if(usb != onUsb) {
     // Unplugged after a charge (full, or 0.1 V gained): a new "since the last charge".
     if(!usb && (hardware.batteryMv >= 4100 || hardware.batteryMv >= usbFromMv + 100)) {
@@ -154,7 +158,9 @@ void account(uint32_t dt, bool usb, bool screen, bool ble, bool link, bool wifi,
       st.secs[u] += s;
       st.mas[u] += s * ma;
     };
-    add(Cpu, true, dt, Ma[Cpu]);
+    // Processor: its time awake; light sleep adds only its small charge.
+    add(Cpu, true, dt - asleep, Ma[Cpu]);
+    st.mas[Cpu] += asleep * SleepMa;
     add(CpuFast, fast, dt, Ma[CpuFast]);
     add(Screen, screen, dt, screenMa());
     add(Gps, gps, dt, Ma[Gps]);
@@ -263,7 +269,12 @@ void tick() {
   bool gps = hardware.gpsOn() && now - gpsBytesAt < 10000; // powered and talking: a missing receiver draws nothing
   uint32_t tx = meshRadio.txAirMs - txMsSeen;
   txMsSeen = meshRadio.txAirMs;
-  account(dt, usbNow(), !uiScreenOff(), bleActive(), bleConnected(), WiFi.getMode() != WIFI_OFF, gps, getCpuFrequencyMhz() > 80, tx);
+  uint32_t slept = powerSleptMs();
+  sleepRest += slept - sleptSeen;
+  sleptSeen = slept;
+  uint32_t asleep = min(sleepRest / 1000, dt);
+  sleepRest = min<uint32_t>(sleepRest - asleep * 1000, 1000); // a stalled loop's extra sleep is dropped, as its time is
+  account(dt, asleep, usbNow(), !uiScreenOff(), bleActive(), bleConnected(), WiFi.getMode() != WIFI_OFF, gps, getCpuFrequencyMhz() > 80, tx);
 #endif
 }
 void flush() {
