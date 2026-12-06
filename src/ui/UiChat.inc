@@ -172,8 +172,8 @@ void drawChat() {
   };
   auto sameSender = [&](const ChatMessage& a, const ChatMessage& b) { return a.outgoing == b.outgoing && (a.outgoing || (a.source == b.source && !strcmp(a.name, b.name))) && close(a, b); };
   auto textWidth = [&](int j) { return right - textX - (cont[j] && meshRadio.history[indices[j]].outgoing ? 16 : 0); };
-  // A day line ("Today", "Yesterday", a date) above the first message of each day; it ends a merge.
-  const int dayH = 18;
+  // A day pill ("Today", "Yesterday", a date) above the first message of each day; it ends a merge.
+  const int dayH = 24; // the pill (14 px) sits 6 px under the gap above and 4 px over its first message
   bool newDay[64] = {};
   int heights[64], content = 0;
   for(int j = 0; j < total; j++) {
@@ -202,11 +202,12 @@ void drawChat() {
     if(y > floor) continue; // under the composer
     auto& m = meshRadio.history[indices[j]];
     if(newDay[j]) {
+      // A pill rather than a rule: rules already part the messages, the pill heads the day under it.
       String day = dayText(m.timestamp);
-      int w = measure(day, small), mid = y + 8;
-      d.drawFastHLine(12, mid - 3, 148 - w / 2 - 12, gridLine);
-      d.drawFastHLine(172 + w / 2, mid - 3, 308 - 172 - w / 2, gridLine);
-      textCenter(160, mid, day, textSubtle, small);
+      int w = measure(day, small) + 16;
+      d.fillRoundRect(160 - w / 2, y + 6, w, 14, 7, surfaceCard); // round ends: half its height
+      d.drawRoundRect(160 - w / 2, y + 6, w, 14, 7, border);
+      textCenter(160, y + 16, day, textMuted, small);
       y += dayH;
       h -= dayH;
       hy = y + 8;
