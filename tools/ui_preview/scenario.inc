@@ -113,6 +113,7 @@ static void scenario(){
   ChatMessage m=base;m.outgoing=true;m.source=meshRadio.nodeId;m.destination=to;m.session=config.bootCounter;m.status=ChatMessage::Failed;m.heard=0;m.tries=3;m.route=ChatMessage::RouteFlood;m.timestamp=time(nullptr)-120;m.uptime=0;m.id=910;strcpy(m.name,"M9");strcpy(m.text,"Are you at the station?");
   if(ChatMessage* s=meshRadio.historyPush())*s=m;
   key(0xb6);shot("chat-failed-alone");key(0xb5);key(13);
+  must(uiStatus().indexOf("\"menu_row\":\"resend\"")>=0,"Send again first for a message not confirmed");shot("message-menu-failed");
   for(int i=0;i<4&&uiStatus().indexOf("\"menu_row\":\"info\"")<0;i++)key(0xb6);
   key(13);must(uiStatus().indexOf("\"message_info\":true")>=0,"Details open");shot("message-info-alone");
   for(int i=0;i<4&&(uiStatus().indexOf("\"page\":\"chat\"")<0||uiStatus().indexOf("\"chat_pick\"")>=0);i++)key(0x86);

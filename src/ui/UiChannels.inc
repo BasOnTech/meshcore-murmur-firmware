@@ -731,13 +731,16 @@ int messageMenuList(MessageRow* out) {
   const ChatMessage* m = pickedMessage();
   if(!m) return 0;
   int n = 0;
+  // Ours, not confirmed or passed on by no repeater: sending it again comes first, it is what one wants then.
+  bool retry = m->outgoing && (m->status == ChatMessage::Failed || notRepeated(*m));
+  if(retry) out[n++] = MsgResend;
   if(replyable()) out[n++] = MsgReply;
   out[n++] = MsgInfo;
   if(mapPathBuild(*m, recipient)) out[n++] = MsgMap;
   out[n++] = MsgCopy;
   out[n++] = MsgClip;
   // A direct message waiting for its ACK is still being sent (up to 3 tries); a channel post is done once sent.
-  if(m->outgoing && (m->status == ChatMessage::Delivered || m->status == ChatMessage::Failed || (m->status == ChatMessage::Sent && channels::isChannel(recipient)))) out[n++] = MsgResend;
+  if(!retry && m->outgoing && (m->status == ChatMessage::Delivered || m->status == ChatMessage::Failed || (m->status == ChatMessage::Sent && channels::isChannel(recipient)))) out[n++] = MsgResend;
   out[n++] = MsgDelete;
   return n;
 }

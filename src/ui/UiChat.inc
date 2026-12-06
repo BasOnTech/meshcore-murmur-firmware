@@ -82,10 +82,10 @@ void statusMark(int x, int y, const ChatMessage& m) {
     d.drawLine(x, y - 3, x + 2, y - 1, graphicMuted);
     d.drawLine(x + 2, y - 1, x + 6, y - 6, graphicMuted);
     break;
-  case ChatMessage::Delivered:
+  case ChatMessage::Delivered: // in the ok colour: apart from the accent stripe that marks our own messages
     for(int k : {0, 4}) {
-      d.drawLine(x + k, y - 3, x + k + 2, y - 1, accent);
-      d.drawLine(x + k + 2, y - 1, x + k + 6, y - 6, accent);
+      d.drawLine(x + k, y - 3, x + k + 2, y - 1, ok);
+      d.drawLine(x + k + 2, y - 1, x + k + 6, y - 6, ok);
     }
     break;
   case ChatMessage::Failed:
