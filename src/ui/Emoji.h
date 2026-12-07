@@ -1,11 +1,16 @@
 #pragma once
-// Emoji on the screens: 12x12 pixel art of about 300 common emoji and the flags (EmojiData.h, tools/gen/emoji.py; Twemoji,
+// Emoji on the screens: 12x12 pixel art of every single-code-point emoji and the flags (EmojiData.h, tools/gen/emoji.py; Twemoji,
 // CC-BY 4.0). Colour screens draw the palette colours; monochrome ones light the main colour group.
 #include <stdint.h>
 #include "ui/EmojiData.h"
 namespace emoji {
 // Index of the code point in the set, or -1.
 int find(uint32_t cp);
+// A text-default emoji (☁, ➡, 🌦, ™ not on the hand-picked list): a picture only with U+FE0F after it, as phones send
+// it; bare it stays text (selectorFollows).
+bool selectorOnly(int index);
+// U+FE0F (UTF-8 EF B8 8F) at byte i of s.
+inline bool selectorFollows(const char* s, unsigned length, unsigned i) { return i + 2 < length && uint8_t(s[i]) == 0xef && uint8_t(s[i + 1]) == 0xb8 && uint8_t(s[i + 2]) == 0x8f; }
 // Index of a flag (two regional indicator letters, 'N','L'), or -1 when it has no picture.
 int findFlag(char a, char b);
 // The picture, row by row: 0 transparent, else palette index + 1. False if the data is damaged.

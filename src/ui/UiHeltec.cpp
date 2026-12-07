@@ -116,10 +116,10 @@ void useFont(const uint8_t* f) {
 // Emoji (Emoji.h), two columns (and the 1 px gap) wide: 12 px (8 px in the small fonts) from 1 px under the baseline. The colour
 // TFTs (Tracker, T096) draw the picture's colours, monochrome panels its lit group in `color`. An emoji
 // without a picture here gets a frame. -1: not an emoji.
-int emojiGlyph(int x, int y, uint32_t cp, const uint8_t* f, uint16_t color, bool paint) {
+int emojiGlyph(int x, int y, uint32_t cp, const uint8_t* f, uint16_t color, bool paint, bool selector) {
   if(emoji::modifier(cp)) return 0;
   int e = emoji::find(cp);
-  if(e < 0) return -1;
+  if(e < 0 || (!selector && emoji::selectorOnly(e))) return -1; // text-default without U+FE0F: text
   int s = f == small || f == u8g2_font_4x6_t_cyrillic ? 8 : emoji::Size;
   uint8_t px[emoji::Size * emoji::Size];
   if(!paint || !emoji::decode(e, px)) return s + 1;
@@ -128,10 +128,11 @@ int emojiGlyph(int x, int y, uint32_t cp, const uint8_t* f, uint16_t color, bool
   return s + 1;
 }
 // Glyph by glyph: what the font lacks comes from its fallback fonts (I18n.h); Arabic in visual order.
-int glyph(int x, int y, uint32_t cp, const uint8_t* f, uint16_t color, bool paint) {
+// selector: U+FE0F follows cp, which makes a text-default emoji (☁, ➡) a picture (Emoji.h selectorOnly).
+int glyph(int x, int y, uint32_t cp, const uint8_t* f, uint16_t color, bool paint, bool selector = false) {
   if(char l = emoji::flagLetter(cp)) cp = uint8_t(l);
   if(cp >= 0x203c) {
-    int w = emojiGlyph(x, y, cp, f, color, paint);
+    int w = emojiGlyph(x, y, cp, f, color, paint, selector);
     if(w >= 0) return w;
   }
   const uint8_t* use = cp <= 0xffff && fontHasGlyph(f, cp) ? f : nullptr;
@@ -154,11 +155,17 @@ int glyph(int x, int y, uint32_t cp, const uint8_t* f, uint16_t color, bool pain
 int width(const String& value, const uint8_t* f) {
   const String& s = value;
   int w = 0;
-  for(unsigned i = 0; i < s.length();) w += glyph(0, 0, utf8Next(s, i), f, 0, false);
+  for(unsigned i = 0; i < s.length();) {
+    uint32_t cp = utf8Next(s, i);
+    w += glyph(0, 0, cp, f, 0, false, emoji::selectorFollows(s.c_str(), s.length(), i));
+  }
   return w;
 }
 void say(int x, int y, const String& s, const uint8_t* f = body, uint16_t color = 1) {
-  for(unsigned i = 0; i < s.length();) x += glyph(x, y, utf8Next(s, i), f, color, true);
+  for(unsigned i = 0; i < s.length();) {
+    uint32_t cp = utf8Next(s, i);
+    x += glyph(x, y, cp, f, color, true, emoji::selectorFollows(s.c_str(), s.length(), i));
+  }
 }
 void sayRight(int x, int y, const String& value, const uint8_t* f = small, uint16_t color = 1) { say(x - width(value, f), y, value, f, color); }
 // Up to `maximum` 21-column rows, wrapped at spaces; longer text pages every four seconds.

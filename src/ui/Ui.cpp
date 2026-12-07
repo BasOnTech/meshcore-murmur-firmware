@@ -301,14 +301,15 @@ int emojiPicture(int x, int y, int e, const Face& f, bool paint) {
   if(paint && emoji::decode(e, px)) emoji::draw(px, x, y - s + 1 + s / 12, s, [](int a, int b, uint8_t v) { hardware.canvas->drawPixel(a, b, rgb(emoji::palette[v - 1])); });
   return s + 2;
 }
-int glyph(int x, int y, uint32_t cp, const Face& f, uint16_t color, bool paint) {
+// selector: U+FE0F follows cp, which makes a text-default emoji (☁, ➡) a picture (Emoji.h selectorOnly).
+int glyph(int x, int y, uint32_t cp, const Face& f, uint16_t color, bool paint, bool selector = false) {
   auto& u = hardware.font;
   const uint8_t* use = nullptr;
   if(char l = emoji::flagLetter(cp)) cp = uint8_t(l);
   if(cp >= 0x203c) {
     if(emoji::modifier(cp)) return 0;
     int e = emoji::find(cp);
-    if(e >= 0) return emojiPicture(x, y, e, f, paint);
+    if(e >= 0 && (selector || !emoji::selectorOnly(e))) return emojiPicture(x, y, e, f, paint);
   }
   if(const AaGlyph* a = aaFind(f.aa, cp)) return paint ? aaDraw(x, y, *a, f.aa, color) : a->advance;
   if(cp <= 0xffff) {
@@ -367,7 +368,7 @@ int nextGlyph(int x, int y, const String& s, unsigned& i, const Face& f, uint16_
         return e >= 0 ? emojiPicture(x, y, e, f, paint) : flagBadge(x, y, a, b, f, color, paint);
       }
   }
-  return glyph(x, y, cp, f, color, paint);
+  return glyph(x, y, cp, f, color, paint, emoji::selectorFollows(s.c_str(), s.length(), i));
 }
 int measure(const String& text, const Face& f = body) {
   const String& s = text;

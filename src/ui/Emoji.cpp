@@ -18,6 +18,7 @@ int find(uint32_t cp) {
   if(k >= 0xe000 && cp < 0x1f000) return -1; // 0xE000-0xEFFF key the flags, 0xF000 up the U+1Fxxx emoji
   return search(k);
 }
+bool selectorOnly(int index) { return index >= 0 && unsigned(index) < Count && (selector[index >> 3] >> (7 - (index & 7)) & 1); }
 int findFlag(char a, char b) {
   if(a < 'A' || a > 'Z' || b < 'A' || b > 'Z') return -1;
   return search(0xe000 + (a - 'A') * 26 + (b - 'A'));

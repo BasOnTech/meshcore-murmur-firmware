@@ -420,7 +420,9 @@ Rules from earlier releases that still apply to the M9 and Heltec:
   and `emojiGlyph()`/`glyph()` in `src/ui/UiHeltec.cpp`; width — `glyphCells()` (2). The set is every
   single-code-point emoji that is an emoji by default (Unicode's `emoji-test.txt` 15.1, cached; Python could not
   reach unicode.org here, `curl` into `vendor-cache/twemoji/emoji-test-15.1.txt` works) plus the `EMOJI` list for
-  text-default ones (❤, ☀); skin tones and joined sequences are not drawn (the base emoji or a frame shows).
+  text-default ones drawn always (❤, ☀); every other text-default one (☁ ➡ 🌦 ™) has a picture drawn only when
+  U+FE0F follows it, as phones send them (`selected()` in the generator, `emoji::selectorOnly`, the lookahead in
+  `nextGlyph()` and UiHeltec's `width()`/`say()`); skin tones and joined sequences are not drawn (the base emoji or a frame shows).
 - Backup (`renderBackup`/`backupSave`/`backupRestore` in `web/js/settings.js`): assembled with ordinary commands, writes
   back only what is ticked, the node key last (`identity set` restarts the board after 1.5 s; `restartTick` calls
   `meshRadio.flush()` first). Commands `identity` (128 hex), `identity set`, `contact add {JSON}`

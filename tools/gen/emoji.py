@@ -71,6 +71,24 @@ def singles():
     return out
 
 
+def selected():
+    """Text-default emoji (☁, ➡, 🌦, ™...): one code point that is fully qualified only with U+FE0F after it, as phones
+    send them. They get a picture too, drawn only where U+FE0F follows (Emoji.h selectorOnly); bare, they stay text.
+    Below U+203C (©, ®, digits, # and *) the screens never look for a picture."""
+    path = CACHE / 'emoji-test-15.1.txt'
+    out = []
+    for line in path.read_text(encoding='utf-8').splitlines():
+        if '; fully-qualified' not in line:
+            continue
+        cps = line.split(';')[0].split()
+        if len(cps) != 2 or cps[1].upper() != 'FE0F':
+            continue
+        cp = int(cps[0], 16)
+        if cp >= 0x203C:
+            out.append(f'{cp:x}')
+    return out
+
+
 def flagCode(region):
     return '-'.join(f'{0x1F1E6 + ord(c) - 65:x}' for c in region)
 
@@ -251,6 +269,9 @@ def main():
     if len(set(EMOJI)) != len(EMOJI):
         raise SystemExit('duplicate emoji')
     every = list(dict.fromkeys(EMOJI + singles()))
+    # Text-default ones the hand-picked list does not draw always: a picture only with U+FE0F after them.
+    optional = [c for c in dict.fromkeys(selected()) if c not in every]
+    every += optional
     for code in every:
         cp = int(code, 16)
         if not (cp < 0xE000 or 0x1F000 <= cp <= 0x1FFFF):
@@ -271,6 +292,7 @@ def main():
         art[flagCode(region)] = pixels(image)
         flags += 1
     codes = sorted(art, key=key)
+    optionalSet = set(optional)
     data = {}
     for c in codes:
         data[c] = encode(art[c])
@@ -289,11 +311,16 @@ def main():
              '#if defined(EMOJI_DATA_DEFINE)',
              'const uint16_t keys[Count]={' + ','.join(f'0x{key(c):04x}' for c in codes) + '};',
              'const uint8_t sizes[Count]={' + ','.join(str(len(data[c])) for c in codes) + '};',
+             '// bit n (of byte n/8, MSB first): emoji n is text by default, a picture only with U+FE0F after it',
+             'const uint8_t selector[(Count+7)/8]={' + ','.join(
+                 '0x%02x' % sum(0x80 >> b for b in range(8) if i + b < len(codes) and codes[i + b] in optionalSet)
+                 for i in range(0, len(codes), 8)) + '};',
              f'const uint8_t bits[{len(blob)}]={{']
     for i in range(0, len(blob), 32):
         lines.append(' ' + ','.join(f'0x{b:02x}' for b in blob[i:i + 32]) + ',')
     lines += ['};', '#endif', '}', '']
     (ROOT / 'src/ui/EmojiData.h').write_text('\n'.join(lines))
+    print(f'{len(optional)} of them only with U+FE0F')
     print(f'{len(codes)} emoji ({flags} flags), {len(blob)} bytes of pictures, {len(blob) + 3 * len(codes)} with the index')
     if args.sheet:
         from PIL import Image
