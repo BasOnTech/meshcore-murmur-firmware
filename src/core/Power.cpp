@@ -200,7 +200,7 @@ bool normalMaySleep() {
   return sleepOnUsb || hardware.usbPower != 1;
 }
 bool maySleep(bool usbIdle) {
-  if(bleActive() || !usbIdle || meshRadio.busy()) return false;
+  if(bleActive() || !usbIdle || meshRadio.busy() || hardware.sounding()) return false;
   if(config.role == RoleNormal ? !normalMaySleep() : !meshServer.running()) return false;
   if(millis() < FirstSleep || millis() - inputAt < AwakeAfterInput) return false;
 #if defined(MM_NATIVE_USB)
@@ -220,6 +220,7 @@ void lightSleep() {
   esp_sleep_enable_uart_wakeup(0); // the waking bytes are lost
 #endif
   esp_sleep_enable_timer_wakeup((config.role == RoleNormal ? NormalSleepMs : SleepMs) * 1000ULL);
+  hardware.quietSleep(true);
 #if defined(MM_POWER_DEBUG)
   if(sleeps < 5) Serial.printf("PWR sleep %lu at %lu\n", sleeps, millis());
 #endif
@@ -227,6 +228,7 @@ void lightSleep() {
   if(gpio_get_level(irq)) {
     portEXIT_CRITICAL(&sleepMux);
     esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_ALL);
+    hardware.quietSleep(false);
     return;
   } // a packet came in: handle it first
   gpio_wakeup_enable(irq, GPIO_INTR_HIGH_LEVEL); // SX126x DIO1 / LR1110 IRQ / SX127x DIO0: packet received
@@ -243,6 +245,7 @@ void lightSleep() {
 #endif
   bool packet = gpio_get_level(irq);
   portEXIT_CRITICAL(&sleepMux);
+  hardware.quietSleep(false); // before a beep for the packet that woke us
   sleptUs += esp_timer_get_time() - start;
   sleeps++;
   if(packet) radioIrqPending(); // the edge passed during sleep

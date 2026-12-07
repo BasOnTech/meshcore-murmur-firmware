@@ -92,6 +92,11 @@ class Hardware {
   void setGps(bool enabled);
   void beep();
   void ping(uint16_t hz, uint16_t ms);
+  // A tone is still playing (queued notes included): no light sleep then (Power.cpp). The unplug beep was the first
+  // to play on battery with the screen dark; the board slept within it, the LEDC stopped and woke 10 times a second,
+  // and the beep came out as crackling static.
+  bool sounding() const;
+  void quietSleep(bool sleeping); // light sleep: the buzzer's driver held off, so its transistor cannot pick up noise
   void flush();
   // Power off (Power.cpp): the screen, GPS and peripheral supplies off; the levels are held through
   // deep sleep. started: begin() ran; false on a wake that goes back to sleep, when only the pin levels
@@ -106,6 +111,7 @@ class Hardware {
   bool gpsEnabled = false, gpsPowered = false;
   bool movedSinceRest = true, stillCounted = false, accelPrimed = false;
   uint32_t gpsWokeAt = 0, gpsFixAt = 0, gpsRestAt = 0, gpsHeldUntil = 0;
+  uint32_t soundUntil = 0;
   void gpsPower(bool on);
   void gpsSave();
   bool read(TwoWire& bus, uint8_t addr, uint8_t reg, uint8_t* bytes, uint8_t size, bool stop = false);

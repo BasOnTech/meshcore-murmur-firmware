@@ -163,6 +163,7 @@ void Hardware::begin() {
   pinMode(pins::gpsReset, OUTPUT);
   pinMode(pins::gpsWake, OUTPUT);
   pinMode(pins::buzzer, OUTPUT);
+  gpio_pulldown_en(gpio_num_t(pins::buzzer)); // keeps the driver transistor off whenever the pin is not driven
   pinMode(pins::usbSense, INPUT_PULLUP);
   digitalWrite(pins::buzzer, LOW);
   digitalWrite(pins::gpsWake, LOW);
@@ -305,11 +306,22 @@ void Hardware::powerDown(bool started) {
   }
 }
 int Hardware::wakePin() const { return -1; }
-void Hardware::beep() {
-  if(config.sound && !config.quietNow()) { tone(pins::buzzer, 2200, 60); }
-}
+void Hardware::beep() { ping(2200, 60); }
 void Hardware::ping(uint16_t hz, uint16_t ms) {
-  if(config.sound && !config.quietNow()) { tone(pins::buzzer, hz, ms); }
+  if(!config.sound || config.quietNow()) return;
+  tone(pins::buzzer, hz, ms); // queued behind notes still playing
+  const uint32_t now = millis();
+  soundUntil = (int32_t(soundUntil - now) > 0 ? soundUntil : now) + ms + 20;
+}
+bool Hardware::sounding() const { return int32_t(soundUntil - millis()) > 0; }
+void Hardware::quietSleep(bool sleeping) {
+  const gpio_num_t pin = gpio_num_t(pins::buzzer);
+  if(!sleeping) {
+    gpio_hold_dis(pin);
+    return;
+  }
+  digitalWrite(pins::buzzer, LOW); // tone() detached the pin back to the GPIO, whose level is this
+  gpio_hold_en(pin);
 }
 void Hardware::flush() { flushChangedRows(*this); }
 void Hardware::text(int x, int y, const String& value, uint16_t color) {

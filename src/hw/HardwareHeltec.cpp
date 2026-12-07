@@ -143,6 +143,8 @@ void Hardware::powerDown(bool started) {
 int Hardware::wakePin() const { return pins::button; }
 void Hardware::beep() {} // Standard V4 board has no buzzer.
 void Hardware::ping(uint16_t, uint16_t) {}
+bool Hardware::sounding() const { return false; }
+void Hardware::quietSleep(bool) {}
 void Hardware::flush() {
   display.clearDisplay();
   for(int y = 0; y < 64; y++)
