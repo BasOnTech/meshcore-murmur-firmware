@@ -95,6 +95,14 @@ quickly the receiver gets a fix again after a rest have not been measured.
 LoRa reception remains continuous. Apart from the USB-input readings above, Murmur current and battery-life gains
 are unmeasured; other firmware's measurements do not establish our results.
 
+## Battery reading
+
+Both boards sample the battery once a second and average it over about 16 s (`Hardware::batterySample`); the
+shown voltage follows only a change of 8 mV or more, and a step of 150 mV (or, on the M9, plugging in or out) at
+once. The cell's voltage moves by tens of mV with the load and a charger's current, and 10 mV is 2 % around
+3.75 V: read raw, the percentage jumped back and forth on USB power. The screens, the page, the app, the battery log
+and the low-battery guard all use the smoothed value.
+
 ## Battery log
 
 `src/apps/BatteryLog.cpp` keeps the battery voltage every 5 minutes for 48 hours (576 points) and, for each

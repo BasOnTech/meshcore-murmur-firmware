@@ -38,7 +38,20 @@ class Hardware {
   bool keyboardOk = false, rtcOk = false, rtcValid = false, sdOk = false, fsOk = false;
   bool compassOk = false, imuOk = false, compassSample = false, imuSample = false;
   float mag[3] = {}, accel[3] = {};
-  uint16_t batteryMv = 0;
+  uint16_t batteryMv = 0;  // smoothed (batterySample): what the screens, the page, the app and the battery log use
+  uint32_t batteryAvg = 0; // the running average × 16
+  // A 1 s sample in: averaged over about 16 s, and batteryMv follows only a change of 8 mV or more. The cell's
+  // voltage moves by tens of mV with the load and, on a charger, its current, and 10 mV is 2 % around 3.75 V: shown
+  // raw, the percentage jumped (57, 60, 61, 58 on USB power). A step of 150 mV, or plugging in or out (step), is
+  // taken at once.
+  void batterySample(uint16_t mv, bool step = false) {
+    int32_t target = int32_t(mv) << 4, avg = int32_t(batteryAvg);
+    if(!batteryAvg || step || abs(int(mv) - (avg >> 4)) >= 150) avg = target;
+    else avg += (target - avg) / 16;
+    batteryAvg = uint32_t(avg);
+    uint16_t shown = uint16_t((avg + 8) >> 4);
+    if(!batteryMv || step || abs(int(shown) - int(batteryMv)) >= 8 || avg == target) batteryMv = shown;
+  }
   int8_t usbPower = -1; // USB power (charging) from a sense pin: 1 yes, 0 battery, -1 no pin (the screens guess from the voltage)
   uint32_t gpsBytes = 0, lastKey = 0, keyCount = 0, utc = 0;
   uint8_t keyboardHw = 0, keyboardFw = 0;

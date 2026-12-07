@@ -89,7 +89,7 @@ void Hardware::tick() {
   analogSetPinAttenuation(pins::battery, ADC_2_5db); // as Meshtastic; the divider stays connected
   uint32_t sum = 0;
   for(int i = 0; i < 6; i++) sum += analogReadMilliVolts(pins::battery);
-  batteryMv = uint16_t((sum / 6) * pins::batteryScale);
+  batterySample(uint16_t((sum / 6) * pins::batteryScale));
   if(gpsTime()) {
     DateTime now(gps.date.year(), gps.date.month(), gps.date.day(), gps.time.hour(), gps.time.minute(), gps.time.second());
     setUtc(now.unixtime(), "GPS");
