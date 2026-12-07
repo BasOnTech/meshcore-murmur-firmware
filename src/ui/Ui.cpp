@@ -1520,6 +1520,12 @@ String perfReport() {
 constexpr uint32_t splashMs = 2000;
 bool splashHold = false;
 uint32_t splashAt = 0;
+// Plugged in: the status bar's battery with its plug, large, for chargeMs (drawCharging in uiTick). A dark screen
+// lights for it and goes dark again unless a key was pressed meanwhile.
+constexpr uint32_t chargeMs = 1500;
+int8_t chargeSeen = -1; // hardware.usbPower at the last tick: -1 not read yet (no splash at boot)
+bool chargeShown = false, chargeDark = false;
+uint32_t chargeAt = 0;
 void draw() {
   if(splashHold) return;
   uint32_t started = micros();
@@ -2135,6 +2141,27 @@ String eventLabel(const String& value) {
   if(config.lang != LangEn && (value.startsWith("Radio TX error") || value.startsWith("TX failed"))) return tr("Radio TX error");
   return value;
 }
+// The status bar's battery and plug (battery(), plug()) ten times larger, the battery filled to its charge, and
+// "Charging" with the percentage below.
+void drawCharging() {
+  auto& d = g();
+  d.fillScreen(surfacePage);
+  uint16_t mv = hardware.batteryMv;
+  unsigned pct = batteryPercent(mv);
+  const int s = 10, px = 95, top = 55; // the plug 6 wide, a gap of 1, the battery 6: 130 px across, centred
+  d.fillRect(px + 1 * s, top, s, 2 * s, ok);
+  d.fillRect(px + 4 * s, top, s, 2 * s, ok);
+  d.fillRect(px, top + 2 * s, 6 * s, 3 * s, ok);
+  d.fillRect(px + 1 * s, top + 5 * s, 4 * s, s, ok);
+  d.fillRect(px + 2 * s, top + 6 * s, 2 * s, 4 * s, ok);
+  int bx = px + 7 * s, by = top + 2 * s, bw = 6 * s, bh = 8 * s, line = 6;
+  d.fillRect(bx + 2 * s, top, 2 * s, 2 * s, ok); // the nub
+  for(int i = 0; i < line; i++) d.drawRect(bx + i, by + i, bw - 2 * i, bh - 2 * i, ok);
+  int inner = bh - 4 * line, fill = mv ? max(line, int(inner * pct / 100)) : 0;
+  if(fill) d.fillRect(bx + 2 * line, by + bh - 2 * line - fill, bw - 4 * line, fill, ok);
+  textCenter(160, top + 10 * s + 40, String(t("Charging")) + (mv ? " " + String(pct) + "%" : ""), textPrimary, big);
+  hardware.flush();
+}
 void uiTick() {
   if(splashHold) {
     if(millis() - splashAt < splashMs) return;
@@ -2179,6 +2206,29 @@ void uiTick() {
     }
     return;
   } // drawn once: the board turns off
+  // Plugged in: a short beep and the charging splash for a second, also on a dark screen (which goes dark again
+  // after it).
+  if(hardware.usbPower >= 0) {
+    if(chargeSeen == 0 && hardware.usbPower == 1 && !splashHold) {
+      chargeShown = true;
+      chargeAt = now;
+      chargeDark = wakeOnly;
+      wakeOnly = false; // lit (no light sleep while it shows)
+      hardware.brightness(config.brightness);
+      hardware.ping(1760, 70); // short; silent with Sound off or in the quiet hours (Hardware::ping)
+      drawCharging();
+    }
+    chargeSeen = hardware.usbPower;
+  }
+  bool keyedSince = int32_t(lastInput - chargeAt) > 0; // a key (or a waking message) ends it early and keeps the light
+  if(chargeShown && (now - chargeAt >= chargeMs || keyedSince)) {
+    chargeShown = false;
+    if(chargeDark && !keyedSince) {
+      hardware.brightness(0);
+      wakeOnly = true;
+    }
+    dirty = true;
+  }
   if(bootPick && page == RolePick && now - bootPickAt >= bootPickMs) {
     bootPick = false;
     change(homePage());
@@ -2212,7 +2262,7 @@ void uiTick() {
     locked = true;
     dirty = true;
   }
-  if(config.dimAfter && now - lastInput >= config.dimAfter * 1000UL) {
+  if(config.dimAfter && now - lastInput >= config.dimAfter * 1000UL && !chargeShown) {
     hardware.brightness(0);
     wakeOnly = true;
   }
@@ -2261,7 +2311,7 @@ void uiTick() {
   // A key or touch draws on the next pass; the radar sweep runs at up to 30 fps (a frame costs ~32 ms on M9), other animations at 20 fps; radio, map and network updates at most every 150 ms.
   uint32_t gap = keyed && dirty ? 0 : animate ? (uiRadarPage() ? 33 : 50)
                                               : 150;
-  if(update && !wakeOnly && now - lastDraw >= gap) {
+  if(update && !wakeOnly && !chargeShown && now - lastDraw >= gap) {
     draw();
     lastDraw = now;
     dirty = false;
