@@ -89,6 +89,7 @@ struct Peer {
   uint8_t publicKey[32] = {}, type = 0, pathLength = 255;
   uint8_t telemetry = 0; // what this contact may ask of our telemetry (MeshRadio::Telemetry*); 0: nothing, the default
   bool favourite = false; // starred by the owner: listed first, never overwritten by a new node, kept by "Erase all"
+  int8_t trend = 0;       // the signal since the previous reception over as many hops: 1 better, -1 worse, 0 steady or not comparable
 };
 class MeshRadio {
  public:

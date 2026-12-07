@@ -360,6 +360,12 @@ class MeshCoreBackend : public BaseChatMesh {
     p->latitude = c.gps_lat / 1e6f;
     p->longitude = c.gps_lon / 1e6f;
     if(heard) {
+      // The trend: SNR against the previous reception with the same hop count (the same kind of path; a different
+      // last repeater would compare unrelated links), 2 dB being past the usual spread of one link.
+      uint8_t pathHops = hops != 255 ? hops : p->hops;
+      p->trend = !p->heard || pathHops != p->hops ? 0 : owner.lastSnr >= p->snr + 2 ? 1
+                                                      : owner.lastSnr <= p->snr - 2 ? -1
+                                                                                    : 0;
       p->heard = true;
       p->seen = millis();
       p->rssi = owner.lastRssi;

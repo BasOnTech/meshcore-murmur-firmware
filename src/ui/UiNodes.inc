@@ -77,7 +77,11 @@ void drawNodeList() {
     kindIcon(30, y + 22, 9, kind, focus ? surfaceFocus : surfacePage);
     String age = p.heard ? ago(now - p.seen) : t("saved");
     textRight(306, y + 18, age, p.heard && now - p.seen < 1800000 ? ok : textMuted, small);
-    if(p.heard) bars(286 - measure(age, small), y + 18, snrLevel(p.snr), ok);
+    if(p.heard) {
+      int bx = 286 - measure(age, small);
+      bars(bx, y + 18, snrLevel(p.snr), ok);
+      if(p.trend) tri(bx - 7, y + 13, p.trend > 0 ? 0 : 2, 3, p.trend > 0 ? ok : warn); // better or worse than last time
+    }
     String name = fit(p.name, 200 - measure(age, small) - (p.favourite ? 14 : 0), bold);
     text(56, y + 18, name, textPrimary, bold);
     if(p.favourite) star(56 + measure(name, bold) + 8, y + 13, 5, favourite);
