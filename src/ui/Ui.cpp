@@ -609,7 +609,7 @@ int hintKey(const char* k) {
   static const struct {
     const char* name;
     int key;
-  } keys[] = {{"OK", Enter}, {"BACK", KeyBack}, {"DEL", Erase}, {"MSG", KeyMsg}, {"MAP", KeyMap}, {"HOME", KeyHome}, {"GPS", KeyAdv}, {"MIC", KeyMic}, {"CTRL", KeySet}, {"SPC", ' '}, {"<>", KeyRight}, {"<", KeyLeft}, {"^v", KeyDown}, {"O/I", 'o'}, {"MNU", KeyAt}};
+  } keys[] = {{"OK", Enter}, {"BACK", KeyBack}, {"DEL", Erase}, {"MSG", KeyMsg}, {"MAP", KeyMap}, {"HOME", KeyHome}, {"GPS", KeyAdv}, {"MIC", KeyMic}, {"CTRL", KeySet}, {"SPC", ' '}, {"<>", KeyRight}, {"<", KeyLeft}, {"^v", KeyDown}, {"+/-", '+'}, {"MNU", KeyAt}};
   for(auto& v : keys)
     if(!strcmp(k, v.name)) return v.key;
   if(!strcmp(k, tr("hold GPS"))) return KeyGps; // touching "hold GPS Announce" announces

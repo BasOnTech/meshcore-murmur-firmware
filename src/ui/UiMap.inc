@@ -304,7 +304,7 @@ void drawMap() {
                                                                    : online       ? t("Tiles unavailable")
                                                                                   : t("This zoom is not downloaded"),
                  textPrimary);
-      if(!maps.waiting) textCenter(160, 130, online ? fit(netError(), 240, small) : t("O/I zoom · Wi-Fi internet loads maps"), textMuted, small);
+      if(!maps.waiting) textCenter(160, 130, online ? fit(netError(), 240, small) : t("+/- zoom · Wi-Fi internet loads maps"), textMuted, small);
     }
     double metresPerPx = cos(maps.latitude * M_PI / 180) * 40075016.686 / scale;
     int nice[] = {5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000, 2000000}, dist = nice[0];
@@ -356,8 +356,8 @@ void drawMap() {
     d.fillRoundRect(cx - 15, 60, 30, 12, radiusOverlay, surfaceBar);
     textCenter(cx, 69, deg, textPrimary, small);
   }
-  if(mapPathShown) footer({{"<>", t("Pan")}, {"O/I", t("Zoom")}, {"OK", t("Fit path")}, {"BACK", t("Message")}});
-  else footer({{"<>", t("Pan")}, {"O/I", t("Zoom")}, {"OK", maps.follow ? t("Following") : t("To GPS")}, {"MNU", t("Nodes")}});
+  if(mapPathShown) footer({{"<>", t("Pan")}, {"+/-", t("Zoom")}, {"OK", t("Fit path")}, {"BACK", t("Message")}});
+  else footer({{"<>", t("Pan")}, {"+/-", t("Zoom")}, {"OK", maps.follow ? t("Following") : t("To GPS")}, {"MNU", t("Nodes")}});
 }
 void drawLibrary() {
   unsigned total = library.size();
