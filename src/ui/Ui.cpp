@@ -2218,6 +2218,8 @@ void uiTick() {
       hardware.ping(1760, 70); // short; silent with Sound off or in the quiet hours (Hardware::ping)
       drawCharging();
     }
+    // Unplugged: a lower beep, so a loose cable or a power bank switching off is noticed; the screen stays as it is.
+    if(chargeSeen == 1 && hardware.usbPower == 0 && !splashHold) hardware.ping(880, 70);
     chargeSeen = hardware.usbPower;
   }
   bool keyedSince = int32_t(lastInput - chargeAt) > 0; // a key (or a waking message) ends it early and keeps the light
