@@ -177,14 +177,28 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
   key(13);if(!has("\"page\":\"node_list\"")||!has("\"node_search\":\"\""))fail("OK on the bar did not open the search");shot("nodes-search-empty");
   key(8);if(!has("\"page\":\"nodes\"")||!has("\"selected\":0"))fail("DEL on an empty search did not return to the bar");
   // The search finds Linda; P is typed, not "on map"; her card shows the star, BACK returns to the search.
-  key('l');key('P');if(!has("\"node_search\":\"lP\""))fail("P was not typed into the search");key(8);key('i');if(!has(linda))fail("the search did not find Linda");
+  key('l');key('P');if(!has("\"node_search\":\"lP\""))fail("P was not typed into the search");key(8);key('i');
+  if(!has("\"node_bar\":true"))fail("the search opened from the bar left the bar");key(13);if(!has("\"node_bar\":false")||!has(linda))fail("OK on the bar did not go to the best match");
   key(13);if(!has("\"page\":\"node\"")||!has("\"node_search\":\"li\""))fail("the card lost the search");shot("node-favourite");
   // Erase all keeps the favourite; undo brings the others back. Then MNU unstars her again.
   key(0x83);key(0xb6);key(0xb6);key(0xb6);{unsigned before=meshRadio.peerCount;key(13);key(13);if(meshRadio.peerCount!=1||!meshRadio.contact(peerId(5)))fail("erase all did not keep the favourite");
    key(13);if(meshRadio.peerCount!=before)fail("undo did not restore the nodes");}
   key(0x86);if(!has("\"page\":\"nodes\""))fail("BACK after the erase did not return to Nodes");
   key('l');key('i');key(13);key(0x83);key(0xb6);key(0xb7);if(meshRadio.contact(peerId(5))->favourite)fail("the arrow did not unstar the node");
-  key(0x86);key(0x86);key(0x86);key(0x86);}
+  key(0x86);key(0x86);key(0x86);key(0x86);
+  // A kind's list has the bar too: typing searches that kind ("am" is a repeater and a room, not a user), P included;
+  // DEL corrects, the list stays. MNU on John (he shared his position) has "Show on map".
+  String john=String("\"selected_node\":\"")+meshRadio.idText(peerId(3))+"\"";
+  tile("nodes");key(13);key(13);shot("nodes-users");key('j');if(!has("\"page\":\"node_list\"")||!has("\"node_search\":\"j\"")||!has("\"node_kind\":0")||!has(john))fail("typing did not search the users");shot("nodes-users-search");
+  key(8);key('a');key('m');if(!has("\"node_search\":\"am\"")||has("\"selected_node\""))fail("the users' search found another kind");shot("nodes-users-search-none");
+  key(8);key(8);key(8);if(!has("\"page\":\"node_list\"")||has("\"node_search\""))fail("DEL left the users' list");
+  key('p');if(!has("\"node_search\":\"p\""))fail("P was not typed on a kind's list");key(8);
+  // The bar is a row above the nodes, as on Nodes: Up from the first node selects it, typing goes there, OK goes to the best match.
+  key(0xb5);if(!has("\"node_bar\":true")||has("\"selected_node\""))fail("Up did not reach a kind's search bar");shot("nodes-users-bar");
+  key('j');if(!has("\"node_bar\":true")||!has("\"node_search\":\"j\""))fail("typing on the bar");key(13);if(!has("\"node_bar\":false")||!has(john))fail("OK on the bar did not go to John");
+  key(0xb5);key(0xb6);if(!has("\"node_bar\":false")||!has(john))fail("Down from the bar did not go to John");key(8);
+  key('j');key(0x83);key(0xb6);key(0xb6);key(0xb6);if(!has("\"menu_row\":\"map\""))fail("no map row for a node with a position");shot("nodes-menu-map");
+  key(13);if(!has("\"page\":\"map\""))fail("Show on map did not open the map");key(0x86);}
  // The Nodes menu (MNU): my contact as the MeshCore app's QR code, and erasing every node after a second OK.
  tile("nodes");key(13);key(0x83);if(uiStatus().indexOf("\"page\":\"nodes_menu\"")<0){fprintf(stderr,"MNU did not open the Nodes menu: %s\n",uiStatus().c_str());exit(1);}shot("nodes-tools");
  key(13);if(uiStatus().indexOf("\"menu_qr\":true")<0){fprintf(stderr,"OK did not show the contact QR: %s\n",uiStatus().c_str());exit(1);}shot("nodes-my-qr");

@@ -179,6 +179,7 @@ uint8_t nodeKind = 0; // the list opened from the Nodes menu: NodeKind
 // Typing on the Nodes menu opens the search instead: a list of every kind, the nodes whose name holds what was typed.
 bool nodeSearch = false;
 String nodeQuery;
+bool nodeBar = false; // a node list's search bar is selected (Up from its first node), not a node
 
 // Palette: the active theme (ui/Theme.h, ui/themes/) as RGB565 and its corner radii; theme keeps its 0xRRGGBB values for mix().
 constexpr uint16_t rgb(uint32_t v) { return ((v >> 8) & 0xf800) | ((v >> 5) & 0x07e0) | ((v >> 3) & 0x1f); }
@@ -937,11 +938,11 @@ bool nameHas(const char* name, const String& q) {
   }
   return false;
 }
-// A node list (nodeKind, or the search's): favourites first, then most recently heard; focus follows the node, not its row.
+// A node list (nodeKind, or the search's every kind), its names holding nodeQuery: favourites first, then most recently heard; focus follows the node, not its row.
 void sortNodes() {
   nodeTotal = 0;
   for(unsigned i = 0; i < meshRadio.peerCount; i++)
-    if(nodeSearch ? nameHas(meshRadio.peers[i].name, nodeQuery) : nodeKindOf(meshRadio.peers[i].type) == nodeKind) nodeOrder[nodeTotal++] = i;
+    if((nodeSearch || nodeKindOf(meshRadio.peers[i].type) == nodeKind) && nameHas(meshRadio.peers[i].name, nodeQuery)) nodeOrder[nodeTotal++] = i;
   uint32_t now = millis();
   auto before = [&](const Peer& a, const Peer& b) {if(a.favourite!=b.favourite)return a.favourite;if(a.heard!=b.heard)return a.heard;return a.heard&&now-a.seen<now-b.seen; };
   for(unsigned i = 1; i < nodeTotal; i++)
@@ -1048,13 +1049,17 @@ void change(Page next, bool back = false) {
   // A card opened from elsewhere (a server's page, a chat) goes back to the list of its kind.
   if(next == Node && page != NodeList && page != NodesMenu && page != Node) {
     nodeSearch = false;
+    nodeQuery = "";
     if(Peer* p = focusedPeer()) nodeKind = nodeKindOf(p->type);
   }
   if(next == Nodes) {
     nodeSearch = false;
     nodeQuery = "";
   }
-  if(next == NodeList) sortNodes();
+  if(next == NodeList) {
+    nodeBar = false;
+    sortNodes();
+  }
   if(next == NetList) internet.rescan();
 }
 
@@ -1722,8 +1727,9 @@ String uiStatus() {
   if(appFolder >= 0) d["from_folder"] = appFolder;
   if(page == Node) d["play_menu"] = playMenu;
   if(page == Nodes || page == NodeList) d["node_kind"] = nodeKind;
-  if(nodeSearch && (page == NodeList || page == Node)) d["node_search"] = nodeQuery;
-  if((page == NodeList || page == Node) && focusNode) d["selected_node"] = meshRadio.idText(focusNode);
+  if((nodeSearch || nodeQuery.length()) && (page == NodeList || page == Node)) d["node_search"] = nodeQuery;
+  if(page == NodeList) d["node_bar"] = nodeBar;
+  if((page == NodeList || page == Node) && focusNode && !(page == NodeList && nodeBar)) d["selected_node"] = meshRadio.idText(focusNode);
   if(page == Node) {
     d["action"] = action;
     if(playMenu) d["play_selected"] = playSel;
@@ -1982,7 +1988,7 @@ void uiKey(int key) {
     openPick(PickNode);
     return;
   }
-  if(key == KeyAt && (page == Nodes || page == NodeList || page == Node)) { // the Nodes menu: my contact QR, erase all
+  if(key == KeyAt && (page == Nodes || page == NodeList || page == Node)) { // the Nodes menu: my contact QR, a node's map, erase all
     openNodesMenu();
     return;
   }
@@ -2125,6 +2131,11 @@ void uiTouch(char gesture, int x, int y) {
       selected = v.index;
       dirty = true;
       lastInput = millis();
+      return;
+    }
+    if(page == NodeList && v.index == nodeBarTarget) { // the search bar: selected, typing goes there
+      nodeBar = true;
+      dirty = true;
       return;
     }
     selected = v.index;

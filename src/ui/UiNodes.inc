@@ -12,7 +12,7 @@ void kindIcon(int cx, int cy, int s, uint8_t kind, uint16_t hole) { icon(kindIco
 const int nodeKindTop = 55;
 // The search bar, the same on the menu and over the search's list: a magnifier, what was typed (the placeholder when
 // nothing) and, focused, an accent outline and the cursor; right: a note such as the number of matches.
-void nodeSearchBar(bool focus, const String& typed, const String& note = String()) {
+void nodeSearchBar(bool focus, const String& typed, const String& note = String(), const String& hint = t("Search names")) {
   panel(8, 24, 304, 27, surfaceWell, radiusRowCompact);
   if(focus) ring(8, 24, 304, 27, radiusRowCompact, accent);
   else g().drawRoundRect(8, 24, 304, 27, radiusRowCompact, border);
@@ -25,7 +25,7 @@ void nodeSearchBar(bool focus, const String& typed, const String& note = String(
   String shown = fit(typed, 258 - (note.length() ? measure(note, small) + 8 : 0));
   if(focus) g().drawFastVLine(40 + measure(shown), 31, 13, accent); // the cursor, after the text
   if(shown.length()) text(40, 42, shown, textPrimary);
-  else text(focus ? 44 : 40, 42, t("Search names"), textMuted);
+  else text(focus ? 44 : 40, 42, hint, textMuted);
 }
 void drawNodes() {
   bool barFocus = selected == 0;
@@ -46,19 +46,28 @@ void drawNodes() {
   if(barFocus) footer({{"OK", t("Search")}, {"MNU", t("Menu")}, {tr("hold GPS"), t("Announce")}});
   else footer({{"A-Z", t("Search")}, {"MNU", t("Menu")}, {tr("hold GPS"), t("Announce")}});
 }
-// A kind's nodes (nodeKind) or the search's (nodeSearch: every kind, the name holds what was typed under the bar),
-// favourites (a star) first, then most recently heard.
+// Whether any node of the open kind is kept (a search on a kind's list that matches none says so; an empty kind says
+// none was heard).
+bool kindHasNodes() {
+  for(unsigned i = 0; i < meshRadio.peerCount; i++)
+    if(nodeKindOf(meshRadio.peers[i].type) == nodeKind) return true;
+  return false;
+}
+// A kind's nodes (nodeKind) or the search's (nodeSearch: every kind), under the search bar, as on the Nodes menu: Up
+// from the first node selects the bar (nodeBar), Down or OK goes back to the nodes. Typing on the bar or on a node
+// searches; the names hold what was typed (nodeQuery). Favourites (a star) first, then most recently heard.
+const int nodeBarTarget = 999; // the bar's touch target
 void drawNodeList() {
   sortNodes();
-  int top = 24, rows = 4;
-  if(nodeSearch) {
-    nodeSearchBar(true, nodeQuery, count(nodeTotal, "match", "matches"));
-    top = 55;
-    rows = 3;
-    if(!nodeTotal) {
-      textCenter(160, 120, t("No node names match"), textPrimary);
-      textCenter(160, 138, t("DEL corrects the search"), textMuted, small);
-    }
+  const int top = 55, rows = 3;
+  bool typing = nodeSearch || nodeQuery.length(), barFocus = nodeBar || !nodeTotal;
+  const char* hints[] = {tr("Search users"), tr("Search repeaters"), tr("Search rooms"), tr("Search sensors"), tr("Search other nodes")};
+  nodeSearchBar(barFocus || typing, nodeQuery, typing ? count(nodeTotal, "match", "matches") : String(),
+                nodeSearch ? t("Search names") : String(hints[nodeKind]));
+  target(8, 24, 304, 27, nodeBarTarget);
+  if(typing && !nodeTotal && (nodeSearch || kindHasNodes())) {
+    textCenter(160, 120, t("No node names match"), textPrimary);
+    textCenter(160, 138, t("DEL corrects the search"), textMuted, small);
   } else if(!nodeTotal) {
     kindIcon(160, 92, 16, nodeKind, surfacePage);
     const char* none[] = {tr("No users heard yet"), tr("No repeaters heard yet"), tr("No rooms heard yet"), tr("No sensors heard yet"), tr("No other nodes heard yet")};
@@ -70,7 +79,7 @@ void drawNodeList() {
   for(unsigned i = first; i < nodeTotal && i < unsigned(first + rows); i++) {
     auto& p = meshRadio.peers[nodeOrder[i]];
     int y = top + (i - first) * 48;
-    bool focus = selected == int(i);
+    bool focus = !nodeBar && selected == int(i);
     listRow(y, 45, focus);
     target(8, y, 304, 45, i);
     uint8_t kind = nodeKindOf(p.type);
@@ -96,8 +105,9 @@ void drawNodeList() {
     text(56, y + 36, fit(detail, 250, small), textMuted, small);
   }
   scrollbar(first, rows, nodeTotal, top, rows * 48 - 2);
-  if(nodeSearch) footer({{"OK", t("Details")}, {"A-Z", t("Type")}, {"MNU", t("Menu")}, {"BACK", t("Nodes")}});
-  else footer({{"OK", t("Details")}, {"P", t("On map")}, {"MNU", t("Menu")}, {"BACK", t("Nodes")}});
+  if(barFocus && nodeTotal) footer({{"A-Z", t("Type")}, {"OK", t("Results")}, {"MNU", t("Menu")}, {"BACK", t("Nodes")}});
+  else if(barFocus) footer({{"A-Z", t("Type")}, {"MNU", t("Menu")}, {"BACK", t("Nodes")}});
+  else footer({{"OK", t("Details")}, {"A-Z", typing ? t("Type") : t("Search")}, {"MNU", t("Menu")}, {"BACK", t("Nodes")}});
 }
 enum NodeAction { ActWrite,
                   ActMap,
@@ -286,8 +296,9 @@ bool playMenuKey(int key) {
   return false;
 }
 // The Nodes menu opens a kind's list; a letter or digit typed there opens the search with it, where typing goes on and
-// DEL corrects (past the first character: back to the menu). The list and a node's card: P shows the node on the map
-// (in the search P is typed), the arrows pick a card's action, OK opens or runs it.
+// DEL corrects (past the first character: back to the menu). Typing on a kind's list searches that kind; DEL corrects.
+// A list's search bar is a row above its nodes, as on the menu: the arrows reach it, OK on it goes to the results.
+// A node's card: the arrows pick an action, OK opens or runs it. "Show on map" is in the Nodes menu (MNU).
 bool nodesKey(int key) {
   bool typed = key >= 32 && key < 127;
   if(page == Nodes) {
@@ -295,15 +306,18 @@ bool nodesKey(int key) {
       nodeSearch = true;
       nodeQuery = String(char(key));
       focusNode = 0;
+      bool bar = selected == 0; // typed on the bar: it stays selected
       change(NodeList);
+      nodeBar = bar;
       return true;
     }
     if(key != Enter && key != KeyHold) return false;
-    if(selected == 0) { // the search bar: every node until a name is typed
+    if(selected == 0) { // the search bar: every node until a name is typed, the bar stays selected for typing
       nodeSearch = true;
       nodeQuery = "";
       focusNode = 0;
       change(NodeList);
+      nodeBar = true;
       return true;
     }
     nodeKind = constrain(selected - 1, 0, NodeKinds - 1);
@@ -311,26 +325,35 @@ bool nodesKey(int key) {
     change(NodeList);
     return true;
   }
-  if(page == NodeList && nodeSearch && (typed || key == Erase)) {
-    if(key == Erase && nodeQuery.length() <= 1) {
+  if(page == NodeList && (key == KeyUp || key == KeyDown)) { // the bar is row 0, the nodes 1..nodeTotal
+    sortNodes();
+    int row = listMove(nodeBar || !nodeTotal ? 0 : selected + 1, nodeTotal + 1, key);
+    nodeBar = row == 0;
+    if(!nodeBar) {
+      selected = row - 1;
+      focusNode = meshRadio.peers[nodeOrder[selected]].id;
+    }
+    return true;
+  }
+  if(page == NodeList && nodeBar && (key == Enter || key == KeyHold)) { // OK on the bar: to the best match
+    if(nodeTotal) {
+      nodeBar = false;
+      selected = 0;
+      focusNode = meshRadio.peers[nodeOrder[0]].id;
+    }
+    return true;
+  }
+  if(page == NodeList && (typed || key == Erase)) {
+    if(nodeSearch && key == Erase && nodeQuery.length() <= 1) {
       change(Nodes, true);
       return true;
     }
+    if(!nodeQuery.length() && (key == Erase || key == ' ')) return true; // nothing to correct; no leading space
     if(key == Erase) nodeQuery.remove(wire::previousCharacter(nodeQuery.c_str(), nodeQuery.length()));
     else if(nodeQuery.length() < 24) nodeQuery += char(key);
     focusNode = 0; // the best match first
     selected = 0;
     sortNodes();
-    return true;
-  }
-  if(key == 'p' || key == 'P') {
-    if(Peer* p = focusedPeer()) {
-      if(p->position) {
-        maps.follow = false;
-        maps.center(p->latitude, p->longitude);
-        change(Map);
-      } else notice(t("This node has not shared GPS"), warn);
-    }
     return true;
   }
   if(page == Node && (key == KeyLeft || key == KeyRight || key == KeyUp || key == KeyDown)) {
@@ -356,17 +379,24 @@ bool nodesKey(int key) {
 // Opened from a node's card or with a node highlighted in a list, the menu also stars that contact as a favourite
 // (MeshRadio::setFavourite; the arrows or OK) and sets what it may request of this node's telemetry
 // (MeshRadio::setTelemetry; nothing by default), as a Settings value: the arrows step off, battery, + position,
-// + sensors (OK does nothing here); each change is saved at once.
+// + sensors (OK does nothing here); each change is saved at once. A node that shared its position also has
+// "Show on map", which centres the map on it.
 enum NodesMenuRow { NodesMyQr,
                     NodesFavourite,
                     NodesTelemetry,
+                    NodesMap,
                     NodesErase };
 bool nodesQr = false; // the contact QR fills the page; BACK or OK closes it
 Page nodesMenuFrom = Nodes;
 uint64_t nodesMenuNode = 0; // the card's node or the list's highlighted one; 0: opened on Nodes
 Peer* nodesMenuPeer() { return nodesMenuNode ? peerOf(nodesMenuNode) : nullptr; }
-int nodesMenuRows() { return nodesMenuPeer() ? 4 : 2; }
-NodesMenuRow nodesMenuRow(int i) { return !nodesMenuPeer() && i == 1 ? NodesErase : NodesMenuRow(i); }
+int nodesMenuRows() {
+  Peer* p = nodesMenuPeer();
+  return !p ? 2 : p->position ? 5 : 4;
+}
+NodesMenuRow nodesMenuRow(int i) {
+  return i == nodesMenuRows() - 1 ? NodesErase : NodesMenuRow(i); // the rows in order, the map's only with a position
+}
 String telemetryText(uint8_t bits) {
   if(!(bits & MeshRadio::TelemetryBattery)) return t("Off");
   String s = t("Battery");
@@ -388,7 +418,7 @@ int drawQr(const String& text, int x0, int y0); // UiChannels.inc: the code on w
 String ownContactLink() { return channels::contactLink(config.name, meshRadio.publicKeyText()); }
 void openNodesMenu() {
   nodesMenuFrom = page;
-  nodesMenuNode = page == Node ? focusNode : page == NodeList && selected >= 0 && unsigned(selected) < unsigned(nodeTotal) ? meshRadio.peers[nodeOrder[selected]].id
+  nodesMenuNode = page == Node ? focusNode : page == NodeList && !nodeBar && selected >= 0 && unsigned(selected) < unsigned(nodeTotal) ? meshRadio.peers[nodeOrder[selected]].id
                                                                                                     : 0;
   nodesQr = false;
   deleteArmed = false;
@@ -438,6 +468,10 @@ void drawNodesMenu() {
       else textRight(300, rowBaseline(y, 23), value, textPrimary);
       continue;
     }
+    if(i == NodesMap) {
+      settingRow(y, 23, t("Show on map"), focus);
+      continue;
+    }
     if(i == NodesErase && meshRadio.undoSeconds()) {
       buttonRow(y, 23, t("Undo erase") + " (" + String(meshRadio.undoSeconds()) + t(" s") + ")", focus, accent, accentDeep);
       continue;
@@ -453,6 +487,7 @@ void drawNodesMenu() {
   String hint = row == NodesMyQr        ? t("Others add this node by scanning it")
                 : row == NodesFavourite ? t("Listed first, starred; never replaced or erased")
                 : row == NodesTelemetry ? t("What ") + String(nodesMenuPeer()->name) + t(" may request; position at your precision")
+                : row == NodesMap       ? t("Centres the map on ") + String(nodesMenuPeer()->name)
                 : undo                  ? t("Puts the erased nodes back; for a minute")
                                         : t("Favourites stay; adverts add the others again");
   text(10, 207, fit(hint, 300, small), textSubtle, small);
@@ -472,6 +507,7 @@ void nodesMenuStatus(JsonDocument& d) {
   NodesMenuRow row = nodesMenuRow(selected);
   d["menu_row"] = row == NodesErase ? "erase" : row == NodesTelemetry ? "telemetry"
                                              : row == NodesFavourite ? "favourite"
+                                             : row == NodesMap       ? "map"
                                                                      : "qr";
   if(Peer* p = nodesMenuPeer()) {
     d["menu_telemetry"] = p->telemetry;
@@ -513,6 +549,13 @@ void nodesMenuKey(int key) {
   if(row == NodesMyQr) {
     deleteArmed = false;
     nodesQr = true;
+    return;
+  }
+  if(row == NodesMap) {
+    Peer* p = nodesMenuPeer();
+    maps.follow = false;
+    maps.center(p->latitude, p->longitude);
+    change(Map);
     return;
   }
   if(meshRadio.undoSeconds()) {
