@@ -2,6 +2,8 @@
 #include "hw/Hardware.h"
 #include <LittleFS.h>
 #include <ArduinoJson.h>
+#include <memory>
+#include <new>
 #if defined(MM_UI_PREVIEW)
 using HistoryFs = PreviewLittleFs;
 static constexpr size_t historySegment = 12 * 1024;
@@ -16,6 +18,47 @@ static HistoryFs* historyFs() { return hardware.sdOk ? static_cast<fs::FS*>(&SD)
 #endif
 namespace {
 bool snapshotReady = false;
+// Rows in the log: one per message plus one per later change (status, path, a repeat heard). Past twice the history
+// (and a margin) a compaction rewrites it, so the log the next start reads stays near one row per message.
+unsigned logRows = 0;
+bool logBloated(unsigned messages) { return logRows > 2 * messages + 256; }
+// The log read through a buffer: File::readStringUntil reads a byte at a time, which took 19 s for a 1 MB log on
+// the M9's SD card at every start.
+class RowReader {
+public:
+  explicit RowReader(File& f) : f(f) {}
+  // The next row without its newline, nullptr at the end; a row longer than the line buffer comes back empty.
+  const char* next(size_t& length) {
+    size_t n = 0;
+    bool overflow = false, any = false;
+    for(;;) {
+      if(pos == len) {
+        len = f.read(buf, sizeof(buf));
+        pos = 0;
+        if(!len) {
+          if(!any) return nullptr;
+          break;
+        }
+      }
+      any = true;
+      uint8_t c = buf[pos++];
+      if(c == '\n') break;
+      if(n < sizeof(line) - 1) line[n++] = char(c);
+      else overflow = true;
+    }
+    if(overflow) n = 0;
+    line[n] = 0;
+    length = n;
+    return line;
+  }
+  bool done() { return pos == len && !f.available(); }
+
+private:
+  File& f;
+  uint8_t buf[4096];
+  char line[2048];
+  size_t pos = 0, len = 0;
+};
 bool commitSnapshot(HistoryFs* fs) {
   // Keep a recoverable full file until the new one has its final name.
   if(fs->exists("/meshmesh/history.jsonl")) {
@@ -30,14 +73,15 @@ bool commitSnapshot(HistoryFs* fs) {
   snapshotReady = false;
   return true;
 }
-uint32_t rowChecksum(uint32_t crc, const String& row) {
-  for(unsigned i = 0; i < row.length(); i++) {
+uint32_t rowChecksum(uint32_t crc, const char* row, size_t length) {
+  for(size_t i = 0; i < length; i++) {
     crc ^= uint8_t(row[i]);
     crc *= 16777619u;
   }
   crc ^= '\n';
   return crc * 16777619u;
 }
+uint32_t rowChecksum(uint32_t crc, const String& row) { return rowChecksum(crc, row.c_str(), row.length()); }
 String historyRow(const MeshRadio& radio, const ChatMessage& m) {
   StaticJsonDocument<1024> d;
   d["protocol"] = m.protocol;
@@ -66,16 +110,17 @@ bool completedHistory(HistoryFs* fs) {
   unsigned n = 0;
   uint32_t crc = 2166136261u;
   bool valid = false;
-  while(f.available()) {
-    String row = f.readStringUntil('\n');
+  std::unique_ptr<RowReader> reader(new(std::nothrow) RowReader(f));
+  size_t length;
+  while(const char* row = reader ? reader->next(length) : nullptr) {
     StaticJsonDocument<1024> d;
-    if(deserializeJson(d, row)) break;
+    if(deserializeJson(d, row, length)) break;
     if(d.containsKey("mm_commit")) {
-      valid = !f.available() && d["mm_commit"].as<unsigned>() == n && d["crc"].as<uint32_t>() == crc;
+      valid = reader->done() && d["mm_commit"].as<unsigned>() == n && d["crc"].as<uint32_t>() == crc;
       break;
     }
     if(!d.containsKey("source") || ++n > 4 * MeshRadio::HistoryCap) break;
-    crc = rowChecksum(crc, row);
+    crc = rowChecksum(crc, row, length);
   }
   f.close();
   return valid;
@@ -100,7 +145,10 @@ void MeshRadio::compactHistoryTick() {
   HistoryFs* fs = historyFs();
   if(!fs || !compactRequested) return;
   if(snapshotReady) {
-    if(commitSnapshot(fs)) compactRequested = false;
+    if(commitSnapshot(fs)) {
+      compactRequested = false;
+      logRows = nextRows;
+    }
     return;
   }
   if(next && nextDeleted != historyDeleted) {
@@ -139,7 +187,10 @@ void MeshRadio::compactHistoryTick() {
     return;
   }
   snapshotReady = true;
-  if(commitSnapshot(fs)) compactRequested = false;
+  if(commitSnapshot(fs)) {
+    compactRequested = false;
+    logRows = nextRows;
+  }
 }
 void MeshRadio::persist(const ChatMessage& m) {
   HistoryFs* fs = historyFs();
@@ -153,7 +204,7 @@ void MeshRadio::persist(const ChatMessage& m) {
   if(!f) return;
   // Bound the log: past a segment a compaction replaces it with the history as it is; only if that keeps failing
   // (four segments) is the oldest part set aside. Other apps' files are never touched.
-  if(f.size() > historySegment) compactRequested = true;
+  if(f.size() > historySegment || logBloated(historyCount)) compactRequested = true;
   if(f.size() > 4 * historySegment) {
     f.close();
     fs->remove("/meshmesh/history.previous.jsonl");
@@ -164,6 +215,7 @@ void MeshRadio::persist(const ChatMessage& m) {
   String row = historyRow(*this, m);
   f.println(row);
   f.close();
+  logRows++;
   if(next && !writeNext(row)) { // a compaction under way gets it too; failing, it starts again
     next.close();
     fs->remove("/meshmesh/history.next.jsonl");
@@ -174,14 +226,17 @@ void MeshRadio::restoreHistory() {
   HistoryFs* fs = historyFs();
   if(!fs) return;
   bool recovered = completedHistory(fs);
+  logRows = 0;
   for(const char* path : {"/meshmesh/history.previous.jsonl", "/meshmesh/history.jsonl", "/meshmesh/history.next.jsonl"}) {
     if(recovered ? strcmp(path, "/meshmesh/history.next.jsonl") != 0 : strcmp(path, "/meshmesh/history.next.jsonl") == 0) continue;
     File f = fs->open(path, FILE_READ);
     if(!f) continue;
-    while(f.available()) {
-      String row = f.readStringUntil('\n');
+    std::unique_ptr<RowReader> reader(new(std::nothrow) RowReader(f));
+    size_t length;
+    while(const char* row = reader ? reader->next(length) : nullptr) {
       StaticJsonDocument<1024> d;
-      if(deserializeJson(d, row) || !d.containsKey("source")) continue;
+      if(deserializeJson(d, row, length) || !d.containsKey("source")) continue;
+      logRows++;
       ChatMessage m;
       m.protocol = d["protocol"] | 1;
       m.source = strtoull(d["source"] | "0", nullptr, 16);
@@ -231,4 +286,5 @@ void MeshRadio::restoreHistory() {
       persist(m);
     }
   }
+  if(logBloated(historyCount)) compactRequested = true; // mostly changes to the same messages: the next start reads less
 }
