@@ -59,7 +59,7 @@ void finishSweep() {
 constexpr uint8_t StandbyXosc = 0x01;
 void configure() {
   meshRadio.radio.standby(StandbyXosc);
-  meshRadio.radio.setBandwidth(span().bw);
+  meshRadio.radio.setBandwidth(uint32_t(lroundf(span().bw * 1000)));
   calFrom = -1000;
   point = 0;
   memset(colMax, -128, sizeof colMax);
@@ -87,9 +87,9 @@ void step(const Span& sp) {
   bool full = current == Full;
   if(full ? f < calFrom || f >= calFrom + 20 : calFrom < 0) {
     calFrom = full ? f : sp.start;
-    r.calibrateImageRejection(calFrom, calFrom + (full ? 20.0f : sp.points * sp.step));
+    r.calibrateImageRejection(uint32_t(lround(calFrom * 1e6)), uint32_t(lround((calFrom + (full ? 20.0f : sp.points * sp.step)) * 1e6)));
   }
-  r.setFrequency(f, true);
+  r.setFrequency(uint32_t(lround(f * 1e6)), true);
   r.startReceive();
   delayMicroseconds(1000);
   float best = -128;
