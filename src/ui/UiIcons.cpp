@@ -110,7 +110,7 @@ void drawIcon(Adafruit_GFX& d, Icon id, int cx, int cy, int s, uint16_t c, uint1
       d.drawFastVLine(cx - r + k, top, body - top, c);
       d.drawFastVLine(cx + r - k, top, body - top, c);
     }
-    d.fillRect(cx - s * 5 / 8, body, s * 5 / 4, s * 3 / 4, c);
+    d.fillRect(cx - s * 5 / 8, body, 2 * (s * 5 / 8) + 1, s * 3 / 4, c); // odd width: as much of it either side of cx as the shackle
     break;
   }
   case IcMail:
