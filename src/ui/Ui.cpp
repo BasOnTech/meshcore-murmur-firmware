@@ -672,13 +672,22 @@ uint64_t channelSignature() {
   for(unsigned i = 0; i < meshRadio.channelCount; i++) s = s * 1099511628211ull ^ meshRadio.channelList[i].id;
   return s;
 }
+// Favourite users (MeshCore chat contacts) are listed in Chats even before a message: a change of the stars rebuilds it.
+bool favouriteChat(const Peer& p) { return p.favourite && p.type == 1; }
+uint64_t favouriteSignature() {
+  uint64_t s = 0;
+  for(unsigned i = 0; i < meshRadio.peerCount; i++)
+    if(favouriteChat(meshRadio.peers[i])) s = s * 1099511628211ull ^ meshRadio.peers[i].id;
+  return s;
+}
 void threads() {
   static uint32_t version = ~0u, pins = ~0u;
   static uint64_t signature = 0;
   loadPins();
-  if(version == meshRadio.historyVersion() && signature == channelSignature() && pins == pinVersion) return;
+  uint64_t current = channelSignature() * 31 ^ favouriteSignature();
+  if(version == meshRadio.historyVersion() && signature == current && pins == pinVersion) return;
   version = meshRadio.historyVersion();
-  signature = channelSignature();
+  signature = current;
   pins = pinVersion;
   conversationCount = 0;
   for(unsigned i = 0; i < pinCount; i++)
@@ -695,6 +704,13 @@ void threads() {
     for(unsigned j = direct; j < conversationCount && !found; j++)
       if(conversations[j] == id) found = true;
     if(!found && conversationCount < 65) conversations[conversationCount++] = id;
+  }
+  for(unsigned i = 0; i < meshRadio.peerCount && conversationCount < 65; i++) { // favourites with no messages yet
+    const Peer& p = meshRadio.peers[i];
+    bool found = !favouriteChat(p) || isPinned(p.id);
+    for(unsigned j = direct; j < conversationCount && !found; j++)
+      if(conversations[j] == p.id) found = true;
+    if(!found) conversations[conversationCount++] = p.id;
   }
 }
 Peer* peerOf(uint64_t id) {

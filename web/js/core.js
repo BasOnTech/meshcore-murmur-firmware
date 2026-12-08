@@ -65,7 +65,7 @@ function other(m){const d=dest(m);return isChan(d)||m.outgoing?d:m.source}
 const peer=id=>peers.find(p=>p.id===id);
 function nodeName(id){return id==='ALL'?'Public':isChan(id)?chan(id)?.name||L('Channel'):peer(id)?.name||history.find(m=>m.source===id)?.name||id}
 // Public, the joined channels, then direct conversations; a removed channel keeps its history out of sight.
-function conversationIds(){const ids=['ALL',...(chans?.channels||[]).map(c=>c.id).filter(id=>id!=='ALL'),...new Set([...history,...outbox].reverse().map(other).filter(id=>!isChan(id)))];if(route==='chat'&&!ids.includes(recipient))ids.push(recipient);return ids}
+function conversationIds(){const ids=['ALL',...(chans?.channels||[]).map(c=>c.id).filter(id=>id!=='ALL'),...new Set([...[...history,...outbox].reverse().map(other).filter(id=>!isChan(id)),...peers.filter(p=>p.favourite&&p.type===1).map(p=>p.id)])];if(route==='chat'&&!ids.includes(recipient))ids.push(recipient);return ids}
 let readMarks=store('read')||{};
 function unread(id){const at=readMarks[id]||0;return history.filter(m=>matches(m,id)&&!m.outgoing&&m.time>at).length}
 function unreadTotal(){return conversationIds().reduce((n,id)=>{const a=alertMode(id);return n+(a==='off'?0:a==='mention'?unreadMentions(id):unread(id))},0)}
