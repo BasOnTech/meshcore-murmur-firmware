@@ -139,7 +139,18 @@ static void scenario(){
  for(int i=0;i<6&&uiStatus().indexOf("\"menu_row\":\"block\"")<0;i++)key(0xb6);if(uiStatus().indexOf("\"menu_row\":\"block\"")<0){fprintf(stderr,"A direct chat's menu has no Block row: %s\n",uiStatus().c_str());exit(1);}
  key(13);shot("chat-menu-blocked");if(blocklist::count()!=1){fprintf(stderr,"Block did not block the contact\n");exit(1);}key(13);if(blocklist::count()){fprintf(stderr,"OK again did not unblock\n");exit(1);}
  key(0x86);if(uiStatus().indexOf("\"page\":\"chat\"")<0){fprintf(stderr,"BACK left the direct chat's menu elsewhere: %s\n",uiStatus().c_str());exit(1);}
- for(char ch:std::string("Hello! How are you? Anything new @ 5"))key(ch);key(0xb7);shot("compose");key(0x86);key(0x86);
+ for(char ch:std::string("Hello! How are you? Anything new @ 5"))key(ch);key(0xb7);shot("compose");
+ // The composer's cursor: < and > move it, typing and DEL work there; < at the start stays in the text.
+ {auto must=[](bool ok,const char* why){if(!ok){printf("FAIL cursor: %s: %s\n",why,uiStatus().c_str());exit(1);}};auto has=[](const char* s){return uiStatus().indexOf(s)>=0;};
+  for(int i=0;i<60&&!has("\"composer\":\"\"");i++)key(8);for(char ch:std::string("Helo wrld"))key(ch);
+  for(int i=0;i<3;i++)key(0xb4);key('o');must(has("\"composer\":\"Helo world\"")&&has("\"composer_cursor\":7"),"typed at the cursor");
+  for(int i=0;i<12;i++)key(0xb4);must(has("\"page\":\"chat\"")&&has("\"composer_cursor\":0"),"< stops at the start, in the text");
+  key(8);must(has("\"composer\":\"Helo world\""),"DEL at the start erases nothing");
+  for(int i=0;i<3;i++)key(0xb7);key('l');must(has("\"composer\":\"Hello world\""),"> then a letter");
+  shot("compose-cursor");
+  for(int i=0;i<20;i++)key(0xb7);key(8);must(has("\"composer\":\"Hello worl\"")&&has("\"composer_cursor\":10"),"> to the end, DEL the last");
+  for(int i=0;i<20;i++)key(8);must(has("\"composer\":\"\""),"emptied");}
+ for(char ch:std::string("Hello! How are you? Anything new @ 5"))key(ch);key(0x86);key(0x86); // the draft again, as before
  key(0x85);shot("map");
  // MNU on the map lists the nodes with a position, nearest first; OK centres the map on one and rings it.
  key(0x83);if(uiStatus().indexOf("\"pick\":\"nodes\"")<0){fprintf(stderr,"MNU on the map did not open its node list: %s\n",uiStatus().c_str());exit(1);}shot("map-nodes");key(0xb6);key(13);if(uiStatus().indexOf("\"page\":\"map\"")<0){fprintf(stderr,"choosing a node left the map: %s\n",uiStatus().c_str());exit(1);}shot("map-node-focus");
@@ -394,7 +405,8 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
  {auto must=[](bool ok,const char* why){if(!ok){printf("FAIL rename: %s: %s\n",why,uiStatus().c_str());exit(1);}};auto has=[](const char* s){return uiStatus().indexOf(s)>=0;};
   key(0x83);must(!has("\"original_name\""),"a chat not renamed has no original name");
   for(int i=0;i<6&&!has("\"menu_row\":\"rename\"");i++)key(0xb6);must(has("\"menu_row\":\"rename\""),"the menu has a Rename row");shot("threads-menu-rename");
-  key(13);must(has("\"editing\":true"),"Rename opens the editor");for(int i=0;i<30;i++)key(8);for(char ch:std::string("Bench Heltec"))key(ch);shot("threads-rename-edit");
+  key(13);must(has("\"editing\":true"),"Rename opens the editor");for(int i=0;i<30;i++)key(8);for(char ch:std::string("Bench Heltc"))key(ch);
+  key(0xb4);must(has("\"edit_cursor\":10"),"< moves the cursor back a character");key('e');shot("threads-rename-edit"); // typed at the cursor: "Bench Heltec"
   key(13);must(has("\"page\":\"threads\"")&&has("\"editing\":false"),"OK saves and returns to Chats");shot("threads-renamed");
   key(0x83);must(has("\"chat_name\":\"Bench Heltec\"")&&has("\"original_name\":\"Heltec V4\""),"the chat has its new name");
   for(int i=0;i<6&&!has("\"menu_row\":\"original\"");i++)key(0xb6);must(has("\"menu_row\":\"original\""),"a renamed chat has Revert to original name");shot("threads-menu-original");

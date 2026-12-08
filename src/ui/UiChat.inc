@@ -256,10 +256,11 @@ void drawChat() {
   panel(8, boxY, 304, boxH, surfaceCard, radiusField);
   d.drawRoundRect(8, boxY, 304, boxH, radiusField, composer.length() ? accent : border);
   if(composer.length()) {
-    unsigned firstRow = inputRows > 3 ? inputRows - 3 : 0;
-    int cx = 14;
-    for(unsigned i = firstRow; i < inputRows; i++) cx = text(14, boxY + 14 + (i - firstRow) * 13, rows[i], textPrimary);
-    d.fillRect(cx + 1, boxY + 4 + (shown - 1) * 13, 2, 12, accent);
+    unsigned row = 0, bytes = 0;
+    caretSpot(composer, rows, inputRows, composerCaret.at(composer), row, bytes);
+    unsigned firstRow = min(inputRows > 3 ? inputRows - 3 : 0, row); // the end, or the row with the cursor
+    for(unsigned i = firstRow; i < inputRows && i < firstRow + 3; i++) text(14, boxY + 14 + (i - firstRow) * 13, rows[i], textPrimary);
+    caretBar(14 + measure(rows[row].substring(0, bytes)), boxY + 4 + int(row - firstRow) * 13, composerCaret.at(composer) == composer.length());
   } else {
     d.fillRect(14, boxY + 5, 2, 12, accent);
     text(20, boxY + 15, t("Message..."), textSubtle);
@@ -267,7 +268,7 @@ void drawChat() {
   unsigned used = composer.length(), limit = meshRadio.messageLimit(recipient);
   String counter = String(used) + "/" + String(limit);
   textRight(306, boxY + boxH - 3, counter, used * 10 >= limit * 9 ? (used >= limit ? bad : warn) : textSubtle, small);
-  String left = chatLeftAction();
+  String left = chatPicked || !composer.length() ? chatLeftAction() : String(); // in text < moves the cursor
   if(chatPicked && left == t("Reply")) footer({{"OK", t("Options")}, {"<", left}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(chatPicked) footer({{"OK", t("Options")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(left.length()) footer({{"OK", t("Send")}, {"<", left}, {"BACK", t("Back")}});
@@ -455,8 +456,8 @@ void threadsRenameSave() {
 }
 // A chat takes every key that reaches it: OK sends, ^v pick a message (^ from the composer the newest, then older
 // ones; v past the newest back to the composer) and OK or MNU opens the picked one's menu, > on an empty composer
-// opens the quick replies (after a letter: its case), < the chat's left action (on a picked post by someone else in a
-// channel or room: reply); letters go into the composer and let go of the pick.
+// opens the quick replies, < the chat's left action (on a picked post by someone else in a channel or room: reply);
+// in typed text < and > move the cursor; letters go in at the cursor and let go of the pick.
 void chatKey(int key) {
   if(key == KeyUp || key == KeyDown) {
     int list[64], total = chatList(list), j = pickedIn(list, total);
@@ -486,7 +487,7 @@ void chatKey(int key) {
     return;
   }
   if(key == Erase) {
-    composer.remove(wire::previousCharacter(composer.c_str(), composer.length()));
+    caretErase(composer, composerCaret);
     return;
   }
   if(key == KeyRight) {
@@ -494,16 +495,17 @@ void chatKey(int key) {
       quickReplyTo = recipient;
       quickTargets = false;
       change(QuickView);
-    } else toggleLastCase(composer);
+    } else caretMove(composer, composerCaret, true);
     return;
   }
-  if(key == KeyLeft) {
-    chatLeft();
+  if(key == KeyLeft) { // a picked message's reply, or with nothing typed the chat's action; in text the cursor
+    if(chatPicked || !composer.length()) chatLeft();
+    else caretMove(composer, composerCaret, false);
     return;
   }
   if(key >= 32 && key < 127) {
     String ch = String(char(key));
-    if(composer.length() + ch.length() <= meshRadio.messageLimit(recipient)) composer += ch;
+    if(composer.length() + ch.length() <= meshRadio.messageLimit(recipient)) caretInsert(composer, composerCaret, ch);
     else notice(t("UTF-8 byte limit: ") + String(meshRadio.messageLimit(recipient)), warn);
   }
 }

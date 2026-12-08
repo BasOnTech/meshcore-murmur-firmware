@@ -451,17 +451,65 @@ unsigned wrap(const String& s, String* rows, unsigned maxRows, int px, const Fac
 #define t(en) String(tr(en)) // a macro: tr() keys its translation at compile time (I18n.h)
 String flag(bool v) { return v ? t("On") : t("Off"); }
 String count(unsigned n, const char* one, const char* many) { return plural(n, one, many); }
-// Right after a letter toggles its case: capitals for letters typed on digit keys.
-bool toggleLastCase(String& text) {
-  if(!text.length()) return false;
-  unsigned at = wire::previousCharacter(text.c_str(), text.length()), i = at;
-  uint32_t cp = nextCp(text, i), to = cp;
-  if(cp >= 'a' && cp <= 'z') to = cp - 32;
-  else if(cp >= 'A' && cp <= 'Z') to = cp + 32;
-  if(to == cp) return false;
-  text.remove(at);
-  text += char(to);
+// A text field's cursor (the editor dialog's `edit`, a chat's composer): < and > move it a character, typing and DEL
+// work there. It is kept as bytes from the end, and text set anywhere else (a field opened, a paste, a sent message)
+// puts it at the end: `seen` is the text it was last placed in.
+struct Caret {
+  unsigned tail = 0;
+  String seen;
+  unsigned at(const String& s) {
+    if(s != seen) {
+      seen = s;
+      tail = 0;
+    }
+    return s.length() - min<unsigned>(tail, s.length());
+  }
+  void place(const String& s, unsigned pos) {
+    seen = s;
+    tail = s.length() - pos;
+  }
+};
+Caret editCaret, composerCaret;
+// < or > over a character (a UTF-8 sequence whole); false at that end of the text.
+bool caretMove(const String& s, Caret& c, bool right) {
+  unsigned pos = c.at(s);
+  if(right ? pos >= s.length() : !pos) return false;
+  if(right)
+    do pos++;
+    while(pos < s.length() && (uint8_t(s[pos]) & 0xc0) == 0x80);
+  else pos = wire::previousCharacter(s.c_str(), pos);
+  c.place(s, pos);
   return true;
+}
+void caretInsert(String& s, Caret& c, const String& add) {
+  unsigned pos = c.at(s);
+  s = s.substring(0, pos) + add + s.substring(pos);
+  c.place(s, pos + add.length());
+}
+void caretErase(String& s, Caret& c) { // the character before the cursor
+  unsigned pos = c.at(s);
+  if(!pos) return;
+  unsigned from = wire::previousCharacter(s.c_str(), pos);
+  s.remove(from, pos - from);
+  c.place(s, from);
+}
+// Where the cursor at byte pos of s falls in its wrapped rows (wrap() keeps every byte but the line breaks): the row,
+// and the bytes of that row before it. At a soft break the cursor starts the next row.
+void caretSpot(const String& s, const String* rows, unsigned n, unsigned pos, unsigned& row, unsigned& bytes) {
+  unsigned o = 0;
+  for(unsigned k = 0; k < n; k++) {
+    unsigned len = rows[k].length();
+    bool hard = o + len >= s.length() || s[o + len] == '\n';
+    if(pos < o + len || (pos == o + len && (hard || k + 1 == n))) {
+      row = k;
+      bytes = pos - o;
+      return;
+    }
+    o += len;
+    if(o < s.length() && s[o] == '\n') o++;
+  }
+  row = n ? n - 1 : 0;
+  bytes = n ? rows[row].length() : 0;
 }
 void notice(const String& value, uint16_t color = accent) {
   toast = value;
@@ -1443,6 +1491,9 @@ unsigned moduleStates(bool* state) {
   }
   return faults;
 }
+// The cursor's bar, x where the next glyph would start: after the text 2 px wide, in the text 1 px in the gap before
+// the next glyph (a wider bar would cover its first stroke).
+void caretBar(int x, int y, bool end) { g().fillRect(end ? x + 1 : x - 1, y, end ? 2 : 1, 12, accent); }
 #include "ui/UiHome.inc"
 #include "ui/UiChat.inc"
 #include "ui/UiMap.inc"
@@ -1484,10 +1535,11 @@ void drawEditing() {
   panel(24, 92, 272, 52, surfaceWell, radiusField);
   g().drawRoundRect(24, 92, 272, 52, radiusField, accent);
   String rows[10];
-  unsigned n = wrap(edit, rows, 10, 258), first = n > 3 ? n - 3 : 0;
-  int cx = 32;
-  for(unsigned i = first; i < n; i++) cx = text(32, 108 + (i - first) * 15, rows[i], textPrimary);
-  g().fillRect(cx + 1, 98 + max(0, int(n - first) - 1) * 15, 2, 12, accent); // a long text shows its end, where the cursor is
+  unsigned n = wrap(edit, rows, 10, 258), row = 0, bytes = 0;
+  caretSpot(edit, rows, n, editCaret.at(edit), row, bytes);
+  unsigned first = min(n > 3 ? n - 3 : 0, row); // a long text shows its end, or the row with the cursor
+  for(unsigned i = first; i < n && i < first + 3; i++) text(32, 108 + (i - first) * 15, rows[i], textPrimary);
+  caretBar(32 + (n ? measure(rows[row].substring(0, bytes)) : 0), 98 + int(row - first) * 15, editCaret.at(edit) == edit.length());
   textRight(294, 160, String(edit.length()) + "/" + String(key ? 64 : (page == Radio && selected != RowName) || regionEditPage() ? int(regions::NameBytes)
                                                                     : page == ChannelAdd                ? channelEditLimit()
                                                                     : page == ServerHome                ? serverEditLimit()
@@ -1512,7 +1564,7 @@ void drawEditing() {
     text(26, 160, page == Radio ? t("As on repeaters: nl, ams...; empty: none") : t("As on repeaters: nl, ams...; empty: default"), textSubtle, small);
   } else if(page == ThreadsMenu) {
     text(26, 160, t("On this board only; empty: the original"), textSubtle, small);
-  } else if(pass) text(26, 160, t("8-63 characters; -> after a letter: capital"), textSubtle, small);
+  } else if(pass) text(26, 160, t("8-63 characters"), textSubtle, small);
   text(26, 175, page == DiceView ? diceEditOk() : page == ChannelAdd ? channelEditOk()
                                                 : page == Remote     ? (remoteEdit == EditPassword ? t("OK: log in   BACK: cancel") : t("OK: send   BACK: cancel"))
                                                 : serverPostEdit()   ? t("OK: post   BACK: cancel")
@@ -1742,7 +1794,9 @@ String uiStatus() {
   d["recipient"] = recipient == wire::Broadcast ? "ALL" : meshRadio.idText(recipient);
   d["composer"] = composer;
   d["composer_bytes"] = composer.length();
+  d["composer_cursor"] = composerCaret.at(composer); // bytes before the cursor
   d["editing"] = editing;
+  if(editing) d["edit_cursor"] = editCaret.at(edit); // the text itself may be a password: not given
   d["chat_offset"] = chatOffset;
   if(page == Chat || page == ChatMenu)
     if(const ChatMessage* m = pickedMessage()) d["chat_pick"] = m->text;
@@ -1833,11 +1887,11 @@ void uiKey(int key) {
       return;
     }
     if(key == Erase) {
-      edit.remove(wire::previousCharacter(edit.c_str(), edit.length()));
+      caretErase(edit, editCaret);
       return;
     }
-    if(key == KeyRight && page != Network) {
-      toggleLastCase(edit);
+    if(key == KeyLeft || key == KeyRight) {
+      caretMove(edit, editCaret, key == KeyRight);
       return;
     }
     if(key == Enter) {
@@ -1926,7 +1980,7 @@ void uiKey(int key) {
                                                                : page == PetView                   ? 15u
                                                                : page == DiceView                  ? diceEditLimit()
                                                                : page == PeopleView                ? people::NameBytes
-                                                                                                   : 24u)) edit += ch;
+                                                                                                   : 24u)) caretInsert(edit, editCaret, ch);
     }
     return;
   }

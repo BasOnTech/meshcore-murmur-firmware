@@ -243,7 +243,7 @@ String serverEditTitle() {
 }
 String serverEditHint() {
   ServerRow r = serverRow(selected);
-  return r == RowPost ? t("Up to 151 bytes; @: input language") : r == RowAdmin ? t("1-15 characters; -> after a letter: capital")
+  return r == RowPost ? t("Up to 151 bytes; @: input language") : r == RowAdmin ? t("1-15 characters")
                                                                                 : t("0-15 characters; empty: blank login");
 }
 // Passwords: up to 15 bytes of printable ASCII; the admin password cannot be empty (a blank login would be admin).
