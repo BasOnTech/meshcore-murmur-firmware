@@ -390,6 +390,9 @@ String configJson() {
   d["battery_volts"] = config.batteryVolts;
   d["lang"] = langCodes[config.lang < LangCount ? config.lang : 0];
   d["brightness"] = config.brightness;
+#if !defined(MM_COMPACT)
+  d["key_light"] = config.keyLight; // the page shows it only where the board has a keyboard light
+#endif
   d["auto_lock"] = config.autoLock;
   d["dim_after"] = config.dimAfter;
   d["lock_details"] = config.lockDetails;
@@ -431,7 +434,7 @@ String applySettings(JsonObjectConst v) {
       if(!value.is<float>() && !value.is<int>()) return "ERR numeric value required";
       if(name == "frequency") next.frequency = value.as<float>();
       else next.bandwidth = value.as<float>();
-    } else if(name == "sf" || name == "cr" || name == "power" || name == "hops" || name == "path_hash" || name == "brightness") {
+    } else if(name == "sf" || name == "cr" || name == "power" || name == "hops" || name == "path_hash" || name == "brightness" || name == "key_light") {
       if(!value.is<int>()) return "ERR integer value required";
       int n = value.as<int>();
       if(name == "sf") {
@@ -457,6 +460,10 @@ String applySettings(JsonObjectConst v) {
       if(name == "brightness") {
         if(n < 10 || n > 255) return "ERR brightness 10..255";
         next.brightness = n;
+      }
+      if(name == "key_light") {
+        if(n < 0 || n > 100) return "ERR key_light 0..100";
+        next.keyLight = n;
       }
     } else if(name == "notify_led" || name == "notify_wake" || name == "notify_popup") {
       if(!value.is<int>() || value.as<int>() < 0 || value.as<int>() > 2) return "ERR notification mode 0 off, 1 all, 2 mentions";

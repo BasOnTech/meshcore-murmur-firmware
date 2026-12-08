@@ -52,9 +52,10 @@ String applySettings(JsonObjectConst v){if(v.containsKey("double_back"))config.d
  if(v.containsKey("dim_after"))config.dimAfter=v["dim_after"];if(v.containsKey("utc_offset"))config.utcOffset=v["utc_offset"];
  if(v.containsKey("battery_volts"))config.batteryVolts=v["battery_volts"];if(v.containsKey("lock_details"))config.lockDetails=v["lock_details"];
  if(v.containsKey("notify_wake"))config.notifyWake=v["notify_wake"];if(v.containsKey("notify_popup"))config.notifyPopup=v["notify_popup"];
+ if(v.containsKey("key_light"))config.keyLight=v["key_light"];
  return "OK settings saved";}
 // Hardware
-void Hardware::brightness(uint8_t){}void Hardware::beep(){}void Hardware::setGps(bool){}
+void Hardware::brightness(uint8_t){}void Hardware::keyLight(uint8_t){}void Hardware::beep(){}void Hardware::setGps(bool){}
 void Hardware::flush(){}
 void Hardware::text(int x,int y,const String& v,uint16_t color){font.setForegroundColor(color);font.setCursor(x,y);font.print(v);}
 void Hardware::line(int y,const String& v,uint16_t color){text(

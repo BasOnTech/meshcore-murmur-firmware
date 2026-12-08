@@ -48,7 +48,8 @@ a node card (write, on the map, path reset, telemetry permissions, delete); bloc
 repeaters, rooms, sensors), most recently heard first; distance and bearing to a node with a fresh GPS fix; a map
 with nodes, compass heading and a scale bar, offline maps with relief and contour lines on the SD and online OSM
 tiles over Wi-Fi; regional radio presets (the MeshCore app's community list), a radio settings test and the
-previous profile; a lock screen with clock, date and an unread summary; key help. Beyond WadaMesh: a Wi-Fi/BLE/LoRa
+previous profile; a lock screen with clock, date and an unread summary; key help; the keyboard light's brightness
+(the keyboard controller lights the keys on a press by itself, so there is no flash on a new message). Beyond WadaMesh: a Wi-Fi/BLE/LoRa
 signal radar and a Wi-Fi CSI motion sensor, a spectrum analyser, a packet log with airtime against the EU duty
 cycle, a battery log, wardriving, notifications with quiet hours, the packet path of a message (repeaters by
 path hash, SNR/RSSI, repeats of our own messages; on the map where its nodes shared a position), backups, and games (chess, draughts, battleship, solitaire,
@@ -60,8 +61,8 @@ Missing compared with WadaMesh:
   search and starring on the Heltec's own screen.
 - Room servers and repeaters: telemetry with charts, range test.
 - Radio: the airtime factor in normal mode (repeater and room modes have it in the CLI).
-- Device: first-run wizard, a day or high-contrast theme (Midnight is the only one), interface size, keyboard
-  backlight, control centre, OTA updates, more languages (we have English).
+- Device: first-run wizard, a day or high-contrast theme (Midnight is the only one), interface size, control
+  centre, OTA updates, more languages (we have English).
 - Other: Lua apps and a store, terminal, file manager, web browser, remote control/VNC, MQTT, console mode.
 
 ## What to add first

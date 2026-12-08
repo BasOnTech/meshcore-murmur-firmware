@@ -89,6 +89,9 @@ class Hardware {
   void tick();
   int readKey();
   void brightness(uint8_t level);
+  // M9: how bright the keyboard lights on a key press, 0 (dark)..100 % (Hardware.cpp). tick() applies
+  // config.keyLight. Does nothing on the Heltec.
+  void keyLight(uint8_t percent);
   void setGps(bool enabled);
   void beep();
   void ping(uint16_t hz, uint16_t ms);
@@ -112,6 +115,7 @@ class Hardware {
   bool movedSinceRest = true, stillCounted = false, accelPrimed = false;
   uint32_t gpsWokeAt = 0, gpsFixAt = 0, gpsRestAt = 0, gpsHeldUntil = 0;
   uint32_t soundUntil = 0;
+  int16_t keyLightSent = -1; // the duty the keyboard controller took last; -1: send the next one
   void gpsPower(bool on);
   void gpsSave();
   bool read(TwoWire& bus, uint8_t addr, uint8_t reg, uint8_t* bytes, uint8_t size, bool stop = false);

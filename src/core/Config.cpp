@@ -9,7 +9,7 @@ Config config;
 bool Config::valid() const {
   return isfinite(frequency) && frequency >= 863.0f && frequency <= 870.0f &&
          (bandwidth == 62.5f || bandwidth == 125.0f || bandwidth == 250.0f || bandwidth == 500.0f) &&
-         sf >= 7 && sf <= 12 && cr >= 5 && cr <= 8 && power >= 0 && power <= MM_MAX_POWER && hops <= 7 && pathHash >= 1 && pathHash <= 3 && brightness >= 10 &&
+         sf >= 7 && sf <= 12 && cr >= 5 && cr <= 8 && power >= 0 && power <= MM_MAX_POWER && hops <= 7 && pathHash >= 1 && pathHash <= 3 && brightness >= 10 && keyLight <= 100 &&
          (autoLock == 0 || (autoLock >= 30 && autoLock <= 600)) && (dimAfter == 0 || (dimAfter >= 10 && dimAfter <= 600)) && utcOffset >= -720 && utcOffset <= 840 && utcOffset % 15 == 0 &&
          quietFrom < 1440 && quietUntil < 1440 && quietFrom % 30 == 0 && quietUntil % 30 == 0 &&
          notifyLed <= 2 && notifyWake <= 2 && notifyPopup <= 2 && strnlen(notifyWords, sizeof notifyWords) < sizeof notifyWords && wire::validUtf8((const uint8_t*)notifyWords, strlen(notifyWords)) &&
@@ -53,6 +53,8 @@ void Config::load() {
   sound = p.getBool("sound", true);
   batteryVolts = p.getBool("bat_v", false);
   brightness = p.getUChar("light", MM_BRIGHTNESS_DEFAULT);
+  keyLight = p.getUChar("kb_light", keyLight);
+  if(keyLight > 100) keyLight = 50;
   autoLock = p.getUShort("lock", 90);
   dimAfter = p.getUShort("dim", 30);
   lockDetails = p.getBool("lock_txt", true);
@@ -189,6 +191,9 @@ bool Config::save() {
   p.putBool("bat_v", batteryVolts);
   p.putUChar("lang", lang);
   p.putUChar("light", brightness);
+#if !defined(MM_COMPACT)
+  p.putUChar("kb_light", keyLight); // M9 only: the Heltec has no keyboard (NVS is small)
+#endif
   p.putUShort("lock", autoLock);
   p.putUShort("dim", dimAfter);
   p.putBool("lock_txt", lockDetails);

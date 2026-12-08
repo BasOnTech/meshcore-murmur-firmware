@@ -16,6 +16,7 @@ void Hardware::brightness(uint8_t level) {
   display.ssd1306_command(SSD1306_DISPLAYON);
   oledLevel(level, false, [this](uint8_t c) { display.ssd1306_command(c); });
 }
+void Hardware::keyLight(uint8_t) {} // no keyboard
 void Hardware::setGps(bool enabled) {
   gpsEnabled = enabled;
   pinMode(pins::gpsEnable, OUTPUT);

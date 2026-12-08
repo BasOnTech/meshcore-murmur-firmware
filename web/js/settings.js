@@ -74,7 +74,7 @@ async function powerOffDevice(){const b=$('powerOff');if(!powerOffDevice.armed){
 // Backup (docs/backup.md): one JSON file of the settings, the node key, channels, contacts, Quick Send, counters and
 // character sheets, read with the ordinary commands. Restore writes back only what is ticked, the node key last (a restart).
 let backupFile=null,backupBusy=false;
-const BK_SKIP=['radio_prev','radio_trial','russian','key'],BK_RADIO=['frequency','bandwidth','sf','cr'],BK_BOARD=['power','brightness','apps','gps','battery_volts'];
+const BK_SKIP=['radio_prev','radio_trial','russian','key'],BK_RADIO=['frequency','bandwidth','sf','cr'],BK_BOARD=['power','brightness','key_light','apps','gps','battery_volts'];
 const bkJson=r=>{if(typeof r!=='string')return r;const a=[r.indexOf('{'),r.indexOf('[')].filter(i=>i>=0);return JSON.parse(r.slice(Math.min(...a)))};
 async function bkCommand(line){const r=await command(line);if(typeof r==='string'&&r.startsWith('Commands:'))throw Error(L('Requires firmware 0.30.0 or newer'));return r}
 const bkErr=e=>String(e.message||e).replace(/^ERR /,'');
@@ -201,6 +201,7 @@ function fields(page){const h=heltec();return page==='radio'?[
  {k:'name',n:L('Name'),h:L('1–24 bytes of UTF-8'),t:'text'},
  {k:'lang',n:L('Screen language'),h:status.langs?L('Device menu language; other languages — firmware with that language from the website'):L('Device menu language'),t:'sel',o:status.langs?SCREEN_LANGS.filter(x=>status.langs.split(' ').includes(x[0])):SCREEN_LANGS},
  {k:'brightness',n:h?L('Contrast'):L('Brightness'),h:'10–255',t:'range',min:10,max:255,step:1},
+ ...config.key_light===undefined?[]:[{k:'key_light',n:L('Keyboard light, %'),h:L('Keys light when pressed, for 10 s; 0 = off'),t:'range',min:0,max:100,step:10}],
  ...h?[]:[{k:'sound',n:L('Sounds'),h:L('Sound for messages and confirmations'),t:'sw'},
  ...config.quiet===undefined?[]:[{k:'quiet',n:L('Quiet hours'),h:L('No sounds in these hours, even with sounds on'),t:'sw'},
  {k:'quiet_from',n:L('Quiet from'),h:L('Local time'),t:'sel',o:dayOptions()},{k:'quiet_until',n:L('Quiet until'),h:L('Local time; may pass midnight'),t:'sel',o:dayOptions()}],{k:'auto_lock',n:L('Auto-lock, s'),h:L('0 = off, 30–600 s'),t:'num',min:0,max:600,step:30}],

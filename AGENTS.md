@@ -418,6 +418,10 @@ Rules from earlier releases that still apply to the M9 and Heltec:
   builder is on the page (`sheetBuild`, commands `dice sheet set/add/move/del`).
 - Radio test (`Config::previous`, NVS `radio_prev`; `Config::trial`: `Config::save` writes the saved profile, a
   restart brings it back): only frequency, BW, SF and CR change.
+- M9 keyboard light (`key_light` 0–100 %, NVS `kb_light`, default 50 = the controller's own duty 127;
+  `Hardware::keyLight`, applied in `Hardware::tick`): the keyboard controller lights the keys on a press for 10 s by
+  itself; register 2 only sets the duty (0 keeps them dark). A write lights nothing, so the keys cannot flash on a
+  message.
 - Emoji: `tools/gen/emoji.py` builds `src/ui/EmojiData.h` from Twemoji 15.1 (CC-BY 4.0, attribution in the README and
   the header; cached in `vendor-cache/twemoji`). `src/ui/Emoji.cpp` — lookup and decoder, `src/ui/Emoji.h` —
   modifiers, a frame for emoji without a picture, `mono()` for monochrome screens. Flags (two regional indicators) are

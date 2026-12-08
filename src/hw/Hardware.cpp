@@ -30,9 +30,22 @@ bool Hardware::probeKeyboard() {
       keyboardAt = at;
       boardName = at == 0x6d ? "ThinkNode M9 v1.1" : "ThinkNode M9 v1.0";
       micKey = at != 0x6d;
+      keyLightSent = -1; // a controller found again (after a reset) gets the light again
       return true;
     }
   return false;
+}
+// The keyboard controller (its own microcontroller) lights the keys on a press and turns them off 10 s later by
+// itself; register 2 holds the PWM duty of that light, 127 after power-on (50 %). Writing a duty lights nothing, 0
+// keeps the keys dark (both seen on the owner's v1.1). Sent on a change; a write the controller did not take (not
+// found yet, a NACK) is sent again on the next call.
+void Hardware::keyLight(uint8_t percent) {
+  uint8_t duty = min<unsigned>(percent, 100) * 255 / 100;
+  if(!keyboardOk || keyLightSent == duty) return;
+  Wire1.beginTransmission(keyboardAt);
+  Wire1.write(2);
+  Wire1.write(duty);
+  if(Wire1.endTransmission() == 0) keyLightSent = duty;
 }
 bool Hardware::write(uint8_t addr, uint8_t reg, uint8_t value) {
   Wire.beginTransmission(addr);
@@ -215,6 +228,8 @@ void Hardware::begin() {
 }
 void Hardware::tick() {
   gpsSave();
+  keyLight(config.keyLight); // a setting changed, or the controller found again
+
   if(gpsPowered) {
     unsigned budget = 1024;
     while(Serial1.available() && budget--) {
@@ -296,6 +311,7 @@ void Hardware::powerDown(bool started) {
   if(started) {
     ledcDetachPin(pins::backlight);
     setGps(false);
+    keyLight(0); // the keyboard controller may stay powered: dark keys while off
   }
   const int levels[][2] = {{pins::backlight, HIGH}, {pins::peripheralPower, HIGH}, {pins::radioCs, HIGH}};
   for(auto& l : levels) {

@@ -3,6 +3,13 @@
 What was checked on the boards for each Murmur release, newest first. Building or packaging an image is not a
 hardware check, and a result belongs to the image it was taken on, not to every image with the same version.
 
+> **After 1.8.0, M9 (8 December 2026): keyboard light.** Installed on the user's M9 (v1.1, `-dirty` on c97e379)
+> with `pio run -e m9 -t upload`; the Heltec V4 and V4-R8 were only built. The full pass was not run. The keyboard
+> controller held duty 127 in register 2 after power-on. Seen by the owner: writing a duty lights nothing by itself
+> (the screen woken over USB, keys dark); a key press lights the keys at that duty, clearly brighter at 100 %, dimmer
+> at 30 %, and 0 keeps them dark. The 30 % was set on the M9's Screen & device page through USB keys and saved;
+> 0 survived a restart. Not checked: the web page's slider in a browser, a v1.0 keyboard.
+
 > **1.6.0, M9 (5 December 2026): GPS rest kept while the board is still.** Installed on the user's M9 (v1.1,
 > `-dirty`) with `pio run -e m9 -t upload`; the Heltec V4 was only built (it has no motion sensor and is unchanged).
 > The full pass was not run. Indoors, no fix: logged once a minute for 40 minutes without a restart. Lying still, the
