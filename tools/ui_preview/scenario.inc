@@ -12,10 +12,13 @@ static void scenario(){
  // Settings is always the menu's last item: also when a saved order puts it elsewhere or leaves new apps unnamed.
  {AppMenu m;appsParse("chats settings map {games chess}",m,false);uint8_t last=m.top[m.topCount-1];if((last&AppFolder)||strcmp(uiApps[last],"settings")){fprintf(stderr,"Settings is not the last menu item\n");exit(1);}
   appsParse("",m,false);last=m.top[m.topCount-1];if((last&AppFolder)||strcmp(uiApps[last],"settings")){fprintf(stderr,"Settings is not last in the default menu\n");exit(1);}
-  // The default: the quick counter in the games folder, the folder just above Settings; a saved order moves there once.
-  uint8_t before=m.top[m.topCount-2];if(!(before&AppFolder)||strcmp(m.folder[before&~AppFolder].name,"games")||strcmp(uiApps[m.folder[before&~AppFolder].apps[0]],"people")){fprintf(stderr,"default: games folder not above Settings or counter not in it\n");exit(1);}
+  // The default: About just above Settings, the games folder above it with the quick counter first; a saved order moves there once.
+  uint8_t about=m.top[m.topCount-2],before=m.top[m.topCount-3];if((about&AppFolder)||strcmp(uiApps[about],"about")){fprintf(stderr,"default: About is not second last\n");exit(1);}
+  if(!(before&AppFolder)||strcmp(m.folder[before&~AppFolder].name,"games")||strcmp(uiApps[m.folder[before&~AppFolder].apps[0]],"people")){fprintf(stderr,"default: games folder not above About or counter not in it\n");exit(1);}
+  // A saved order from before About: it comes in just above Settings.
+  appsParse("chats nodes {games chess} settings",m,false);about=m.top[m.topCount-2];if((about&AppFolder)||strcmp(uiApps[about],"about")){fprintf(stderr,"saved order: About is not second last\n");exit(1);}
   char t[sizeof config.apps]="chats -people {games chess -pet} nodes settings radar";appsCounterToGames(t,sizeof t);
-  if(strncmp(t,"chats nodes radar ",18)||!strstr(t," {games -people chess -pet")||strcmp(strchr(t,'}'),"} settings")){fprintf(stderr,"counter migration: %s\n",t);exit(1);}
+  if(strncmp(t,"chats nodes radar ",18)||!strstr(t," {games -people chess -pet")||strcmp(strchr(t,'}'),"} about settings")){fprintf(stderr,"counter migration: %s\n",t);exit(1);}
   char u[64]="chats people nodes";appsCounterToGames(u,sizeof u);if(strcmp(u,"chats people nodes")){fprintf(stderr,"no folder, unchanged: %s\n",u);exit(1);}}
  // QR codes (channels::qr): the format information (ISO 18004 7.9) is a valid level-M BCH word, read back from the
  // modules. On the boards Arduino.h's bit(b) macro once made it all dark (the preview's Arduino.h defines it too).
@@ -30,7 +33,7 @@ static void scenario(){
  // Each screen is reached by name: an open menu times out first, then clicks step through the screens.
  auto go=[&](const char* n){char savedApps[sizeof config.apps];strlcpy(savedApps,config.apps,sizeof savedApps);strlcpy(config.apps,"-dice -quick -people",sizeof config.apps);std::string want=std::string("\"page\":\"")+n+"\"";for(int i=0;i<11&&uiStatus().indexOf("\"menu\":true")>=0;i++)tick();
   for(int i=0;i<60&&uiStatus().indexOf(want.c_str())<0;i++){if(uiStatus().indexOf("\"page\":\"quick\"")>=0||uiStatus().indexOf("\"page\":\"dice\"")>=0||uiStatus().indexOf("\"page\":\"people\"")>=0)key(0x86);else key(13);}expect(n,want.c_str());strlcpy(config.apps,savedApps,sizeof config.apps);};
- for(const char* n:{"home","messages","nodes","chess","radar","gps","wifi","ble","settings","modules"}){
+ for(const char* n:{"home","messages","nodes","chess","radar","gps","wifi","ble","settings","modules","about"}){
   go(n);shot((std::string("heltec-")+n).c_str());if(!strcmp(n,"radar")){key(0xa3);shot("heltec-radar-menu");key(13);key(13);key(0xa3);for(int i=0;i<4;i++)tick();shot("heltec-homing");key(0xa3);key(0xa3);}if(!strcmp(n,"messages")){key(0xa3);shot("heltec-messages-menu");key(13);key(13);key(0xa3);shot("heltec-messages-older");key(13);key(13);key(0xa3);}if(!strcmp(n,"wifi")){key(0xa3);shot("heltec-wifi-on");}
   if(!strcmp(n,"ble")){for(int i=0;i<2&&!bleActive();i++)key(0xa3);if(!bleActive()){printf("FAIL BLE on\n");exit(1);}if(uiStatus().indexOf("\"menu\":true")>=0)key(0x86);shot("heltec-ble-on");for(int i=0;i<2&&bleActive();i++)key(0xa3);if(uiStatus().indexOf("\"menu\":true")>=0)key(0x86);} // the MeshCore- name and the PIN
   key(13);}
@@ -263,7 +266,7 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
  for(int i=0;i<10;i++)uiKeyboardKey(0xb6);if(uiStatus().indexOf("\"selected\":13,")<0){fprintf(stderr,"A fast run did not stop at the last packet: %s\n",uiStatus().c_str());exit(1);}
  key(0x86);
  tile("spectrum");key(13);if(uiStatus().indexOf("\"page\":\"spectrum\"")<0){fprintf(stderr,"Home did not open Spectrum: %s\n",uiStatus().c_str());exit(1);}shot("spectrum");key(0xb6);shot("spectrum-full");key(0x86);
- tile("connect");key(13);key(13);shot("wifi-ap");key(0xb7);shot("wifi-qr");key(0xb7);shot("wifi-qr-page");key(0x86);key(0xb6);key(13);shot("internet");key(13);key(0xb6);key(13);tile("health");key(13);if(uiStatus().indexOf("\"page\":\"diagnostics\"")<0){fprintf(stderr,"Home did not open Module health: %s\n",uiStatus().c_str());exit(1);}shot("diagnostics");tile("help");key(13);if(uiStatus().indexOf("\"page\":\"help\"")<0){fprintf(stderr,"Home did not open Keys & help: %s\n",uiStatus().c_str());exit(1);}shot("help");key(13);shot("help-layout");key(0x86);key(13);shot("help-layout");key(0x86);
+ tile("connect");key(13);key(13);shot("wifi-ap");key(0xb7);shot("wifi-qr");key(0xb7);shot("wifi-qr-page");key(0x86);key(0xb6);key(13);shot("internet");key(13);key(0xb6);key(13);tile("health");key(13);if(uiStatus().indexOf("\"page\":\"diagnostics\"")<0){fprintf(stderr,"Home did not open Module health: %s\n",uiStatus().c_str());exit(1);}shot("diagnostics");tile("help");key(13);if(uiStatus().indexOf("\"page\":\"help\"")<0){fprintf(stderr,"Home did not open Keys & help: %s\n",uiStatus().c_str());exit(1);}shot("help");key(13);shot("help-layout");key(0x86);key(13);shot("help-layout");key(0x86);tile("about");key(13);if(uiStatus().indexOf("\"page\":\"about\"")<0){fprintf(stderr,"Home did not open About: %s\n",uiStatus().c_str());exit(1);}shot("about");key(13);shot("about-credits");key(0x86);
  // Connections with Bluetooth on: the MeshCore- name the phone apps see, then off again.
  key(0x90);for(int i=0;i<3;i++)key(0xb6);key(13);key(0xb6);key(0xb6);key(13);
  if(!bleActive()||uiStatus().indexOf("\"page\":\"network\"")<0){printf("FAIL Bluetooth on: %s\n",uiStatus().c_str());exit(1);}shot("network-ble");key(13);if(uiStatus().indexOf("Restart to save battery")<0){fprintf(stderr,"No restart notice after Bluetooth off: %s\n",uiStatus().c_str());exit(1);}shot("network-ble-off");key(0x86);key(0x86);

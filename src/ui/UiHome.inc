@@ -52,6 +52,7 @@ void appTiles(AppTile* out) {
     {IcPulse, faults ? bad : ok, t("Module health"), faults ? count(faults, "fault", "faults") : t("All OK"), 0},
     {IcBattery, ok, t("Battery"), batteryDetail(), 0},
     {IcHelp, iconMuted, t("Keys & help"), t("What every key does"), 0},
+    {IcInfo, iconMuted, t("About"), "Murmur " MESHMM_VERSION, 0},
     {IcGear, iconMuted, t("Settings"), t("Radio, screen"), 0}};
   static_assert(sizeof tiles / sizeof *tiles == sizeof uiApps / sizeof *uiApps, "a tile for every app ID");
   for(unsigned i = 0; i < uiAppCount; i++) out[i] = std::move(tiles[i]);
@@ -153,13 +154,14 @@ void drawFolder() {
 }
 // Opens an app of the menu (an index into uiApps) from Home or from a folder.
 void openApp(uint8_t app, int folder) {
-  Page pages[] = {Threads, QuickView, Nodes, Sensors, Map, Scope, SpectrumView, PacketView, WardriveView, PeopleView, ChessList, CheckersList, SeaList, PetView, DiceView, Game, Network, Diagnostics, BatteryView, Help, Settings}; // as uiApps
+  Page pages[] = {Threads, QuickView, Nodes, Sensors, Map, Scope, SpectrumView, PacketView, WardriveView, PeopleView, ChessList, CheckersList, SeaList, PetView, DiceView, Game, Network, Diagnostics, BatteryView, Help, About, Settings}; // as uiApps
   static_assert(sizeof pages / sizeof *pages == sizeof uiApps / sizeof *uiApps, "a page for every app ID");
   if(app >= uiAppCount) return;
   if(pages[app] == QuickView) {
     quickReplyTo = 0;
     quickTargets = false;
   }
+  if(pages[app] == About) aboutCredits = false;
   if(pages[app] == CheckersList || pages[app] == SeaList) duelKind = pages[app] == SeaList ? Duel::Sea : Duel::Checkers;
   change(pages[app]);
   appFolder = folder;

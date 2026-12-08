@@ -67,6 +67,44 @@ void drawHelp() {
   }
   footer({{"BACK", t("Back")}});
 }
+// About: the firmware, its version and where it comes from; the website as a QR code to scan with a phone. OK
+// switches to the credits: the projects and artwork it is built on, with their licences.
+int drawQr(const String& text, int x0, int y0); // UiChannels.inc
+const char AboutSite[] = "https://murmur.basontech.com/";
+void drawAbout() {
+  if(aboutCredits) {
+    String credits[][2] = {{"MeshMesh", "IKrasnodymov and contributors, MIT"},
+                                {"MeshCore", "meshcore-dev and contributors, MIT"},
+                                {"Twemoji", "Twitter, Inc and contributors, CC-BY 4.0"},
+                                {"Inter", "font by Rasmus Andersson, OFL 1.1"},
+                                {"OpenStreetMap", "map data, its contributors, ODbL"},
+                                {"Natural Earth", "base map, public domain"},
+                                {t("Radar"), "after the HUDs by Stevee87"}};
+    text(10, 38, t("Murmur is built on"), textMuted, small);
+    for(int i = 0; i < 7; i++) {
+      int y = 56 + i * 22;
+      text(10, y, credits[i][0], textPrimary, bold);
+      text(118, y, fit(credits[i][1], 192, small), textMuted, small);
+    }
+    footer({{"OK", t("About")}, {"BACK", t("Back")}});
+    return;
+  }
+  int side = drawQr(AboutSite, 8, 27), x = 8 + side + 12, w = 312 - x;
+  text(x, 46, "Murmur", textPrimary, big);
+  text(x, 62, fit(t("MeshCore firmware"), w, small), accent, small);
+  String rev = firmwareRevision();
+  String shortRev = rev.substring(0, 7) + (rev.endsWith("-dirty") ? "-dirty" : "");
+  String rows[][2] = {{t("Version"), MESHMM_VERSION}, {t("Build"), MESHMM_BUILD_TEXT}, {t("Revision"), shortRev}, {t("Board"), hardware.boardName}};
+  for(int i = 0; i < 4; i++) {
+    int y = 88 + i * 19;
+    text(x, y, rows[i][0], textMuted, small);
+    textRight(310, y, fit(rows[i][1], w - 56, small), textPrimary, small);
+  }
+  int y = 27 + max(side, 150) + 14;
+  text(10, y, "murmur.basontech.com", accent, bold);
+  text(10, y + 15, t("© 2026 Bas on Tech · MIT licence"), textMuted, small);
+  footer({{"OK", t("Credits")}, {"BACK", t("Back")}});
+}
 const ChessMatch* lockChess();
 void drawLockChess(int y);
 void drawLockPet(int y);

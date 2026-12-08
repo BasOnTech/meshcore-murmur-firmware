@@ -3,6 +3,12 @@
 What was checked on the boards for each Murmur release, newest first. Building or packaging an image is not a
 hardware check, and a result belongs to the image it was taken on, not to every image with the same version.
 
+> **After 1.8.0, M9 (8 December 2026): About page.** Installed on the user's M9 (v1.1, build 459, `-dirty` on
+> b9daf08) with `pio run -e m9 -t upload`; the Heltec V4 and V4-R8 were only built and rendered in the preview. The
+> full pass was not run. The user's saved menu order gained About just above Settings; Up twice from the top of Home
+> opened it, OK showed the credits and BACK returned to Home. The owner saw the page on the screen (QR, version,
+> build, revision, board). Scanning the QR with a phone was not tried.
+
 > **After 1.8.0, M9 (8 December 2026): keyboard light.** Installed on the user's M9 (v1.1, `-dirty` on c97e379)
 > with `pio run -e m9 -t upload`; the Heltec V4 and V4-R8 were only built. The full pass was not run. The keyboard
 > controller held duty 127 in register 2 after power-on. Seen by the owner: writing a duty lights nothing by itself

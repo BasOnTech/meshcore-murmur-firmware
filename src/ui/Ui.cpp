@@ -48,7 +48,7 @@ uint8_t u8g2_IsGlyph(u8g2_font_t* u8g2, uint16_t encoding);
 int8_t u8g2_GetGlyphWidth(u8g2_font_t* u8g2, uint16_t encoding);
 // The home tiles, in drawHome() order; the chosen order and the hidden ones: config.apps (App.h).
 // The default: messages, places, tools, games, then the device itself.
-const char* const uiApps[] = {"chats", "quick", "nodes", "nav", "map", "radar", "spectrum", "packets", "wardrive", "people", "chess", "checkers", "sea", "pet", "dice", "solitaire", "connect", "health", "battery", "help", "settings"};
+const char* const uiApps[] = {"chats", "quick", "nodes", "nav", "map", "radar", "spectrum", "packets", "wardrive", "people", "chess", "checkers", "sea", "pet", "dice", "solitaire", "connect", "health", "battery", "help", "about", "settings"};
 const uint8_t uiAppCount = sizeof uiApps / sizeof *uiApps;
 namespace {
 enum Page { Home,
@@ -98,8 +98,9 @@ enum Page { Home,
             PacketView,
             NodesMenu,
             GpsSettings,
-            ThreadsMenu };
-const char* pageNames[] = {"home", "threads", "chat", "map", "nodes", "sensors", "settings", "radio", "display", "network", "diagnostics", "help", "library", "node", "radar", "homing", "motion", "solitaire", "internet", "chess", "chess_pick", "chess_board", "role", "server", "channel_add", "channel", "chess_tour", "chess_tour_new", "pet", "dice", "remote", "quick", "people", "wardrive", "folder", "checkers", "sea", "duel_pick", "checkers_board", "sea_board", "chat_menu", "node_list", "battery", "spectrum", "packets", "nodes_menu", "gps_settings", "threads_menu"};
+            ThreadsMenu,
+            About };
+const char* pageNames[] = {"home", "threads", "chat", "map", "nodes", "sensors", "settings", "radio", "display", "network", "diagnostics", "help", "library", "node", "radar", "homing", "motion", "solitaire", "internet", "chess", "chess_pick", "chess_board", "role", "server", "channel_add", "channel", "chess_tour", "chess_tour_new", "pet", "dice", "remote", "quick", "people", "wardrive", "folder", "checkers", "sea", "duel_pick", "checkers_board", "sea_board", "chat_menu", "node_list", "battery", "spectrum", "packets", "nodes_menu", "gps_settings", "threads_menu", "about"};
 enum Key { Enter = 13,
            Erase = 8,
            KeyMsg = 0x81,
@@ -162,6 +163,7 @@ uint64_t recipient = wire::Broadcast, focusNode = 0, focusChannel = 0;
 String composer, edit;
 String clipboard; // a message copied to paste into any chat (the message menu, UiChannels.inc); cleared when the screen goes off or locks
 bool editing = false, dirty = true, keyed = false, locked = false, wakeOnly = false, deleteArmed = false;
+bool aboutCredits = false; // the About page shows the credits (OK switches; UiSystem.inc)
 Config draft;
 struct ComposerDraft {
   uint64_t recipient = 0;
@@ -558,7 +560,7 @@ void thickLine(int x0, int y0, int x1, int y1, uint16_t c) {
 }
 void icon(Icon id, int cx, int cy, int s, uint16_t c, uint16_t hole = surfacePage) {
   drawIcon(g(), id, cx, cy, s, c, hole, iconSubtle);
-  if(id == IcHelp) textCenter(cx, cy + 5, "?", c, bold);
+  if(id == IcHelp || id == IcInfo) textCenter(cx, cy + 5, id == IcHelp ? "?" : "i", c, bold);
 }
 void bars(int x, int y, unsigned level, uint16_t color) {
   for(unsigned k = 0; k < 4; k++) {
@@ -1276,6 +1278,7 @@ String title() {
   case SpectrumView: return t("Spectrum");
   case PacketView: return t("Packets");
   case Help: return t("Keys");
+  case About: return t("About");
   case Library: return t("Saved maps");
   case Scope: return t("Radar: signals");
   case Homing: return t("Homing");
@@ -1583,7 +1586,7 @@ String chessTitle() { return chessOpen && chessOpen->state != ChessMatch::Free ?
 // "uiperf" over USB: frames drawn per page since the last report, with the time spent drawing into the
 // canvas and sending it to the panel (average/longest, ms) and the rows sent per frame.
 constexpr int PageCount = sizeof pageNames / sizeof *pageNames;
-static_assert(PageCount == ThreadsMenu + 1, "a name for every page, ThreadsMenu last"); // frameStats is indexed by page
+static_assert(PageCount == About + 1, "a name for every page, About last"); // frameStats is indexed by page
 constexpr int PerfSlots = PageCount + 1; // every page, then the lock screen
 struct FrameStats {
   uint32_t frames, drawUs, drawMax, flushUs, flushMax, rows;
@@ -1650,6 +1653,7 @@ void draw() {
     case SpectrumView: drawSpectrum(); break;
     case PacketView: drawPackets(); break;
     case Help: drawHelp(); break;
+    case About: drawAbout(); break;
     case Scope: drawScope(); break;
     case Homing: drawHoming(); break;
     case Game: drawGame(); break;
@@ -2153,6 +2157,10 @@ void uiKey(int key) {
   else if(page == Network) networkEnter();
   else if(page == NetList) netListEnter();
   else if(page == Diagnostics) diagnosticsEnter();
+  else if(page == About) {
+    aboutCredits = !aboutCredits;
+    dirty = true;
+  }
 }
 // Touch: the title bar goes back, footer hints are their keys, a tap on a list item or tile opens it
 // (settings rows, the mode choice and challenge contacts: the first tap selects), the chess board

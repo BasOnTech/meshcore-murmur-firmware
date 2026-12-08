@@ -19,6 +19,7 @@
 #include "apps/Wardrive.h"
 #include "games/duel/Duel.h"
 #include "ui/Emoji.h"
+#include "core/Version.h"
 #include <algorithm>
 #include <math.h>
 #include <time.h>
@@ -46,8 +47,9 @@ enum Page { Home,
             CheckersPage,
             SeaPage,
             FolderPage,
+            AboutPage,
             PageCount };
-const char* pageNames[] = {"home", "messages", "nodes", "chess", "pet", "dice", "radar", "gps", "wifi", "ble", "settings", "modules", "notifications", "quick", "people", "wardrive", "checkers", "sea", "folder"};
+const char* pageNames[] = {"home", "messages", "nodes", "chess", "pet", "dice", "radar", "gps", "wifi", "ble", "settings", "modules", "notifications", "quick", "people", "wardrive", "checkers", "sea", "folder", "about"};
 static_assert(sizeof pageNames / sizeof *pageNames == PageCount, "a name for every page");
 unsigned quickIndex = 0, quickTargetIndex = 0;
 bool quickTargets = false, quickReply = false;
@@ -348,7 +350,7 @@ String bleState() { return radar.ble == Radar::BleBusy ? t("BLE busy") : radar.b
 bool pageShown(int p) {
   if(p == WardrivePage && !MM_WARDRIVE) return false;
   if((p == Chess && !MM_CHESS) || (p == CheckersPage && !MM_CHECKERS) || (p == SeaPage && !MM_SEA) || (p == PetPage && !MM_PET) || (p == DicePage && !MM_DICE)) return false; // modules left out of this image (Modules.h)
-  return config.role == RoleNormal || p == Home || p == PetPage || p == DicePage || p == Gps || p == Wifi || p == Ble || p == Settings || p == Modules;
+  return config.role == RoleNormal || p == Home || p == PetPage || p == DicePage || p == Gps || p == Wifi || p == Ble || p == Settings || p == Modules || p == AboutPage;
 } // the pet lives in every role
 } // namespace
 // The pages after Home, in the default order; the chosen order and the hidden ones: config.apps (App.h).
@@ -374,7 +376,7 @@ const char* const uiApps[] = {"chats", "quick", "nodes", "gps", "radar",
 #if MM_DICE
                               "dice",
 #endif
-                              MM_WIFI_APP("wifi") "ble", "health", "settings"};
+                              MM_WIFI_APP("wifi") "ble", "health", "about", "settings"};
 const uint8_t uiAppCount = sizeof uiApps / sizeof *uiApps;
 namespace {
 const uint8_t appPages[] = {Messages, QuickPage, Nodes, Gps, Signals,
@@ -397,7 +399,7 @@ const uint8_t appPages[] = {Messages, QuickPage, Nodes, Gps, Signals,
 #if MM_DICE
                             DicePage,
 #endif
-                            MM_WIFI_APP(Wifi) Ble, Modules, Settings};
+                            MM_WIFI_APP(Wifi) Ble, Modules, AboutPage, Settings};
 static_assert(sizeof appPages == sizeof uiApps / sizeof *uiApps, "a page for every app ID");
 // Folders: folderAt is the folder of the folder screen. A place in the cycle is a page, or FolderPage|folder<<8
 // (showPage takes both).
@@ -507,6 +509,7 @@ String appName(int p) {
   case Settings: return t("Settings");
   case NotifyPage: return t("Notifications");
   case FolderPage: return appsFolderName(folderAt);
+  case AboutPage: return t("About");
   }
   return t("Modules");
 }
@@ -2224,6 +2227,15 @@ void draw() {
     drawDiceMono();
     break;
 #endif
+  case AboutPage: { // the M9's About page in four lines: the firmware, its revision, the website, the licence
+    title = t("About");
+    String rev = firmwareRevision();
+    say(0, 21, "Murmur " MESHMM_VERSION + String(t(" · build ")) + MESHMM_BUILD_TEXT, small);
+    say(0, 30, t("Revision ") + rev.substring(0, 7) + (rev.endsWith("-dirty") ? "-dirty" : ""), small);
+    say(0, 39, "murmur.basontech.com", small);
+    say(0, 48, t("© 2026 Bas on Tech · MIT"), small);
+    break;
+  }
   default:
     title = t("Modules");
     say(0, 21, "LoRa " + String(meshRadio.ready ? "OK" : "ERR") + "  FS " + String(hardware.fsOk ? "OK" : "ERR") + "  GPS " + String(!config.gps ? "-" : hardware.gps.passedChecksum() ? "OK"

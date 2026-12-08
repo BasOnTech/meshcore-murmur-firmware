@@ -6,7 +6,8 @@
 // IDs the text does not name (apps new in this firmware) follow in the default place: a game (the quick counter counts
 // as one) goes to the games folder when there is one, anything else to the end. Settings stay at the top level, shown
 // and always the last item of the menu (settingsLast), whatever the text says: the way to everything else, in one
-// fixed place. The default puts the games folder just above it.
+// fixed place. The default puts About just above it and the games folder above About; a saved order that does not
+// name About (saved before it came) gets it at the end, so above Settings too.
 namespace {
 const char* const GameIds[] = {"people", "chess", "checkers", "sea", "pet", "dice", "solitaire"};
 const char GamesFolder[] = "games";
@@ -21,19 +22,21 @@ bool isGame(uint8_t i) {
   return false;
 }
 bool isSettings(uint8_t i) { return !strcmp(uiApps[i], "settings"); }
+bool isAbout(uint8_t i) { return !strcmp(uiApps[i], "about"); }
 int gamesFolder(const AppMenu& m) {
   for(uint8_t f = 0; f < m.folders; f++)
     if(!strcmp(m.folder[f].name, GamesFolder)) return f;
   return -1;
 }
-// Without a saved order: the default of this interface with its games in the games folder, after the other apps
-// (settingsLast then puts Settings below it).
+// Without a saved order: the default of this interface with its games in the games folder after the other apps,
+// then About (settingsLast then puts Settings below it).
 void defaults(AppMenu& m) {
   m = AppMenu();
-  int games = -1;
+  int games = -1, about = -1;
   for(uint8_t i = 0; i < uiAppCount; i++) {
-    if(!isGame(i)) {
-      m.top[m.topCount++] = i;
+    if(isAbout(i) || !isGame(i)) {
+      if(isAbout(i)) about = i;
+      else m.top[m.topCount++] = i;
       continue;
     }
     if(games < 0) {
@@ -44,6 +47,7 @@ void defaults(AppMenu& m) {
     f.apps[f.count++] = i;
   }
   if(games >= 0) m.top[m.topCount++] = uint8_t(AppFolder | games);
+  if(about >= 0) m.top[m.topCount++] = uint8_t(about);
 }
 // Settings as the menu's last entry: also after apps new in this firmware, which a saved order does not name.
 void settingsLast(AppMenu& m) {
@@ -265,13 +269,16 @@ void appsCounterToGames(char* text, size_t cap) {
       f.count++;
       break;
     }
-  for(uint8_t k = 0; k < m.topCount; k++)
-    if(m.top[k] == uint8_t(AppFolder | games)) {
-      uint8_t e = m.top[k];
-      memmove(m.top + k, m.top + k + 1, m.topCount - k - 1);
-      m.top[m.topCount - 1] = e;
-      break;
-    }
+  auto toEnd = [&](int e) { // the games folder, then About (new in this firmware, at the end of the order)
+    for(uint8_t k = 0; e >= 0 && k < m.topCount; k++)
+      if(m.top[k] == uint8_t(e)) {
+        memmove(m.top + k, m.top + k + 1, m.topCount - k - 1);
+        m.top[m.topCount - 1] = uint8_t(e);
+        return;
+      }
+  };
+  toEnd(AppFolder | games);
+  toEnd(appIndex("about", 5));
   settingsLast(m);
   String s = textOf(m);
   if(s.length() < cap) strlcpy(text, s.c_str(), cap);

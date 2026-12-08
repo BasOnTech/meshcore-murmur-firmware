@@ -3,7 +3,7 @@
 Since 0.33.0 Murmur plays two more games with your contacts — **Russian draughts** (checkers) and **sea battle**.
 Like chess (`docs/chess.md`) they are games between two MeshCore nodes over acknowledged direct messages: they pass
 any repeaters and read as plain text in a stock MeshCore app. No rating, points or tournaments — just play with
-someone. All games, and the quick counter, sit in a Games folder just above Settings in the main menu; folders can be
+someone. All games, and the quick counter, sit in a Games folder near the end of the main menu, above About and Settings; folders can be
 created, renamed, hidden and filled with apps.
 
 Code: `src/games/duel/Checkers.cpp` (draughts rules), `src/games/duel/Sea.cpp` (field, fleet, answers), `src/games/duel/Duel.cpp` (games of both kinds,
@@ -123,7 +123,7 @@ Apps the text does not name (new in a firmware) take their default place: games 
 `games` folder when there is one, the rest to the end; Settings is always the last item. On the first start of 0.33.0
 an order saved before moves the games into the Games folder once, where the first of them stood (their order and hidden
 marks stay). The first start after 1.1.0 moves the quick counter into the Games folder (at its front) and the folder
-just above Settings, once (NVS `apps4`); the rest of a saved order stays.
+to the end of the menu, above About and Settings, once (NVS `apps4`); the rest of a saved order stays.
 
 What a folder looks like on the device:
 - **M9** — a tile with a folder icon, its name, its first apps and the sum of their badges (moves waiting).

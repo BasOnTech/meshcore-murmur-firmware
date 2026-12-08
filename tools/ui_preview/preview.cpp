@@ -55,6 +55,7 @@ String applySettings(JsonObjectConst v){if(v.containsKey("double_back"))config.d
  if(v.containsKey("key_light"))config.keyLight=v["key_light"];
  return "OK settings saved";}
 // Hardware
+const char* firmwareRevision(){return "0123456789abcdef0123456789abcdef01234567-dirty";}
 void Hardware::brightness(uint8_t){}void Hardware::keyLight(uint8_t){}void Hardware::beep(){}void Hardware::setGps(bool){}
 void Hardware::flush(){}
 void Hardware::text(int x,int y,const String& v,uint16_t color){font.setForegroundColor(color);font.setCursor(x,y);font.print(v);}

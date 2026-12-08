@@ -13,8 +13,8 @@ number = build()
 folder = Path(env.subst('$BUILD_DIR'))
 folder.mkdir(parents=True, exist_ok=True)
 (folder / 'release.json').write_text(json.dumps({'version': VERSION, 'build': number, 'revision': rev}) + '\n')
-# App.cpp: status; Ui.cpp: the M9 boot screen and diagnostics.
-SHOWN = {'App.cpp', 'Ui.cpp'}
+# App.cpp: status and the revision; Ui.cpp and UiHeltec.cpp: the boot screen, diagnostics and About.
+SHOWN = {'App.cpp', 'Ui.cpp', 'UiHeltec.cpp'}
 
 
 def identify(env, node):

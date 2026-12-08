@@ -37,6 +37,7 @@
 #include <nvs.h>
 #include "core/Storage.h"
 #include <time.h>
+const char* firmwareRevision() { return MESHMM_REVISION; } // defined for App.cpp only (pio_version.py)
 String statusJson() {
   StaticJsonDocument<3072> d;
   d["version"] = MESHMM_VERSION;

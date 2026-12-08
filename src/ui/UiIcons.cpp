@@ -129,7 +129,8 @@ void drawIcon(Adafruit_GFX& d, Icon id, int cx, int cy, int s, uint16_t c, uint1
     for(int k = 0; k < 5; k++) thick(d, cx + p[k][0], cy + p[k][1], cx + p[k + 1][0], cy + p[k + 1][1], c);
     break;
   }
-  case IcHelp: d.drawCircle(cx, cy, s, c); break; // the caller writes "?" in its font
+  case IcHelp:
+  case IcInfo: d.drawCircle(cx, cy, s, c); break; // the caller writes "?" or "i" in its font
   case IcRadio:
     d.drawFastVLine(cx, cy - h, s + h, c);
     d.fillCircle(cx, cy - h, max(1, s / 5), c);
