@@ -85,10 +85,12 @@ static void scenario(){
  key(0xb6);key(0xb6);key(13);shot("chat-channel");key(0xb4);if(uiStatus().indexOf("\"page\":\"chat\"")<0){fprintf(stderr,"Left in a channel chat left it: %s\n",uiStatus().c_str());exit(1);}key(0x83);shot("chat-menu-private");key(13);if(uiStatus().indexOf("\"pick\":\"scope\"")<0){fprintf(stderr,"OK on Scope did not open the region list: %s\n",uiStatus().c_str());exit(1);}shot("chat-menu-scope-list");key(0x86);if(uiStatus().indexOf("\"page\":\"chat_menu\"")<0){fprintf(stderr,"BACK on the region list left the chat settings: %s\n",uiStatus().c_str());exit(1);}
  // Invite opens a list of the chat contacts; BACK closes it and stays on the Invite row.
  key(0xb6);key(0xb6);key(0xb6);shot("chat-menu-invite-row");key(13);shot("chat-menu-invite");key(0xb6);shot("chat-menu-invite-next");key(0x86);if(uiStatus().indexOf("\"menu_row\":\"invite\"")<0){fprintf(stderr,"BACK on the invite list left the Invite row: %s\n",uiStatus().c_str());exit(1);}key(0x86);key(0x86);
- key(0xb6);key(0xb6);key(0xb6);key(13);shot("channel-add");key(13);key(0x83);for(char ch:std::string("test"))key(ch);shot("channel-add-tag");key(0x83);key(0x86);key(0x86);
- for(int i=0;i<4;i++)key(0xb6);key(13);shot("chat-invite");key(0xb4);shot("chat-invite-joined");key(0x86);
+ // Chats rows by what is highlighted ("add": "Add a channel", always the last row), not by counting.
+ auto toThread=[](const String& id){String want="\"thread\":\""+id+"\"";for(int i=0;i<70&&uiStatus().indexOf(want)<0;i++)key(0xb6);if(uiStatus().indexOf(want)<0){printf("FAIL no Chats row %s\n",id.c_str());exit(1);}};
+ toThread("add");key(13);shot("channel-add");key(13);key(0x83);for(char ch:std::string("test"))key(ch);shot("channel-add-tag");key(0x83);key(0x86);key(0x86);
+ toThread(meshRadio.idText(peerId(5)));key(13);shot("chat-invite");key(0xb4);shot("chat-invite-joined");key(0x86);
  if(!meshRadio.channel(channels::idOf(meshRadio.channelList[3].secret))||strcmp(meshRadio.channelList[3].name,"Hiking")){printf("FAIL invitation not joined\n");exit(1);}
- for(int i=0;i<6;i++)key(0xb6);key(13);shot("chat");
+ toThread(meshRadio.idText(peerId(3)));key(13);shot("chat");
  // Merge messages: a sender's messages in a row share one header (config.mergeMessages, Screen & device).
  {String st=uiStatus();int at=st.indexOf("\"recipient\":\"")+13;uint64_t to=strtoull(st.substring(at,at+16).c_str(),nullptr,16);
   ChatMessage base=meshRadio.history[meshRadio.historyCount-1];
@@ -379,17 +381,17 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
  for(int i=0;i<3&&uiStatus().indexOf("\"menu_row\":\"read_all\"")<0;i++)key(0xb6);
  key(13);if(uiStatus().indexOf("\"page\":\"threads\"")<0){fprintf(stderr,"Mark all read did not return to Chats: %s\n",uiStatus().c_str());exit(1);}
  key(0x83);if(uiStatus().indexOf("\"unread\":0,\"menu_row\"")<0){fprintf(stderr,"Mark all read left unread messages: %s\n",uiStatus().c_str());exit(1);}shot("threads-menu-read");key(0x86);
- // A direct chat (the list's last row): mark it unread, pin it to the top, unpin it, mark it read again.
- key(0xb5);int dm=atoi(uiStatus().c_str()+uiStatus().indexOf("\"selected\":")+11);key(0x83);
+ // A direct chat (the last one, above "Add a channel"): mark it unread, pin it to the top, unpin it, mark it read again.
+ key(0xb5);key(0xb5);int dm=atoi(uiStatus().c_str()+uiStatus().indexOf("\"selected\":")+11);key(0x83);
  if(uiStatus().indexOf("\"menu_row\":\"unread\"")<0||uiStatus().indexOf("\"chat_unread\":0")<0){fprintf(stderr,"the Chats menu has no unread row for a read chat: %s\n",uiStatus().c_str());exit(1);}
  key(13);key(0x83);if(uiStatus().indexOf("\"chat_unread\":1")<0){fprintf(stderr,"Mark as unread did not leave one unread: %s\n",uiStatus().c_str());exit(1);}shot("threads-menu-chat");
  key(0xb6);key(13);if(uiStatus().indexOf("\"selected\":0,")<0){fprintf(stderr,"the pinned chat is not on top: %s\n",uiStatus().c_str());exit(1);}shot("threads-pinned");
  key(0x83);if(uiStatus().indexOf("\"pinned\":true")<0){fprintf(stderr,"the chat on top is not pinned: %s\n",uiStatus().c_str());exit(1);}key(0xb6);key(13);
  if(uiStatus().indexOf(("\"selected\":"+std::to_string(dm)+",").c_str())<0){fprintf(stderr,"Unpin did not put the chat back (row %d): %s\n",dm,uiStatus().c_str());exit(1);}
  key(0x83);key(13);key(0x83);if(uiStatus().indexOf("\"chat_unread\":0")<0){fprintf(stderr,"Mark as read left it unread: %s\n",uiStatus().c_str());exit(1);}key(0x86);
- // Copy to clipboard in one chat (the direct one, last), paste in another (Public, first) with <, then with the
- // chat menu's Paste.
- for(int i=0;i<70&&uiStatus().indexOf("\"selected\":0,")<0;i++)key(0xb5);key(0xb5);key(13);key(0xb5);key(0x83);
+ // Copy to clipboard in one chat (the last direct one, above "Add a channel"), paste in another (Public, first) with
+ // <, then with the chat menu's Paste.
+ for(int i=0;i<70&&uiStatus().indexOf("\"selected\":0,")<0;i++)key(0xb5);key(0xb5);key(0xb5);key(13);key(0xb5);key(0x83);
  for(int i=0;i<6&&uiStatus().indexOf("\"menu_row\":\"clip\"")<0;i++)key(0xb6);shot("message-menu-clip");key(13);
  if(uiStatus().indexOf("\"page\":\"chat\"")<0){fprintf(stderr,"Copy to clipboard did not return to the chat: %s\n",uiStatus().c_str());exit(1);}
  key(0x86);key(0xb6);key(13);if(uiStatus().indexOf("\"composer\":\"\"")<0){fprintf(stderr,"the other chat has a draft: %s\n",uiStatus().c_str());exit(1);}shot("chat-paste-key");

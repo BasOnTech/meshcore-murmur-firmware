@@ -694,7 +694,6 @@ void threads() {
     if(!channels::isChannel(pinned[i]) || meshRadio.channel(pinned[i])) conversations[conversationCount++] = pinned[i];
   for(unsigned i = 0; i < meshRadio.channelCount; i++)
     if(!isPinned(meshRadio.channelList[i].id)) conversations[conversationCount++] = meshRadio.channelList[i].id;
-  conversations[conversationCount++] = 0;
   unsigned direct = conversationCount;
   for(int i = int(meshRadio.historyCount) - 1; i >= 0; i--) {
     auto& m = meshRadio.history[i];
@@ -703,15 +702,16 @@ void threads() {
     bool found = isPinned(id);
     for(unsigned j = direct; j < conversationCount && !found; j++)
       if(conversations[j] == id) found = true;
-    if(!found && conversationCount < 65) conversations[conversationCount++] = id;
+    if(!found && conversationCount < 64) conversations[conversationCount++] = id;
   }
-  for(unsigned i = 0; i < meshRadio.peerCount && conversationCount < 65; i++) { // favourites with no messages yet
+  for(unsigned i = 0; i < meshRadio.peerCount && conversationCount < 64; i++) { // favourites with no messages yet
     const Peer& p = meshRadio.peers[i];
     bool found = !favouriteChat(p) || isPinned(p.id);
     for(unsigned j = direct; j < conversationCount && !found; j++)
       if(conversations[j] == p.id) found = true;
     if(!found) conversations[conversationCount++] = p.id;
   }
+  conversations[conversationCount++] = 0; // "Add a channel", always the last row
 }
 Peer* peerOf(uint64_t id) {
   return meshRadio.contact(id);
@@ -1756,6 +1756,7 @@ String uiStatus() {
   if(page == Map) mapStatus(d);
   if(page == NodesMenu) nodesMenuStatus(d);
   if(page == ThreadsMenu) threadsMenuStatus(d);
+  if(page == Threads && selected >= 0 && selected < int(conversationCount)) d["thread"] = conversations[selected] ? meshRadio.idText(conversations[selected]) : String("add"); // the highlighted row
   if(page == ChannelAdd) d["add_step"] = int(addStep);
   d["channels"] = meshRadio.channelCount;
   if(page == Scope || page == Homing || page == Motion) {
