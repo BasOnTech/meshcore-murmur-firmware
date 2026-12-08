@@ -7,7 +7,7 @@
 #include "i18n/I18nFonts.h"
 #include <initializer_list>
 #if !defined(MM_UI_PREVIEW)
-#include <esp_spi_flash.h>
+#include <esp_flash.h>
 #endif
 
 const char* const langCodes[LangCount] = {"en"};
@@ -106,7 +106,7 @@ String installLanguage() {
   return "";
 #else
   // The tail of the partition table sector: tools/site/pages.py writes "MMLANG:<code>" there in partitions-<code>.bin.
-  if(spi_flash_read(0x8c00, b, 16) != ESP_OK) return "";
+  if(esp_flash_read(nullptr, b, 0x8c00, 16) != ESP_OK) return "";
 #endif
   b[16] = 0;
   if(strncmp(b, "MMLANG:", 7)) return "";

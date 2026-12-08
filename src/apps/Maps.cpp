@@ -6,7 +6,7 @@
 #include <esp_heap_caps.h>
 #include <mbedtls/base64.h>
 #include <math.h>
-#include <esp32s3/rom/miniz.h>
+#include <miniz.h>
 #include "core/Wire.h"
 Maps maps;
 uint32_t mapCrc(uint32_t crc, const uint8_t* bytes, size_t size) {

@@ -41,7 +41,8 @@ void send(void*) {
     taskEXIT_CRITICAL(&guard);
   }
 }
-void received(const uint8_t* mac, const uint8_t* data, int size) {
+void received(const esp_now_recv_info_t* info, const uint8_t* data, int size) {
+  const uint8_t* mac = info->src_addr;
   radar.csiNowFrames++;
   if(size < 5 || memcmp(data, signature, 5)) return;
   taskENTER_CRITICAL(&guard);
@@ -54,7 +55,7 @@ void received(const uint8_t* mac, const uint8_t* data, int size) {
   }
   taskEXIT_CRITICAL(&guard);
 }
-void sent(const uint8_t*, esp_now_send_status_t status) {
+void sent(const esp_now_send_info_t*, esp_now_send_status_t status) {
   if(status == ESP_NOW_SEND_SUCCESS) radar.csiSentOk++;
   else radar.csiSentFail++;
 }
@@ -222,7 +223,10 @@ void Radar::csiStart() {
     peer.ifidx = senderIf;
     esp_now_register_send_cb(sent);
     esp_now_add_peer(&peer);
-    esp_wifi_config_espnow_rate(senderIf, WIFI_PHY_RATE_6M); // OFDM (802.11b frames carry no CSI); MCS0 frames never reached the air
+    esp_now_rate_config_t rate{};
+    rate.phymode = WIFI_PHY_MODE_11G;
+    rate.rate = WIFI_PHY_RATE_6M;
+    esp_now_set_peer_rate_config(broadcast, &rate); // OFDM (802.11b frames carry no CSI); MCS0 frames never reached the air
     esp_timer_create_args_t args{};
     args.callback = send;
     args.name = "csi-beacon";
@@ -252,7 +256,10 @@ void Radar::csiStop() {
     esp_timer_stop(sender);
     esp_timer_delete(sender);
     sender = nullptr;
-    esp_wifi_config_espnow_rate(senderIf, WIFI_PHY_RATE_1M_L);
+    esp_now_rate_config_t rate{};
+    rate.phymode = WIFI_PHY_MODE_11B;
+    rate.rate = WIFI_PHY_RATE_1M_L;
+    esp_now_set_peer_rate_config(broadcast, &rate);
   } // back to the default rate
   if(csiRunning) {
     esp_wifi_set_csi(false);

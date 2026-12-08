@@ -1,9 +1,10 @@
 #pragma once
 #include <LittleFS.h>
 #include <esp_partition.h>
-#include <esp_spi_flash.h>
+#include <spi_flash_mmap.h>
+#include <esp_private/spi_flash_os.h>
 #include <esp_flash.h>
-#include <spi_flash_chip_driver.h>
+#include <esp_flash_chips/spi_flash_chip_driver.h>
 #include <esp_ota_ops.h>
 #include <Preferences.h>
 #include <esp32s3/rom/spi_flash.h>
@@ -106,6 +107,8 @@ inline String flashInfo() {
   uint32_t id = 0, physical = 0;
   esp_flash_read_id(nullptr, &id);
   esp_flash_get_physical_size(nullptr, &physical);
+  uint32_t header = 0;
+  esp_flash_get_size(nullptr, &header);
   const esp_partition_t* part = storage::partition();
   storage::Region home = storage::home();
   // The esp_flash driver's mode for erase, write and direct reads (SPI1); the cache reads use the image header's mode.
@@ -115,7 +118,7 @@ inline String flashInfo() {
   const char* driver = chip && chip->chip_drv ? chip->chip_drv->name : "?";
   char s[256];
   snprintf(s, sizeof(s), "OK flash id %06x, size %u KB (image header %u KB), driver %s %s, status %06x (SR3<<16 | SR2<<8 | SR1; SR1 bits 2-6 and SR3 bit 2 protect blocks), storage at 0x%x, %u KB%s",
-           unsigned(id), unsigned(physical / 1024), unsigned(spi_flash_get_chip_size() / 1024), driver, mode, unsigned(flashStatus(false)),
+           unsigned(id), unsigned(physical / 1024), unsigned(header / 1024), driver, mode, unsigned(flashStatus(false)),
            part ? unsigned(part->address) : 0, part ? unsigned(part->size / 1024) : 0, part && part->address != home.at ? " (moved to the free OTA slot)" : "");
   return s;
 }

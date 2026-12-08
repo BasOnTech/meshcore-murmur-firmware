@@ -65,7 +65,7 @@ String statusJson() {
   d["name"] = config.name;
   d["network"] = meshRadio.networkId;
   char buildHash[65];
-  mesh::Utils::toHex(buildHash, esp_ota_get_app_description()->app_elf_sha256, 32);
+  mesh::Utils::toHex(buildHash, esp_app_get_description()->app_elf_sha256, 32);
   d["build_sha256"] = buildHash;
   d["protocol"] = "MeshCore";
   d["public_key"] = meshRadio.publicKeyText();

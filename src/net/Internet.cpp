@@ -404,7 +404,7 @@ void Internet::setPeriodic(bool on) {
     p.end();
   }
   if(!on && temporary) {
-    sntp_stop();
+    esp_sntp_stop();
     temporary = false;
     stop(true);
   }
@@ -552,7 +552,7 @@ void Internet::yieldRadio() {
     state = Paused;
   }
   if(temporary) {
-    sntp_stop();
+    esp_sntp_stop();
     temporary = false;
     ntpDue = millis() + 60000;
   }
@@ -572,7 +572,7 @@ void Internet::tick() {
   if(temporary && (timeSynced || hardware.clockAge() < 3600000 || now - temporaryAt >= 45000 || !ntpEnabled)) {
     bool success = timeSynced || hardware.clockAge() < 3600000;
     temporary = false;
-    sntp_stop();
+    esp_sntp_stop();
     stop(true);
     if(!success) {
       ntpFailures = min<unsigned>(ntpFailures + 1, 4);

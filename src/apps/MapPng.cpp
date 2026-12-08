@@ -1,7 +1,7 @@
 #include "apps/Maps.h"
 #if !defined(MM_COMPACT)
 #include <esp_heap_caps.h>
-#include <esp32s3/rom/miniz.h>
+#include <miniz.h>
 // Web map tiles: non-interlaced PNG, 256 or 512 px square, any colour type.
 // 512 px ("retina") tiles are decimated 2:1. Transparency is blended onto
 // the same light grey the map uses for missing tiles.
