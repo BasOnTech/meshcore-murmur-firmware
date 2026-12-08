@@ -46,12 +46,12 @@ void error(const char* value) {
   portEXIT_CRITICAL(&guard);
 }
 class Callbacks : public NimBLEClientCallbacks {
-  uint32_t onPassKeyRequest() override { return state.pin; }
-  bool onConfirmPIN(uint32_t) override { return false; } // This probe must use passkey entry.
-  void onAuthenticationComplete(ble_gap_conn_desc* desc) override {
+  void onPassKeyEntry(NimBLEConnInfo& info) override { NimBLEDevice::injectPassKey(info, state.pin); }
+  void onConfirmPasskey(NimBLEConnInfo& info, uint32_t) override { NimBLEDevice::injectConfirmPasskey(info, false); } // This probe must use passkey entry.
+  void onAuthenticationComplete(NimBLEConnInfo& info) override {
     portENTER_CRITICAL(&guard);
-    state.encrypted = desc->sec_state.encrypted;
-    state.authenticated = desc->sec_state.authenticated;
+    state.encrypted = info.isEncrypted();
+    state.authenticated = info.isAuthenticated();
     portEXIT_CRITICAL(&guard);
   }
 } callbacks;
@@ -108,15 +108,15 @@ void probe(void*) {
     stage("scan");
     auto* scan = NimBLEDevice::getScan();
     scan->setActiveScan(true);
-    auto found = scan->start(5, false);
+    auto found = scan->getResults(5000, false);
     bool matched = false;
     NimBLEAddress address;
     for(int i = 0; i < found.getCount(); i++) {
-      auto device = found.getDevice(i);
-      const auto mark = device.getManufacturerData();
-      bool ours = device.isAdvertisingService(NimBLEUUID(serviceId)) || (mark.size() >= 4 && mark.compare(0, 4, std::string("\xff\xffMM", 4)) == 0);
-      if(device.getName() == state.name && ours) {
-        address = device.getAddress();
+      auto* device = found.getDevice(i);
+      const auto mark = device->getManufacturerData();
+      bool ours = device->isAdvertisingService(NimBLEUUID(serviceId)) || (mark.size() >= 4 && mark.compare(0, 4, std::string("\xff\xffMM", 4)) == 0);
+      if(device->getName() == state.name && ours) {
+        address = device->getAddress();
         matched = true;
         break;
       }
@@ -134,7 +134,7 @@ void probe(void*) {
       break;
     }
     client->setClientCallbacks(&callbacks, false);
-    client->setConnectTimeout(15);
+    client->setConnectTimeout(15000); // ms since NimBLE 2
     client->setConnectionParams(12, 24, 0, 200);
     NimBLEDevice::setSecurityIOCap(BLE_HS_IO_KEYBOARD_ONLY);
     stage("connect");

@@ -61,10 +61,10 @@ struct Heard {
 };
 Heard heard[32];
 unsigned heardHead = 0, heardTail = 0, heardDropped = 0;
-class Scanner : public NimBLEAdvertisedDeviceCallbacks {
-  void onResult(NimBLEAdvertisedDevice* d) override {
+class Scanner : public NimBLEScanCallbacks {
+  void onResult(const NimBLEAdvertisedDevice* d) override {
     Heard h{};
-    const uint8_t* a = d->getAddress().getNative();
+    const uint8_t* a = d->getAddress().getVal();
     for(int i = 5; i >= 0; i--) h.address = h.address << 8 | a[i];
     h.rssi = constrain(d->getRSSI(), -127, 0);
     std::string maker = d->haveManufacturerData() ? d->getManufacturerData() : std::string();
@@ -130,10 +130,10 @@ void Radar::release() {
 // Stops our scan and restores the scan defaults the BLE probe relies on.
 void Radar::releaseBle() {
   // The stack stays up (see bleToggle in Portal.cpp): a deinit and a later init froze Wi-Fi CSI data.
-  if(NimBLEDevice::getInitialized()) {
+  if(NimBLEDevice::isInitialized()) {
     NimBLEScan* s = NimBLEDevice::getScan();
     if(bleScanning) s->stop();
-    s->setAdvertisedDeviceCallbacks(nullptr);
+    s->setScanCallbacks(nullptr);
     s->setMaxResults(0xff);
     s->setDuplicateFilter(true);
     s->clearResults();
@@ -265,24 +265,24 @@ void Radar::bleTick(uint32_t now) {
   if(ble == BleFailed) return;
   bool wanted = csi == CsiOff && (!tracking || focus.kind != RadarTarget::Wifi); // CSI and homing on Wi-Fi get all the 2.4 GHz airtime
   if(!wanted) {
-    if(bleScanning && NimBLEDevice::getInitialized()) NimBLEDevice::getScan()->stop();
+    if(bleScanning && NimBLEDevice::isInitialized()) NimBLEDevice::getScan()->stop();
     bleScanning = false;
     return;
   }
-  if(!NimBLEDevice::getInitialized()) {
+  if(!NimBLEDevice::isInitialized()) {
     NimBLEDevice::init("");
     bleScanning = false;
   } // stays up for the rest of the boot
   ble = BleReady;
   NimBLEScan* s = NimBLEDevice::getScan();
   if(!bleScanning || !s->isScanning()) {
-    s->setAdvertisedDeviceCallbacks(&scanner, true);
+    s->setScanCallbacks(&scanner, true);
     s->setMaxResults(0);
     s->setDuplicateFilter(false);
     s->setActiveScan(active);
     s->setInterval(100);
     s->setWindow(active ? 90 : 30);
-    bleScanning = s->start(0, nullptr, false);
+    bleScanning = s->start(0, false);
     if(!bleScanning) {
       ble = BleFailed;
       dirty = true;

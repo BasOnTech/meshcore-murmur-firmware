@@ -116,8 +116,30 @@ bool authorized() {
   return false;
 }
 void answer(const String& value, bool success = true) { server.send(success ? 200 : 400, "application/json", value); }
+// NimBLE 2 no longer counts a characteristic's subscribers: the connections that subscribed, kept from the
+// host's subscribe events (a disconnect reports an unsubscribe too).
+class Subscribers : public NimBLECharacteristicCallbacks {
+  uint16_t handles[CONFIG_BT_NIMBLE_MAX_CONNECTIONS];
+  volatile uint8_t n = 0; // written by the NimBLE host task, read by the loop
+  void onSubscribe(NimBLECharacteristic*, NimBLEConnInfo& info, uint16_t value) override {
+    uint16_t h = info.getConnHandle();
+    uint8_t i = 0;
+    while(i < n && handles[i] != h) i++;
+    if(value && i == n && n < CONFIG_BT_NIMBLE_MAX_CONNECTIONS) {
+      handles[n] = h;
+      n = n + 1;
+    }
+    else if(!value && i < n) {
+      handles[i] = handles[n - 1];
+      n = n - 1;
+    }
+  }
+public:
+  uint8_t count() const { return n; }
+};
+Subscribers bleTxSubscribers, appTxSubscribers;
 class BleCallbacks : public NimBLECharacteristicCallbacks {
-  void onWrite(NimBLECharacteristic* c) override {
+  void onWrite(NimBLECharacteristic* c, NimBLEConnInfo&) override {
     auto value = c->getValue();
     if(value.size() > 255 || !commands) return;
     BleCommand command{};
@@ -127,7 +149,7 @@ class BleCallbacks : public NimBLECharacteristicCallbacks {
 };
 BleCallbacks bleCallbacks;
 class AppCallbacks : public NimBLECharacteristicCallbacks {
-  void onWrite(NimBLECharacteristic* c) override {
+  void onWrite(NimBLECharacteristic* c, NimBLEConnInfo&) override {
     auto value = c->getValue();
     if(!value.size() || value.size() > companion::MaxFrame || !appFrames) return;
     AppFrame frame{};
@@ -185,7 +207,7 @@ String portalPassword() { return password; }
 bool bleActive() { return bluetoothOn; }
 // Off, but the controller started this boot keeps running (it is never deinitialised, see bleToggle): the CPU
 // stays at 240 MHz until a restart, which then leaves Bluetooth off (config.bleOn) and saves the power.
-bool bleRestartSaves() { return !bluetoothOn && NimBLEDevice::getInitialized(); }
+bool bleRestartSaves() { return !bluetoothOn && NimBLEDevice::isInitialized(); }
 bool bleConnected() {
   NimBLEServer* s = bluetoothOn ? NimBLEDevice::getServer() : nullptr;
   return s && s->getConnectedCount() > 0;
@@ -309,7 +331,7 @@ void bleToggle() {
   // The Bluetooth controller starts once per boot and is never deinitialised: a deinit and a later
   // init left Wi-Fi CSI data frozen until reboot (ESP32-S3, IDF 4.4). "Off" means no advertising,
   // no connections and no service commands.
-  NimBLEServer* b = NimBLEDevice::getInitialized() ? NimBLEDevice::getServer() : nullptr;
+  NimBLEServer* b = NimBLEDevice::isInitialized() ? NimBLEDevice::getServer() : nullptr;
   if(bluetoothOn) {
     if(b) {
       b->advertiseOnDisconnect(false);
@@ -351,11 +373,13 @@ void bleToggle() {
       b = NimBLEDevice::createServer();
       NimBLEService* s = b->createService("7a9e0001-98bd-4d56-89a8-c4eab4179010");
       bleTx = s->createCharacteristic("7a9e0003-98bd-4d56-89a8-c4eab4179010", NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::READ_AUTHEN | NIMBLE_PROPERTY::NOTIFY);
+      bleTx->setCallbacks(&bleTxSubscribers);
       auto rx = s->createCharacteristic("7a9e0002-98bd-4d56-89a8-c4eab4179010", NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::WRITE_AUTHEN);
       rx->setCallbacks(&bleCallbacks);
       s->start();
       NimBLEService* nus = b->createService(NusService);
       appTx = nus->createCharacteristic("6E400003-B5A3-F393-E0A9-E50E24DCCA9E", NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::READ_AUTHEN | NIMBLE_PROPERTY::NOTIFY);
+      appTx->setCallbacks(&appTxSubscribers);
       auto appRx = nus->createCharacteristic("6E400002-B5A3-F393-E0A9-E50E24DCCA9E", NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::WRITE_AUTHEN);
       appRx->setCallbacks(&appCallbacks);
       nus->start();
@@ -413,7 +437,7 @@ void portalTick() {
       companion::command(frame.data, frame.length, companion::LinkBle);
     }
   }
-  if(appTx && companion::connected() && !appTx->getSubscribedCount()) companion::disconnected(companion::LinkBle);
+  if(appTx && companion::connected() && !appTxSubscribers.count()) companion::disconnected(companion::LinkBle);
   else if(appTx && int32_t(millis() - nextAppNotification) >= 0 && os_msys_num_free() >= 6) {
     uint8_t frame[companion::MaxFrame];
     size_t length = companion::next(frame, companion::LinkBle);
@@ -423,7 +447,7 @@ void portalTick() {
     }
   }
   if(bleTx && (bleResponse.length() || bleHistory) && int32_t(millis() - nextNotification) >= 0) {
-    if(!bleTx->getSubscribedCount()) {
+    if(!bleTxSubscribers.count()) {
       bleResponse = "";
       bleHistory.reset();
       bleOffset = 0;
