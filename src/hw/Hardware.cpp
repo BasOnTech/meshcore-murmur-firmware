@@ -60,7 +60,9 @@ void Hardware::brightness(uint8_t level) {
   static bool asleep = false;
   static uint32_t sleptAt = 0;
   if(!level) {
-    ledcWrite(pins::backlight, 255);
+    // 256 of 256: always HIGH (the backlight is active LOW). Arduino 2 turned 255 into 256 itself; Arduino 4
+    // keeps a LOW slice each period, and light sleep stopping the timer inside it lit the screen until wake-up.
+    ledcWrite(pins::backlight, 256);
     if(!asleep && canvas) {
       display.enableDisplay(false);
       display.enableSleep(true);
