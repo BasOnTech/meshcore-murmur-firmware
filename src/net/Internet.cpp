@@ -1,5 +1,6 @@
 #include "net/Internet.h"
 #include "net/WifiScan.h"
+#include <mbedtls/platform.h>
 #include "core/Names.h"
 Internet internet;
 #include "core/App.h"
@@ -259,19 +260,6 @@ void Internet::begin() {
   } else strlcpy(tileTemplate, DefaultTiles, sizeof tileTemplate);
   sntp_set_time_sync_notification_cb(ntpReady);
   ntpDue = millis() + 60000;
-#if !defined(MM_COMPACT)
-  pixels = (uint16_t*)heap_caps_malloc(256 * 256 * 2, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-  body = (uint8_t*)heap_caps_malloc(BodyMax, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-  // Core 0 beside the Wi-Fi stack, below its priority; the loop (LoRa, UI, SD) keeps core 1.
-  if(!pixels || !body || xTaskCreatePinnedToCore(work, "internet", 12288, nullptr, 1, &worker, 0) != pdPASS) {
-    free(pixels);
-    free(body);
-    pixels = nullptr;
-    body = nullptr;
-    worker = nullptr;
-    error = "Internet task RAM";
-  }
-#endif
 }
 void Internet::load(unsigned i, String& name, String& password) {
   Preferences p;
@@ -657,10 +645,36 @@ void Internet::tick() {
   }
 }
 #if !defined(MM_COMPACT)
-bool Internet::idle() { return worker && current() == Idle; }
+// The worker and its buffers start with the first tile or position request: its 12 KB stack is internal
+// RAM, which a board that never uses the Internet (the default) keeps for Bluetooth and the radar.
+// mbedTLS buffers (records, certificates, handshake state: tens of KB per connection) in PSRAM, as ESP-IDF's
+// CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC would put them; internal RAM only when PSRAM is full. Measured on the M9
+// with ESP-IDF 6: in internal RAM a tile download left a largest free block of 14 KB.
+static void* tlsCalloc(size_t n, size_t size) {
+  void* p = heap_caps_calloc(n, size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  return p ? p : heap_caps_calloc(n, size, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+}
+bool Internet::startWorker() {
+  if(worker) return true;
+  mbedtls_platform_set_calloc_free(tlsCalloc, heap_caps_free);
+  pixels = (uint16_t*)heap_caps_malloc(256 * 256 * 2, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  body = (uint8_t*)heap_caps_malloc(BodyMax, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  // Core 0 beside the Wi-Fi stack, below its priority; the loop (LoRa, UI, SD) keeps core 1.
+  if(!pixels || !body || xTaskCreatePinnedToCore(work, "internet", 12288, nullptr, 1, &worker, 0) != pdPASS) {
+    free(pixels);
+    free(body);
+    pixels = nullptr;
+    body = nullptr;
+    worker = nullptr;
+    error = "Internet task RAM";
+    return false;
+  }
+  return true;
+}
+bool Internet::idle() { return current() == Idle; }
 bool Internet::backingOff() { return int32_t(millis() - backoffUntil) < 0; }
 bool Internet::fetchTile(int z, int x, int y) {
-  if(!online() || !idle() || backingOff()) return false;
+  if(!online() || !idle() || backingOff() || !startWorker()) return false;
   job.kind = JobTile;
   job.z = z;
   job.x = x;
@@ -671,7 +685,7 @@ bool Internet::fetchTile(int z, int x, int y) {
   return true;
 }
 bool Internet::locate() {
-  if(!online() || !idle()) return false;
+  if(!online() || !idle() || !startWorker()) return false;
   job.kind = JobLocate;
   setPhase(Busy);
   xTaskNotifyGive(worker);
