@@ -193,11 +193,18 @@ String messagesJson(uint64_t chat) {
   }
   String s;
   if(!s.reserve(bytes)) return "ERR history response memory";
+  // ArduinoJson 7 replaces a String's content: append each record through a Print.
+  struct Append : Print {
+    String& to;
+    explicit Append(String& s) : to(s) {}
+    size_t write(uint8_t c) override { return to.concat(char(c)) ? 1 : 0; }
+    size_t write(const uint8_t* b, size_t n) override { return to.concat(b, n) ? n : 0; }
+  } append(s);
   s += '[';
   for(unsigned i = 0; i < n; i++) {
     record(i);
     if(i) s += ',';
-    serializeJson(d, s);
+    serializeJson(d, append);
   }
   s += ']';
   if(s.length() != bytes) return "ERR history response truncated";
