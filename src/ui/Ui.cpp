@@ -573,7 +573,7 @@ void avatar(int cx, int cy, int r, uint64_t id, const String& name, int type = -
     bool priv = c && !channels::isPublic(c->secret) && !channels::isHashtag(*c);
     g().fillCircle(cx, cy, r, priv ? secondaryDeep : accentDeep);
     // The hash is as wide as the "add a channel" plus; the lock needs more size to keep its shackle readable.
-    if(priv) icon(IcLock, cx, cy, r * 3 / 5, secondary);
+    if(priv) icon(IcLock, cx, cy, r < 12 ? r - 3 : r * 3 / 5, secondary); // a small disc (a one-line row): the lock fills more of it
     else icon(IcHash, cx, cy, r / 2, accent);
     return;
   }

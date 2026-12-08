@@ -6,60 +6,54 @@ bool isRoom(uint64_t id) {
 } // a MeshCore room server
 String bubbleText(const ChatMessage& m);
 String chatLeftAction();
+// One line a chat, as the home menu's rows: the avatar, the name, then on the right the pin, the last message's time
+// and the unread count. Seven rows fit between the status bar and the footer.
+const int threadTop = 24, threadRowsShown = 7;
 void drawThreads() {
   threads();
   if(selected >= int(conversationCount)) selected = conversationCount - 1;
-  int first = max(0, selected - 3);
-  for(int i = first; i < int(conversationCount) && i < first + 4; i++) {
+  int first = menuFirst(conversationCount, threadRowsShown);
+  const int h = tileRowH - 1;
+  for(int i = first; i < int(conversationCount) && i < first + threadRowsShown; i++) {
     uint64_t id = conversations[i];
-    int y = 24 + (i - first) * 48;
-    bool focus = selected == i;
-    listRow(y, 45, focus);
-    target(8, y, 304, 45, i);
+    int y = threadTop + (i - first) * tileRowH, mid = y + h / 2;
+    listRow(y, h, selected == i);
+    target(8, y, 304, h, i);
     Peer* p = id ? peerOf(id) : nullptr;
-    avatar(32, y + 22, 15, id, nameOf(id), p ? p->type : -1);
+    avatar(21, mid, 11, id, nameOf(id), p ? p->type : -1);
     if(!id) {
-      text(56, y + 18, t("Add a channel"), accent, bold);
-      text(56, y + 36, fit(t("Hashtag, name and key, new, heard on air"), 244), textMuted);
+      text(40, mid + 5, t("Add a channel"), accent, card);
       continue;
     }
-    const channels::Channel* c = meshRadio.channel(id);
     const ChatMessage* last = nullptr;
     for(int j = meshRadio.historyCount - 1; j >= 0; j--)
       if(belongs(meshRadio.history[j], id)) {
         last = &meshRadio.history[j];
         break;
       }
+    int right = 306;
+    if(unsigned n = unread(id)) {
+      String b = n > 99 ? "99+" : String(n);
+      int w = max(18, measure(b, small) + 10);
+      g().fillRoundRect(right - w, mid - 7, w, 14, radiusPill, accent);
+      textCenter(right - w / 2, mid + 3, b, onFill, small);
+      right -= w + 6;
+    }
     String when = last ? timeText(last->timestamp) : "";
-    if(when.length()) textRight(306, 19 + y, when, textMuted, small);
-    int whenW = when.length() ? measure(when, small) + 6 : 0;
-    if(isPinned(id)) { // a thumbtack left of the time, as tall as its digits (y+12..y+18): cap, rim, needle
-      int px = 306 - whenW - 1;
-      g().fillRect(px - 1, y + 12, 3, 3, iconMuted);
-      g().drawFastHLine(px - 2, y + 15, 5, iconMuted);
-      g().drawFastVLine(px, y + 16, 3, iconMuted);
-      whenW += 8;
+    if(when.length()) {
+      textRight(right, mid + 4, when, textMuted, small);
+      right -= measure(when, small) + 6;
     }
-    text(56, y + 18, fit(nameOf(id), 246 - whenW, bold), textPrimary, bold);
-    String preview = last                            ? (last->outgoing ? t("You: ") : c || isRoom(id) ? String(last->name) + ": "
-                                                                                                      : String()) +
-                                                         bubbleText(*last)
-                     : !c                            ? t("No messages yet")
-                     : channels::isPublic(c->secret) ? t("Open MeshCore channel")
-                     : channels::isHashtag(*c)       ? t("Open channel · no messages yet")
-                                                     : t("Private channel · no messages yet");
-    preview.replace("\n", " ");
-    unsigned n = unread(id);
-    int pillW = 0;
-    if(n) {
-      String b = String(n);
-      pillW = max(18, measure(b, small) + 10);
-      g().fillRoundRect(306 - pillW, y + 26, pillW, 14, radiusPill, accent);
-      textCenter(306 - pillW / 2, y + 36, b, onFill, small);
+    if(isPinned(id)) { // a thumbtack, as tall as the time's digits: cap, rim, needle
+      int px = right - 2;
+      g().fillRect(px - 1, mid - 3, 3, 3, iconMuted);
+      g().drawFastHLine(px - 2, mid, 5, iconMuted);
+      g().drawFastVLine(px, mid + 1, 3, iconMuted);
+      right -= 8;
     }
-    text(56, y + 36, fit(preview, 244 - pillW), n ? textPrimary : textMuted);
+    text(40, mid + 5, fit(nameOf(id), right - 40 - 4, card), textPrimary, card);
   }
-  scrollbar(first, 4, conversationCount, 24, 190);
+  scrollbar(first, threadRowsShown, conversationCount, threadTop, threadRowsShown * tileRowH - 1);
   if(channels::isChannel(conversations[selected])) footer({{"OK", t("Open")}, {"<>", t("Channel")}, {"MNU", t("Menu")}});
   else footer({{"OK", t("Open")}, {"MNU", t("Menu")}, {tr("hold GPS"), t("Announce")}});
 }

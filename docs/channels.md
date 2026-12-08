@@ -52,7 +52,7 @@ a message (151 bytes) URL-encoded; then its letters go as they are, without `%D0
 
 ## Controls
 
-- **M9.** Chats: Public, the channels, the direct conversations (favourite users too, before a first message), then “Add a channel” as the last row. On a channel row
+- **M9.** Chats (one line a chat: name, pin, last time, unread count): Public, the channels, the direct conversations (favourite users too, before a first message), then “Add a channel” as the last row. On a channel row
   ←/→ open the channel card; in a chat, ← joins the channel of an invitation shown there. Card: QR code, hash, key of a private channel,
   “Invite…” (OK opens a list of the chat contacts by name; ↑/↓ choose, OK sends), “Leave channel” (OK twice).
   The chat settings (MNU in a channel chat) have the same “Invite a contact” list.
