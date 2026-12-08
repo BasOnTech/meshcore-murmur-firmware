@@ -22,6 +22,7 @@
 #include "apps/Spectrum.h"
 #include "mesh/Blocklist.h"
 #include "mesh/Aliases.h"
+#include "mesh/ChatSound.h"
 #include "mesh/Airtime.h"
 #include "mesh/PacketLog.h"
 #include <algorithm>
@@ -2228,6 +2229,12 @@ void uiTick() {
       }
       if(notifications::enabled(notifications::mode(notification.message, config.notifyPopup, 2), notification.mention) && page != DiceView && page != PeopleView) notice(t("New message from ") + notification.message.name, accent);
       dirty = true;
+    } else if(notification.kind == notifications::Confirmed) { // a rising two-note chime, unlike the new-message beep
+      uint64_t to = notification.message.destination;
+      if(!channels::isChannel(to) && chatSound::delivered(to)) {
+        hardware.ping(2600, 40);
+        hardware.ping(3300, 70);
+      }
     } else if(config.notifyFailed && (notification.kind == notifications::TxError || notification.kind == notifications::Unconfirmed) && page != DiceView && page != PeopleView) {
       notice(notification.kind == notifications::TxError ? t("Radio TX error") : channels::isChannel(notification.message.destination) ? t("No repeat heard")
                                                                                                                                        : t("No delivery ACK"),

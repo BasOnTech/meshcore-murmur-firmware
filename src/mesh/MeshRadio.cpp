@@ -1,5 +1,6 @@
 #include "mesh/Blocklist.h"
 #include "mesh/Aliases.h"
+#include "mesh/ChatSound.h"
 #include "mesh/PacketLog.h"
 #include "mesh/Position.h"
 #include "mesh/MeshRadio.h"
@@ -508,10 +509,9 @@ class MeshCoreBackend : public BaseChatMesh {
             }
             owner.track(wait, i, true, c->out_path_len, c->out_path);
             owner.status(wait.message.id, ChatMessage::Delivered);
-            if(!wait.message.game) {
+            if(!wait.message.game) { // its sound, if the chat has one, is the screen's (mesh/ChatSound.h)
               owner.delivered++;
               owner.event = "Delivered to " + String(c->name);
-              hardware.beep();
             }
             return c;
           }
@@ -1168,6 +1168,7 @@ void MeshRadio::begin() {
   nodeId = ESP.getEfuseMac();
   blocklist::begin();
   aliases::begin();
+  chatSound::begin();
   loadChannels();
   if(!applyConfig()) {
     restoreHistory();

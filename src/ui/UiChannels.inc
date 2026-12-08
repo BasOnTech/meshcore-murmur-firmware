@@ -449,6 +449,7 @@ void channelRegionSave() {
 enum ChatMenuRow { MenuPaste,
                    MenuScope,
                    MenuSound,
+                   MenuDelivered,
                    MenuQr,
                    MenuInvite,
                    MenuErase,
@@ -481,6 +482,9 @@ int chatMenuList(ChatMenuRow* out) {
     out[n++] = MenuScope;
     out[n++] = MenuSound;
     out[n++] = MenuQr;
+  } else if(recipient) { // a direct chat: its own sounds (mesh/ChatSound.h)
+    out[n++] = MenuSound;
+    out[n++] = MenuDelivered;
   }
   if(own) {
     out[n++] = MenuInvite;
@@ -539,13 +543,16 @@ void chatMenuStatus(JsonDocument& d) {
     messageMenuStatus(d);
     return;
   }
-  const char* rows[] = {"paste", "scope", "sound", "qr", "invite", "erase", "leave", "block"}; // in ChatMenuRow order
+  const char* rows[] = {"paste", "scope", "sound", "delivered", "qr", "invite", "erase", "leave", "block"}; // in ChatMenuRow order
   d["menu_row"] = rows[chatMenuRow(selected)];
   d["menu_qr"] = menuQr;
   if(auto* c = menuChannel()) {
     d["channel"] = meshRadio.idText(c->id);
     d["scope"] = c->region;
     d["sound"] = bool(c->policy.sound);
+  } else if(recipient) {
+    d["sound"] = chatSound::message(recipient);
+    d["sound_delivered"] = chatSound::delivered(recipient);
   }
   d["messages"] = chatMessages();
 }
@@ -596,7 +603,12 @@ void drawChatMenu() {
       break;
     case MenuSound:
       name = t("Sound on new messages");
-      value = flag(c->policy.sound);
+      value = flag(c ? c->policy.sound : chatSound::message(recipient));
+      pick = true;
+      break;
+    case MenuDelivered:
+      name = t("Sound on delivery confirmed");
+      value = flag(chatSound::delivered(recipient));
       pick = true;
       break;
     case MenuQr: name = t("Show channel QR"); break;
@@ -623,7 +635,8 @@ void drawChatMenu() {
   }
   scrollbar(first, 6, rows, 25, 158);
   ChatMenuRow row = chatMenuRow(selected);
-  String hint = row == MenuPaste ? t("The copied message into the composer") : row == MenuScope ? t("Repeaters relay this channel within this region") : row == MenuSound  ? t("Beep when a message arrives in this channel")
+  String hint = row == MenuPaste ? t("The copied message into the composer") : row == MenuScope ? t("Repeaters relay this channel within this region") : row == MenuSound  ? (c ? t("Beep when a message arrives in this channel") : t("Beep when a message arrives in this chat"))
+                                                                                        : row == MenuDelivered ? t("Chime when the other side confirms your message")
                                                                                         : row == MenuQr     ? t("Others join by scanning it")
                                                                                         : row == MenuInvite ? t("Sends the channel link in a direct message")
                                                                                         : row == MenuLeave  ? t("History stays; joining again shows it")
@@ -639,6 +652,12 @@ void drawChatMenu() {
   else footer({{"<>", t("Change")}, {"OK", t("Change")}, {"^v", t("Select")}, {"BACK", t("Back")}});
 }
 void chatSoundToggle(const channels::Channel* c) {
+  if(!c) { // a direct chat
+    bool on = !chatSound::message(recipient);
+    int done = chatSound::set(recipient, on, chatSound::delivered(recipient));
+    notice(!done ? String(t("Too many chats with their own sound")) : done == 2 ? String(t("Not saved: kept until restart")) : on ? t("Sound on") : t("Sound off"), done == 1 ? ok : warn);
+    return;
+  }
   StaticJsonDocument<32> d;
   d["sound"] = c->policy.sound ? 0 : 1;
   String r = channelPolicy::set(c->id, d.as<JsonObjectConst>());
@@ -674,6 +693,16 @@ void chatMenuKey(int key) {
     if(!side) openPick(PickScope);
     return;
   case MenuSound: chatSoundToggle(c); return;
+  case MenuDelivered: {
+    bool on = !chatSound::delivered(recipient);
+    int done = chatSound::set(recipient, chatSound::message(recipient), on);
+    notice(!done ? String(t("Too many chats with their own sound")) : done == 2 ? String(t("Not saved: kept until restart")) : on ? t("Chime on delivery") : t("No chime on delivery"), done == 1 ? ok : warn);
+    if(on && done) { // a sample of the chime
+      hardware.ping(2600, 40);
+      hardware.ping(3300, 70);
+    }
+    return;
+  }
   case MenuQr:
     if(!side) menuQr = true;
     return;

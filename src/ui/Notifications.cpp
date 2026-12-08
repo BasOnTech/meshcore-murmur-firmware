@@ -1,5 +1,6 @@
 #include "ui/Notifications.h"
 #include "core/Config.h"
+#include "mesh/ChatSound.h"
 #include "i18n/I18n.h"
 namespace notifications {
 // On the heap: with the defaults of ChatMessage static arrays would keep a copy of their start values in flash.
@@ -107,7 +108,7 @@ bool take(Event& event) {
 uint32_t dropped() { return lost; }
 bool sound(const ChatMessage& message) {
   const auto* c = meshRadio.channel(message.destination);
-  return !c || c->policy.sound;
+  return c ? c->policy.sound : chatSound::message(message.source);
 }
 bool enabled(uint8_t mode, bool mention) { return mode == All || (mode == Mentions && mention); }
 uint8_t mode(const ChatMessage& message, uint8_t global, unsigned effect) {

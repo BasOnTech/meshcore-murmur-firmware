@@ -30,7 +30,8 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
   position): sender, numbered repeaters and receiver joined in order, dashed across a hash no single repeater or room
   in the contacts fits, rings on the repeaters of other copies — `mapPath*` in `src/ui/UiMap.inc`, `msgPath` in
   `web/js/chats.js`, `drawPath*` in `web/js/map.js`.
-- Notifications (kinds, mentions, per-chat settings, quiet hours, feed) — `src/ui/Notifications.cpp`, `alertFor` in
+- Notifications (kinds, mentions, per-chat settings, quiet hours, feed; a direct chat's sounds on a new message and
+  on delivery, M9 chat MNU, USB `chatsound` — `src/mesh/ChatSound.cpp`) — `src/ui/Notifications.cpp`, `alertFor` in
   `web/js/core.js`, `docs/notifications.md`.
 - Repeater and room modes (chosen at boot) — `src/mesh/MeshServer.cpp`, `docs/repeater.md`.
 - Wardriving (packet log with position, `#wardrive` pings with repeater echoes, CSV/GeoJSON/KML/WiGLE export) —

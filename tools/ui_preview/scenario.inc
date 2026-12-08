@@ -134,8 +134,9 @@ static void scenario(){
   meshRadio.eraseHistory([](const ChatMessage& m,uint64_t){return m.id==911;},0);
   for(int row=0;row<20&&uiStatus().indexOf("\"recipient\":\""+toHex)<0;row++){key(0x86);for(int i=0;i<row;i++)key(0xb6);key(13);}
   must(uiStatus().indexOf("\"recipient\":\""+toHex)>=0&&uiStatus().indexOf("\"page\":\"chat\"")>=0,"back in the direct chat");}
- // MNU in a direct chat: Block (first row) blocks the contact, OK again unblocks; BACK returns to the chat.
- key(0x83);if(uiStatus().indexOf("\"menu_row\":\"block\"")<0){fprintf(stderr,"A direct chat's menu has no Block row first: %s\n",uiStatus().c_str());exit(1);}shot("chat-menu-dm");
+ // MNU in a direct chat: its sounds, then Block, which blocks the contact; OK again unblocks; BACK returns to the chat.
+ key(0x83);if(uiStatus().indexOf("\"menu_row\":\"sound\"")<0){fprintf(stderr,"A direct chat's menu does not start with its sound: %s\n",uiStatus().c_str());exit(1);}shot("chat-menu-dm");
+ for(int i=0;i<6&&uiStatus().indexOf("\"menu_row\":\"block\"")<0;i++)key(0xb6);if(uiStatus().indexOf("\"menu_row\":\"block\"")<0){fprintf(stderr,"A direct chat's menu has no Block row: %s\n",uiStatus().c_str());exit(1);}
  key(13);shot("chat-menu-blocked");if(blocklist::count()!=1){fprintf(stderr,"Block did not block the contact\n");exit(1);}key(13);if(blocklist::count()){fprintf(stderr,"OK again did not unblock\n");exit(1);}
  key(0x86);if(uiStatus().indexOf("\"page\":\"chat\"")<0){fprintf(stderr,"BACK left the direct chat's menu elsewhere: %s\n",uiStatus().c_str());exit(1);}
  for(char ch:std::string("Hello! How are you? Anything new @ 5"))key(ch);key(0xb7);shot("compose");key(0x86);key(0x86);
@@ -398,6 +399,13 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
   key(0x83);must(has("\"chat_name\":\"Bench Heltec\"")&&has("\"original_name\":\"Heltec V4\""),"the chat has its new name");
   for(int i=0;i<6&&!has("\"menu_row\":\"original\"");i++)key(0xb6);must(has("\"menu_row\":\"original\""),"a renamed chat has Revert to original name");shot("threads-menu-original");
   key(13);key(0x83);must(has("\"chat_name\":\"Heltec V4\"")&&!has("\"original_name\""),"Revert to original name restores it");key(0x86);}
+ // The same chat's sounds (MNU in the chat): a new message beeps by default, a delivery chimes once turned on; OK toggles.
+ {auto must=[](bool ok,const char* why){if(!ok){printf("FAIL chat sound: %s: %s\n",why,uiStatus().c_str());exit(1);}};auto has=[](const char* s){return uiStatus().indexOf(s)>=0;};
+  key(13);key(0x83);must(has("\"page\":\"chat_menu\"")&&has("\"sound\":true")&&has("\"sound_delivered\":false"),"a direct chat's menu with the default sounds");
+  for(int i=0;i<6&&!has("\"menu_row\":\"sound\"");i++)key(0xb6);must(has("\"menu_row\":\"sound\""),"the menu has the message sound");
+  key(13);must(has("\"sound\":false"),"OK turns the message sound off");
+  key(0xb6);must(has("\"menu_row\":\"delivered\""),"the delivery sound follows it");key(13);must(has("\"sound_delivered\":true"),"OK turns the delivery chime on");shot("chat-menu-direct-sound");
+  key(13);key(0xb5);key(13);must(has("\"sound\":true")&&has("\"sound_delivered\":false"),"both back to the defaults");key(0x86);key(0x86);}
  // Copy to clipboard in one chat (the last direct one, above "Add a channel"), paste in another (Public, first) with
  // <, then with the chat menu's Paste.
  for(int i=0;i<70&&uiStatus().indexOf("\"selected\":0,")<0;i++)key(0xb5);key(0xb5);key(0xb5);key(13);key(0xb5);key(0x83);
