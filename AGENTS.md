@@ -6,7 +6,7 @@ Firmware for the Elecrow ThinkNode M9 and the Heltec V4. This fork builds only t
 for nRF52 and other ESP32 boards. Features, with their main source and document:
 
 - Chats and channels (hashtag, link/QR, key, invitations; M9 Chats MNU: read marks, pins, renaming a user's chat on
-  this board — `setAlias` in `src/ui/Ui.cpp`, `threadsMenu*` in `src/ui/UiChat.inc`) — `src/mesh/Channels.cpp`,
+  this board — `src/mesh/Aliases.cpp`, USB `alias`, `threadsMenu*` in `src/ui/UiChat.inc`) — `src/mesh/Channels.cpp`,
   `docs/channels.md`.
 - Regions (default and per channel, search at neighbouring repeaters, companion commands 54/55/63/64) —
   `src/mesh/Regions.cpp`, `src/mesh/RegionSearch.inc`, `docs/regions.md`, check `tools/hw/region_check.py`.
@@ -35,7 +35,7 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
 - Repeater and room modes (chosen at boot) — `src/mesh/MeshServer.cpp`, `docs/repeater.md`.
 - Wardriving (packet log with position, `#wardrive` pings with repeater echoes, CSV/GeoJSON/KML/WiGLE export) —
   `src/apps/Wardrive.cpp`, `docs/wardrive.md`. Record only with a trusted position (`gpsFix`).
-- Backup (settings, node key, channels, contacts, quick send, counters, sheets in one JSON; selective restore) —
+- Backup (settings, node key, channels, contacts, renamed chats, quick send, counters, sheets in one JSON; selective restore) —
   `backup*` in `web/js/settings.js`, `docs/backup.md`.
 - Spectrum analyser (M9 only; Mesh and Full presets; the mesh is deaf while it sweeps, `MeshRadio::hold/release`)
   — `src/apps/Spectrum.cpp`, `src/ui/UiSpectrum.inc`, USB `spectrum`, `docs/spectrum.md`.

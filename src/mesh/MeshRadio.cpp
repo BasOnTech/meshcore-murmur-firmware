@@ -1,4 +1,5 @@
 #include "mesh/Blocklist.h"
+#include "mesh/Aliases.h"
 #include "mesh/PacketLog.h"
 #include "mesh/Position.h"
 #include "mesh/MeshRadio.h"
@@ -1166,6 +1167,7 @@ int MeshRadio::undoErase() {
 void MeshRadio::begin() {
   nodeId = ESP.getEfuseMac();
   blocklist::begin();
+  aliases::begin();
   loadChannels();
   if(!applyConfig()) {
     restoreHistory();

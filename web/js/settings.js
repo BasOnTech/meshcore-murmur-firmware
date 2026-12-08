@@ -84,7 +84,7 @@ function bkLabels(){const l={apps:L('Apps on screen')};for(const p of ['radio','
 const bkValue=v=>v===true?L('on'):v===false?L('off'):v===''||v==null?'—':String(v);
 function renderBackup(){
  const key=!noWifi()&&!status.wifi;
- $('bkSave').innerHTML=`<p class="small muted" style="margin:0 0 8px">${L('A JSON file: settings, channels with keys, contacts, Quick Send templates, counters and character sheets. Messages, maps, the wardrive log, the pet and chess are not included.')}</p>
+ $('bkSave').innerHTML=`<p class="small muted" style="margin:0 0 8px">${L('A JSON file: settings, channels with keys, contacts, renamed chats, Quick Send templates, counters and character sheets. Messages, maps, the wardrive log, the pet and chess are not included.')}</p>
   <label class="small" style="display:flex;align-items:center;gap:8px;margin:0 0 6px"><input type="checkbox" id="bkKey" checked style="width:20px;flex:none">${L('Node key: the restored board stays the same node for contacts')}</label>
   <p class="small ${key?'warn':'faint'}" style="margin:0 0 8px">${key?L('The node key is only given out via the device\'s access point, the app or USB: over a home network the backup is saved without it.'):L('Keep the file like a password: its keys can be used to read your direct messages and private channels.')}</p>
   <div class="btns"><button class="btn primary" id="bkDo">${L('Save backup')}</button></div><p class="small muted" id="bkTask"></p>`;
@@ -97,6 +97,7 @@ async function backupSave(){
   if($('bkKey').checked){task(L('Node key…'));try{b.identity={private_key:bkJson(await bkCommand('identity')).private_key}}catch(e){b.identity_error=bkErr(e)}}
   if(normal){task(L('Channels…'));b.channels=bkJson(await command('channels')).channels.map(x=>({id:x.id,name:x.name,kind:x.kind,link:x.link,region:x.region,policy:x.policy}));
    task(L('Contacts…'));b.contacts=bkJson(await command('nodes')).filter(p=>p.public_key&&p.type).map(p=>({key:p.public_key,name:p.name,type:p.type,...p.position?{lat:p.latitude,lon:p.longitude}:{},...p.telemetry?{telemetry:p.telemetry}:{},...p.favourite?{favourite:true}:{}}))}
+  task(L('Renamed chats…'));try{const a=bkJson(await command('alias')).aliases;if(a.length)b.aliases=a.map(x=>({id:x.id,name:x.name}))}catch(e){} // firmware before renaming: none
   if(status.quick_send){task(L('Quick Send…'));const q=bkJson(await command('quick'));b.quick={to:q.to,gps:q.gps,presets:q.presets}}
   if(status.people_counter){task(L('Counters…'));const p=bkJson(await command('people'));b.counters={current:p.current,counters:p.counters,settings:{ble:p.ble,...p.wifi_supported?{wifi:p.wifi}:{},personal_only:p.personal_only,window:p.window,rssi:p.rssi}}}
   if(hasModule('dice')){const d=diceJson(await command('dice')),now=d.character;b.sheets=[];
@@ -109,11 +110,12 @@ async function backupSave(){
 async function backupOpen(input){
  const f=input.files&&input.files[0];if(!f)return;
  try{const b=JSON.parse(await f.text());if(!['murmur-backup','meshmesh-backup'].includes(b.format)||!b.settings)throw Error(L('This is not a Murmur backup'));
-  const normal=!serverRole(),cur={chans:[],nodes:[],quick:null,people:null,dice:null};
+  const normal=!serverRole(),cur={chans:[],nodes:[],quick:null,people:null,dice:null,aliases:null};
   if(normal){cur.chans=bkJson(await command('channels')).channels;cur.nodes=bkJson(await command('nodes'))}
   if(status.quick_send&&b.quick)cur.quick=bkJson(await command('quick'));
   if(status.people_counter&&b.counters)cur.people=bkJson(await command('people'));
   if(hasModule('dice')&&b.sheets)cur.dice=diceJson(await command('dice'));
+  if(b.aliases)try{cur.aliases=bkJson(await command('alias')).aliases}catch(e){} // firmware before renaming: nothing to restore them to
   config=await request('/api/config');backupFile={b,cur,name:f.name};renderBackupFile()}
  catch(e){backupFile=null;notify(e instanceof SyntaxError?L('This is not a Murmur backup'):bkErr(e),'bad');renderBackupFile()}}
 function renderBackupFile(){
@@ -127,6 +129,8 @@ function renderBackupFile(){
  if(b.channels&&normal&&(newCh.length||chDiff.length))sect('channels',L('Channels'),newCh.length?L`New: ${newCh.map(c=>c.name).join(', ')}; the others get region and notifications from the backup`:L`Region and notifications from the backup: ${chDiff.map(c=>c.name).join(', ')}`);
  const keys=new Set(cur.nodes.map(p=>p.public_key)),contacts=(b.contacts||[]).filter(p=>!keys.has(p.key)&&p.key!==status.public_key);
  if(b.contacts&&normal&&contacts.length)sect('contacts',L('Contacts'),L`New: ${contacts.length}. Paths to them will be found again: the first message goes through the whole network.`);
+ const curAl=new Map((cur.aliases||[]).map(a=>[a.id,a.name])),aliases=cur.aliases?(b.aliases||[]).filter(a=>curAl.get(a.id)!==a.name):[];
+ if(aliases.length)sect('aliases',L('Renamed chats'),L`Names of your own, on this board only: ${aliases.map(a=>esc(a.name)).join(', ')}`);
  if(b.quick&&cur.quick){const n=b.quick.presets.filter((t,i)=>t!==cur.quick.presets[i]).length;if(n||b.quick.to!==cur.quick.to||b.quick.gps!==cur.quick.gps)sect('quick',L('Quick Send'),L`Templates changing: ${n}; recipient ${b.quick.to}`)}
  const tally=x=>JSON.stringify([x.current,x.counters.map(c=>[c.name,c.value,c.color])]);
  if(b.counters&&cur.people&&tally(b.counters)!==tally(cur.people))sect('counters',L('Quick counter'),b.counters.counters.map(c=>`${esc(c.name||L('Counter'))}: ${c.value}`).join(' · '));
@@ -136,7 +140,7 @@ function renderBackupFile(){
  if(b.identity&&b.identity.private_key&&bkPub!==status.public_key)sect('identity',L('Node key'),L`Node ${bkPub.slice(0,8)||'?'}… instead of ${String(status.public_key||'').slice(0,8)}…: contacts will recognise this board as the previous node. The board will restart. Do not run two boards with the same key.`,true);
  const note=b.identity_error?`<p class="small warn">${L`No node key in the backup: ${b.identity_error}`}</p>`:'';
  box.innerHTML=`<p class="small muted" style="margin:0 0 8px">${esc(backupFile.name)} · ${esc(b.node?.name||'')} · ${esc(b.board_name||b.board||'')} · ${esc(String(b.created||'').slice(0,16).replace('T',' '))}</p>${note}${rows.length?rows.join('')+`<div class="btns"><button class="btn primary" id="bkApply">${L('Restore selected')}</button><button class="btn" id="bkCancel">${L('Another file')}</button></div>`:`<p class="small ok">${L('Everything in the backup is already on the device.')}</p><div class="btns"><button class="btn" id="bkCancel">${L('Another file')}</button></div>`}<div id="bkLog" class="small" style="margin-top:8px"></div>`;
- $('bkCancel').onclick=()=>{backupFile=null;renderBackupFile()};if($('bkApply'))$('bkApply').onclick=()=>backupRestore({chans,contacts,sheets})}
+ $('bkCancel').onclick=()=>{backupFile=null;renderBackupFile()};if($('bkApply'))$('bkApply').onclick=()=>backupRestore({chans,contacts,sheets,aliases})}
 async function backupRestore(todo){
  const {b,cur}=backupFile,on=k=>$('bkRestore').querySelector(`[data-bk="${k}"]`)?.checked,log=[],labels=bkLabels();
  if(backupBusy||![...$('bkRestore').querySelectorAll('[data-bk]')].some(e=>e.checked))return;
@@ -161,6 +165,8 @@ async function backupRestore(todo){
    say(!failed,L`Channels: ${added} added`);chans=null}
   if(on('contacts')){let n=0;for(const p of todo.contacts)try{await bkCommand('contact add '+JSON.stringify({key:p.key,name:p.name,type:p.type,...p.lat!==undefined?{lat:p.lat,lon:p.lon}:{},...p.telemetry?{telemetry:p.telemetry}:{},...p.favourite?{favourite:true}:{}}));n++}catch(e){say(false,`${p.name}: ${bkErr(e)}`)}
    say(n===todo.contacts.length,L`Contacts: ${n} of ${todo.contacts.length}`)}
+  if(on('aliases')){let n=0;for(const a of todo.aliases)try{await command('alias set '+JSON.stringify({id:a.id,name:a.name}));n++}catch(e){say(false,`${a.name}: ${bkErr(e)}`)}
+   say(n===todo.aliases.length,L`Renamed chats: ${n} of ${todo.aliases.length}`)}
   if(on('quick')){const q=b.quick,failed=[];
    for(let i=0;i<q.presets.length;i++)if(q.presets[i]!==cur.quick.presets[i])try{await command('quick do '+JSON.stringify({action:'set',index:i,text:q.presets[i]}))}catch(e){failed.push(bkErr(e))}
    if(q.gps!==cur.quick.gps)try{await command('quick do '+JSON.stringify({action:'gps',enabled:q.gps}))}catch(e){failed.push(bkErr(e))}

@@ -15,6 +15,7 @@ The page reads and writes the copy with the board's ordinary commands, so the sa
 - **Channels** with their links and keys, region and notification settings; for Public, its region and notifications.
 - **Contacts**: public key, name, type, position, telemetry permission and the favourite star. The path to a node is not kept: after a restore the first message
   goes through the whole mesh (flood) and the path is found again.
+- **Renamed chats**: the names of your own given to chats with users (M9 Chats MNU → Rename), by node ID.
 - **Quick Send**: templates, recipient, position in the message.
 - **Quick counter**: cards (name, value, colour), the open card, the device counting settings.
 - **Character sheets** (dice module): the `MMS1~…` text of each character.
@@ -36,13 +37,14 @@ Once a file is chosen the page compares it with the board and shows only what wi
   profile gets its own warning; settings this firmware does not know are listed and skipped;
 - new channels and channels whose region or notifications differ;
 - new contacts (existing ones are not overwritten);
+- renamed chats whose name differs from the board's (a chat renamed only on the board keeps its name);
 - changed Quick Send templates, the counter cards;
 - character sheets whose names the board does not have (the general set is not restored);
 - the node key, if it differs from the current one.
 
 Only what is ticked is written, in this order: settings (the radio profile in one command, the rest in pieces of up
 to 200 bytes — a BLE write holds 255; if a piece fails, its settings are retried one by one), channels, contacts,
-Quick Send, counters, sheets and, last, the node key. The result is shown line by line. A new key is stored and
+renamed chats, Quick Send, counters, sheets and, last, the node key. The result is shown line by line. A new key is stored and
 takes effect after a restart the board makes by itself 1.5 s later; contact changes still pending are saved first.
 With the new key the board announces itself once.
 
@@ -58,6 +60,8 @@ New firmware commands (USB, BLE, `/api/command`):
 | `identity` | `{"private_key":"<128 hex>","public_key":"<64 hex>"}` |
 | `identity set <128 hex>` | `OK identity saved; restarting`, `OK identity unchanged`, `ERR identity: …` |
 | `contact add {"key":"<64 hex>","name":"…","type":1,"lat":55.79,"lon":49.12,"favourite":true}` | `OK contact saved` (a contact already known stays as it is, but gets the star of `"favourite":true`) |
+| `alias` | `{"max":16,"aliases":[{"id":"<16 hex>","name":"…"}]}` |
+| `alias set {"id":"<16 hex>","name":"…"}` | `OK alias <id>`; an empty name: `OK alias removed <id>`; `ERR alias list full`, `ERR alias name: up to 24 UTF-8 bytes` |
 
 Over Wi-Fi, `identity` and `identity set` work only through the board's access point: on a home network the page
 travels unencrypted, and the board answers `ERR the key is given out on the device access point only`. A key is
@@ -74,6 +78,7 @@ Everything else is read and written with existing commands: `config`/`set`, `cha
  "settings":{…},"identity":{"private_key":"…"},
  "channels":[{"id":"…","name":"…","kind":"private","link":"meshcore://channel/add?…","region":"","policy":{…}}],
  "contacts":[{"key":"…","name":"…","type":1,"lat":0,"lon":0}],
+ "aliases":[{"id":"…","name":"…"}],
  "quick":{"to":"ALL","gps":true,"presets":["…"]},
  "counters":{"current":0,"counters":[{"name":"","value":0,"color":0}],"settings":{…}},
  "sheets":[{"name":"…","general":false,"text":"MMS1~…"}]}
@@ -97,7 +102,8 @@ If the node key could not be read (home network, older firmware), `identity_erro
 
 - Older firmware (before 0.30.0) saves a copy without the node key and does not take contacts; the rest works.
 - The contact table holds 24 nodes: when it is full a new contact replaces one not heard for a long time.
-- At most 8 channels including Public, and 6 characters.
+- At most 8 channels including Public, 6 characters and 16 renamed chats. A copy made by firmware without renaming
+  has no `aliases`; restoring renamed chats to such firmware is not offered.
 
 ## Verification
 

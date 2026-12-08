@@ -80,6 +80,7 @@ def nodes():
 
 
 FAVOURITES = {NODES[0][0]}  # the demo's starred nodes ("favourite ID on|off")
+ALIASES = {NODES[0][0]: 'Bench board'}  # the demo's renamed chats ("alias", "alias set {JSON}"), for the backup page
 
 
 CHANNEL_COUNT = 3
@@ -385,6 +386,15 @@ def backup_command(line):
         return 'OK channel added 0000C0FFEE01'
     if line.startswith('identity set '):
         return 'OK identity unchanged'
+    if line == 'alias':
+        return json.dumps({'max': 16, 'aliases': [{'id': k, 'name': v} for k, v in ALIASES.items()]})
+    if line.startswith('alias set '):
+        a = json.loads(line[10:])
+        if a.get('name'):
+            ALIASES[a['id']] = a['name']
+        else:
+            ALIASES.pop(a['id'], None)
+        return f"OK alias {a['id']}"
     if line.startswith('favourite '):
         nid, _, on = line[10:].partition(' ')
         (FAVOURITES.add if on == 'on' else FAVOURITES.discard)(nid)

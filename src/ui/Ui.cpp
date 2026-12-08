@@ -21,6 +21,7 @@
 #include "apps/BatteryLog.h"
 #include "apps/Spectrum.h"
 #include "mesh/Blocklist.h"
+#include "mesh/Aliases.h"
 #include "mesh/Airtime.h"
 #include "mesh/PacketLog.h"
 #include <algorithm>
@@ -894,66 +895,10 @@ bool savePins() {
   f.check = fnv((const uint8_t*)&f, offsetof(PinFile, check));
   return writeStored("/meshmesh/pins.bin", "/meshmesh/pins.tmp", &f, sizeof f);
 }
-// Chat names (MNU on Chats, a direct chat with a user): a name of the owner's own, shown in Chats and the chat in
-// place of the one the node advertises; "Revert to original name" drops it. On this board only, never sent; up to
-// AliasMax, in a file in Murmur storage; without the storage they last until a restart.
-const unsigned AliasMax = 16, AliasBytes = 24;
-struct Alias {
-  uint64_t id = 0;
-  char name[AliasBytes + 1] = {};
-};
-struct AliasFile {
-  uint32_t version = 1, count = 0;
-  Alias items[AliasMax];
-  uint32_t check = 0;
-};
-Alias aliases[AliasMax];
-unsigned aliasCount = 0;
-void loadAliases() {
-  static bool loaded = false;
-  if(loaded) return;
-  loaded = true;
-  auto* f = new(std::nothrow) AliasFile();
-  if(!f) return;
-  if(readStored("/meshmesh/aliases.bin", "/meshmesh/aliases.tmp", f, sizeof *f) && f->version == 1 && f->count <= AliasMax && f->check == fnv((const uint8_t*)f, offsetof(AliasFile, check)))
-    for(unsigned i = 0; i < f->count; i++) {
-      aliases[aliasCount] = f->items[i];
-      aliases[aliasCount++].name[AliasBytes] = 0;
-    }
-  delete f;
-}
-const char* aliasOf(uint64_t id) {
-  loadAliases();
-  for(unsigned i = 0; i < aliasCount; i++)
-    if(aliases[i].id == id) return aliases[i].name;
-  return nullptr;
-}
-// Renames a chat ("" or its advertised name: back to that); 0 the table is full, 1 saved, 2 kept until a restart.
-int setAlias(uint64_t id, const String& name) {
-  loadAliases();
-  int at = -1;
-  for(unsigned i = 0; i < aliasCount; i++)
-    if(aliases[i].id == id) at = i;
-  if(!name.length() || name == advertisedName(id)) {
-    if(at < 0) return 1;
-    aliases[at] = aliases[--aliasCount];
-  } else {
-    if(at < 0) {
-      if(aliasCount >= AliasMax) return 0;
-      at = aliasCount++;
-    }
-    aliases[at].id = id;
-    strlcpy(aliases[at].name, name.c_str(), sizeof aliases[at].name);
-  }
-  auto* f = new(std::nothrow) AliasFile();
-  if(!f) return 2;
-  f->count = aliasCount;
-  for(unsigned i = 0; i < aliasCount; i++) f->items[i] = aliases[i];
-  f->check = fnv((const uint8_t*)f, offsetof(AliasFile, check));
-  bool saved = writeStored("/meshmesh/aliases.bin", "/meshmesh/aliases.tmp", f, sizeof *f);
-  delete f;
-  return saved ? 1 : 2;
-}
+// Chat names (MNU on Chats, a direct chat with a user; mesh/Aliases.h): renaming a chat to the name the node
+// advertises, or to nothing, drops its own name. 0 the table is full, 1 saved, 2 kept until a restart.
+const char* aliasOf(uint64_t id) { return channels::isChannel(id) ? nullptr : aliases::of(id); }
+int setAlias(uint64_t id, const String& name) { return aliases::set(id, name == advertisedName(id) ? "" : name.c_str()); }
 // Pins a chat at the top of the list (below the others pinned) or unpins it: 0 when PinMax are pinned already,
 // 1 saved, 2 changed but not saved (no storage).
 int togglePin(uint64_t id) {
