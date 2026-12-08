@@ -1,4 +1,5 @@
 #include "net/Internet.h"
+#include "net/WifiScan.h"
 #include "core/Names.h"
 Internet internet;
 #include "core/App.h"
@@ -242,15 +243,7 @@ String urlFor(int z, int x, int y) {
   u.replace("{y}", String(y));
   return u;
 }
-esp_err_t scanStart() {
-  WiFi.scanDelete();
-  wifi_scan_config_t c = {};
-  c.show_hidden = false;
-  c.scan_type = WIFI_SCAN_TYPE_ACTIVE;
-  c.scan_time.active.min = 100;
-  c.scan_time.active.max = 300;
-  return esp_wifi_scan_start(&c, false);
-}
+esp_err_t scanStart() { return wifiscan::start(false, 100, 300); }
 bool othersUseWifi() { return portalActive() || radar.active || wifiProbeActive(); }
 }
 void Internet::begin() {
@@ -435,8 +428,7 @@ void Internet::connectTo(const String& name) {
   }
   if(!owned) return; // tick() scans and picks the preferred network first
   if(scanning) {
-    esp_wifi_scan_stop();
-    WiFi.scanDelete();
+    wifiscan::stop();
     scanning = false;
   }
   WiFi.disconnect();
@@ -461,16 +453,20 @@ void Internet::startScan() {
   dirty = true;
 }
 void Internet::finishScan() {
-  int n = WiFi.scanComplete();
+  constexpr uint16_t MaxRecords = 40;
+  auto* records = (wifi_ap_record_t*)malloc(MaxRecords * sizeof(wifi_ap_record_t));
+  int n = records ? wifiscan::take(records, MaxRecords) : 0;
+  if(!records) wifiscan::stop();
   scanning = false;
   scannedAt = millis();
   seenCount = 0;
   for(int i = 0; i < n; i++) {
-    String name;
-    uint8_t security;
-    int32_t rssi, channel;
-    uint8_t* mac;
-    if(!WiFi.getNetworkInfo(i, name, security, rssi, mac, channel) || !name.length() || name.length() > 32) continue;
+    char raw[sizeof(records[i].ssid) + 1] = {};
+    memcpy(raw, records[i].ssid, sizeof(records[i].ssid));
+    String name = raw;
+    int32_t rssi = records[i].rssi;
+    uint8_t security = records[i].authmode;
+    if(!name.length() || name.length() > 32) continue;
     int at = -1;
     for(unsigned k = 0; k < seenCount; k++)
       if(name == seen[k].ssid) at = k;
@@ -486,7 +482,7 @@ void Internet::finishScan() {
       s.saved = isSaved(name);
     }
   }
-  WiFi.scanDelete();
+  free(records);
   for(unsigned i = 1; i < seenCount; i++)
     for(unsigned j = i; j > 0 && seen[j].rssi > seen[j - 1].rssi; j--) {
       Seen t = seen[j];
@@ -535,8 +531,7 @@ void Internet::nextCandidate() {
 }
 void Internet::stop(bool radioOff) {
   if(scanning) {
-    esp_wifi_scan_stop();
-    WiFi.scanDelete();
+    wifiscan::stop();
     scanning = false;
   }
   WiFi.disconnect();
@@ -620,10 +615,9 @@ void Internet::tick() {
     return;
   }
   if(scanning) {
-    if(WiFiGenericClass::getStatusBits() & WIFI_SCAN_DONE_BIT) finishScan();
+    if(wifiscan::done()) finishScan();
     else if(now - stateAt > 8000) {
-      esp_wifi_scan_stop();
-      WiFi.scanDelete();
+      wifiscan::stop();
       scanning = false;
       if(state != Online) {
         state = NoNetwork;

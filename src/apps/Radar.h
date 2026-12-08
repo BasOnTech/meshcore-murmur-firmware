@@ -137,7 +137,7 @@ class Radar {
   uint32_t windowCount = 0;
   void wifiStart();
   void sniff(bool on);
-  void mergeScan(int n);
+  void mergeScan(const uint8_t* mac, const char* ssid, uint8_t security, int32_t rssi, int32_t channel, uint32_t now);
   void refreshLora(uint32_t now);
   void askTick(uint32_t now);
   void bleTick(uint32_t now);
