@@ -648,8 +648,8 @@ void footer(std::initializer_list<Hint> hints) {
 }
 // Conversations, read marks and drafts.
 bool belongs(const ChatMessage& m, uint64_t id) { return channels::isChannel(id) ? m.destination == id : (m.outgoing ? m.destination == id : m.source == id && (m.destination == meshRadio.nodeId || m.protocol == 1)); }
-// Chats: the pinned chats in the order pinned, the other joined channels (Public first), "add a channel" (ID 0),
-// then the other direct conversations, newest first. A left channel's messages stay in the history but out of the
+// Chats: the pinned chats in the order pinned, the other joined channels (Public first), the other direct
+// conversations, newest first (then the favourite users without one), and "add a channel" (ID 0) last. A left channel's messages stay in the history but out of the
 // list (and out of the pinned ones); a pinned direct chat stays when its messages are gone.
 // Pinned chats (MNU on Chats): up to PinMax, in a file in Murmur storage (loadPins/savePins below); without the
 // storage they last until a restart.
@@ -716,7 +716,9 @@ void threads() {
 Peer* peerOf(uint64_t id) {
   return meshRadio.contact(id);
 }
-String nameOf(uint64_t id) {
+const char* aliasOf(uint64_t id);
+// A chat's name as the node gives it (its advert, else its last message), whatever the owner renamed it to.
+String advertisedName(uint64_t id) {
   if(channels::isChannel(id)) {
     const channels::Channel* c = meshRadio.channel(id);
     return c ? String(c->name) : t("Channel");
@@ -725,6 +727,10 @@ String nameOf(uint64_t id) {
   for(int i = meshRadio.historyCount - 1; i >= 0; i--)
     if(meshRadio.history[i].source == id) return meshRadio.history[i].name;
   return meshRadio.idText(id);
+}
+String nameOf(uint64_t id) {
+  if(const char* a = aliasOf(id)) return a;
+  return advertisedName(id);
 }
 String readKey(uint64_t id) {
   if(id == wire::Broadcast) return "all";
@@ -887,6 +893,66 @@ bool savePins() {
   for(unsigned i = 0; i < pinCount; i++) f.ids[i] = pinned[i];
   f.check = fnv((const uint8_t*)&f, offsetof(PinFile, check));
   return writeStored("/meshmesh/pins.bin", "/meshmesh/pins.tmp", &f, sizeof f);
+}
+// Chat names (MNU on Chats, a direct chat with a user): a name of the owner's own, shown in Chats and the chat in
+// place of the one the node advertises; "Revert to original name" drops it. On this board only, never sent; up to
+// AliasMax, in a file in Murmur storage; without the storage they last until a restart.
+const unsigned AliasMax = 16, AliasBytes = 24;
+struct Alias {
+  uint64_t id = 0;
+  char name[AliasBytes + 1] = {};
+};
+struct AliasFile {
+  uint32_t version = 1, count = 0;
+  Alias items[AliasMax];
+  uint32_t check = 0;
+};
+Alias aliases[AliasMax];
+unsigned aliasCount = 0;
+void loadAliases() {
+  static bool loaded = false;
+  if(loaded) return;
+  loaded = true;
+  auto* f = new(std::nothrow) AliasFile();
+  if(!f) return;
+  if(readStored("/meshmesh/aliases.bin", "/meshmesh/aliases.tmp", f, sizeof *f) && f->version == 1 && f->count <= AliasMax && f->check == fnv((const uint8_t*)f, offsetof(AliasFile, check)))
+    for(unsigned i = 0; i < f->count; i++) {
+      aliases[aliasCount] = f->items[i];
+      aliases[aliasCount++].name[AliasBytes] = 0;
+    }
+  delete f;
+}
+const char* aliasOf(uint64_t id) {
+  loadAliases();
+  for(unsigned i = 0; i < aliasCount; i++)
+    if(aliases[i].id == id) return aliases[i].name;
+  return nullptr;
+}
+// Renames a chat ("" or its advertised name: back to that); 0 the table is full, 1 saved, 2 kept until a restart.
+int setAlias(uint64_t id, const String& name) {
+  loadAliases();
+  int at = -1;
+  for(unsigned i = 0; i < aliasCount; i++)
+    if(aliases[i].id == id) at = i;
+  if(!name.length() || name == advertisedName(id)) {
+    if(at < 0) return 1;
+    aliases[at] = aliases[--aliasCount];
+  } else {
+    if(at < 0) {
+      if(aliasCount >= AliasMax) return 0;
+      at = aliasCount++;
+    }
+    aliases[at].id = id;
+    strlcpy(aliases[at].name, name.c_str(), sizeof aliases[at].name);
+  }
+  auto* f = new(std::nothrow) AliasFile();
+  if(!f) return 2;
+  f->count = aliasCount;
+  for(unsigned i = 0; i < aliasCount; i++) f->items[i] = aliases[i];
+  f->check = fnv((const uint8_t*)f, offsetof(AliasFile, check));
+  bool saved = writeStored("/meshmesh/aliases.bin", "/meshmesh/aliases.tmp", f, sizeof *f);
+  delete f;
+  return saved ? 1 : 2;
 }
 // Pins a chat at the top of the list (below the others pinned) or unpins it: 0 when PinMax are pinned already,
 // 1 saved, 2 changed but not saved (no storage).
@@ -1460,6 +1526,7 @@ void drawEditing() {
                                                : page == ChessTourNew ? String(t("Tournament name"))
                                                : page == PetView      ? String(t("Pet name"))
                                                : page == PeopleView   ? String(t("Counter name"))
+                                               : page == ThreadsMenu  ? String(t("Chat name"))
                                                : page == DiceView     ? diceEditTitle()
                                                : page == ServerHome   ? serverEditTitle()
                                                : page == Remote       ? remoteEditTitle()
@@ -1497,6 +1564,8 @@ void drawEditing() {
     text(26, 160, serverEditHint(), textSubtle, small);
   } else if((page == Radio && selected != RowName) || regionEditPage()) { // the name (Radio row 0) has none, as before
     text(26, 160, page == Radio ? t("As on repeaters: nl, ams...; empty: none") : t("As on repeaters: nl, ams...; empty: default"), textSubtle, small);
+  } else if(page == ThreadsMenu) {
+    text(26, 160, t("On this board only; empty: the original"), textSubtle, small);
   } else if(pass) text(26, 160, t("8-63 characters; -> after a letter: capital"), textSubtle, small);
   text(26, 175, page == DiceView ? diceEditOk() : page == ChannelAdd ? channelEditOk()
                                                 : page == Remote     ? (remoteEdit == EditPassword ? t("OK: log in   BACK: cancel") : t("OK: send   BACK: cancel"))
@@ -1840,6 +1909,10 @@ void uiKey(int key) {
       }
       if(page == PeopleView) {
         tallySaveName();
+        return;
+      }
+      if(page == ThreadsMenu) {
+        threadsRenameSave();
         return;
       }
       if(page == PetView) {

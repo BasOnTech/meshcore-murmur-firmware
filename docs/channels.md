@@ -56,6 +56,11 @@ a message (151 bytes) URL-encoded; then its letters go as they are, without `%D0
   ←/→ open the channel card; in a chat, ← joins the channel of an invitation shown there. Card: QR code, hash, key of a private channel,
   “Invite…” (OK opens a list of the chat contacts by name; ↑/↓ choose, OK sends), “Leave channel” (OK twice).
   The chat settings (MNU in a channel chat) have the same “Invite a contact” list.
+  MNU on Chats, for the highlighted chat: “Mark as read”/“Mark as unread”, “Pin to top” (up to 8) and, for a chat
+  with a user, “Rename”: a name of your own shown in Chats and the chat instead of the one the node advertises (on
+  this board only, never sent; up to 16, `/meshmesh/aliases.bin`; not in the backup). A renamed chat also has “Revert
+  to original name”, which drops it; saving an empty name or the original one does the same. “Mark all as read” is
+  always there.
 - **Heltec V4 (OLED).** Messages name their channel (`Linda #amsterdam`); the “OK”/“Got it”
   replies write to the same channel.
 - **Web page and app.** Chat list with the channels, “+ Channel”, channel card with the QR code,

@@ -389,6 +389,15 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
  key(0x83);if(uiStatus().indexOf("\"pinned\":true")<0){fprintf(stderr,"the chat on top is not pinned: %s\n",uiStatus().c_str());exit(1);}key(0xb6);key(13);
  if(uiStatus().indexOf(("\"selected\":"+std::to_string(dm)+",").c_str())<0){fprintf(stderr,"Unpin did not put the chat back (row %d): %s\n",dm,uiStatus().c_str());exit(1);}
  key(0x83);key(13);key(0x83);if(uiStatus().indexOf("\"chat_unread\":0")<0){fprintf(stderr,"Mark as read left it unread: %s\n",uiStatus().c_str());exit(1);}key(0x86);
+ // Rename the same chat (on this board only), then revert it to its original name; the menu has that row only while renamed.
+ {auto must=[](bool ok,const char* why){if(!ok){printf("FAIL rename: %s: %s\n",why,uiStatus().c_str());exit(1);}};auto has=[](const char* s){return uiStatus().indexOf(s)>=0;};
+  key(0x83);must(!has("\"original_name\""),"a chat not renamed has no original name");
+  for(int i=0;i<6&&!has("\"menu_row\":\"rename\"");i++)key(0xb6);must(has("\"menu_row\":\"rename\""),"the menu has a Rename row");shot("threads-menu-rename");
+  key(13);must(has("\"editing\":true"),"Rename opens the editor");for(int i=0;i<30;i++)key(8);for(char ch:std::string("Bench Heltec"))key(ch);shot("threads-rename-edit");
+  key(13);must(has("\"page\":\"threads\"")&&has("\"editing\":false"),"OK saves and returns to Chats");shot("threads-renamed");
+  key(0x83);must(has("\"chat_name\":\"Bench Heltec\"")&&has("\"original_name\":\"Heltec V4\""),"the chat has its new name");
+  for(int i=0;i<6&&!has("\"menu_row\":\"original\"");i++)key(0xb6);must(has("\"menu_row\":\"original\""),"a renamed chat has Revert to original name");shot("threads-menu-original");
+  key(13);key(0x83);must(has("\"chat_name\":\"Heltec V4\"")&&!has("\"original_name\""),"Revert to original name restores it");key(0x86);}
  // Copy to clipboard in one chat (the last direct one, above "Add a channel"), paste in another (Public, first) with
  // <, then with the chat menu's Paste.
  for(int i=0;i<70&&uiStatus().indexOf("\"selected\":0,")<0;i++)key(0xb5);key(0xb5);key(0xb5);key(13);key(0xb5);key(0x83);

@@ -5,7 +5,9 @@
 Firmware for the Elecrow ThinkNode M9 and the Heltec V4. This fork builds only these two; upstream MeshMesh also built
 for nRF52 and other ESP32 boards. Features, with their main source and document:
 
-- Chats and channels (hashtag, link/QR, key, invitations) — `src/mesh/Channels.cpp`, `docs/channels.md`.
+- Chats and channels (hashtag, link/QR, key, invitations; M9 Chats MNU: read marks, pins, renaming a user's chat on
+  this board — `setAlias` in `src/ui/Ui.cpp`, `threadsMenu*` in `src/ui/UiChat.inc`) — `src/mesh/Channels.cpp`,
+  `docs/channels.md`.
 - Regions (default and per channel, search at neighbouring repeaters, companion commands 54/55/63/64) —
   `src/mesh/Regions.cpp`, `src/mesh/RegionSearch.inc`, `docs/regions.md`, check `tools/hw/region_check.py`.
 - Radio settings test and previous profile — `radio try|keep|revert|previous`, `renderNet` in `web/js/settings.js`.

@@ -295,14 +295,38 @@ bool threadsKey(int key) {
   return true;
 }
 // The Chats menu (MNU on Chats), drawn like the Nodes menu: for the highlighted chat, mark it unread (or read) and
-// pin it to the top of the list (or unpin it); for the whole list, mark everything read. BACK, and every action,
-// return to the highlighted chat (where pinning moved it).
+// pin it to the top of the list (or unpin it); a chat with a user can be renamed on this board, and a renamed one
+// shows its original name again; for the whole list, mark everything read. BACK, and every action, return to the
+// highlighted chat (where pinning moved it).
 enum ThreadsMenuRow { ThreadsUnread,
                       ThreadsPin,
+                      ThreadsRename,
+                      ThreadsOriginal,
                       ThreadsReadAll };
 uint64_t threadsMenuChat = 0; // the highlighted chat; 0: "Add a channel"
-int threadsMenuRows() { return threadsMenuChat ? 3 : 1; }
-ThreadsMenuRow threadsMenuRow(int i) { return threadsMenuChat ? ThreadsMenuRow(i) : ThreadsReadAll; }
+bool renamable(uint64_t id) { return id && !channels::isChannel(id) && !isRoom(id); }
+int threadsMenuList(ThreadsMenuRow* out) {
+  int n = 0;
+  if(threadsMenuChat) {
+    out[n++] = ThreadsUnread;
+    out[n++] = ThreadsPin;
+    if(renamable(threadsMenuChat)) {
+      out[n++] = ThreadsRename;
+      if(aliasOf(threadsMenuChat)) out[n++] = ThreadsOriginal;
+    }
+  }
+  out[n++] = ThreadsReadAll;
+  return n;
+}
+int threadsMenuRows() {
+  ThreadsMenuRow rows[5];
+  return threadsMenuList(rows);
+}
+ThreadsMenuRow threadsMenuRow(int i) {
+  ThreadsMenuRow rows[5];
+  int n = threadsMenuList(rows);
+  return rows[constrain(i, 0, n - 1)];
+}
 void openThreadsMenu() {
   threads();
   threadsMenuChat = selected >= 0 && selected < int(conversationCount) ? conversations[selected] : 0;
@@ -331,29 +355,44 @@ void drawThreadsMenu() {
       textRight(300, y + 16, all ? String(all) : String(t("None unread")), all ? accent : textSubtle, all ? bold : small);
       continue;
     }
-    String label = row == ThreadsPin ? (pin ? t("Unpin") : t("Pin to top")) : mine ? t("Mark as read")
-                                                                                   : t("Mark as unread");
+    String label = row == ThreadsPin        ? (pin ? t("Unpin") : t("Pin to top"))
+                   : row == ThreadsRename   ? t("Rename")
+                   : row == ThreadsOriginal ? t("Revert to original name")
+                   : mine                   ? t("Mark as read")
+                                            : t("Mark as unread");
+    String right = row == ThreadsOriginal ? advertisedName(threadsMenuChat) : name;
     text(24, y + 16, label, focus ? textPrimary : textMuted);
-    textRight(300, y + 16, fit(name, 290 - 24 - measure(label), small), textSubtle, small);
+    textRight(300, y + 16, fit(right, 290 - 24 - measure(label), small), textSubtle, small);
   }
   ThreadsMenuRow row = threadsMenuRow(selected);
-  String hint = row == ThreadsReadAll ? t("Clears the unread counts of every chat and channel") : row == ThreadsPin ? (pin ? t("Back to its place by the newest message") : t("Pinned chats stay above the others, up to 8"))
-                                                                                            : mine                   ? t("Clears this chat's unread count")
-                                                                                                                     : t("Its newest message counts as unread again");
+  String hint = row == ThreadsReadAll    ? t("Clears the unread counts of every chat and channel")
+                : row == ThreadsPin      ? (pin ? t("Back to its place by the newest message") : t("Pinned chats stay above the others, up to 8"))
+                : row == ThreadsRename   ? t("A name of your own, on this board only")
+                : row == ThreadsOriginal ? t("Back to the name the node gives itself")
+                : mine                   ? t("Clears this chat's unread count")
+                                         : t("Its newest message counts as unread again");
   text(10, 207, fit(hint, 300, small), textSubtle, small);
-  String action = row == ThreadsReadAll ? t("Mark read") : row == ThreadsPin ? (pin ? t("Unpin") : t("Pin"))
-                                                       : mine                ? t("Mark read")
-                                                                             : t("Mark unread");
+  String action = row == ThreadsReadAll    ? t("Mark read")
+                  : row == ThreadsPin      ? (pin ? t("Unpin") : t("Pin"))
+                  : row == ThreadsRename   ? t("Rename")
+                  : row == ThreadsOriginal ? t("Revert")
+                  : mine                   ? t("Mark read")
+                                           : t("Mark unread");
   footer({{"OK", action}, {"^v", t("Select")}, {"BACK", t("Back")}});
 }
 void threadsMenuStatus(JsonDocument& d) {
   ThreadsMenuRow row = threadsMenuRow(selected);
   d["unread"] = unreadTotal();
-  d["menu_row"] = row == ThreadsReadAll ? "read_all" : row == ThreadsPin ? "pin"
-                                                                          : "unread";
+  d["menu_row"] = row == ThreadsReadAll    ? "read_all"
+                  : row == ThreadsPin      ? "pin"
+                  : row == ThreadsRename   ? "rename"
+                  : row == ThreadsOriginal ? "original"
+                                           : "unread";
   if(threadsMenuChat) {
     d["chat_unread"] = unread(threadsMenuChat);
     d["pinned"] = isPinned(threadsMenuChat);
+    d["chat_name"] = nameOf(threadsMenuChat);
+    if(aliasOf(threadsMenuChat)) d["original_name"] = advertisedName(threadsMenuChat);
   }
 }
 void threadsMenuKey(int key) {
@@ -363,6 +402,17 @@ void threadsMenuKey(int key) {
   }
   if(key != Enter && key != KeyHold) return;
   ThreadsMenuRow row = threadsMenuRow(selected);
+  if(row == ThreadsRename) { // the editor over the menu; threadsRenameSave() closes both
+    edit = nameOf(threadsMenuChat);
+    editing = true;
+    return;
+  }
+  if(row == ThreadsOriginal) {
+    bool saved = setAlias(threadsMenuChat, "") == 1;
+    notice(saved ? t("Reverted to original name") : t("Not saved: kept until restart"), saved ? ok : warn);
+    closeThreadsMenu();
+    return;
+  }
   if(row == ThreadsPin) {
     bool was = isPinned(threadsMenuChat);
     int done = togglePin(threadsMenuChat);
@@ -385,6 +435,22 @@ void threadsMenuKey(int key) {
     unsigned n = markAllRead();
     notice(n ? t("Marked read: ") + count(n, "message", "messages") : String(t("Nothing unread")), n ? ok : graphicMuted);
   }
+  closeThreadsMenu();
+}
+// OK in the Rename editor: an empty name or the original one drops the chat's own name.
+void threadsRenameSave() {
+  if(!wire::validUtf8((const uint8_t*)edit.c_str(), edit.length())) {
+    notice(t("Name: 1-24 UTF-8 bytes"), bad);
+    return;
+  }
+  int done = setAlias(threadsMenuChat, edit);
+  if(!done) {
+    notice(t("Up to 16 renamed chats: restore one first"), warn);
+    return;
+  }
+  editing = false;
+  if(done == 2) notice(t("Not saved: kept until restart"), warn);
+  else notice(aliasOf(threadsMenuChat) ? t("Renamed") : t("Reverted to original name"), ok);
   closeThreadsMenu();
 }
 // A chat takes every key that reaches it: OK sends, ^v pick a message (^ from the composer the newest, then older
