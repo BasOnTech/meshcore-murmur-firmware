@@ -127,7 +127,7 @@ changes into separate commits (e.g. build flags apart from the code fixes they n
 Murmur uses MeshCore from 0.3.0 onwards (`docs/meshcore-migration.md`, `lib/MeshCore`). The archived 0.2.0 used
 its own MM/1 protocol, removed from this fork. Meshtastic is not supported.
 Since 0.9.0 the board implements the MeshCore companion protocol itself (`src/mesh/Companion.inc`,
-`docs/companion.md`): BLE Nordic UART and the name `MeshCore-<name> XXXX` (4 characters of the key) always (our own
+`docs/companion.md`): BLE Nordic UART and the name `MeshCore-<name> XXXX` (4 characters of the key, left out for a name over 15 bytes) always (our own
 service still answers; the advertisement carries the `MM` tag of company 0xFFFF), USB frames `<`/`>`; login to
 repeaters and rooms, CLI, status, telemetry, room posts, tracing and path discovery — also on the screen, the web page
 and over USB (`remote`, `src/mesh/Remote.h`, `src/mesh/Remote.inc`, M9 — `src/ui/UiRemote.inc`); no TCP. Requests to a
