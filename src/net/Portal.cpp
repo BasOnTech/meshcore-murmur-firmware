@@ -328,9 +328,9 @@ void bleToggle() {
     return;
   }
   radar.releaseBle(); // stops the radar scan; it scans on the stack again next tick
-  // The Bluetooth controller starts once per boot and is never deinitialised: a deinit and a later
-  // init left Wi-Fi CSI data frozen until reboot (ESP32-S3, IDF 4.4). "Off" means no advertising,
-  // no connections and no service commands.
+  // The Bluetooth controller starts once per boot and is never deinitialised: a deinit and a later init left
+  // Wi-Fi CSI data frozen until reboot (ESP32-S3 on IDF 4.4; not rechecked on IDF 6). "Off" means no
+  // advertising, no connections and no service commands.
   NimBLEServer* b = NimBLEDevice::isInitialized() ? NimBLEDevice::getServer() : nullptr;
   if(bluetoothOn) {
     if(b) {
@@ -376,13 +376,11 @@ void bleToggle() {
       bleTx->setCallbacks(&bleTxSubscribers);
       auto rx = s->createCharacteristic("7a9e0002-98bd-4d56-89a8-c4eab4179010", NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::WRITE_AUTHEN);
       rx->setCallbacks(&bleCallbacks);
-      s->start();
       NimBLEService* nus = b->createService(NusService);
       appTx = nus->createCharacteristic("6E400003-B5A3-F393-E0A9-E50E24DCCA9E", NIMBLE_PROPERTY::READ | NIMBLE_PROPERTY::READ_AUTHEN | NIMBLE_PROPERTY::NOTIFY);
       appTx->setCallbacks(&appTxSubscribers);
       auto appRx = nus->createCharacteristic("6E400002-B5A3-F393-E0A9-E50E24DCCA9E", NIMBLE_PROPERTY::WRITE | NIMBLE_PROPERTY::WRITE_AUTHEN);
       appRx->setCallbacks(&appCallbacks);
-      nus->start();
     }
     advertise();
     b->advertiseOnDisconnect(true);

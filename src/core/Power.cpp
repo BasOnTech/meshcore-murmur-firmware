@@ -119,7 +119,7 @@ void sleepNow(int pin) {
 }
 }
 void powerBootCheck() {
-  if(esp_sleep_get_wakeup_cause() != ESP_SLEEP_WAKEUP_EXT0) return;
+  if(!(esp_sleep_get_wakeup_causes() & (1UL << ESP_SLEEP_WAKEUP_EXT0))) return;
   int pin = hardware.wakePin();
   if(pin < 0) return;
   rtc_gpio_deinit(gpio_num_t(pin));
@@ -134,6 +134,7 @@ uint32_t powerRadioEvents() { return radioEvents; }
 #include <esp_sleep.h>
 #include <driver/gpio.h>
 #include <driver/uart.h>
+#include <driver/uart_wakeup.h>
 #include <esp_bt.h>
 #include <WiFi.h>
 #include "core/App.h"
@@ -216,7 +217,10 @@ void lightSleep() {
   const gpio_num_t irq = gpio_num_t(pins::radioIrq);
 #if !defined(MM_NATIVE_USB)
   Serial.flush();
-  uart_set_wakeup_threshold(UART_NUM_0, 3);
+  uart_wakeup_cfg_t wake{};
+  wake.wakeup_mode = UART_WK_MODE_ACTIVE_THRESH;
+  wake.rx_edge_threshold = 3;
+  uart_wakeup_setup(UART_NUM_0, &wake);
   esp_sleep_enable_uart_wakeup(0); // the waking bytes are lost
 #endif
   esp_sleep_enable_timer_wakeup((config.role == RoleNormal ? NormalSleepMs : SleepMs) * 1000ULL);
@@ -251,7 +255,7 @@ void lightSleep() {
   if(packet) radioIrqPending(); // the edge passed during sleep
   esp_sleep_disable_wakeup_source(ESP_SLEEP_WAKEUP_ALL);
   // USB-UART host: the bytes that woke the board arrive garbled; drop them and stay awake for its commands.
-  if(esp_sleep_get_wakeup_cause() == ESP_SLEEP_WAKEUP_UART) {
+  if(esp_sleep_get_wakeup_causes() & (1UL << ESP_SLEEP_WAKEUP_UART)) {
     delay(3);
     while(Serial.available()) Serial.read();
     inputAt = millis();
