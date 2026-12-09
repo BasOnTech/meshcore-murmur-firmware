@@ -111,7 +111,7 @@ void Radar::close() {
 void Radar::release() {
   csiStop();
   sniff(false);
-  if(scanning) scanning = false;
+  scanning = false;
   wifiscan::stop();
   if(wifi == WifiReady) wifi = WifiOff;
 }

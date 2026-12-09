@@ -54,11 +54,10 @@ void finishSweep() {
   sweepStart = millis();
 }
 #if !defined(MM_UI_PREVIEW)
-// Standby with the TCXO running (StbyConfig 1; RadioLib 7.8.1 defines RADIOLIB_LR11X0_STANDBY_XOSC as 0, the RC
-// mode): from RC standby every receive start waits ~5.7 ms for the TCXO, from this one ~0.7 ms (measured on the M9).
-constexpr uint8_t StandbyXosc = 0x01;
+// Standby with the TCXO running: from RC standby every receive start waits ~5.7 ms for the TCXO, from this one
+// ~0.7 ms (measured on the M9).
 void configure() {
-  meshRadio.radio.standby(StandbyXosc);
+  meshRadio.radio.standby(RADIOLIB_LR11X0_STANDBY_XOSC);
   meshRadio.radio.setBandwidth(uint32_t(lroundf(span().bw * 1000)));
   calFrom = -1000;
   point = 0;
@@ -82,7 +81,7 @@ void giveBack() {
 void step(const Span& sp) {
   auto& r = meshRadio.radio;
   float f = sp.start + point * sp.step;
-  r.standby(StandbyXosc);
+  r.standby(RADIOLIB_LR11X0_STANDBY_XOSC);
   // Image rejection is calibrated for a 20 MHz window (Full) or the whole span (Mesh) before stepping into it.
   bool full = current == Full;
   if(full ? f < calFrom || f >= calFrom + 20 : calFrom < 0) {
