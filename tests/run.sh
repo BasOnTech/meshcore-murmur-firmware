@@ -4,6 +4,7 @@
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd);B=$(mktemp -d);trap 'rm -rf "$B"' EXIT
 sh "$ROOT/tests/chess/rules_check.sh"
+sh "$ROOT/tests/radio/area_check.sh"
 sh "$ROOT/tests/chess/rating_check.sh"
 node "$ROOT/tests/chess/companion_check.cjs"
 KEEP="$B/duel" sh "$ROOT/tools/ui_preview/build.sh" m9 "$B/preview" en >/dev/null

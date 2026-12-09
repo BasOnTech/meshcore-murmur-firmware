@@ -79,6 +79,8 @@ String statusJson() {
   d["clock_conflict"] = hardware.clockConflict;
   d["uptime"] = millis() / 1000;
   d["boot"] = config.bootCounter;
+  d["area"] = radioarea::list[radioarea::known(config.area) ? config.area : 0].code; // "": not chosen, listening only
+  d["tx_allowed"] = config.canTransmit();
   d["reset_reason"] = int(esp_reset_reason());
   d["heap"] = ESP.getFreeHeap();
   d["psram"] = ESP.getFreePsram();
@@ -420,6 +422,7 @@ String configJson() {
   d["apps"] = appsText(config.apps);
   d["region"] = config.region;
   d["preset"] = config.preset;
+  d["area"] = radioarea::list[radioarea::known(config.area) ? config.area : 0].code;
 #if defined(MM_COMPACT)
   d["double_back"] = config.doubleBack; // the page shows the switch only where the board has it
 #endif
@@ -522,6 +525,10 @@ String applySettings(JsonObjectConst v) {
         strlcpy(next.region, r.c_str(), sizeof next.region);
         regions::keyOf(r, next.regionKey);
       }
+    } else if(name == "area") { // mesh/RadioArea.h; the radio change it brings is worked out after the loop
+      int a = value.is<const char*>() ? radioarea::fromCode(value.as<const char*>()) : -1;
+      if(a < 0) return "ERR area: a code of \"area list\"";
+      next.area = a;
     } else if(name == "preset") { // the regional preset chosen last, by name (RadioPresets.h); "" - Custom (own values)
       if(!value.is<const char*>() || value.as<String>().length() >= sizeof next.preset) return "ERR preset: up to 31 bytes";
       strlcpy(next.preset, value.as<const char*>(), sizeof next.preset);
@@ -555,7 +562,14 @@ String applySettings(JsonObjectConst v) {
       if(name == "merge_messages") next.mergeMessages = n;
     } else return "ERR unknown setting: " + name;
   }
+  // A new radio area may bring its preset (radiopresets::areaChanged), unless the same request sets the channel.
+  if(v["frequency"].isUnbound()) {
+    String region = next.region;
+    radiopresets::areaChanged(next, config.area);
+    if(region != next.region && next.region[0]) regions::keyOf(next.region, next.regionKey); // a preset's scope
+  }
   if(!next.valid()) return "ERR invalid settings; frequency 150..960 MHz";
+  if(!next.allowed()) return "ERR frequency outside the radio area (" + String(radioarea::list[next.area].name) + ": " + radioarea::bandsText(next.area) + ")";
   if(!next.sameRadio(config.radio())) {
     if(radioWrite == WriteTry) {
       if(!config.trial.set()) next.trial = config.radio();
@@ -732,6 +746,37 @@ String executeCommand(const String& input) {
   }
   if(line == "config") return configJson();
   if(line.startsWith("radio ")) return radioCommand(line);
+  if(line == "area" || line.startsWith("area ")) { // mesh/RadioArea.h: "area" shows it, "area list" lists them, "area CODE" sets it
+    if(line == "area list") { // in the lists' order, for the web page
+      JsonDocument d;
+      JsonArray l = d.to<JsonArray>();
+      for(uint8_t a : radioarea::order) {
+        JsonObject o = l.add<JsonObject>();
+        o["code"] = radioarea::list[a].code;
+        o["name"] = radioarea::list[a].name;
+        o["bands"] = radioarea::bandsText(a);
+        if(radioarea::list[a].preset) o["preset"] = radioarea::list[a].preset;
+      }
+      String r;
+      serializeJson(d, r);
+      return r;
+    }
+    if(line == "area") {
+      uint8_t a = radioarea::known(config.area) ? config.area : 0;
+      JsonDocument d;
+      d["area"] = radioarea::list[a].code;
+      d["name"] = radioarea::list[a].name;
+      d["bands"] = radioarea::bandsText(a);
+      d["tx_allowed"] = config.canTransmit();
+      String r;
+      serializeJson(d, r);
+      return r;
+    }
+    JsonDocument d;
+    d["area"] = line.substring(5);
+    String r = applySettings(d.as<JsonObjectConst>());
+    return r.startsWith("OK") ? "OK area " + String(radioarea::list[config.area].code) + " " + String(config.frequency, 3) + " MHz" : r;
+  }
   // Backup (docs/backup.md): the node key (USB, a paired BLE client, the access point: Portal.cpp) and a contact of a backup.
   if(line == "identity") {
     String k = meshRadio.privateKeyText();
@@ -928,5 +973,5 @@ String executeCommand(const String& input) {
     if(deserializeJson(d, line.substring(4)) || !d.is<JsonObject>()) return "ERR set {JSON object}";
     return applySettings(d.as<JsonObjectConst>());
   }
-  return "Commands: status, role, role normal|repeater|room, server, server secrets, server cli TEXT, server post TEXT, config, identity, identity set HEX, contact add {JSON}, connections, messages, message delete SOURCE SESSION ID, quick, quick do {JSON}, people, people do {JSON}, wardrive, wardrive do {JSON}, wardrive log mesh|nets FROM, radar, radar web, radar do {JSON}, set {JSON}, radio try {JSON}|keep|revert|previous, send ALL|NODE_ID|CHANNEL_ID text, sendjson {JSON}, channels, channel do {JSON}, regions, regions find, chess, duel, duel invite NODE_ID checkers|sea, pet, pet adopt|release|cuddle|feed|heal|mortal on|off|name NAME|skip SECONDS, hello, position, resetpath NODE_ID, forget NODE_ID, telemetry NODE_ID [none|all|battery,position,sensors], favourite NODE_ID [on|off], selftest, wifi, internet, ble, remote, remote login|status|cli|trace NODE_ID [text], recalibrate, fsformat, restart, poweroff";
+  return "Commands: status, role, role normal|repeater|room, server, server secrets, server cli TEXT, server post TEXT, config, identity, identity set HEX, contact add {JSON}, connections, messages, message delete SOURCE SESSION ID, quick, quick do {JSON}, people, people do {JSON}, wardrive, wardrive do {JSON}, wardrive log mesh|nets FROM, radar, radar web, radar do {JSON}, set {JSON}, radio try {JSON}|keep|revert|previous, area [list|CODE], send ALL|NODE_ID|CHANNEL_ID text, sendjson {JSON}, channels, channel do {JSON}, regions, regions find, chess, duel, duel invite NODE_ID checkers|sea, pet, pet adopt|release|cuddle|feed|heal|mortal on|off|name NAME|skip SECONDS, hello, position, resetpath NODE_ID, forget NODE_ID, telemetry NODE_ID [none|all|battery,position,sensors], favourite NODE_ID [on|off], selftest, wifi, internet, ble, remote, remote login|status|cli|trace NODE_ID [text], recalibrate, fsformat, restart, poweroff";
 }

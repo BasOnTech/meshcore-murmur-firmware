@@ -8,7 +8,8 @@ function renderSettings(){
   ['nav','compass','warn',L('GPS and compass'),`GPS ${config.gps?L('on'):L('off')} · ${navInfo.calibrated?L('compass calibrated'):navInfo.available?L('compass not calibrated'):L('no compass')}`],['alerts','bell','warn',L('Notifications'),L`Direct: ${ALERT_MODES[alerts.dm].toLowerCase()} · Public: ${ALERT_MODES[alerts.pub].toLowerCase()}`],['connect','wifi','info',L('Connections'),`${noWifi()?'':`Wi-Fi ${status.wifi?L('on'):L('off')} · `}BLE ${status.ble?L('on'):L('off')}`],
   ['modules','pulse','ok',L('Module status'),L`RX ${status.rx} · TX ${status.tx} · ${status.relayed} relayed`],['help','help','muted',L('Keys and hints'),L('What each key does')],['library','pin','ok',L('Saved maps'),mapInfo.name?`${mapInfo.name} · ${plural(mapInfo.tiles,'{n} tile','{n} tiles')}`:L('No maps')],['role','tower','violet',L('Operating mode'),status.role==='repeater'?L('MeshCore repeater'):status.role==='room'?L('MeshCore room'):L('Normal: chats, maps, radar')],['backup','down','info',L('Backup'),L('Save settings to a file or restore them')]];
  const off=status.power_on!==undefined;$('powerOff').hidden=$('powerOffHint').hidden=!off;if(off)$('powerOffHint').textContent=powerOnText();
- $('settingsList').innerHTML=storageCard()+items.map(([go,i,c,n,d])=>`<button class="row" data-go="${go}"><span class="icbox" style="width:34px;height:34px;border-radius:8px;background:var(--card);display:grid;place-items:center;font-size:18px;flex:none">${ic(i,c)}</span><span class="main"><b>${n}</b><small>${esc(d)}</small></span><span class="go">${ic('next')}</span></button>`).join('')}
+ if(document.activeElement?.id==='areaPick')return; // the area list is open: redrawn later
+ $('settingsList').innerHTML=storageCard()+areaCard()+items.map(([go,i,c,n,d])=>`<button class="row" data-go="${go}"><span class="icbox" style="width:34px;height:34px;border-radius:8px;background:var(--card);display:grid;place-items:center;font-size:18px;flex:none">${ic(i,c)}</span><span class="main"><b>${n}</b><small>${esc(d)}</small></span><span class="go">${ic('next')}</span></button>`).join('')}
 // Apps of the device's screen menu (firmware "apps" setting, src/core/Apps.cpp): IDs separated by spaces, "-" before one
 // hides it; "{NAME id id}" is a folder ("_" for the spaces of its name, "games" the games folder in the interface
 // language), "-{NAME ...}" hides the folder with its apps. Settings stay at the top level and shown.
@@ -149,8 +150,9 @@ async function backupRestore(todo){
  const say=(ok,text)=>{log.push(`<div class="${ok?'ok':'bad'}">${ok?'✓':'✕'} ${esc(text)}</div>`);$('bkLog').innerHTML=log.join('')};
  try{
   if(on('settings')){const keys=[...$('bkRestore').querySelectorAll('[data-bkset]:checked')].map(e=>e.dataset.bkset),radio=keys.filter(k=>BK_RADIO.includes(k)),batches=[];let set={},done=0,failed=[];
+   if(keys.includes('area')&&b.settings.area)batches.push({area:b.settings.area}); // first: the radio profile must fit it
    if(radio.length)batches.push(Object.fromEntries(BK_RADIO.map(k=>[k,keys.includes(k)?b.settings[k]:config[k]])));
-   for(const k of keys.filter(k=>!BK_RADIO.includes(k))){const next={...set,[k]:b.settings[k]};if(Object.keys(set).length&&bytes('set '+JSON.stringify(next))>200){batches.push(set);set={[k]:b.settings[k]}}else set=next}
+   for(const k of keys.filter(k=>!BK_RADIO.includes(k)&&k!=='area')){const next={...set,[k]:b.settings[k]};if(Object.keys(set).length&&bytes('set '+JSON.stringify(next))>200){batches.push(set);set={[k]:b.settings[k]}}else set=next}
    if(Object.keys(set).length)batches.push(set);
    for(const s of batches){const ks=Object.keys(s),radioSet=ks.length===4&&BK_RADIO.every(k=>k in s);
     try{await command('set '+JSON.stringify(s));done+=radioSet?radio.length:ks.length}
@@ -197,11 +199,16 @@ function presetMatch(c){const l=radioPresets||[],hint=l.find(p=>p.name===c.prese
  return(presetFits(hint,c)?hint:l.find(p=>p.path_hash===c.path_hash&&presetFits(p,c))||l.find(p=>presetFits(p,c)))?.name||''}
 async function loadRadioPresets(){if(radioPresetsAsked)return;radioPresetsAsked=true;
  try{radioPresets=bkJson(await command('radio presets')).presets||[];if(route==='radio')buildEditor('radio')}catch{radioPresets=[]}}
-function radioPresetSync(k){const sel=$('set-preset');if(!sel)return;
+function radioPresetSync(k){
+ if(k==='area'){const others=fields('radio').some(f=>f.k!=='area'&&!same(f.k,draft[f.k],config[f.k]));
+  if(others||!draft.area){notify(L('Save or cancel the other changes first'),'warn');draft.area=config.area;$('set-area').value=JSON.stringify(config.area);editorState('radio');return}
+  areaChoose(draft.area).then(()=>{if(route==='radio')buildEditor('radio')});return}
+ const sel=$('set-preset');if(!sel)return;
  if(k==='preset'){const p=radioPresets.find(x=>x.name===draft.preset);if(!p){$('set-frequency')?.focus();return}
   for(const f of PRESET_KEYS){if(p[f]===undefined||!(f in draft))continue;draft[f]=f==='frequency'?Math.round(p[f]*1000)/1000:p[f];const el=$('set-'+f);if(el)el.value=el.tagName==='SELECT'?JSON.stringify(draft[f]):f==='frequency'?draft[f].toFixed(3):draft[f]}return}
  if(PRESET_KEYS.includes(k)&&draft.preset&&!presetFits(radioPresets.find(x=>x.name===draft.preset),draft)){draft.preset='';sel.value=JSON.stringify('')}}
 function fields(page){const h=heltec();return page==='radio'?[
+ ...config.area===undefined||!radioAreaList?.length?[]:[{k:'area',n:L('Radio area'),h:L('The country where this device is used: it sends only on its frequencies. Saved at once; a new area may move the radio to its preset'),t:'sel',o:[...config.area===''?[['',L('Not chosen')]]:[],...RADIO_AREAS().map(([k,n,d])=>[k,`${n} — ${d}`])]}],
  ...radioPresets?.length?[{k:'preset',n:L('Preset'),h:L('MeshCore regional settings. Custom: type your own values below'),t:'sel',o:[['',L('Custom')],...radioPresets.map(p=>[p.name,p.name])]}]:[],
  {k:'frequency',n:L('Frequency, MHz'),h:L('1 kHz step; must match on all nodes'),t:'num',min:150,max:960,step:.001},
  {k:'bandwidth',n:L('Bandwidth'),h:L('62.5 / 125 / 250 / 500 kHz'),t:'sel',o:[[62.5,L('62.5 kHz')],[125,L('125 kHz')],[250,L('250 kHz')],[500,L('500 kHz')]]},
@@ -237,7 +244,7 @@ function fields(page){const h=heltec();return page==='radio'?[
 document.addEventListener('change',async e=>{const k=e.target.dataset.chpolicy;if(!k)return;try{await chanDo({action:'policy',channel:e.target.dataset.channel,[k]:Number(e.target.value)});await loadChans();render()}catch(error){notify(error.message,'bad')}});
 let draft={};
 const same=(k,a,b)=>k==='frequency'?Math.abs(a-b)<.0005:a===b;
-function buildEditor(page){if(page==='radio'){if(radioPresets)config.preset=presetMatch(config);else loadRadioPresets()}draft={...config};const form=$(page+'Form');
+function buildEditor(page){if(page==='radio'){if(radioPresets)config.preset=presetMatch(config);else loadRadioPresets();if(config.area!==undefined)loadRadioAreas()}draft={...config};const form=$(page+'Form');
  form.innerHTML=fields(page).map(f=>{const v=config[f.k],id='set-'+f.k;let c;
   if(f.t==='sel')c=`<select id="${id}" data-k="${f.k}">${f.o.map(([val,label])=>`<option value='${JSON.stringify(val)}'${same(f.k,val,v)?' selected':''}>${label}</option>`).join('')}</select>`;
   else if(f.t==='sw')c=`<button type="button" id="${id}" class="sw${v?' on':''}" data-k="${f.k}" role="switch" aria-checked="${!!v}"></button>`;

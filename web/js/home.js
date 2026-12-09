@@ -69,6 +69,17 @@ function hud(){
 
 // No storage (a foreign or broken partition): nothing is saved and sending is off, so the home and settings pages say so and offer "fsformat".
 function storageCard(){return status.storage!==false?'':`<div class="card" style="border:1px solid var(--bad);margin-bottom:12px"><b class="bad">${L('Storage not created')}</b><p class="small" style="margin:6px 0 10px">${L('The board\'s memory still holds data of the previous firmware (Meshtastic, MeshCore or another). Until storage is created, settings, the node key, contacts and messages are not saved, and sending is off. Creating storage erases that data, then the board restarts.')}</p><button class="btn danger" data-fsformat style="width:100%">${L('Create storage')}</button></div>`}
+// Radio area (src/mesh/RadioArea.h): the country where the board is used. Until one is chosen the board only
+// listens; home and settings offer the choice. The list comes from the board ("area list": code, name, bands,
+// preset), in its order. The first area chosen moves the radio to its preset (Other keeps the settings).
+let radioAreaList=null,radioAreasAsked=false;
+async function loadRadioAreas(){if(radioAreasAsked)return;radioAreasAsked=true;try{const r=await command('area list');radioAreaList=bkJson(r)}catch{radioAreaList=[]}
+ if(route==='radio')buildEditor('radio');else render()}
+const RADIO_AREAS=()=>(radioAreaList||[]).map(a=>[a.code,a.name,a.bands+(a.preset?' · '+a.preset:'')]);
+function areaCard(){if(status.area!=='')return'';if(!radioAreaList){loadRadioAreas();return''}
+ return `<div class="card" style="border:1px solid var(--warn);margin-bottom:12px"><b class="warn">${L('Choose the radio area')}</b><p class="small" style="margin:6px 0 10px">${L('Until you choose the country where this device is used, it only listens: no messages, adverts or relaying. The area limits the frequencies it may send on.')}</p><div style="display:flex;gap:8px"><select id="areaPick" style="flex:1"><option value="" selected disabled>${L('Choose a country…')}</option>${RADIO_AREAS().map(([k,n,d])=>`<option value="${esc(k)}">${esc(n)} — ${esc(d)}</option>`).join('')}</select><button class="btn primary" data-area-save>${L('Save')}</button></div></div>`}
+async function areaChoose(code){try{await request('/api/config',{area:code});config=await request('/api/config');radioPresets=null;radioPresetsAsked=false;notify(L('Radio area saved'),'ok');await refresh()}catch(e){notify(e.message.replace(/^ERR /,''),'bad')}}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-area-save]');if(b&&!b.disabled&&$('areaPick')){if(!$('areaPick').value){notify(L('Choose a country first'),'warn');return}b.disabled=true;areaChoose($('areaPick').value)}});
 async function storageCreate(b){ // the second press within 5 s on the same button
  if(!b.dataset.at||Date.now()-b.dataset.at>5000){const at=b.dataset.at=Date.now();b.classList.add('armed');b.textContent=L('Press again: the previous firmware\'s data will be erased');setTimeout(()=>{if(b.dataset.at==at){delete b.dataset.at;b.classList.remove('armed');b.textContent=L('Create storage')}},5000);return}
  delete b.dataset.at;b.disabled=true;b.textContent=L('Creating storage…');
@@ -77,7 +88,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fsformat]'
 
 // Home: identity strip and the nine destinations of the M9 menu.
 function renderHome(){
- if(status.storage!==false||!$('storeWarn').querySelector('.armed,[disabled]'))$('storeWarn').innerHTML=storageCard(); // a pressed button is kept
+ if(status.storage!==false||!$('storeWarn').querySelector('.armed,[disabled]'))if(document.activeElement?.id!=='areaPick')$('storeWarn').innerHTML=storageCard()+areaCard(); // a pressed button and an open area list are kept
  const r=config,ready=status.radio;
  $('ident').innerHTML=`${ic('radio',ready?'acc':'bad')}<div class="who"><b>${esc(config.name)}</b><small class="${ready?'muted':'bad'}">${ready?L`${Number(r.frequency).toFixed(3)} MHz · SF${r.sf} · BW ${r.bandwidth} · CR 4/${r.cr}`:status.storage===false?L('No storage'):L`Radio error ${status.radio_error}`}</small></div><div class="txrx"><div><i class="acc">▲</i>${status.tx??'—'}</div><div><i class="ok">▼</i>${status.rx??'—'}</div></div>`;
  const u=unreadTotal(),near=peers.filter(p=>p.heard&&age(p)<1800).length,f=faults(),links=status.wifi&&status.ble?'Wi-Fi + BLE':status.wifi?'Wi-Fi':status.ble?'Bluetooth':L('All off');

@@ -72,7 +72,7 @@ Session* open(uint64_t id) {
   oldest->id = id;
   return oldest;
 }
-bool ready() { return core() && meshRadio.ready && config.bootCounter; }
+bool ready() { return core() && meshRadio.ready && config.canTransmit(); }
 void waitFor(Session& s, int result, uint32_t timeout) {
   s.due = millis() + timeout + 3000;
   meshRadio.dirty = true;

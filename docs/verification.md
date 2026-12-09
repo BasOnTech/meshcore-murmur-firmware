@@ -3,6 +3,22 @@
 What was checked on the boards for each Murmur release, newest first. Building or packaging an image is not a
 hardware check, and a result belongs to the image it was taken on, not to every image with the same version.
 
+> **After 1.9.0, M9 (9 December 2026): radio area.** Uncommitted images on e079901 installed on the user's M9 (v1.1)
+> with `pio run -e m9 -t upload`; the Heltec V4 and V4-R8 were only built and rendered in the preview. The full pass
+> was not run. First image (four areas, boot 350): the update kept the settings (869.618 MHz, Netherlands, region
+> `nl`) and guessed Europe; an advert went out (TX 0 → 1); `set` and `radio try` with 915 MHz refused. Second image
+> (a country per preset, boot 351): `area list` gave the 17 areas; `area nl` kept the channel, preset and region;
+> 915.8 MHz refused with the Netherlands' bands; an advert went out (TX 0 → 1); Settings → Radio → Radio area opened
+> the list on the Netherlands and BACK returned (USB `uikey`, not the physical keys). Third image (boot 352): Radio
+> area moved to row 1, above Preset; OK on it opened the list, BACK returned to row 1, the preset is row 2. Fourth
+> image (boot 353): `radio presets` in the Netherlands lists EU/UK (Narrow), EU/UK (Deprecated), both EU 433 MHz,
+> Netherlands and Netherlands (Limburg); the settings kept. Fifth image (boot 354): `area gb` moved the
+> Netherlands preset to EU/UK (Narrow) and dropped region `nl`; `area nl` then kept EU/UK (offered there); the
+> owner's settings were set back with `set` (Netherlands, 869.618/62.5/SF7/CR5, region `nl`, the previous profile
+> as before). Not checked on hardware: a new
+> install without an area (listen only, the boot list; checked in the preview), an area outside Europe on a board, a
+> 915 MHz board, the web page served by a board (checked with the demo in Chrome).
+
 > **After 1.9.0, M9 (8–9 December 2026): platform upgrade.** espressif32 6.11.0 → 9.0.0 (Arduino-ESP32 2.0.17 → 4,
 > ESP-IDF 4.4 → 6.1), RadioLib 8, NimBLE-Arduino 2, ArduinoJson 7. Branch images installed on the user's M9 (v1.1)
 > with `pio run -e m9 -t upload`, last 8e34b59; the Heltec V4 and V4-R8 were only built (no board at hand). The

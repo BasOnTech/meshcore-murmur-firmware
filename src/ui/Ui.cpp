@@ -99,8 +99,9 @@ enum Page { Home,
             NodesMenu,
             GpsSettings,
             ThreadsMenu,
-            About };
-const char* pageNames[] = {"home", "threads", "chat", "map", "nodes", "sensors", "settings", "radio", "display", "network", "diagnostics", "help", "library", "node", "radar", "homing", "motion", "solitaire", "internet", "chess", "chess_pick", "chess_board", "role", "server", "channel_add", "channel", "chess_tour", "chess_tour_new", "pet", "dice", "remote", "quick", "people", "wardrive", "folder", "checkers", "sea", "duel_pick", "checkers_board", "sea_board", "chat_menu", "node_list", "battery", "spectrum", "packets", "nodes_menu", "gps_settings", "threads_menu", "about"};
+            About,
+            AreaPick };
+const char* pageNames[] = {"home", "threads", "chat", "map", "nodes", "sensors", "settings", "radio", "display", "network", "diagnostics", "help", "library", "node", "radar", "homing", "motion", "solitaire", "internet", "chess", "chess_pick", "chess_board", "role", "server", "channel_add", "channel", "chess_tour", "chess_tour_new", "pet", "dice", "remote", "quick", "people", "wardrive", "folder", "checkers", "sea", "duel_pick", "checkers_board", "sea_board", "chat_menu", "node_list", "battery", "spectrum", "packets", "nodes_menu", "gps_settings", "threads_menu", "about", "area"};
 enum Key { Enter = 13,
            Erase = 8,
            KeyMsg = 0x81,
@@ -1297,6 +1298,7 @@ String title() {
   case QuickView: return t("Quick send");
   case Remote: return t("Server and route");
   case RolePick: return t("Device mode");
+  case AreaPick: return t("Radio area");
   case ChannelAdd: return t("Add a channel");
   case ChannelInfo: return nameOf(focusChannel);
   case ChatMenu: return nameOf(recipient);
@@ -1589,7 +1591,7 @@ String chessTitle() { return chessOpen && chessOpen->state != ChessMatch::Free ?
 // "uiperf" over USB: frames drawn per page since the last report, with the time spent drawing into the
 // canvas and sending it to the panel (average/longest, ms) and the rows sent per frame.
 constexpr int PageCount = sizeof pageNames / sizeof *pageNames;
-static_assert(PageCount == About + 1, "a name for every page, About last"); // frameStats is indexed by page
+static_assert(PageCount == AreaPick + 1, "a name for every page, AreaPick last"); // frameStats is indexed by page
 constexpr int PerfSlots = PageCount + 1; // every page, then the lock screen
 struct FrameStats {
   uint32_t frames, drawUs, drawMax, flushUs, flushMax, rows;
@@ -1667,6 +1669,7 @@ void draw() {
     case ChessTour: drawTourCard(); break;
     case ChessTourNew: drawTourNew(); break;
     case RolePick: drawRolePick(); break;
+    case AreaPick: drawAreaPick(); break;
     case ServerHome: drawServer(); break;
     case PetView: drawPet(); break;
     case DiceView: drawDice(); break;
@@ -2000,6 +2003,7 @@ void uiKey(int key) {
   if(page == Node && playMenu && playMenuKey(key)) return; // the games of "Play"; other keys (HOME, MSG...) leave the card as usual
   if(page == Node && key != Enter && key != KeyHold) deleteArmed = false;
   if(page == RolePick && rolePickKey(key)) return;
+  if(page == AreaPick && areaPickKey(key)) return;
   if(key == KeyHome || key == KeyMsg || key == KeyMap || key == KeySet) appFolder = -1; // straight there, not back to a folder
   if(key == KeyHome) {
     change(homePage());
@@ -2233,7 +2237,7 @@ void uiTouch(char gesture, int x, int y) {
       uiKey(Enter);
       return;
     }
-    bool confirm = page == ChatMenu || page == NodesMenu || page == ThreadsMenu || editorPage() || page == ServerHome || page == RolePick || page == ChessPick || page == DuelPick;
+    bool confirm = page == ChatMenu || page == NodesMenu || page == ThreadsMenu || editorPage() || page == ServerHome || page == RolePick || page == AreaPick || page == ChessPick || page == DuelPick;
     if(confirm && selected != v.index) {
       selected = v.index;
       dirty = true;
@@ -2358,7 +2362,7 @@ void uiTick() {
   }
   if(bootPick && page == RolePick && now - bootPickAt >= bootPickMs) {
     bootPick = false;
-    change(homePage());
+    leaveBootPick();
   }
   if(page == Game) gameTick(now);
   // Rolls from the web page or the app tumble on the screen too.

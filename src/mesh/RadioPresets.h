@@ -1,5 +1,6 @@
 #pragma once
 #include "core/Config.h"
+#include "mesh/RadioArea.h"
 // Regional radio presets: the community list of the MeshCore app (api.meshcore.nz/api/v1/config,
 // suggested_radio_settings, checked 2026-11-23). A preset sets frequency, bandwidth, SF and CR, and the path hash
 // size when the list gives one; the screens offer only the presets the board's radio takes (Config::valid). A preset
@@ -52,10 +53,13 @@ inline void apply(Config& c, int i) {
   if(p.hash) c.pathHash = p.hash;
   if(p.scope) strlcpy(c.region, p.scope, sizeof c.region); // its key: on Save (applySettings, as a typed region)
 }
+// Offered in the preset lists: the board's radio takes it, it belongs to the radio area (RadioArea.h offers: the
+// country's own presets, so a US board is not offered Australia's) and its channel lies in the area's bands.
 inline bool usable(const Config& c, int i) {
+  if(!radioarea::offers(c.area, list[i].name)) return false;
   Config t = c;
   apply(t, i);
-  return t.valid();
+  return t.valid() && t.allowed();
 }
 inline bool fits(const Config& c, int i) {
   const Preset& p = list[i];
@@ -66,6 +70,27 @@ inline int find(const char* name) {
     if(!strcmp(list[i].name, name)) return i;
   return -1;
 }
+// The preset a radio area starts on (RadioArea.h); false: the area has none, the settings stay. A flood region the
+// previous preset set (its scope: Netherlands -> "nl") goes with it unless the new one sets its own. The caller
+// works out the region's key when c.region changed (regions::keyOf).
+inline bool applyArea(Config& c, uint8_t area) {
+  int i = radioarea::known(area) && radioarea::list[area].preset ? find(radioarea::list[area].preset) : -1;
+  if(i < 0) return false;
+  int was = find(c.preset);
+  bool scoped = was >= 0 && list[was].scope && !strcmp(c.region, list[was].scope);
+  apply(c, i);
+  if(scoped && !list[i].scope) {
+    c.region[0] = 0;
+    memset(c.regionKey, 0, sizeof c.regionKey);
+  }
+  return true;
+}
+// c has just moved to another radio area (c.area), from `from`. The new area's preset replaces the settings when
+// the area is the first one chosen, when the channel leaves its bands, or when the preset in use is not one it
+// offers (United States -> Canada: USA becomes Canada; Netherlands -> United Kingdom: EU/UK). Custom values that fit
+// stay, and so does a preset the new area offers (Europe, other country -> Netherlands on the Netherlands preset).
+// Defined after match(), which it uses.
+inline bool areaChanged(Config& c, uint8_t from);
 // The preset the settings are, -1 when none or Custom was chosen (Config::preset ""). Several share the radio
 // (EU/UK (Narrow), Switzerland, Netherlands (Limburg)): the one chosen last when it fits, else the first with the
 // same path hash, else the first.
@@ -78,6 +103,13 @@ inline int match(const Config& c) {
   for(int i = 0; i < Count; i++)
     if(fits(c, i)) return i;
   return -1;
+}
+inline bool areaChanged(Config& c, uint8_t from) {
+  if(c.area == from) return false;
+  int now = match(c);
+  bool foreign = now >= 0 && !radioarea::offers(c.area, list[now].name);
+  if(from != radioarea::Unset && c.allowed() && !foreign) return false;
+  return applyArea(c, c.area);
 }
 // The next (dir>0) or previous usable preset from the current one; -1 when the board takes none.
 inline int step(const Config& c, int dir) {

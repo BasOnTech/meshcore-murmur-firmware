@@ -34,6 +34,9 @@ struct Config {
   bool quiet = false;
   uint16_t quietFrom = 22 * 60, quietUntil = 9 * 60;
   uint32_t bootCounter = 0;
+  // Where the board is used (mesh/RadioArea.h, radioarea::Area): which frequencies it may transmit on. 0 - not
+  // chosen yet: the board only listens.
+  uint8_t area = 0;
   uint8_t role = RoleNormal;
   uint32_t blePin = 0; // pairing PIN, made once: a restart (e.g. a USB-UART reset) keeps it
   bool bleOn = false;  // Bluetooth on after boot: the last choice; off on a new install
@@ -81,6 +84,8 @@ struct Config {
   void load();
   bool save();
   bool valid() const;
+  bool allowed() const;     // the channel lies in the area's bands (any channel while no area is chosen)
+  bool canTransmit() const; // an area chosen, the channel in it and the boot counter saved
   bool quietNow() const; // within the quiet hours now
   bool saveRole(uint8_t next); // stored for the next boot; role stays the running one
   void saveBle(bool on);

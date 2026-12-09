@@ -484,7 +484,7 @@ struct CompanionCore {
     auto& r = meshRadio;
     uint64_t to = aliasOf(c->id.pub_key);
     Peer* p = r.contact(to);
-    if(!r.ready || !config.bootCounter || !p) {
+    if(!r.ready || !config.canTransmit() || !p) {
       err(ErrBadState);
       return;
     }

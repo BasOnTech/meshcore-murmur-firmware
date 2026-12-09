@@ -35,17 +35,18 @@ int field(int row) {
   if(page == GpsSettings) return row >= 0 && row < 3 ? gpsFields[row] : -1;
   return row >= 0 && row < int(sizeof displayFields) ? displayFields[row] : -1;
 }
-// Radio: the name, the preset, 8 values, the region, its search, the previous profile and the airtime; Screen &
-// device: 15 values; GPS: 3; then Save.
-int settingRows() { return page == Radio ? 15 : page == GpsSettings ? 4 : int(sizeof displayFields) + 1; }
-// Radio row 0: the device name, the name the mesh sees in our adverts (OK types it). Row 1: the regional preset
-// (RadioPresets.h); OK lists them (UiPick.inc); a preset sets frequency, BW, SF, CR and the path hash it gives.
-// Rows 10 and 11: the default region of our floods (OK lists the regions found and "Type a region") and the search;
-// row 12: the profile before the last change of frequency, BW, SF or CR (OK returns to it), or during a test of a
+// Radio: the name, the radio area, the preset, 8 values, the region, its search, the previous profile and the
+// airtime; Screen & device: 15 values; GPS: 3; then Save.
+int settingRows() { return page == Radio ? 16 : page == GpsSettings ? 4 : int(sizeof displayFields) + 1; }
+// Radio row 0: the device name, the name the mesh sees in our adverts (OK types it). Row 1: the radio area
+// (mesh/RadioArea.h), which limits the rows below it; OK opens its list (drawAreaPick), saved at once. Row 2: the
+// regional preset (RadioPresets.h); OK lists them (UiPick.inc); a preset sets frequency, BW, SF, CR and the path
+// hash it gives. Row 3: the frequency; OK types it (Custom in the preset list starts there), <> steps 1 kHz.
+// Rows 11 and 12: the default region of our floods (OK lists the regions found and "Type a region") and the search;
+// row 13: the profile before the last change of frequency, BW, SF or CR (OK returns to it), or during a test of a
 // network profile (radio try from the page) the test (OK keeps it; a restart returns the saved one).
-// Row 13: the airtime of the last hour (mesh/Airtime.h), read only.
-// Row 2: the frequency; OK types it (Custom in the preset list starts there), <> steps 1 kHz.
-const int RowName = 0, RowPreset = 1, RowFreq = 2, RowRegion = 10, RowFind = 11, RowPrev = 12, RowAir = 13;
+// Row 14: the airtime of the last hour (mesh/Airtime.h), read only.
+const int RowName = 0, RowArea = 1, RowPreset = 2, RowFreq = 3, RowBw = 4, RowSf = 5, RowCr = 6, RowPower = 7, RowHops = 8, RowRelay = 9, RowHash = 10, RowRegion = 11, RowFind = 12, RowPrev = 13, RowAir = 14;
 String profileText(const RadioProfile& r) { return String(r.frequency, 3) + " SF" + String(r.sf) + " BW" + String(r.bandwidth, 1) + " CR" + String(r.cr); }
 String regionSearchText() {
   auto& s = regions::search;
@@ -59,10 +60,10 @@ String regionsFound() {
 }
 String settingName(int i) {
   if(page == Radio) {
-    const char* names[] = {tr("Name"), tr("Preset"), tr("Frequency"), tr("Bandwidth"), tr("Spreading factor"), tr("Coding rate"), tr("TX power"), tr("Relay hop limit"), tr("Relay packets"), tr("Path hash size"), tr("Region"), tr("Find regions")};
+    const char* names[] = {tr("Name"), tr("Radio area"), tr("Preset"), tr("Frequency"), tr("Bandwidth"), tr("Spreading factor"), tr("Coding rate"), tr("TX power"), tr("Relay hop limit"), tr("Relay packets"), tr("Path hash size"), tr("Region"), tr("Find regions")};
     if(i == RowPrev) return config.trial.set() ? t("Radio test") : t("Previous radio");
     if(i == RowAir) return t("Airtime, 1 h");
-    return i < 12 ? names[i] : "";
+    return i <= RowFind ? names[i] : "";
   }
   const char* names[] = {tr("Language"), tr("Brightness"), tr("Sounds"), tr("Auto lock"), tr("Dim screen"), tr("GPS receiver"), tr("UTC offset"), tr("Battery shows"), tr("Lock screen"), tr("Wake on message"), tr("Message popup"), tr("Quiet hours"), tr("Quiet from"), tr("Quiet until"), tr("Position in adverts"), tr("Position precision"), tr("Merge messages of same sender"), tr("Keyboard light")};
   i = field(i);
@@ -82,18 +83,19 @@ String settingValue(const Config& c, int i) {
       return p < 0 ? String(t("Custom")) : String(radiopresets::list[p].name);
     }
     case RowFreq: return String(c.frequency, 3) + t(" MHz");
-    case 3: return String(c.bandwidth, 1) + t(" kHz");
-    case 4: return "SF" + String(c.sf);
-    case 5: return "4/" + String(c.cr);
-    case 6: return String(c.power) + " dBm";
-    case 7: return String(c.hops);
-    case 8: return flag(c.relay);
-    case 9: return count(c.pathHash, "byte", "bytes");
+    case RowBw: return String(c.bandwidth, 1) + t(" kHz");
+    case RowSf: return "SF" + String(c.sf);
+    case RowCr: return "4/" + String(c.cr);
+    case RowPower: return String(c.power) + " dBm";
+    case RowHops: return String(c.hops);
+    case RowRelay: return flag(c.relay);
+    case RowHash: return count(c.pathHash, "byte", "bytes");
     case RowRegion: return c.region[0] ? String(c.region) : String(t("None"));
     case RowFind: return regionSearchText();
     case RowPrev: return config.trial.set() ? t("OK: keep") : config.previous.set() ? profileText(config.previous)
                                                                                     : t("None");
     case RowAir: return airtime::text();
+    case RowArea: return trText(radioarea::list[radioarea::known(c.area) ? c.area : 0].name);
     }
     return "";
   }
@@ -134,18 +136,19 @@ String settingHint(int i) {
     case RowName: return t("OK: edit, 1-24 UTF-8 bytes");
     case RowPreset: return t("MeshCore regional settings: frequency, BW, SF, CR");
     case RowFreq: return t("OK: type it; <>: 1 kHz steps; must match every node");
-    case 3: return t("62.5 / 125 / 250 / 500 kHz");
-    case 4: return t("Higher SF: longer range, slower");
-    case 5: return t("Error correction 4/5 to 4/8");
-    case 6: return t("Radio chip setting, 0-22 dBm");
-    case 7: return t("Relay packets with fewer hops than this");
-    case 8: return t("Forward other nodes' MeshCore packets");
-    case 9: return t("Per hop in our floods; older MeshCore drops 2-3");
+    case RowBw: return t("62.5 / 125 / 250 / 500 kHz");
+    case RowSf: return t("Higher SF: longer range, slower");
+    case RowCr: return t("Error correction 4/5 to 4/8");
+    case RowPower: return t("Radio chip setting, 0-22 dBm");
+    case RowHops: return t("Relay packets with fewer hops than this");
+    case RowRelay: return t("Forward other nodes' MeshCore packets");
+    case RowHash: return t("Per hop in our floods; older MeshCore drops 2-3");
     case RowRegion: return t("Repeaters pass on our floods by it; OK: choose");
     case RowFind: return regions::search.count ? t("Found: ") + regionsFound() : t("Asks repeaters that hear this device");
     case RowPrev: return config.trial.set() ? t("A restart returns ") + profileText(config.trial) : config.previous.set() ? t("OK: return to it")
                                                                                                                           : t("Kept on a change of frequency, BW, SF or CR");
     case RowAir: return airtime::limitPercent() > 0 ? t("Our TX share / the EU sub-band's limit; RX: packets heard") : t("Our TX share of the hour; RX: packets heard");
+    case RowArea: return draft.area ? t("Sends only on ") + radioarea::bandsText(draft.area) : t("Not chosen: this device only listens");
     }
     return t("Applied to the radio when saved");
   }
@@ -189,7 +192,7 @@ void drawEditor() {
     bool diff = !(page == Radio && i == RowAir) && value != settingValue(config, i);
     settingRow(y, 21, settingName(i), focus);
     if(diff) g().fillCircle(17, y + 10, 2, accent);
-    bool listed = page == Radio && (i == RowPreset || i == RowRegion); // OK opens a list (UiPick.inc)
+    bool listed = page == Radio && (i == RowPreset || i == RowRegion || i == RowArea); // OK opens a list (UiPick.inc, drawAreaPick)
     if(focus && !listed && !(page == Radio && (i == RowName || i == RowFind || i == RowPrev || i == RowAir))) stepValue(y, 21, value);
     else {
       uint16_t color = diff ? accent : textPrimary;
@@ -204,7 +207,7 @@ void drawEditor() {
   else if(page == Radio && selected == RowFind) footer({{"OK", t("Search")}, {"^v", t("Select")}, {"BACK", t("Cancel")}});
   else if(page == Radio && selected == RowAir) footer({{"^v", t("Select")}, {"BACK", t("Cancel")}});
   else if(page == Radio && selected == RowFreq) footer({{"<>", t("Change")}, {"OK", t("Type")}, {"BACK", t("Cancel")}});
-  else if(page == Radio && (selected == RowRegion || selected == RowPreset)) footer({{"OK", t("Choose")}, {"^v", t("Select")}, {"BACK", t("Cancel")}});
+  else if(page == Radio && (selected == RowRegion || selected == RowPreset || selected == RowArea)) footer({{"OK", t("Choose")}, {"^v", t("Select")}, {"BACK", t("Cancel")}});
   else footer({{"<>", t("Change")}, {"OK", selected == rows - 1 ? t("Save") : t("Next value")}, {"BACK", t("Cancel")}});
 }
 // Typing the frequency (Radio row 2, or Custom in the preset list): MHz with up to 3 decimals, a comma taken as the
@@ -225,6 +228,10 @@ void freqEditSave() {
     notice(t("Frequency: ") + String(FreqMin, 0) + "-" + String(FreqMax, 0) + t(" MHz"), bad);
     return;
   }
+  if(!radioarea::allows(draft.area, f, draft.bandwidth)) {
+    notice(String(trText(radioarea::list[draft.area].name)) + ": " + radioarea::bandsText(draft.area), bad);
+    return;
+  }
   draft.frequency = roundf(f * 1000) / 1000;
   editing = false;
   selected = RowFreq + 1;
@@ -234,21 +241,22 @@ void alter(int dir) {
     switch(selected) {
     case RowName: // OK types it
     case RowPreset:
-    case RowRegion: return; // OK opens their lists (UiPick.inc)
+    case RowRegion:
+    case RowArea: return; // OK opens their lists (UiPick.inc, drawAreaPick)
     case RowFreq: draft.frequency = constrain(roundf((draft.frequency + dir * .001f) * 1000) / 1000, FreqMin, FreqMax); break;
-    case 3: {
+    case RowBw: {
       float bw[] = {62.5, 125, 250, 500};
       int i = 0;
       while(i < 3 && draft.bandwidth != bw[i]) i++;
       draft.bandwidth = bw[(i + dir + 4) % 4];
       break;
     }
-    case 4: draft.sf = constrain(int(draft.sf) + dir, 7, 12); break;
-    case 5: draft.cr = constrain(int(draft.cr) + dir, 5, 8); break;
-    case 6: draft.power = constrain(int(draft.power) + dir, 0, MM_MAX_POWER); break;
-    case 7: draft.hops = constrain(int(draft.hops) + dir, 0, 7); break;
-    case 8: draft.relay = !draft.relay; break;
-    case 9: draft.pathHash = constrain(int(draft.pathHash) + dir, 1, 3); break;
+    case RowSf: draft.sf = constrain(int(draft.sf) + dir, 7, 12); break;
+    case RowCr: draft.cr = constrain(int(draft.cr) + dir, 5, 8); break;
+    case RowPower: draft.power = constrain(int(draft.power) + dir, 0, MM_MAX_POWER); break;
+    case RowHops: draft.hops = constrain(int(draft.hops) + dir, 0, 7); break;
+    case RowRelay: draft.relay = !draft.relay; break;
+    case RowHash: draft.pathHash = constrain(int(draft.pathHash) + dir, 1, 3); break;
     }
   } else switch(field(selected)) {
     case 0: draft.lang = langStep(draft.lang, dir); break;
@@ -319,6 +327,7 @@ void saveDraft() {
   if(saved) change(Settings);
 }
 void openRolePick(bool atBoot); // UiServer.inc
+void openAreaPick(bool fromRadio); // below
 // OK on a settings row opens its page; "Turn off" needs a second OK within 5 s.
 void settingsEnter() {
   if(selected == settingsCount - 1) {
@@ -347,6 +356,10 @@ void editorEnter() {
   } else if(page == Radio && selected == RowPreset) openPick(PickPreset);
   else if(page == Radio && selected == RowFreq) freqEditStart();
   else if(page == Radio && selected == RowRegion) openPick(PickRegion);
+  else if(page == Radio && selected == RowArea) {
+    if(draftChanged()) notice(t("Save or cancel the other changes first"), warn);
+    else openAreaPick(true);
+  }
   else if(page == Radio && selected == RowPrev) {
     if(!config.trial.set() && !config.previous.set()) {
       notice(t("No previous settings"), graphicMuted);
@@ -362,4 +375,70 @@ void editorEnter() {
     if(config.role != RoleNormal) notice(t("Not in this mode"), warn);
     else if(!regions::find()) notice(t("Radio offline"), bad);
   } else alter(1);
+}
+// Radio area (mesh/RadioArea.h): the list offered after the device mode at every boot while none is chosen (the
+// board only listens until then); Settings -> Radio -> Radio area changes it later. Rows in radioarea::order, the
+// bands on the right, the focused one's bands and preset below. OK takes the area and, the first time (or when the
+// channel leaves its bands), its preset; BACK leaves it for now.
+Page homePage(); // UiServer.inc
+bool areaFromRadio = false; // opened from the Radio page: back there
+const int AreaRows = radioarea::Count - 1;
+void openAreaPick(bool fromRadio) {
+  change(AreaPick);
+  areaFromRadio = fromRadio;
+  selected = max(0, radioarea::orderOf(config.area));
+}
+void leaveAreaPick() {
+  if(!areaFromRadio) {
+    change(homePage());
+    return;
+  }
+  change(Radio);
+  selected = RowArea;
+}
+String areaDetail(int a) {
+  const char* preset = radioarea::list[a].preset;
+  return radioarea::bandsText(a) + " · " + (preset ? String(preset) : String(t("settings stay")));
+}
+void drawAreaPick() {
+  selected = constrain(selected, 0, AreaRows - 1);
+  const int shown = 6, rowH = 26;
+  int first = constrain(selected - shown / 2, 0, AreaRows - shown);
+  for(int i = first; i < AreaRows && i < first + shown; i++) {
+    int a = radioarea::order[i], y = 26 + (i - first) * rowH;
+    bool focus = selected == i;
+    listRow(y, rowH - 2, focus);
+    target(8, y, 304, rowH - 2, i);
+    if(config.area == a) g().fillCircle(17, y + 12, 3, accent);
+    text(26, y + 17, fit(trText(radioarea::list[a].name), 150, focus ? bold : body), focus ? textPrimary : textMuted, focus ? bold : body);
+    textRight(300, y + 16, fit(radioarea::bandsText(a, false), 124, small), textSubtle, small); // MHz: in the line below
+  }
+  scrollbar(first, shown, AreaRows, 26, shown * rowH - 2);
+  text(10, 194, fit(areaDetail(radioarea::order[selected]), 300, small), textMuted, small);
+  text(10, 210, fit(config.area ? t("Sends only inside the chosen area") : t("Until you choose, this device only listens"), 300, small), config.area ? textSubtle : warn, small);
+  footer({{"OK", t("Choose")}, {"^v", t("Select")}, {"BACK", config.area ? t("Cancel") : t("Later")}});
+}
+bool areaPickKey(int key) {
+  if(key == KeyUp || key == KeyDown) {
+    selected = listMove(selected, AreaRows, key);
+    return true;
+  }
+  if(key == KeyBack) {
+    leaveAreaPick();
+    return true;
+  }
+  if(key != Enter) return false; // HOME, CTRL, GPS keep their meaning
+  int a = radioarea::order[constrain(selected, 0, AreaRows - 1)];
+  if(a == config.area) {
+    leaveAreaPick();
+    return true;
+  }
+  JsonDocument d;
+  d["area"] = radioarea::list[a].code;
+  String reply = applySettings(d.as<JsonObjectConst>());
+  bool done = reply.startsWith("OK");
+  int p = radiopresets::match(config);
+  notice(done ? String(trText(radioarea::list[a].name)) + " · " + (p < 0 ? String(config.frequency, 3) + t(" MHz") : String(radiopresets::list[p].name)) : reply, done ? ok : bad);
+  if(done) leaveAreaPick();
+  return true;
 }

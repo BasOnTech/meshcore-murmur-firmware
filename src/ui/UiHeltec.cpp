@@ -13,6 +13,7 @@
 #include "games/dice/Dice.h"
 #include "core/Power.h"
 #include "mesh/Regions.h"
+#include "mesh/RadioPresets.h"
 #include "ui/Notifications.h"
 #include "mesh/QuickSend.h"
 #include "apps/People.h"
@@ -514,14 +515,14 @@ String appName(int p) {
   return t("Modules");
 }
 // Device role: offered for 5 s after boot (click: next, hold: choose) and from the menus.
-bool rolePick = false, rolePickBoot = false;
+bool rolePick = false, rolePickBoot = false, rolePickFlow = false; // rolePickFlow: opened at boot (a click ends rolePickBoot's timer, not the flow)
 int roleSel = 0;
 uint32_t rolePickAt = 0;
 String roleShort(int r) { return r == RoleRepeater ? t("Repeater") : r == RoleRoom ? t("Room server")
                                                                                    : t("Normal"); }
 void openRolePick(bool atBoot) {
   rolePick = true;
-  rolePickBoot = atBoot;
+  rolePickBoot = rolePickFlow = atBoot;
   rolePickAt = millis();
   roleSel = config.role;
   dirty = true;
@@ -547,7 +548,8 @@ String applyOne(const char* key, T value) {
 // Region: the default one of our floods (Regions.h), chosen among the regions found; Find regions: asks the
 // repeaters that hear this node (hold). Previous: the profile before the last change of frequency, BW, SF or CR (hold
 // returns to it); during a test of a network profile from the page or app it is the test (hold keeps it, a restart
-// returns the saved one).
+// returns the saved one). Area: the radio area (mesh/RadioArea.h); the first one chosen, or one whose bands the
+// channel leaves, brings its preset into the draft. Opened on it after the boot's mode choice while none is chosen.
 enum RadioRow { RowFreq,
                 RowBw,
                 RowSf,
@@ -559,6 +561,7 @@ enum RadioRow { RowFreq,
                 RowRegion,
                 RowFind,
                 RowPrev,
+                RowArea,
                 RowSave,
                 RowCancel,
                 RadioRows };
@@ -589,6 +592,7 @@ String radioName(int i) {
   case RowRegion: return t("Region");
   case RowFind: return t("Find regions");
   case RowPrev: return config.trial.set() ? t("Test") : t("Previous");
+  case RowArea: return t("Area");
   case RowSave: return t("Save");
   default: return t("Cancel");
   }
@@ -604,6 +608,15 @@ String radioValue(const Config& c, int i) {
   case RowRelay: return c.relay ? t("on") : t("off");
   case RowHash: return plural(c.pathHash, "byte", "bytes");
   case RowRegion: return c.region[0] ? String(c.region) : String(t("none"));
+  case RowArea: { // a name too wide beside "Area" shows as its code (EU, GB)
+    uint8_t a = radioarea::known(c.area) ? c.area : 0;
+    String n = trText(radioarea::list[a].name);
+    if(a && width(n, small) > 92) {
+      n = "";
+      for(const char* c = radioarea::list[a].code; *c; c++) n += char(toupper(*c));
+    }
+    return n;
+  }
   case RowPrev: return config.trial.set() ? t("keep") : config.previous.set() ? String(config.previous.frequency, 3) + "/" + String(config.previous.sf)
                                                                               : String("-");
   case RowFind: {
@@ -650,6 +663,18 @@ void radioStep(int dir) {
   case RowRelay: d.relay = !d.relay; break;
   case RowHash: d.pathHash = 1 + (d.pathHash - 1 + dir + 3) % 3; break;
   case RowRegion: strlcpy(d.region, regions::cycle(d.region, dir, false).c_str(), sizeof d.region); break;
+  case RowArea: {
+    const int n = radioarea::Count - 1; // in the lists' order (radioarea::order)
+    int at = radioarea::orderOf(d.area);
+    int a = radioarea::order[at < 0 ? (dir > 0 ? 0 : n - 1) : (at + dir + n) % n];
+    d.setRadio(config.radio()); // stepping through the areas starts each from the saved settings
+    d.pathHash = config.pathHash;
+    strlcpy(d.preset, config.preset, sizeof d.preset);
+    strlcpy(d.region, config.region, sizeof d.region);
+    d.area = a;
+    radiopresets::areaChanged(d, config.area);
+    break;
+  }
   case RowFind:
     if(!regions::find()) notice(t("Radio offline"));
     break;
@@ -685,6 +710,7 @@ void radioSave() {
   j["relay"] = d.relay;
   j["path_hash"] = int(d.pathHash);
   j["region"] = d.region;
+  if(d.area) j["area"] = radioarea::list[d.area].code;
   String r = applySettings(j.as<JsonObjectConst>());
   bool saved = r.startsWith("OK");
   if(saved) radioEdit = false;
@@ -715,6 +741,16 @@ void radioButton(bool click, bool hold) {
     radioEditing = true;
     radioDigit = 0;
   }
+}
+// The device mode choice ends; after boot, the radio editor on its Area row follows while no area is chosen (the
+// board only listens until then).
+void rolePickDone() {
+  bool boot = rolePickFlow;
+  rolePick = rolePickBoot = rolePickFlow = false;
+  if(!boot || config.area != radioarea::Unset) return;
+  openRadio();
+  radioRow = RowArea;
+  notice(t("Choose the radio area"));
 }
 // The key hints of the radio screen: what a click and a hold do now.
 String radioHint() {
@@ -2274,7 +2310,7 @@ static void stepBack() {
     return;
   }
   if(rolePick) {
-    rolePick = rolePickBoot = false;
+    rolePickDone();
     return;
   }
   if(radioEdit) {
@@ -2350,7 +2386,7 @@ static void uiKeyNow(int key) {
   }
   if(rolePick) {
     if(key == 0x86) {
-      rolePick = false;
+      rolePickDone();
       return;
     }
     if(key == 13 || key == 0x82) {
@@ -2360,7 +2396,7 @@ static void uiKeyNow(int key) {
     }
     if(key == 0xa3) {
       if(roleSel == config.role) {
-        rolePick = false;
+        rolePickDone();
         return;
       }
       String r = setRole(roleSel);
@@ -2681,7 +2717,7 @@ void uiTick() {
     led(false);
   }
   if(rolePickBoot && now - rolePickAt >= 5000) {
-    rolePick = rolePickBoot = false;
+    rolePickDone();
     dirty = true;
   }
   if(rolePick) lastInput = now; // the choice stays lit

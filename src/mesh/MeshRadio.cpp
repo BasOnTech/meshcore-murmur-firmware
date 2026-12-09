@@ -125,6 +125,9 @@ class MeshCoreRadioAdapter : public mesh::Radio {
   uint32_t getEstAirtimeFor(int len) override { return max(uint32_t(1), uint32_t(owner.radio.getTimeOnAir(len) / 1000)); }
   float packetScore(float snr, int) override { return constrain((snr + 20.0f) / 30.0f, 0.0f, 1.0f); }
   bool startSendRaw(const uint8_t* bytes, int len) override {
+    // Every packet goes out here, relays and both server roles included: nothing is sent while the radio area
+    // is not chosen or the channel lies outside it (Config::canTransmit, mesh/RadioArea.h).
+    if(!config.canTransmit()) return false;
     radioIrq = false;
     owner.radioError = owner.radio.startTransmit(bytes, len);
     owner.transmitting = owner.radioError == 0;
@@ -892,7 +895,7 @@ class MeshCoreBackend : public BaseChatMesh {
   }
   // withPosition: the advert carries our position (at the owner's precision, mesh/Position.h) when GPS has a fix.
   bool advertise(bool withPosition, bool zeroHop = false) {
-    if(!identitySaved || !config.bootCounter) return false;
+    if(!identitySaved || !config.canTransmit()) return false;
     coreRtc.setCurrentTime(coreRtc.getCurrentTimeUnique());
     double lat = hardware.gps.location.lat(), lon = hardware.gps.location.lng();
     bool located = withPosition && config.gps && hardware.gpsFix();
@@ -1318,6 +1321,11 @@ uint32_t MeshRadio::sendGame(const String& text, uint64_t destination) { return 
 uint32_t MeshRadio::sendProbe(const String& text, uint64_t channel) { return channels::isChannel(channel) ? queue(text, channel, true, true) : 0; }
 uint32_t MeshRadio::queue(const String& text, uint64_t destination, bool game, bool probe) {
   size_t n = text.length();
+  if(ready && core && !config.canTransmit()) {
+    event = config.area ? "Channel outside the radio area" : "Choose a radio area first";
+    dirty = true;
+    return false;
+  }
   if(!ready || !core || !config.bootCounter || !n || n > messageLimit(destination) || !wire::validUtf8((const uint8_t*)text.c_str(), n) || !destination || destination == nodeId) {
     event = "Message: invalid or radio offline";
     dirty = true;

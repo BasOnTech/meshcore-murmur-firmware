@@ -6,6 +6,7 @@
 // Bridges, OTA and power saving are absent.
 #include "mesh/PacketLog.h"
 #include "mesh/MeshServer.h"
+#include "mesh/RadioArea.h"
 #include "core/Config.h"
 #include "mesh/Position.h"
 #include "hw/Hardware.h"
@@ -382,6 +383,7 @@ class ServerMesh : public mesh::Mesh, public CommonCLICallbacks {
     next.pathHash = constrain(prefs.path_hash_mode, 0, 2) + 1;
     if(!validName(prefs.node_name)) rejected = "Error: name must be 1-24 bytes of UTF-8";
     else if(!next.valid()) rejected = "Error: " MM_BOARD_NAME " takes 150-960 MHz, BW 62.5/125/250/500, SF7-12, CR5-8, 0-" + String(MM_MAX_POWER) + " dBm";
+    else if(!next.allowed()) rejected = "Error: outside the radio area (" + String(radioarea::list[next.area].name) + ": " + radioarea::bandsText(next.area) + ")";
     if(rejected.length()) {
       loadFromConfig();
       return;
@@ -695,7 +697,7 @@ class ServerMesh : public mesh::Mesh, public CommonCLICallbacks {
     temp.bandwidth = bw;
     temp.sf = sf;
     temp.cr = cr;
-    if(!temp.valid()) return; // outside the board's range: ignored
+    if(!temp.valid() || !temp.allowed()) return; // outside the board's range or the radio area: ignored
     pendingFreq = freq;
     pendingBw = bw;
     pendingSf = sf;

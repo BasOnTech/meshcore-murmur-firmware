@@ -235,27 +235,37 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
  // Network of your city (site feature card): a catalogue profile under test, the saved one comes back on a restart.
  {RadioProfile saved=config.radio(),test;test.frequency=868.731f;test.bandwidth=62.5f;test.sf=7;test.cr=7;
   RadioProfile before;before.frequency=869.525f;before.bandwidth=250;before.sf=11;before.cr=5;
-  config.trial=before;config.setRadio(test);key(0x90);key(13);for(int i=0;i<12;i++)key(0xb6);shot("radio-test");key(0xb6);if(uiStatus().indexOf("\"selected\":13")<0){fprintf(stderr,"The airtime row is not row 13: %s\n",uiStatus().c_str());exit(1);}shot("radio-airtime");key(0xb5);
+  config.trial=before;config.setRadio(test);key(0x90);key(13);for(int i=0;i<13;i++)key(0xb6);shot("radio-test");key(0xb6);if(uiStatus().indexOf("\"selected\":14")<0){fprintf(stderr,"The airtime row is not row 14: %s\n",uiStatus().c_str());exit(1);}shot("radio-airtime");key(0xb5);
   key(0x86);config.trial=RadioProfile();config.setRadio(saved);}
+ // Radio area (mesh/RadioArea.h): OK on the row after the airtime opens the list; the boot flow shows it while
+ // none is chosen. Choosing the United States moves the radio to the USA preset; back to Europe keeps a European one.
+ {config.area=radioarea::Unset;key(0x90);key(13);key(0xb6);if(uiStatus().indexOf("\"selected\":1,")<0){fprintf(stderr,"The area row is not row 1: %s\n",uiStatus().c_str());exit(1);}
+  shot("radio-area");key(13);if(uiStatus().indexOf("\"page\":\"area\"")<0){fprintf(stderr,"OK on Radio area did not open the list: %s\n",uiStatus().c_str());exit(1);}
+  RadioProfile saved=config.radio();char was[sizeof config.preset];strcpy(was,config.preset);
+  shot("area-pick");for(int i=0;i<3;i++)key(0xb5);shot("area-pick-us");key(13);if(config.area!=radioarea::UnitedStates||fabsf(config.frequency-910.525f)>.001f||uiStatus().indexOf("\"page\":\"radio\"")<0){fprintf(stderr,"United States did not apply the USA preset: %s %.3f\n",uiStatus().c_str(),config.frequency);exit(1);}
+  key(0xb6);key(13);if(uiStatus().indexOf("\"pick\":\"preset\"")<0){fprintf(stderr,"OK on the preset did not open the list: %s\n",uiStatus().c_str());exit(1);}shot("radio-preset-list-us");key(0x86);key(0xb5);
+  key(0x86);key(0x86);key(0x82);
+  config.area=radioarea::Europe;config.setRadio(saved);strcpy(config.preset,was);}
  // Regional presets: the first row shows the preset the radio settings match; <> on it changes nothing (OK opens
  // the list, below); a changed CR leaves no preset (Custom).
- {key(0x90);key(13);key(0xb6);if(uiStatus().indexOf("\"radio_preset\":\"Netherlands\"")<0){printf("FAIL default preset Netherlands: %s\n",uiStatus().c_str());exit(1);}key(0xb7);shot("radio-preset");
+ {key(0x90);key(13);key(0xb6);key(0xb6);if(uiStatus().indexOf("\"radio_preset\":\"Netherlands\"")<0){printf("FAIL default preset Netherlands: %s\n",uiStatus().c_str());exit(1);}key(0xb7);shot("radio-preset");
   if(uiStatus().indexOf("\"radio_preset\":\"Netherlands\"")<0){printf("FAIL <> changed the preset: %s\n",uiStatus().c_str());exit(1);}
   for(int i=0;i<4;i++)key(0xb6);key(0xb7);key(0xb7);if(uiStatus().indexOf(String("\"radio_preset\":\"")+tr("Custom")+"\"")<0){printf("FAIL preset after a changed CR: %s\n",uiStatus().c_str());exit(1);}key(0x86);key(0x86);}
  // OK on the preset opens the list of presets; the row below Netherlands is Netherlands (Limburg).
- {key(0x90);key(13);key(0xb6);key(13);if(uiStatus().indexOf("\"pick\":\"preset\"")<0){fprintf(stderr,"OK on the preset did not open the preset list: %s\n",uiStatus().c_str());exit(1);}shot("radio-preset-list");key(0xb6);key(13);if(uiStatus().indexOf("\"radio_preset\":\"Netherlands (Limburg)\"")<0){fprintf(stderr,"the preset list did not choose the next preset: %s\n",uiStatus().c_str());exit(1);}
+ {key(0x90);key(13);key(0xb6);key(0xb6);key(13);if(uiStatus().indexOf("\"pick\":\"preset\"")<0){fprintf(stderr,"OK on the preset did not open the preset list: %s\n",uiStatus().c_str());exit(1);}shot("radio-preset-list");key(0xb6);key(13);if(uiStatus().indexOf("\"radio_preset\":\"Netherlands (Limburg)\"")<0){fprintf(stderr,"the preset list did not choose the next preset: %s\n",uiStatus().c_str());exit(1);}
   // Netherlands sets the scope nl (Limburg has none: the region stays).
   if(uiStatus().indexOf("\"radio_region\":\"\"")<0){fprintf(stderr,"Limburg changed the region: %s\n",uiStatus().c_str());exit(1);}
   key(13);key(0xb5);key(13);if(uiStatus().indexOf("\"radio_preset\":\"Netherlands\"")<0||uiStatus().indexOf("\"radio_region\":\"nl\"")<0){fprintf(stderr,"Netherlands did not set the scope nl: %s\n",uiStatus().c_str());exit(1);}
   key(0x86);key(0x86);}
  // Custom, the first row of the preset list, types the frequency (any region: 150-960 MHz) and goes on to BW.
- {key(0x90);key(13);key(0xb6);key(13);for(int i=0;i<40&&uiStatus().indexOf("\"selected\":0,")<0;i++)key(0xb5);shot("radio-preset-custom");key(13);
+ {key(0x90);key(13);key(0xb6);key(0xb6);key(13);for(int i=0;i<40&&uiStatus().indexOf("\"selected\":0,")<0;i++)key(0xb5);shot("radio-preset-custom");key(13);
   if(uiStatus().indexOf("\"editing\":true")<0){fprintf(stderr,"Custom did not open the frequency editor: %s\n",uiStatus().c_str());exit(1);}
   for(int i=0;i<8;i++)key(8);key('9');key('9');key('9');key(13);if(uiStatus().indexOf("\"editing\":true")<0){fprintf(stderr,"999 MHz was taken: %s\n",uiStatus().c_str());exit(1);}
-  for(int i=0;i<8;i++)key(8);for(char ch:std::string("915x,8"))key(ch);shot("radio-frequency-type");key(13);
-  if(uiStatus().indexOf("\"editing\":false")<0||uiStatus().indexOf("\"selected\":3,")<0||uiStatus().indexOf("\"radio_frequency\":\"915.800\"")<0||uiStatus().indexOf(String("\"radio_preset\":\"")+tr("Custom")+"\"")<0){fprintf(stderr,"the typed frequency did not reach the draft: %s\n",uiStatus().c_str());exit(1);}
+  for(int i=0;i<8;i++)key(8);for(char ch:std::string("915.8"))key(ch);key(13);if(uiStatus().indexOf("\"editing\":true")<0){fprintf(stderr,"915.8 MHz was taken in Europe: %s\n",uiStatus().c_str());exit(1);}
+  for(int i=0;i<8;i++)key(8);for(char ch:std::string("868x,8"))key(ch);shot("radio-frequency-type");key(13);
+  if(uiStatus().indexOf("\"editing\":false")<0||uiStatus().indexOf("\"selected\":4,")<0||uiStatus().indexOf("\"radio_frequency\":\"868.800\"")<0||uiStatus().indexOf(String("\"radio_preset\":\"")+tr("Custom")+"\"")<0){fprintf(stderr,"the typed frequency did not reach the draft: %s\n",uiStatus().c_str());exit(1);}
   shot("radio-custom");key(0x86);key(0x86);}
- key(0x90);shot("settings");key(13);key(0xb6);key(0xb6);key(0xb7);shot("radio");for(int i=0;i<7;i++)key(0xb6);key(0xb7);shot("radio-hash");key(0xb6);key(0xb6);key(13);shot("radio-regions");key(0xb5);shot("radio-region");key(13);if(uiStatus().indexOf("\"pick\":\"region\"")<0){fprintf(stderr,"OK on Region did not open the region list: %s\n",uiStatus().c_str());exit(1);}shot("radio-region-list");key(0xb5);key(13);for(int i=0;i<3;i++)key(8);for(char ch:std::string("ams"))key(ch);shot("radio-region-type");key(0x86);key(0x86);key(0x86);if(uiStatus().indexOf("\"page\":\"settings\"")<0){fprintf(stderr,"BACK twice did not discard the radio changes: %s\n",uiStatus().c_str());exit(1);}key(0xb6);key(13);if(uiStatus().indexOf("\"page\":\"display\"")<0){fprintf(stderr,"Settings did not open Screen & device: %s\n",uiStatus().c_str());exit(1);}for(int i=0;i<8;i++)key(0xb6);key(0xb7);shot("display-battery");for(int i=0;i<8;i++)key(0xb5);shot("display");key(0x86);key(0x86);
+ key(0x90);shot("settings");key(13);key(0xb6);key(0xb6);key(0xb6);key(0xb7);shot("radio");for(int i=0;i<7;i++)key(0xb6);key(0xb7);shot("radio-hash");key(0xb6);key(0xb6);key(13);shot("radio-regions");key(0xb5);shot("radio-region");key(13);if(uiStatus().indexOf("\"pick\":\"region\"")<0){fprintf(stderr,"OK on Region did not open the region list: %s\n",uiStatus().c_str());exit(1);}shot("radio-region-list");key(0xb5);key(13);for(int i=0;i<3;i++)key(8);for(char ch:std::string("ams"))key(ch);shot("radio-region-type");key(0x86);key(0x86);key(0x86);if(uiStatus().indexOf("\"page\":\"settings\"")<0){fprintf(stderr,"BACK twice did not discard the radio changes: %s\n",uiStatus().c_str());exit(1);}key(0xb6);key(13);if(uiStatus().indexOf("\"page\":\"display\"")<0){fprintf(stderr,"Settings did not open Screen & device: %s\n",uiStatus().c_str());exit(1);}for(int i=0;i<8;i++)key(0xb6);key(0xb7);shot("display-battery");for(int i=0;i<8;i++)key(0xb5);shot("display");key(0x86);key(0x86);
  // The device name: the first row of Radio (OK types it; a typed region still goes to the region, above).
  key(0x90);key(13);if(uiStatus().indexOf("\"page\":\"radio\"")<0||uiStatus().indexOf("\"selected\":0,")<0){fprintf(stderr,"Radio does not open on the name: %s\n",uiStatus().c_str());exit(1);}
  key(13);if(uiStatus().indexOf("\"editing\":true")<0){fprintf(stderr,"OK on the name did not open the editor: %s\n",uiStatus().c_str());exit(1);}
@@ -467,8 +477,8 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
  key(0xa3);expect("hundreds digit first","\"radio_digit\":0");key(0xa3);key(0xa3);key(13);expect("MHz +1","\"radio_draft\":\"869.731\"");key(0xa3);key(0xa3);key(13);key(13);expect("10 kHz +2","\"radio_draft\":\"869.751\"");shot("heltec-radio-freq");
  key(0xa3);key(0xa3);expect("digits done","\"radio_editing\":false");key(13);key(13);key(0xa3);key(13);expect("SF9","\"radio_draft\":\"9\"");shot("heltec-radio-sf");key(0xa3);
  for(int i=0;i<7;i++)key(13);expect("Find row","\"radio_row\":9");key(0xa3);shot("heltec-radio-find");
- for(int i=0;i<12;i++)key(13);expect("Region row","\"radio_row\":8");key(0xa3);key(13);key(13);key(13);key(0xa3);shot("heltec-radio-region");
- for(int i=0;i<2;i++)key(13);expect("Previous row","\"radio_row\":10");shot("heltec-radio-prev");key(13);expect("Save row","\"radio_row\":11");shot("heltec-radio-save");key(0xa3);expect("saved and closed","\"page\":\"settings\"");
+ for(int i=0;i<13;i++)key(13);expect("Region row","\"radio_row\":8");key(0xa3);key(13);key(13);key(13);key(0xa3);shot("heltec-radio-region");
+ for(int i=0;i<2;i++)key(13);expect("Previous row","\"radio_row\":10");shot("heltec-radio-prev");key(13);expect("Area row","\"radio_row\":11");shot("heltec-radio-area");key(13);expect("Save row","\"radio_row\":12");shot("heltec-radio-save");key(0xa3);expect("saved and closed","\"page\":\"settings\"");
 #else
  config.role=RoleRepeater;key(0x82);shot("repeater");key(0x86);
  config.role=RoleRoom;key(0x82);shot("room");key(13);for(char ch:std::string("Meet at the gate after lunch"))key(ch);shot("room-post");key(0x86);

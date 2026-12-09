@@ -16,6 +16,7 @@
 #include "mesh/Blocklist.h"
 #include "mesh/PacketLog.h"
 #include "mesh/Remote.h"
+#include "mesh/RadioPresets.h"
 #include "apps/Maps.h"
 #include "games/pet/Pet.h"
 #include "games/dice/Dice.h"
@@ -31,6 +32,7 @@ static uint32_t fakeMillis=100000;
 uint32_t millis(){return fakeMillis;}
 Config config;Hardware hardware;MeshRadio meshRadio;Maps maps;Navigation navigation;
 void Config::load(){}bool Config::save(){return true;}bool Config::valid() const{return true;}
+bool Config::allowed() const{return radioarea::allows(area,frequency,bandwidth);}bool Config::canTransmit() const{return area&&allowed();}
 
 bool Config::quietNow() const{time_t at=time(nullptr);if(!quiet||quietFrom==quietUntil||at<1700000000)return false;unsigned m=(at+utcOffset*60)/60%1440;return quietFrom<quietUntil?m>=quietFrom&&m<quietUntil:m>=quietFrom||m<quietUntil;} // as Config.cpp
 static bool wifiOn=false,bleOn=false;
@@ -53,6 +55,7 @@ String applySettings(JsonObjectConst v){if(v.containsKey("double_back"))config.d
  if(v.containsKey("battery_volts"))config.batteryVolts=v["battery_volts"];if(v.containsKey("lock_details"))config.lockDetails=v["lock_details"];
  if(v.containsKey("notify_wake"))config.notifyWake=v["notify_wake"];if(v.containsKey("notify_popup"))config.notifyPopup=v["notify_popup"];
  if(v.containsKey("key_light"))config.keyLight=v["key_light"];
+ if(v.containsKey("area")){int a=radioarea::fromCode(v["area"]|"");if(a<0)return "ERR area";uint8_t from=config.area;config.area=a;radiopresets::areaChanged(config,from);}
  return "OK settings saved";}
 // Hardware
 const char* firmwareRevision(){return "0123456789abcdef0123456789abcdef01234567-dirty";}
@@ -134,6 +137,7 @@ static void scenario();
 int main(int argc,char** argv){
  outDir=argc>1?argv[1]:".";
  config.lang=argc>2?max(0,langFromCode(argv[2])):LangEn; // a language code, English by default
+ config.area=radioarea::Europe; // a board in use: the area picker has its own shot
 #if   defined(MM_HELTEC_V4)
  hardware.canvas=new FastCanvas16(128,64);strcpy(config.name,"Heltec V4");
 #else

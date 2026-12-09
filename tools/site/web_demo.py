@@ -97,13 +97,13 @@ STATUS = {
     'latitude': HOME[0], 'longitude': HOME[1], 'mag': [0, 0, 0], 'accel': [0, 0, 0], 'clock_trusted': True, 'busy': False,
     'rx_age': 40, 'quick_send': True, 'people_counter': True, 'wardrive': True, 'notification_dropped': 0,
     'notification_led': True, 'event': '', 'wifi': True, 'wifi_radio': True, 'langs': ' '.join(LANGS),
-    'modules': 'chess pet dice wardrive checkers sea', 'internet': False, 'ble': True, 'companion': True,
+    'modules': 'chess pet dice wardrive checkers sea', 'internet': False, 'ble': True, 'companion': True, 'area': 'eu', 'tx_allowed': True,
 }
 CONFIG = {
     'name': 'M9', 'frequency': 869.618, 'bandwidth': 62.5, 'sf': 8, 'cr': 8, 'power': 14, 'hops': 3, 'path_hash': 2,
     'relay': False, 'gps': True, 'sound': True, 'battery_volts': False, 'lang': 'en', 'brightness': 180,
     'auto_lock': 120, 'dim_after': 30, 'lock_details': False, 'notify_led': 1, 'notify_wake': 1, 'notify_popup': 1,
-    'notify_failed': True, 'notify_words': '', 'utc_offset': 120, 'region': '',
+    'notify_failed': True, 'notify_words': '', 'utc_offset': 120, 'region': '', 'area': 'eu',
     'apps': 'chats quick nodes nav map radar wardrive people {games chess checkers sea pet dice solitaire} connect health settings',
 }
 CHANNELS = {'max': 8, 'channels': [
@@ -366,6 +366,25 @@ def radio_presets():
     return json.dumps({'current': '', 'presets': out})
 
 
+def area_list():
+    """The radio areas as "area list" gives them, read from src/mesh/RadioArea.h (in its display order)."""
+    import re
+    text = (ROOT / 'src/mesh/RadioArea.h').read_text()
+    num = lambda v: f'{float(v):g}'
+    cept = [tuple(b) for b in re.findall(r'\{([\d.]+)f, ([\d.]+)f\}', text.split('Cept[2] = ')[1].split(';')[0])]
+    areas = []
+    for code, name, preset, rest in re.findall(r'\{"(\w*)", N_\("([^"]+)"\), (nullptr|"[^"]+"), (?:nullptr|"[^"]+"), (MM_CEPT|\{\{.*?\}\})\}', text):
+        bands = cept if rest == 'MM_CEPT' else [b for b in re.findall(r'\{([\d.]+)f, ([\d.]+)f\}', rest) if float(b[1])]
+        a = {'code': code, 'name': name, 'bands': ', '.join(f'{num(f)}-{num(t)}' for f, t in bands) + ' MHz'}
+        if preset != 'nullptr':
+            a['preset'] = preset.strip('"')
+        areas.append(a)
+    enum = re.findall(r'(\w+) = (\d+)', text.split('enum Area')[1].split('};')[0])
+    number = {n: int(v) for n, v in enum}
+    order = re.search(r'order\[Count - 1\] = \{([^}]+)\}', text).group(1).replace(' ', '').split(',')
+    return json.dumps([areas[number[n]] for n in order])
+
+
 def radio_command(line):
     if line == 'radio presets':
         return radio_presets()
@@ -544,6 +563,8 @@ class Handler(BaseHTTPRequestHandler):
             reply = radio_set(body) if STATUS['storage'] else 'ERR settings storage; restored previous'
         elif url.path == '/api/command' and isinstance(body, dict) and str(body.get('command', '')).startswith('radio '):
             reply = radio_command(body['command'])
+        elif url.path == '/api/command' and isinstance(body, dict) and body.get('command') == 'area list':
+            reply = area_list()
         elif url.path == '/api/command' and isinstance(body, dict) and str(body.get('command', '')).startswith('duel'):
             reply = duel_command(body['command'])
         elif url.path == '/api/command' and isinstance(body, dict) and body.get('command') == 'battery log':

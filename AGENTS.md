@@ -10,6 +10,11 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
   `docs/channels.md`.
 - Regions (default and per channel, search at neighbouring repeaters, companion commands 54/55/63/64) —
   `src/mesh/Regions.cpp`, `src/mesh/RegionSearch.inc`, `docs/regions.md`, check `tools/hw/region_check.py`.
+- Radio area (the country of every regional preset, Europe for other European countries, Other; `Config::area`,
+  NVS `area`, numbers only appended): no TX until chosen
+  (`Config::canTransmit`, checked in `startSendRaw`), channels outside it refused (`Config::allowed`), guessed once on
+  update from the last preset; M9 boot/Settings list, Heltec Area row, web card, USB `area`/`area list` — `src/mesh/RadioArea.h`,
+  `docs/radio-area.md`, check `tests/radio/area_check.sh`.
 - Radio settings test and previous profile — `radio try|keep|revert|previous`, `renderNet` in `web/js/settings.js`.
 - Regional radio presets with Custom first (M9 preset list types the frequency — `freqEdit*` in `src/ui/UiSettings.inc`;
   web `radio presets`, `radioPreset*` in `web/js/settings.js`; Config::preset "" is Custom) — `src/mesh/RadioPresets.h`.

@@ -5,7 +5,28 @@
 #include "core/Wire.h"
 #include "mesh/Regions.h"
 #include "core/App.h"
+#include "mesh/RadioArea.h"
+#include "mesh/RadioPresets.h"
+#if !defined(MM_UI_PREVIEW)
+#include <esp_flash.h>
+#endif
 Config config;
+namespace {
+// The site installer's radio area: tools/site/pages.py writes "MMAREA:<code>" after the language field
+// (I18n.cpp installLanguage) in the tail of the partition table sector. -1: none.
+int installArea() {
+  char b[17] = {};
+#if defined(MM_UI_PREVIEW)
+  return -1;
+#else
+  if(esp_flash_read(nullptr, b, 0x8c10, 16) != ESP_OK) return -1;
+#endif
+  b[16] = 0;
+  return strncmp(b, "MMAREA:", 7) ? -1 : radioarea::fromCode(b + 7);
+}
+}
+bool Config::allowed() const { return radioarea::allows(area, frequency, bandwidth); }
+bool Config::canTransmit() const { return bootCounter && area != radioarea::Unset && allowed(); }
 bool Config::valid() const {
   return isfinite(frequency) && frequency >= FreqMin && frequency <= FreqMax &&
          (bandwidth == 62.5f || bandwidth == 125.0f || bandwidth == 250.0f || bandwidth == 500.0f) &&
@@ -111,6 +132,34 @@ void Config::load() {
   strlcpy(preset, p.getString("preset", "Netherlands").c_str(), sizeof preset);
   if(!region[0]) memset(regionKey, 0, 16);
   else if(p.getBytesLength("region_key") != 16 || p.getBytes("region_key", regionKey, 16) != 16) regions::keyOf(region, regionKey);
+  // Radio area (mesh/RadioArea.h): a board updated from a version without it gets one from its saved channel,
+  // once, so it keeps sending; a new install starts without one and only listens until the site installer's tag
+  // or the owner chooses. The tag fills only a missing area: it never changes a chosen one or its radio.
+  if(p.isKey("area")) area = p.getUChar("area", radioarea::Unset);
+  else if(p.isKey("boot")) {
+    area = radioarea::guess(frequency, bandwidth, preset);
+    p.putUChar("area", area);
+  }
+  if(!radioarea::known(area)) area = radioarea::Unset;
+  if(area == radioarea::Unset) {
+    int tagged = installArea();
+    if(tagged > 0) {
+      area = tagged;
+      radiopresets::applyArea(*this, area);
+      if(region[0]) { // the preset's scope (Netherlands: "nl")
+        regions::keyOf(region, regionKey);
+        p.putString("region", region);
+        p.putBytes("region_key", regionKey, 16);
+      }
+      p.putUChar("area", area);
+      p.putFloat("freq", frequency);
+      p.putFloat("bw", bandwidth);
+      p.putUChar("sf", sf);
+      p.putUChar("cr", cr);
+      p.putUChar("path_hash", pathHash);
+      p.putString("preset", preset);
+    }
+  }
   // Language: "lang" since 0.3.7; older versions kept only "russian".
   lang = p.getUChar("lang", LangEn);
   if(!langAvailable(lang)) lang = LangEn; // not in this image: English until an image with it is installed
@@ -163,6 +212,9 @@ void Config::load() {
     strcpy(name, "Murmur");
     region[0] = 0;
     memset(regionKey, 0, 16);
+    // The area's own preset where it has one: the default above is a European channel.
+    radiopresets::applyArea(*this, area);
+    if(region[0]) regions::keyOf(region, regionKey); // the preset's scope (Netherlands: "nl")
   }
 }
 bool Config::save() {
@@ -206,6 +258,7 @@ bool Config::save() {
   p.putUShort("quiet_to", quietUntil);
   p.putString("apps", apps);
   p.putString("preset", preset); // "": Custom, kept so it does not fall back to the default
+  p.putUChar("area", area);
   if(region[0]) {
     p.putString("region", region);
     p.putBytes("region_key", regionKey, 16);

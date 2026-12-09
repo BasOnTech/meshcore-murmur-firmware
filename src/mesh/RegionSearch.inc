@@ -70,7 +70,7 @@ bool ask(uint8_t i, uint8_t attempt) {
 }
 bool find() {
   auto* d = core();
-  if(!d || !meshRadio.ready || !config.bootCounter) return false;
+  if(!d || !meshRadio.ready || !config.canTransmit()) return false;
   if(search.state == Search::Listening || search.state == Search::Asking) return true;
   if(!scan) {
     scan = new(std::nothrow) Scan;

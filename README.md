@@ -48,6 +48,7 @@ MeshCore nodes.
 - **Nearby nodes** — signal, hops, distance and bearing; contacts, repeaters and rooms. Search by name, favourites listed first with a star (shared with the MeshCore app) and in Chats even before the first message. Your own contact QR for the MeshCore app, and "Erase all nodes" with a minute to undo it; favourites stay.
 - **Signal radar** — Wi-Fi, Bluetooth and LoRa around you, with “warmer / colder” homing. “Track” on a repeater asks
   it to answer every few seconds, so you see whether you are getting closer, without trusting its advertised position.
+- **Radio area** — the country where the board is used (every country of the regional presets, Europe for the rest of Europe, or Other): it sends only on that country's frequencies, and only listens until one is chosen. [docs/radio-area.md](docs/radio-area.md)
 - **Packet log and airtime** — every packet heard and sent (type, route, hops, SNR, who) and our share of the hour against the EU duty cycle. [docs/packets.md](docs/packets.md)
 - **Blocking** — drop a node's messages and adverts, or a channel sender's posts, on this device. [docs/blocking.md](docs/blocking.md)
 - **Battery** — a 48-hour charge chart with an estimate of what used the battery; warnings at 20 % and 10 %, and a safe automatic power-off at 3 %. [docs/power.md](docs/power.md)

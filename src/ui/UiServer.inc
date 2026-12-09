@@ -1,7 +1,7 @@
 // Device role (included by Ui.cpp): the choice offered for 5 s after boot or from Settings, and the
 // home page of a repeater or room server with its MeshCore settings. Changes go through the server's
 // CLI, as from the MeshCore app.
-bool bootPick = false;
+bool bootPick = false, bootFlow = false; // bootFlow: opened at boot, the radio area may follow (keys end bootPick's timer)
 uint32_t bootPickAt = 0;
 constexpr uint32_t bootPickMs = 5000;
 enum ServerRow { RowForward,
@@ -54,19 +54,27 @@ void drawRolePick() {
   } else textCenter(160, 212, t("A change restarts; data and settings stay"), textSubtle, small);
   footer({{"OK", t("Choose")}, {"^v", t("Select")}, {"BACK", bootPick ? t("Continue") : t("Cancel")}});
 }
+// The boot choice of the device mode ends: on to the radio area while none is chosen, else home.
+void leaveBootPick() {
+  if(config.area == radioarea::Unset) openAreaPick(false);
+  else change(homePage());
+}
 bool rolePickKey(int key) {
+  bool boot = bootFlow;
   bootPick = false;
   if(key == KeyUp || key == KeyDown) {
     selected = listMove(selected, RoleCount, key);
     return true;
   }
   if(key == KeyBack) {
-    change(homePage());
+    if(boot) leaveBootPick();
+    else change(homePage());
     return true;
   }
   if(key != Enter) return false; // HOME, CTRL, GPS keep their meaning
   if(selected == config.role) {
-    change(homePage());
+    if(boot) leaveBootPick();
+    else change(homePage());
     return true;
   }
   String reply = setRole(selected);
@@ -77,7 +85,7 @@ bool rolePickKey(int key) {
 void openRolePick(bool atBoot) {
   change(RolePick);
   selected = config.role;
-  bootPick = atBoot;
+  bootPick = bootFlow = atBoot;
   bootPickAt = millis();
 }
 
