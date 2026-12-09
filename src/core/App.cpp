@@ -412,6 +412,7 @@ String configJson() {
   d["lock_details"] = config.lockDetails;
   d["pos_advert"] = config.posAdvert;
   d["merge_messages"] = config.mergeMessages;
+  d["units"] = config.imperial ? "imperial" : "metric";
   d["pos_precision"] = position::Codes[config.posPrecision < 4 ? config.posPrecision : 0];
   d["notify_led"] = config.notifyLed;
   d["notify_wake"] = config.notifyWake;
@@ -494,6 +495,10 @@ String applySettings(JsonObjectConst v) {
       int n = value.as<int>();
       if(n < -720 || n > 840 || n % 15) return "ERR UTC offset minutes: -720..840, step 15";
       next.utcOffset = n;
+    } else if(name == "units") { // ui/Units.h: how distances read; values stay metres
+      String u = value.is<const char*>() ? value.as<String>() : String();
+      if(u != "metric" && u != "imperial") return "ERR units: metric or imperial";
+      next.imperial = u == "imperial";
     } else if(name == "time_zone") { // core/TimeZone.h: an IANA name of the list ("timezone list"), "" - the fixed offset
       int z = value.is<const char*>() ? zones::fromCode(value.as<const char*>()) : -1;
       if(z < 0) return "ERR time_zone: a code of \"timezone list\", \"\" for the fixed UTC offset";
@@ -579,6 +584,8 @@ String applySettings(JsonObjectConst v) {
   // The first area chosen also sets the time zone when the country has one (zones::ofArea) and none was chosen.
   if(config.area == radioarea::Unset && next.area != radioarea::Unset && next.zone == zones::Fixed && v["time_zone"].isUnbound())
     next.zone = zones::ofArea(next.area);
+  // ... and the United States, the first area chosen, brings feet and miles.
+  if(config.area == radioarea::Unset && next.area == radioarea::UnitedStates && v["units"].isUnbound()) next.imperial = true;
   if(!next.valid()) return "ERR invalid settings; frequency 150..960 MHz";
   if(!next.allowed()) return "ERR frequency outside the radio area (" + String(radioarea::list[next.area].name) + ": " + radioarea::bandsText(next.area) + ")";
   if(!next.sameRadio(config.radio())) {

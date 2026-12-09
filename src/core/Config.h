@@ -42,6 +42,7 @@ struct Config {
   uint32_t blePin = 0; // pairing PIN, made once: a restart (e.g. a USB-UART reset) keeps it
   bool bleOn = false;  // Bluetooth on after boot: the last choice; off on a new install
   bool lockDetails = true; // the locked screen names chess opponents, moves and message senders
+  bool imperial = false; // distances in feet and miles instead of metres and kilometres (ui/Units.h)
   bool mergeMessages = false; // M9 chat: messages in a row from one sender share one header (UiChat.inc)
   // Privacy of our position (mesh/Position.h, docs/privacy.md): announcing adverts carry it only with posAdvert
   // ("Share position" always does); every position sent goes at posPrecision (position::Precision: exact,

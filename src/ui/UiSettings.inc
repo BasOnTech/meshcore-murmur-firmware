@@ -28,15 +28,15 @@ void drawSettings() {
   scrollbar(first, shown, settingsCount, 24, shown * tileRowH - 1);
   footer({{"OK", t("Open")}, {"^v", t("Select")}, {"BACK", t("Back")}});
 }
-// Screen & device and GPS edit the fields 0-18 below (one draft of the config, saved whole): a row of either page
+// Screen & device and GPS edit the fields 0-19 below (one draft of the config, saved whole): a row of either page
 // is a field number. GPS: the receiver, our position in adverts and its precision (mesh/Position.h).
-const int8_t displayFields[] = {0, 1, 17, 2, 3, 4, 6, 18, 7, 8, 9, 10, 11, 12, 13, 16}, gpsFields[] = {5, 14, 15};
+const int8_t displayFields[] = {0, 1, 17, 2, 3, 4, 6, 18, 19, 7, 8, 9, 10, 11, 12, 13, 16}, gpsFields[] = {5, 14, 15};
 int field(int row) {
   if(page == GpsSettings) return row >= 0 && row < 3 ? gpsFields[row] : -1;
   return row >= 0 && row < int(sizeof displayFields) ? displayFields[row] : -1;
 }
 // Radio: the name, the radio area, the preset, 8 values, the region, its search, the previous profile and the
-// airtime; Screen & device: 16 values; GPS: 3; then Save.
+// airtime; Screen & device: 17 values; GPS: 3; then Save.
 int settingRows() { return page == Radio ? 16 : page == GpsSettings ? 4 : int(sizeof displayFields) + 1; }
 // Radio row 0: the device name, the name the mesh sees in our adverts (OK types it). Row 1: the radio area
 // (mesh/RadioArea.h), which limits the rows below it; OK opens its list (drawAreaPick), saved at once. Row 2: the
@@ -65,7 +65,7 @@ String settingName(int i) {
     if(i == RowAir) return t("Airtime, 1 h");
     return i <= RowFind ? names[i] : "";
   }
-  const char* names[] = {tr("Language"), tr("Brightness"), tr("Sounds"), tr("Auto lock"), tr("Dim screen"), tr("GPS receiver"), tr("Time zone"), tr("Battery shows"), tr("Lock screen"), tr("Wake on message"), tr("Message popup"), tr("Quiet hours"), tr("Quiet from"), tr("Quiet until"), tr("Position in adverts"), tr("Position precision"), tr("Merge messages of same sender"), tr("Keyboard light"), tr("UTC offset")};
+  const char* names[] = {tr("Language"), tr("Brightness"), tr("Sounds"), tr("Auto lock"), tr("Dim screen"), tr("GPS receiver"), tr("Time zone"), tr("Battery shows"), tr("Lock screen"), tr("Wake on message"), tr("Message popup"), tr("Quiet hours"), tr("Quiet from"), tr("Quiet until"), tr("Position in adverts"), tr("Position precision"), tr("Merge messages of same sender"), tr("Keyboard light"), tr("UTC offset"), tr("Units")};
   i = field(i);
   return i >= 0 ? names[i] : "";
 }
@@ -107,6 +107,7 @@ String settingValue(const Config& c, int i) {
   case 4: return c.dimAfter ? String(c.dimAfter) + t(" s") : t("Off");
   case 5: return flag(c.gps);
   case 6: return trText(zones::list[zones::known(c.zone) ? c.zone : 0].name);
+  case 19: return c.imperial ? t("Feet, miles") : t("Metres, km");
   case 18: { // a zone's offset now (summer time included), else the fixed one
     int o = c.zone == zones::Fixed ? c.utcOffset : c.offsetAt(time(nullptr)), m = abs(o);
     char b[12];
@@ -161,6 +162,7 @@ String settingHint(int i) {
   case 4: return t("0 = off, 10-600 s");
   case 5: return t("Receiver power");
   case 6: return t("OK: list. Summer time follows the zone; Fixed keeps the offset below");
+  case 19: return t("How distances read on the screen and the page");
   case 18: return draft.zone == zones::Fixed ? t("Local time, 15 minute steps") : t("Now, set by the time zone");
   case 7: return t("Status bar: charge estimate or measured voltage");
   case 8: return t("Chess moves and message senders while locked");
@@ -272,6 +274,7 @@ void alter(int dir) {
       draft.zone = zones::order[((at < 0 ? 0 : at) + dir + zones::Count) % zones::Count];
       break;
     }
+    case 19: draft.imperial = !draft.imperial; break;
     case 18:
       if(draft.zone == zones::Fixed) draft.utcOffset = constrain(int(draft.utcOffset) + dir * 15, -720, 840);
       else notice(t("Set by the time zone; choose Fixed to type an offset"));
@@ -321,6 +324,7 @@ void saveDraft() {
     d["dim_after"] = int(draft.dimAfter);
     d["utc_offset"] = int(draft.utcOffset);
     d["time_zone"] = zones::list[draft.zone].code;
+    d["units"] = draft.imperial ? "imperial" : "metric";
     d["battery_volts"] = draft.batteryVolts;
     d["lock_details"] = draft.lockDetails;
     d["notify_wake"] = draft.notifyWake;

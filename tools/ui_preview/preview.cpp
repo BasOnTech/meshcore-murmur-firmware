@@ -52,7 +52,7 @@ String applySettings(JsonObjectConst v){if(v.containsKey("double_back"))config.d
  if(v.containsKey("sound"))config.sound=v["sound"];if(v.containsKey("quiet"))config.quiet=v["quiet"];
  if(v.containsKey("quiet_from"))config.quietFrom=v["quiet_from"];if(v.containsKey("quiet_until"))config.quietUntil=v["quiet_until"];
  if(v.containsKey("brightness"))config.brightness=v["brightness"];if(v.containsKey("auto_lock"))config.autoLock=v["auto_lock"];
- if(v.containsKey("dim_after"))config.dimAfter=v["dim_after"];if(v.containsKey("utc_offset"))config.utcOffset=v["utc_offset"];if(v.containsKey("time_zone")){int z=zones::fromCode(v["time_zone"]|"");if(z<0)return "ERR time_zone";config.zone=z;}
+ if(v.containsKey("dim_after"))config.dimAfter=v["dim_after"];if(v.containsKey("utc_offset"))config.utcOffset=v["utc_offset"];if(v.containsKey("units"))config.imperial=String(v["units"]|"")=="imperial";if(v.containsKey("time_zone")){int z=zones::fromCode(v["time_zone"]|"");if(z<0)return "ERR time_zone";config.zone=z;}
  if(v.containsKey("battery_volts"))config.batteryVolts=v["battery_volts"];if(v.containsKey("lock_details"))config.lockDetails=v["lock_details"];
  if(v.containsKey("notify_wake"))config.notifyWake=v["notify_wake"];if(v.containsKey("notify_popup"))config.notifyPopup=v["notify_popup"];
  if(v.containsKey("key_light"))config.keyLight=v["key_light"];

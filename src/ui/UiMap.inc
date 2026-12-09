@@ -307,11 +307,9 @@ void drawMap() {
       if(!maps.waiting) textCenter(160, 130, online ? fit(netError(), 240, small) : t("+/- zoom · Wi-Fi internet loads maps"), textMuted, small);
     }
     double metresPerPx = cos(maps.latitude * M_PI / 180) * 40075016.686 / scale;
-    int nice[] = {5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000, 1000000, 2000000}, dist = nice[0];
-    for(int v : nice)
-      if(v / metresPerPx <= 90) dist = v;
+    String scaleText;
+    float dist = units::scaleBar(metresPerPx, 90, scaleText);
     int px = max(8, int(dist / metresPerPx));
-    String scaleText = dist >= 1000 ? String(dist / 1000) + t(" km") : String(dist) + t(" m");
     int sw = max(px, measure(scaleText, small)) + 12;
     d.fillRoundRect(312 - sw, 196, sw, 19, radiusOverlay, surfaceBar);
     d.fillRect(306 - px, 209, px, 2, graphicPrimary);

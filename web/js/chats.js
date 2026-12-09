@@ -110,7 +110,7 @@ function fullStamp(at){const d=local(at);return d?`${two(d.getUTCDate())}.${two(
 // Only repeaters and rooms pass packets on: a chat node with the same hash is not one of them.
 const hashMatch=(hash,f)=>peers.filter(p=>(p.public_key||'').toUpperCase().startsWith(hash.toUpperCase())&&f(p.type));
 const hashNodes=hash=>hashMatch(hash,t=>t===2||t===3);
-function km(a,b){const r=Math.PI/180,x=Math.sin((b.latitude-a.latitude)*r/2)**2+Math.cos(a.latitude*r)*Math.cos(b.latitude*r)*Math.sin((b.longitude-a.longitude)*r/2)**2,m=12742000*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));return m<1000?L`${Math.round(m/10)*10} m`:L`${(m/1000).toFixed(m<10000?1:0)} km`}
+function km(a,b){const r=Math.PI/180,x=Math.sin((b.latitude-a.latitude)*r/2)**2+Math.cos(a.latitude*r)*Math.cos(b.latitude*r)*Math.sin((b.longitude-a.longitude)*r/2)**2,m=12742000*Math.atan2(Math.sqrt(x),Math.sqrt(1-x));return lengthText(m)}
 const snrText=(snr,rssi)=>`<span class="${snr>=0?'ok':snr>=-7?'warn':'bad'}">${L`SNR ${+Number(snr).toFixed(2)} dB`}</span>${rssi<0?` · ${rssi} dBm`:''}`; // 0: the transceiver gave no RSSI (a very strong signal on the V4)
 function hopRow(hash,n,extra,prev){const ps=hashNodes(hash),p=ps.length===1?ps[0]:null;
  const where=p?.position?`${p.latitude.toFixed(5)}, ${p.longitude.toFixed(5)}${prev?.position?L` · ${km(prev,p)} from previous`:''}`:p?L('no location data'):ps.length>1?L`hash matches: ${ps.map(x=>esc(x.name)).join(', ')}`:(c=>c.length?L`chat node ${c.map(x=>esc(x.name)).join(', ')} has the same hash: it may have relayed if relaying is on`:L('not among repeaters in the device contacts'))(hashMatch(hash,t=>t!==2&&t!==3));

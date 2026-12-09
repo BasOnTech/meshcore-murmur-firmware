@@ -29,6 +29,7 @@
 #include "mesh/Regions.h"
 #include "mesh/RadioPresets.h"
 #include "core/TimeZone.h"
+#include "ui/Units.h"
 #include "ui/Notifications.h"
 #include "mesh/ChannelPolicy.h"
 #include "mesh/QuickSend.h"
@@ -1253,7 +1254,7 @@ bool distanceTo(const Peer& p, float& metres, float& bearing) { return p.positio
 String distanceText(float m, float bearing) {
   const char* dirs[] = {tr("N"), tr("NE"), tr("E"), tr("SE"), tr("S"), tr("SW"), tr("W"), tr("NW")};
   int k = int((bearing + 22.5f) / 45) % 8;
-  return (m < 1000 ? String(int(m / 10) * 10) + t(" m") : String(m / 1000, m < 10000 ? 1 : 0) + t(" km")) + " " + dirs[k];
+  return units::length(m) + " " + dirs[k];
 }
 
 // Status bar (HUD): title on the left; radio, GPS, links, battery and clock on the right.

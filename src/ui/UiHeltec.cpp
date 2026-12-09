@@ -14,6 +14,7 @@
 #include "core/Power.h"
 #include "mesh/Regions.h"
 #include "mesh/RadioPresets.h"
+#include "ui/Units.h"
 #include "ui/Notifications.h"
 #include "mesh/QuickSend.h"
 #include "apps/People.h"
@@ -928,6 +929,7 @@ enum Act { ActFormat,
            ActWardriveView,
            ActWardriveNets,
            ActDoubleBack,
+           ActUnits,
            ActClose };
 constexpr unsigned MenuMax = 14;
 #if MM_DICE
@@ -1077,6 +1079,7 @@ unsigned actions(Act* out) {
     out[n++] = ActScreen;
     out[n++] = ActContrast;
     out[n++] = ActDoubleBack;
+    out[n++] = ActUnits;
     out[n++] = ActRole;
     out[n++] = ActPowerOff;
     out[n++] = ActNotify;
@@ -1210,14 +1213,14 @@ String actName(Act a) {
   case ActPosition: return t("Share position");
   case ActPosAdvert: return config.posAdvert ? t("Adverts: with position") : t("Adverts: no position");
   case ActPosPrecision: {
-    const char* cells[] = {"", "100 m", "1 km", "5 km"};
-    return config.posPrecision && config.posPrecision < position::PrecisionCount ? t("Precision: about ") + String(cells[config.posPrecision]) : t("Precision: exact");
+    return config.posPrecision && config.posPrecision < position::PrecisionCount ? t("Precision: about ") + units::precision(config.posPrecision) : t("Precision: exact");
   }
   case ActWifi: return portalActive() ? t("Turn Wi-Fi off") : t("Turn Wi-Fi on");
   case ActBle: return bleActive() ? t("Turn BLE off") : t("Turn BLE on");
   case ActLanguage: return t("Language: ") + langNames[config.lang < LangCount ? config.lang : 0];
   case ActBattery: return config.batteryVolts ? t("Battery: volts") : t("Battery: percent");
   case ActDoubleBack: return config.doubleBack ? t("Double click: back") : t("Double click: off");
+  case ActUnits: return config.imperial ? t("Units: feet, miles") : t("Units: metres, km");
   case ActScreen: return t("Screen off: ") + (config.dimAfter ? String(config.dimAfter) + t(" s") : t("never"));
   case ActContrast: return t("Contrast: ") + String(config.brightness);
   case ActHoming: {
@@ -1478,6 +1481,7 @@ void run(Act a) {
   case ActLanguage: applyOne("lang", langCodes[langStep(config.lang, 1)]); break;
   case ActBattery: applyOne("battery_volts", !config.batteryVolts); break;
   case ActDoubleBack: applyOne("double_back", !config.doubleBack); break;
+  case ActUnits: applyOne("units", config.imperial ? "metric" : "imperial"); break;
   case ActScreen: {
     const uint16_t steps[] = {0, 15, 30, 60, 120, 300};
     int i = 0;
@@ -2110,7 +2114,7 @@ void draw() {
       if(distanceTo(*p, metres, bearing)) {
         const char* dirs[] = {tr("N"), tr("NE"), tr("E"), tr("SE"), tr("S"), tr("SW"), tr("W"), tr("NW")};
         int k = int((bearing + 22.5f) / 45) % 8;
-        say(0, 51, (metres < 1000 ? String(int(metres)) + t(" m ") : String(metres / 1000, 1) + t(" km ")) + dirs[k], small);
+        say(0, 51, units::length(metres) + " " + dirs[k], small);
       } else if(p->position) say(0, 51, t("has GPS position"), small);
     } else {
       say(0, 30, t("No nodes heard"));

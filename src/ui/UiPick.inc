@@ -73,7 +73,7 @@ void openPick(PickKind kind) {
     for(int j = 0; j < n && j < PickMax; j++) {
       auto& p = meshRadio.peers[order[j]];
       float d = km[order[j]];
-      String far = d < 1 ? String(int(d * 1000)) + t(" m") : String(d, d < 10 ? 1 : 0) + t(" km");
+      String far = units::length(d * 1000);
       if(p.id == mapFocus) pick.current = pick.count;
       pickAdd(p.name, far + " · " + (p.heard ? ago(now - p.seen) : String(t("saved"))), "", order[j]);
     }

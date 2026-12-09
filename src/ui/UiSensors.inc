@@ -1,7 +1,6 @@
 // The precision of the positions we send (mesh/Position.h): the Share position hint and the Screen & device row.
 String precisionText(uint8_t p) {
-  const char* cells[] = {"", "100 m", "1 km", "5 km"};
-  return p && p < position::PrecisionCount ? String(t("about ")) + cells[p] : String(t("Exact"));
+  return p && p < position::PrecisionCount ? String(t("about ")) + units::precision(p) : String(t("Exact"));
 }
 // GPS & compass (included by Ui.cpp): position, heading and the compass calibration.
 void compassRose(int cx, int cy, int r) {

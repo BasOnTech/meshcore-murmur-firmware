@@ -24,7 +24,9 @@ hardware check, and a result belongs to the image it was taken on, not to every 
 > Europe/Amsterdam, `local_offset` 60 in December); `timezone America/New_York` gave −300 and was set back;
 > `timezone Mars/Base` refused; radio settings unchanged. The DST rules are checked against the IANA data on the
 > host (`tests/time/zone_check.py`); a switch to summer time has not been seen on a board, and the installer's
-> `MMTZ:` tag only in headless Chrome. Not checked on hardware: a new
+> `MMTZ:` tag only in headless Chrome. Eighth image (boot 358): units. `set {"units":"imperial"}` saved and
+> `metric` restored it, `furlongs` refused; the screens in feet and miles (M9 map scale bar 500 ft, the Units row)
+> only in the preview, the web page's distances only in headless Chrome. Not checked on hardware: a new
 > install without an area (listen only, the boot list; checked in the preview), an area outside Europe on a board, a
 > 915 MHz board, the web page served by a board (checked with the demo in Chrome).
 
