@@ -8,6 +8,7 @@
 
 namespace {
 constexpr const char* serviceId = "7a9e0001-98bd-4d56-89a8-c4eab4179010";
+const char* const NusService = "6E400001-B5A3-F393-E0A9-E50E24DCCA9E"; // what stock MeshCore advertises
 constexpr size_t capacity = 40960;
 portMUX_TYPE guard = portMUX_INITIALIZER_UNLOCKED;
 struct State {
@@ -114,7 +115,9 @@ void probe(void*) {
     for(int i = 0; i < found.getCount(); i++) {
       auto* device = found.getDevice(i);
       const auto mark = device->getManufacturerData();
-      bool ours = device->isAdvertisingService(NimBLEUUID(serviceId)) || (mark.size() >= 4 && mark.compare(0, 4, std::string("\xff\xffMM", 4)) == 0);
+      // The MeshCore service and the board's exact name (a board before this change also carried an "MM" mark).
+      bool ours = device->isAdvertisingService(NimBLEUUID(serviceId)) || device->isAdvertisingService(NimBLEUUID(NusService)) ||
+                  (mark.size() >= 4 && mark.compare(0, 4, std::string("\xff\xffMM", 4)) == 0);
       if(device->getName() == state.name && ours) {
         address = device->getAddress();
         matched = true;

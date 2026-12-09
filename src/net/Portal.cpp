@@ -159,16 +159,16 @@ class AppCallbacks : public NimBLECharacteristicCallbacks {
   }
 };
 AppCallbacks appCallbacks;
-// The advert of stock MeshCore (its service, "MeshCore-<name>" in the scan response): MeshCore apps find the board
-// by the name. The "MM" mark in the manufacturer data (company ID 0xFFFF: no company) tells our boards apart;
-// our own service still answers.
+// The advert of stock MeshCore: its service and the TX power, "MeshCore-<name>" in the scan response. MeshCore apps
+// find the board by them. No manufacturer data: iOS's AccessorySetupKit (MeshCore One) did not list the board while
+// it carried a "MM" mark there. Our own service still answers.
 void advertise() {
   String name = bleName();
   NimBLEDevice::setDeviceName(name.c_str());
   NimBLEAdvertisementData adv, scan;
   adv.setFlags(BLE_HS_ADV_F_DISC_GEN | BLE_HS_ADV_F_BREDR_UNSUP);
   adv.setCompleteServices(NimBLEUUID(NusService));
-  adv.setManufacturerData(std::string("\xff\xffMM", 4));
+  adv.addTxPower();
   scan.setName(name.c_str());
   auto* a = NimBLEDevice::getAdvertising();
   a->setAdvertisementData(adv);
