@@ -30,8 +30,8 @@ does not check regions, like the stock companion.
 While not every repeater of a route has its regions set up, messages with a region may not arrive. Then give the
 channel "no region" (`*`) or clear the default region.
 
-Choosing a radio preset on the M9 ("Settings → Radio → Preset") also sets the default region when the network of that
-preset has a known one: Netherlands → `nl` (`scope` in `src/mesh/RadioPresets.h`; the MeshCore preset list gives no
+Choosing a radio preset on the M9 ("Settings → Radio → Preset") or in the web page's Radio settings also sets the
+default region when the network of that preset has a known one: Netherlands → `nl` (`scope` in `src/mesh/RadioPresets.h`; the MeshCore preset list gives no
 regions, so this is our table). Like the other radio values it is saved with Save; other presets leave the region as
 it is.
 

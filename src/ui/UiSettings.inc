@@ -44,7 +44,8 @@ int settingRows() { return page == Radio ? 15 : page == GpsSettings ? 4 : int(si
 // row 12: the profile before the last change of frequency, BW, SF or CR (OK returns to it), or during a test of a
 // network profile (radio try from the page) the test (OK keeps it; a restart returns the saved one).
 // Row 13: the airtime of the last hour (mesh/Airtime.h), read only.
-const int RowName = 0, RowPreset = 1, RowRegion = 10, RowFind = 11, RowPrev = 12, RowAir = 13;
+// Row 2: the frequency; OK types it (Custom in the preset list starts there), <> steps 1 kHz.
+const int RowName = 0, RowPreset = 1, RowFreq = 2, RowRegion = 10, RowFind = 11, RowPrev = 12, RowAir = 13;
 String profileText(const RadioProfile& r) { return String(r.frequency, 3) + " SF" + String(r.sf) + " BW" + String(r.bandwidth, 1) + " CR" + String(r.cr); }
 String regionSearchText() {
   auto& s = regions::search;
@@ -80,7 +81,7 @@ String settingValue(const Config& c, int i) {
       int p = radiopresets::match(c);
       return p < 0 ? String(t("Custom")) : String(radiopresets::list[p].name);
     }
-    case 2: return String(c.frequency, 3) + t(" MHz");
+    case RowFreq: return String(c.frequency, 3) + t(" MHz");
     case 3: return String(c.bandwidth, 1) + t(" kHz");
     case 4: return "SF" + String(c.sf);
     case 5: return "4/" + String(c.cr);
@@ -132,7 +133,7 @@ String settingHint(int i) {
     switch(i) {
     case RowName: return t("OK: edit, 1-24 UTF-8 bytes");
     case RowPreset: return t("MeshCore regional settings: frequency, BW, SF, CR");
-    case 2: return t("1 kHz steps; must match every node");
+    case RowFreq: return t("OK: type it; <>: 1 kHz steps; must match every node");
     case 3: return t("62.5 / 125 / 250 / 500 kHz");
     case 4: return t("Higher SF: longer range, slower");
     case 5: return t("Error correction 4/5 to 4/8");
@@ -202,17 +203,39 @@ void drawEditor() {
   else if(page == Radio && selected == RowPrev) footer({{"OK", config.trial.set() ? t("Keep") : t("Return")}, {"^v", t("Select")}, {"BACK", t("Cancel")}});
   else if(page == Radio && selected == RowFind) footer({{"OK", t("Search")}, {"^v", t("Select")}, {"BACK", t("Cancel")}});
   else if(page == Radio && selected == RowAir) footer({{"^v", t("Select")}, {"BACK", t("Cancel")}});
+  else if(page == Radio && selected == RowFreq) footer({{"<>", t("Change")}, {"OK", t("Type")}, {"BACK", t("Cancel")}});
   else if(page == Radio && (selected == RowRegion || selected == RowPreset)) footer({{"OK", t("Choose")}, {"^v", t("Select")}, {"BACK", t("Cancel")}});
   else footer({{"<>", t("Change")}, {"OK", selected == rows - 1 ? t("Save") : t("Next value")}, {"BACK", t("Cancel")}});
 }
-// The network search row: stop a search, test the network found, or search (all: every profile).
+// Typing the frequency (Radio row 2, or Custom in the preset list): MHz with up to 3 decimals, a comma taken as the
+// point. Enter keeps it within FreqMin..FreqMax and goes on to the bandwidth.
+const unsigned FreqChars = 8;
+bool freqEditing() { return page == Radio && selected == RowFreq; }
+void freqEditStart() {
+  edit = String(draft.frequency, 3);
+  editing = true;
+}
+void freqEditSave() {
+  String s = edit;
+  s.replace(',', '.');
+  s.trim();
+  char* end = nullptr;
+  float f = strtof(s.c_str(), &end);
+  if(!s.length() || !end || *end || !isfinite(f) || f < FreqMin || f > FreqMax) {
+    notice(t("Frequency: ") + String(FreqMin, 0) + "-" + String(FreqMax, 0) + t(" MHz"), bad);
+    return;
+  }
+  draft.frequency = roundf(f * 1000) / 1000;
+  editing = false;
+  selected = RowFreq + 1;
+}
 void alter(int dir) {
   if(page == Radio) {
     switch(selected) {
     case RowName: // OK types it
     case RowPreset:
     case RowRegion: return; // OK opens their lists (UiPick.inc)
-    case 2: draft.frequency = constrain(roundf((draft.frequency + dir * .001f) * 1000) / 1000, 863.f, 870.f); break;
+    case RowFreq: draft.frequency = constrain(roundf((draft.frequency + dir * .001f) * 1000) / 1000, FreqMin, FreqMax); break;
     case 3: {
       float bw[] = {62.5, 125, 250, 500};
       int i = 0;
@@ -322,6 +345,7 @@ void editorEnter() {
     editing = true;
     edit = draft.name;
   } else if(page == Radio && selected == RowPreset) openPick(PickPreset);
+  else if(page == Radio && selected == RowFreq) freqEditStart();
   else if(page == Radio && selected == RowRegion) openPick(PickRegion);
   else if(page == Radio && selected == RowPrev) {
     if(!config.trial.set() && !config.previous.set()) {

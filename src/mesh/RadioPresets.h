@@ -66,9 +66,11 @@ inline int find(const char* name) {
     if(!strcmp(list[i].name, name)) return i;
   return -1;
 }
-// The preset the settings are, -1 when none. Several share the radio (EU/UK (Narrow), Switzerland, Netherlands
-// (Limburg)): the one chosen last (Config::preset) when it fits, else the first with the same path hash, else the first.
+// The preset the settings are, -1 when none or Custom was chosen (Config::preset ""). Several share the radio
+// (EU/UK (Narrow), Switzerland, Netherlands (Limburg)): the one chosen last when it fits, else the first with the
+// same path hash, else the first.
 inline int match(const Config& c) {
+  if(!c.preset[0]) return -1;
   int hint = find(c.preset);
   if(hint >= 0 && fits(c, hint)) return hint;
   for(int i = 0; i < Count; i++)

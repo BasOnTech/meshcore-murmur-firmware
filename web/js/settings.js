@@ -188,8 +188,22 @@ async function backupRestore(todo){
  if(!restart){try{config=await request('/api/config')}catch{}refresh()}}
 function utcOptions(){const o=[];for(let m=-720;m<=840;m+=15){const a=Math.abs(m);o.push([m,(m<0?'−':'+')+two(a/60|0)+':'+two(a%60)])}return o}
 function dayOptions(){const o=[];for(let m=0;m<1440;m+=30)o.push([m,two(m/60|0)+':'+two(m%60)]);return o}
+// Regional presets (radio presets, src/mesh/RadioPresets.h): Custom first, then those this board's radio takes. A
+// preset fills in the radio values; changing one so that it no longer fits turns the choice into Custom ('').
+let radioPresets=null,radioPresetsAsked=false;
+const PRESET_KEYS=['frequency','bandwidth','sf','cr','path_hash','region'];
+const presetFits=(p,c)=>!!p&&Math.abs(c.frequency-p.frequency)<.0005&&c.bandwidth===p.bandwidth&&c.sf===p.sf&&c.cr===p.cr&&(!p.path_hash||c.path_hash===p.path_hash);
+function presetMatch(c){const l=radioPresets||[],hint=l.find(p=>p.name===c.preset);if(c.preset==='')return'';
+ return(presetFits(hint,c)?hint:l.find(p=>p.path_hash===c.path_hash&&presetFits(p,c))||l.find(p=>presetFits(p,c)))?.name||''}
+async function loadRadioPresets(){if(radioPresetsAsked)return;radioPresetsAsked=true;
+ try{radioPresets=bkJson(await command('radio presets')).presets||[];if(route==='radio')buildEditor('radio')}catch{radioPresets=[]}}
+function radioPresetSync(k){const sel=$('set-preset');if(!sel)return;
+ if(k==='preset'){const p=radioPresets.find(x=>x.name===draft.preset);if(!p){$('set-frequency')?.focus();return}
+  for(const f of PRESET_KEYS){if(p[f]===undefined||!(f in draft))continue;draft[f]=f==='frequency'?Math.round(p[f]*1000)/1000:p[f];const el=$('set-'+f);if(el)el.value=el.tagName==='SELECT'?JSON.stringify(draft[f]):f==='frequency'?draft[f].toFixed(3):draft[f]}return}
+ if(PRESET_KEYS.includes(k)&&draft.preset&&!presetFits(radioPresets.find(x=>x.name===draft.preset),draft)){draft.preset='';sel.value=JSON.stringify('')}}
 function fields(page){const h=heltec();return page==='radio'?[
- {k:'frequency',n:L('Frequency, MHz'),h:L('1 kHz step; must match on all nodes'),t:'num',min:863,max:870,step:.001},
+ ...radioPresets?.length?[{k:'preset',n:L('Preset'),h:L('MeshCore regional settings. Custom: type your own values below'),t:'sel',o:[['',L('Custom')],...radioPresets.map(p=>[p.name,p.name])]}]:[],
+ {k:'frequency',n:L('Frequency, MHz'),h:L('1 kHz step; must match on all nodes'),t:'num',min:150,max:960,step:.001},
  {k:'bandwidth',n:L('Bandwidth'),h:L('62.5 / 125 / 250 / 500 kHz'),t:'sel',o:[[62.5,L('62.5 kHz')],[125,L('125 kHz')],[250,L('250 kHz')],[500,L('500 kHz')]]},
  {k:'sf',n:L('Spreading factor'),h:L('Higher SF — longer range, but slower'),t:'sel',o:[7,8,9,10,11,12].map(v=>[v,'SF'+v])},
  {k:'cr',n:L('Coding rate'),h:L('Code redundancy 4/5 … 4/8'),t:'sel',o:[5,6,7,8].map(v=>[v,'4/'+v])},
@@ -223,7 +237,7 @@ function fields(page){const h=heltec();return page==='radio'?[
 document.addEventListener('change',async e=>{const k=e.target.dataset.chpolicy;if(!k)return;try{await chanDo({action:'policy',channel:e.target.dataset.channel,[k]:Number(e.target.value)});await loadChans();render()}catch(error){notify(error.message,'bad')}});
 let draft={};
 const same=(k,a,b)=>k==='frequency'?Math.abs(a-b)<.0005:a===b;
-function buildEditor(page){draft={...config};const form=$(page+'Form');
+function buildEditor(page){if(page==='radio'){if(radioPresets)config.preset=presetMatch(config);else loadRadioPresets()}draft={...config};const form=$(page+'Form');
  form.innerHTML=fields(page).map(f=>{const v=config[f.k],id='set-'+f.k;let c;
   if(f.t==='sel')c=`<select id="${id}" data-k="${f.k}">${f.o.map(([val,label])=>`<option value='${JSON.stringify(val)}'${same(f.k,val,v)?' selected':''}>${label}</option>`).join('')}</select>`;
   else if(f.t==='sw')c=`<button type="button" id="${id}" class="sw${v?' on':''}" data-k="${f.k}" role="switch" aria-checked="${!!v}"></button>`;

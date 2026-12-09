@@ -15,6 +15,9 @@ struct RadioProfile {
   uint8_t sf = 0, cr = 0;
   bool set() const { return frequency > 0; }
 };
+// The frequencies the boards' transceivers tune (SX1262, LR1110 sub-GHz: 150-960 MHz). Which of them are legal,
+// and which the antenna is made for, depends on the region: the presets (RadioPresets.h) give the usual ones.
+constexpr float FreqMin = 150.0f, FreqMax = 960.0f;
 struct Config {
   char name[25] = MM_NODE_NAME;
   float frequency = 869.618f, bandwidth = 62.5f; // the Netherlands preset (RadioPresets.h)

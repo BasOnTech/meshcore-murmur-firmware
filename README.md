@@ -92,8 +92,10 @@ python -m esptool --chip esp32s3 --port PORT write-flash --flash-mode dio --flas
   0x0 bootloader.bin 0x8000 partitions.bin 0xe000 boot_app0.bin 0x10000 firmware.bin
 ```
 
-Default radio: the Netherlands preset, 869.618 MHz, BW 62.5 kHz, SF7, CR4/5 — change it in Settings → Radio; all nodes
-of a network must match. Follow your country's radio regulations.
+Default radio: the Netherlands preset, 869.618 MHz, BW 62.5 kHz, SF7, CR4/5 — change it in Settings → Radio: pick your
+region's preset, or Custom (the first in the list) to type the frequency (150–960 MHz) and set BW, SF and CR yourself;
+the web page's Radio settings have the same list. All nodes of a network must match. Follow your country's radio
+regulations and use an antenna made for the band.
 
 ## Build
 

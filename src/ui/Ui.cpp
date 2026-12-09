@@ -1530,6 +1530,7 @@ void drawEditing() {
                                                : page == DiceView     ? diceEditTitle()
                                                : page == ServerHome   ? serverEditTitle()
                                                : page == Remote       ? remoteEditTitle()
+                                               : freqEditing()        ? String(t("Frequency, MHz"))
                                                : page == Radio && selected != RowName ? String(t("Region"))
                                                : regionEditPage()     ? String(t("Region of the channel"))
                                                : pass                 ? fit(t("Wi-Fi password: ") + pendingSsid, 268, bold)
@@ -1543,7 +1544,7 @@ void drawEditing() {
   unsigned first = min(n > 3 ? n - 3 : 0, row); // a long text shows its end, or the row with the cursor
   for(unsigned i = first; i < n && i < first + 3; i++) text(32, 108 + (i - first) * 15, rows[i], textPrimary);
   caretBar(32 + (n ? measure(rows[row].substring(0, bytes)) : 0), 98 + int(row - first) * 15, editCaret.at(edit) == edit.length());
-  textRight(294, 160, String(edit.length()) + "/" + String(key ? 64 : (page == Radio && selected != RowName) || regionEditPage() ? int(regions::NameBytes)
+  textRight(294, 160, freqEditing() ? String(FreqMin, 0) + "-" + String(FreqMax, 0) + t(" MHz") : String(edit.length()) + "/" + String(key ? 64 : (page == Radio && selected != RowName) || regionEditPage() ? int(regions::NameBytes)
                                                                     : page == ChannelAdd                ? channelEditLimit()
                                                                     : page == ServerHome                ? serverEditLimit()
                                                                     : page == Remote                    ? remoteEditLimit()
@@ -1563,6 +1564,8 @@ void drawEditing() {
     text(26, 160, remoteEdit == EditPassword ? t("Saved after a successful login") : t("As in the MeshCore app: ver, get name, neighbors..."), textSubtle, small);
   } else if(page == ServerHome) {
     text(26, 160, serverEditHint(), textSubtle, small);
+  } else if(freqEditing()) {
+    text(26, 160, t("Same on every node; 1 kHz steps"), textSubtle, small);
   } else if((page == Radio && selected != RowName) || regionEditPage()) { // the name (Radio row 0) has none, as before
     text(26, 160, page == Radio ? t("As on repeaters: nl, ams...; empty: none") : t("As on repeaters: nl, ams...; empty: default"), textSubtle, small);
   } else if(page == ThreadsMenu) {
@@ -1780,6 +1783,7 @@ String uiStatus() {
     d["radio_preset"] = settingValue(draft, RowPreset);
     d["radio_name"] = draft.name; // unsaved, like the region
     d["radio_region"] = draft.region; // unsaved: a preset with a scope sets it (RadioPresets.h)
+    d["radio_frequency"] = String(draft.frequency, 3); // unsaved, as typed or stepped
   }
   d["locked"] = locked;
   if(toast.length() && millis() - toastAt < 5000) d["toast"] = toast; // the notice on screen (checks)
@@ -1938,6 +1942,10 @@ void uiKey(int key) {
         channelRegionSave();
         return;
       }
+      if(freqEditing()) {
+        freqEditSave();
+        return;
+      }
       if(page == Radio && selected != RowName) { // a typed region (the region list's "Type a region")
         String r = regions::normalize(edit);
         if(edit.length() && !r.length()) {
@@ -1975,7 +1983,8 @@ void uiKey(int key) {
     }
     if(key >= 32 && key < 127) {
       String ch = String(char(key));
-      if(edit.length() + ch.length() <= (page == Network ? 64u : (page == Radio && selected != RowName) || regionEditPage() ? regions::NameBytes
+      if(freqEditing() && !isdigit(key) && key != '.' && key != ',') return; // MHz: digits and the point
+      if(edit.length() + ch.length() <= (freqEditing() ? FreqChars : page == Network ? 64u : (page == Radio && selected != RowName) || regionEditPage() ? regions::NameBytes
                                                                : page == NetList                   ? 63u
                                                                : page == ServerHome                ? serverEditLimit()
                                                                : page == Remote                    ? remoteEditLimit()

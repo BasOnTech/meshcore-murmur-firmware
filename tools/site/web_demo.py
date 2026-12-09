@@ -330,8 +330,8 @@ RADIO = ('frequency', 'bandwidth', 'sf', 'cr')
 def radio_set(values, mode='normal'):
     now = {k: CONFIG[k] for k in RADIO}
     nxt = {**now, **{k: values[k] for k in RADIO if k in values}}
-    if not 863 <= nxt['frequency'] <= 870:
-        return 'ERR invalid settings; 868 MHz range is 863..870'
+    if not 150 <= nxt['frequency'] <= 960:
+        return 'ERR invalid settings; frequency 150..960 MHz'
     CONFIG.update({k: v for k, v in values.items() if k not in RADIO})
     if nxt != now:
         trial = CONFIG.get('radio_trial')
@@ -350,7 +350,25 @@ def radio_set(values, mode='normal'):
     return 'OK settings saved'
 
 
+def radio_presets():
+    """The regional presets as "radio presets" gives them, read from src/mesh/RadioPresets.h."""
+    import re
+    text = (ROOT / 'src/mesh/RadioPresets.h').read_text()
+    rows = re.findall(r'\{"([^"]+)", ([\d.]+)f?, ([\d.]+)f?, (\d+), (\d+), (\d+)(?:, "([^"]+)")?\}', text)
+    out = []
+    for name, f, bw, sf, cr, hash_, scope in rows:
+        p = {'name': name, 'frequency': float(f), 'bandwidth': float(bw) if '.' in bw else int(bw), 'sf': int(sf), 'cr': int(cr)}
+        if int(hash_):
+            p['path_hash'] = int(hash_)
+        if scope:
+            p['region'] = scope
+        out.append(p)
+    return json.dumps({'current': '', 'presets': out})
+
+
 def radio_command(line):
+    if line == 'radio presets':
+        return radio_presets()
     if line.startswith('radio try '):
         return radio_set(json.loads(line[10:]), 'try')
     if line == 'radio keep':
@@ -362,7 +380,7 @@ def radio_command(line):
         return radio_set(CONFIG['radio_trial'], 'revert') if 'radio_trial' in CONFIG else 'ERR radio: no test'
     if line == 'radio previous':
         return radio_set(CONFIG['radio_prev']) if 'radio_prev' in CONFIG else 'ERR radio: no previous settings'
-    return 'ERR radio try {JSON}|keep|revert|previous'
+    return 'ERR radio try {JSON}|keep|revert|previous|presets'
 
 
 

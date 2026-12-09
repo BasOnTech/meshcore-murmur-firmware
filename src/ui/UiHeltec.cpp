@@ -619,32 +619,21 @@ bool radioChanged() {
     if(radioValue(radioDraft, i) != radioValue(config, i)) return true;
   return false;
 }
-// The frequency digit being set: 0 - megahertz (863..870), 1..3 - the kilohertz digits.
+// The frequency digit being set: 0..2 - the megahertz (FreqMin..FreqMax, always three digits), 3..5 - the kilohertz.
+const int FreqDigits = 6;
 void radioDigitSpan(const String& v, unsigned& from, unsigned& to) {
-  if(radioDigit == 0) {
-    from = 0;
-    to = v.indexOf('.');
-  } else {
-    from = v.indexOf('.') + radioDigit;
-    to = from + 1;
-  }
+  from = radioDigit < 3 ? radioDigit : radioDigit + 1; // past the point
+  to = from + 1;
 }
 void radioStep(int dir) {
   auto& d = radioDraft;
   switch(radioRow) {
   case RowFreq: {
-    long k = lroundf(d.frequency * 1000);
-    if(radioDigit == 0) {
-      k += dir * 1000L;
-      if(k >= 871000) k -= 8000;
-      if(k < 863000) k += 8000;
-    } else {
-      long unit = radioDigit == 1 ? 100 : radioDigit == 2 ? 10
-                                                          : 1;
-      int digit = k / unit % 10;
-      k += ((digit + dir + 10) % 10 - digit) * unit;
-    }
-    d.frequency = constrain(k, 863000L, 870000L) / 1000.f;
+    const long units[FreqDigits] = {100000, 10000, 1000, 100, 10, 1};
+    long k = lroundf(d.frequency * 1000), unit = units[radioDigit];
+    int digit = k / unit % 10;
+    k += (radioDigit == 0 ? 1 + (digit - 1 + dir + 9) % 9 - digit : (digit + dir + 10) % 10 - digit) * unit; // hundreds: 1..9
+    d.frequency = constrain(k, long(FreqMin * 1000), long(FreqMax * 1000)) / 1000.f;
     break;
   }
   case RowBw: {
@@ -706,7 +695,7 @@ void radioButton(bool click, bool hold) {
   if(radioEditing) {
     if(click) radioStep(1);
     else if(hold) {
-      if(radioRow == RowFreq && radioDigit < 3) radioDigit++;
+      if(radioRow == RowFreq && radioDigit < FreqDigits - 1) radioDigit++;
       else {
         radioEditing = false;
         radioDigit = 0;

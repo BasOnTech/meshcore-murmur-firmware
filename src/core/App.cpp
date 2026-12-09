@@ -20,6 +20,7 @@
 #include "games/dice/Dice.h"
 #include "core/Power.h"
 #include "mesh/Regions.h"
+#include "mesh/RadioPresets.h"
 #include "ui/Notifications.h"
 #include "mesh/ChannelPolicy.h"
 #include "mesh/QuickSend.h"
@@ -521,7 +522,7 @@ String applySettings(JsonObjectConst v) {
         strlcpy(next.region, r.c_str(), sizeof next.region);
         regions::keyOf(r, next.regionKey);
       }
-    } else if(name == "preset") { // the regional preset chosen last, by name (RadioPresets.h); "" - none
+    } else if(name == "preset") { // the regional preset chosen last, by name (RadioPresets.h); "" - Custom (own values)
       if(!value.is<const char*>() || value.as<String>().length() >= sizeof next.preset) return "ERR preset: up to 31 bytes";
       strlcpy(next.preset, value.as<const char*>(), sizeof next.preset);
     } else if(name == "lang") {
@@ -554,7 +555,7 @@ String applySettings(JsonObjectConst v) {
       if(name == "merge_messages") next.mergeMessages = n;
     } else return "ERR unknown setting: " + name;
   }
-  if(!next.valid()) return "ERR invalid settings; 868 MHz range is 863..870";
+  if(!next.valid()) return "ERR invalid settings; frequency 150..960 MHz";
   if(!next.sameRadio(config.radio())) {
     if(radioWrite == WriteTry) {
       if(!config.trial.set()) next.trial = config.radio();
@@ -594,11 +595,32 @@ String applySettings(JsonObjectConst v) {
 }
 // Radio profiles of the networks catalogue: "radio try {frequency,bandwidth,sf,cr}" applies one for a test (not saved:
 // a restart returns the saved one), "radio keep" saves the test, "radio revert" ends it, "radio previous" goes back to
-// the profile before the last change (and keeps the current one as the previous).
+// the profile before the last change (and keeps the current one as the previous). "radio presets": the regional
+// presets this board's radio takes (RadioPresets.h) and the one the settings are ("" - Custom), for the web page.
 String radioCommand(const String& line) {
   const Config& c = config;
   String reply;
-  const char* usage = "ERR radio try {frequency,bandwidth,sf,cr}|keep|revert|previous";
+  const char* usage = "ERR radio try {frequency,bandwidth,sf,cr}|keep|revert|previous|presets";
+  if(line == "radio presets") {
+    JsonDocument d;
+    int now = radiopresets::match(c);
+    d["current"] = now < 0 ? "" : radiopresets::list[now].name;
+    JsonArray a = d["presets"].to<JsonArray>();
+    for(int i = 0; i < radiopresets::Count; i++) {
+      if(!radiopresets::usable(c, i)) continue;
+      const auto& p = radiopresets::list[i];
+      JsonObject o = a.add<JsonObject>();
+      o["name"] = p.name;
+      o["frequency"] = p.frequency;
+      o["bandwidth"] = p.bandwidth;
+      o["sf"] = p.sf;
+      o["cr"] = p.cr;
+      if(p.hash) o["path_hash"] = p.hash;
+      if(p.scope) o["region"] = p.scope;
+    }
+    serializeJson(d, reply);
+    return reply;
+  }
   if(line.startsWith("radio try ")) {
     JsonDocument d;
     if(deserializeJson(d, line.substring(10)) || !d.is<JsonObject>() || d.size() != 4) return usage;

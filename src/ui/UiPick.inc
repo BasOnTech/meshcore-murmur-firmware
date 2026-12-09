@@ -41,15 +41,13 @@ void openPick(PickKind kind) {
   if(kind == PickPreset) {
     pick.title = t("Radio preset");
     int now = radiopresets::match(draft);
+    pickAdd(t("Custom"), t("Type your own values"), "", -1); // first: any region, the list or not
+    if(now < 0) pick.current = 0;
     for(int i = 0; i < radiopresets::Count; i++) {
       if(!radiopresets::usable(draft, i)) continue;
       auto& p = radiopresets::list[i];
       if(i == now) pick.current = pick.count;
       pickAdd(p.name, String(p.frequency, 3) + " · SF" + String(p.sf) + " · BW" + String(p.bandwidth, p.bandwidth == int(p.bandwidth) ? 0 : 1), "", i);
-    }
-    if(!pick.count) {
-      notice(t("No preset for this radio"), warn);
-      return;
     }
   } else if(kind == PickNode) {
     pick.title = t("Nodes on the map");
@@ -117,9 +115,14 @@ void pickChoose(int i) {
   String value = pick.values[i];
   PickKind kind = pick.kind;
   closePick();
-  if(kind == PickPreset) {
-    radiopresets::apply(draft, pick.index[i]);
-    return; // saved with the other radio settings (Save)
+  if(kind == PickPreset) { // saved with the other radio settings (Save)
+    if(pick.index[i] >= 0) radiopresets::apply(draft, pick.index[i]);
+    else { // Custom: type the frequency, then step BW, SF and CR
+      draft.preset[0] = 0;
+      selected = RowFreq;
+      freqEditStart();
+    }
+    return;
   }
   if(kind == PickNode) { // centre the map on it, ring it and show its name
     auto& p = meshRadio.peers[pick.index[i]];

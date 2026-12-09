@@ -11,6 +11,9 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
 - Regions (default and per channel, search at neighbouring repeaters, companion commands 54/55/63/64) —
   `src/mesh/Regions.cpp`, `src/mesh/RegionSearch.inc`, `docs/regions.md`, check `tools/hw/region_check.py`.
 - Radio settings test and previous profile — `radio try|keep|revert|previous`, `renderNet` in `web/js/settings.js`.
+- Regional radio presets with Custom first (M9 preset list types the frequency — `freqEdit*` in `src/ui/UiSettings.inc`;
+  web `radio presets`, `radioPreset*` in `web/js/settings.js`; Config::preset "" is Custom) — `src/mesh/RadioPresets.h`.
+  Any frequency 150–960 MHz (`FreqMin`/`FreqMax` in `src/core/Config.h`); the Heltec types it digit by digit.
 - Offline maps on the SD (relief and contour lines from Terrain Tiles during preparation; node map without a base
   layer — `drawMap` in `web/js/map.js`) — `docs/maps-format.md`.
 - Signal radar and Wi-Fi CSI motion sensor — `src/apps/Radar*.cpp`. Homing on a repeater (radar, or "Track" on its

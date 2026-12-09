@@ -381,7 +381,7 @@ class ServerMesh : public mesh::Mesh, public CommonCLICallbacks {
     next.power = prefs.tx_power_dbm;
     next.pathHash = constrain(prefs.path_hash_mode, 0, 2) + 1;
     if(!validName(prefs.node_name)) rejected = "Error: name must be 1-24 bytes of UTF-8";
-    else if(!next.valid()) rejected = "Error: " MM_BOARD_NAME " takes 863-870 MHz, BW 62.5/125/250/500, SF7-12, CR5-8, 0-" + String(MM_MAX_POWER) + " dBm";
+    else if(!next.valid()) rejected = "Error: " MM_BOARD_NAME " takes 150-960 MHz, BW 62.5/125/250/500, SF7-12, CR5-8, 0-" + String(MM_MAX_POWER) + " dBm";
     if(rejected.length()) {
       loadFromConfig();
       return;

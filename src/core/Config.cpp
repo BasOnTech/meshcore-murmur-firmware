@@ -7,7 +7,7 @@
 #include "core/App.h"
 Config config;
 bool Config::valid() const {
-  return isfinite(frequency) && frequency >= 863.0f && frequency <= 870.0f &&
+  return isfinite(frequency) && frequency >= FreqMin && frequency <= FreqMax &&
          (bandwidth == 62.5f || bandwidth == 125.0f || bandwidth == 250.0f || bandwidth == 500.0f) &&
          sf >= 7 && sf <= 12 && cr >= 5 && cr <= 8 && power >= 0 && power <= MM_MAX_POWER && hops <= 7 && pathHash >= 1 && pathHash <= 3 && brightness >= 10 && keyLight <= 100 &&
          (autoLock == 0 || (autoLock >= 30 && autoLock <= 600)) && (dimAfter == 0 || (dimAfter >= 10 && dimAfter <= 600)) && utcOffset >= -720 && utcOffset <= 840 && utcOffset % 15 == 0 &&
@@ -205,8 +205,7 @@ bool Config::save() {
   p.putUShort("quiet_from", quietFrom);
   p.putUShort("quiet_to", quietUntil);
   p.putString("apps", apps);
-  if(preset[0]) p.putString("preset", preset);
-  else if(p.isKey("preset")) p.remove("preset");
+  p.putString("preset", preset); // "": Custom, kept so it does not fall back to the default
   if(region[0]) {
     p.putString("region", region);
     p.putBytes("region_key", regionKey, 16);
