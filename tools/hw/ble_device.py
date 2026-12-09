@@ -38,7 +38,7 @@ async def run(args):
             try:
                 await client.read_gatt_char(TX)
                 break
-            except (TimeoutError, BleakError) as error:
+            except (TimeoutError, asyncio.TimeoutError, BleakError) as error: # distinct before Python 3.11
                 # NimBLE answers "insufficient encryption" or "insufficient authentication" until paired.
                 if isinstance(error, BleakError) and 'is insufficient' not in str(error):
                     raise
