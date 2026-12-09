@@ -1,6 +1,10 @@
 #pragma once
 #include <Arduino.h>
+// RadioLib warns (#warning) against its debug output over native USB CDC (the Heltec); that output is off.
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wcpp"
 #include <RadioLib.h>
+#pragma GCC diagnostic pop
 #include <ArduinoJson.h>
 #include "core/Wire.h"
 #include "hw/Board.h"

@@ -1,3 +1,6 @@
+// NimBLE-Arduino 2's NimBLEStream hides Print::availableForWrite(). GCC reports it at Print.h, which comes in
+// before NimBLE, so the warning is off for the whole file.
+#pragma GCC diagnostic ignored "-Woverloaded-virtual"
 #include "core/App.h"
 #include "games/pet/Pet.h"
 #include "games/dice/Dice.h"
