@@ -14,3 +14,9 @@
 #define CONFIG_BT_NIMBLE_MSYS_2_BLOCK_COUNT 0
 #undef CONFIG_BT_NIMBLE_TRANSPORT_ACL_FROM_LL_COUNT
 #define CONFIG_BT_NIMBLE_TRANSPORT_ACL_FROM_LL_COUNT 12
+
+// The host's own allocations (the mbuf pools above, GATT tables, connection state) in PSRAM, as ESP-IDF's
+// CONFIG_BT_NIMBLE_MEM_ALLOC_MODE_EXTERNAL does; the controller keeps its internal RAM. NimBLE-Arduino's
+// allocator tests the INTERNAL mode first, which the core's sdkconfig sets.
+#undef CONFIG_BT_NIMBLE_MEM_ALLOC_MODE_INTERNAL
+#define CONFIG_BT_NIMBLE_MEM_ALLOC_MODE_EXTERNAL 1
