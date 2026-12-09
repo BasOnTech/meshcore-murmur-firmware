@@ -537,7 +537,7 @@ void openRolePick(bool atBoot) {
 #endif
 template <class T>
 String applyOne(const char* key, T value) {
-  StaticJsonDocument<96> d;
+  JsonDocument d;
   d[key] = value;
   return applySettings(d.as<JsonObjectConst>());
 }
@@ -685,7 +685,7 @@ void radioSave() {
     notice(t("Nothing to save"));
     return;
   }
-  StaticJsonDocument<256> j;
+  JsonDocument j;
   auto& d = radioDraft;
   j["frequency"] = d.frequency;
   j["bandwidth"] = d.bandwidth;
@@ -1237,7 +1237,7 @@ void run(Act a) {
       showPage(nextPage());
       return;
     }
-    StaticJsonDocument<128> d;
+    JsonDocument d;
     d["action"] = a == ActPeopleReset ? "reset" : a == ActPeopleClear ? "window_reset"
                                                                       : "settings";
     if(a == ActPeopleBle) d["ble"] = !people::settings.ble;
@@ -1276,7 +1276,7 @@ void run(Act a) {
 #if MM_WARDRIVE
   case ActWardriveRun:
   case ActWardriveNets: {
-    StaticJsonDocument<128> d;
+    JsonDocument d;
     d["action"] = a == ActWardriveRun && wardrive::running() ? "stop" : "settings";
     if(a == ActWardriveNets) d["nets"] = !wardrive::settings.nets;
     else if(!wardrive::running()) {
@@ -1688,7 +1688,7 @@ bool quickKey(int key) {
         return true;
       }
       quickTargetIndex %= quickTargetCount();
-      StaticJsonDocument<128> d;
+      JsonDocument d;
       d["action"] = "target";
       d["to"] = meshRadio.idText(quickTarget(quickTargetIndex));
       String r = quickSend::command(d.as<JsonObjectConst>());
@@ -2475,7 +2475,7 @@ void uiBegin() {
   draw();
 }
 String uiStatus() {
-  StaticJsonDocument<1024> d;
+  JsonDocument d;
   if(page == QuickPage) {
     d["quick_row"] = quickIndex;
     if(!quickTargets && quickIndex && quickIndex <= quickSend::Count) d["quick_index"] = quickIndex - 1;

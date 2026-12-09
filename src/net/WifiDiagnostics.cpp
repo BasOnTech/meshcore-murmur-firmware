@@ -54,7 +54,7 @@ void worker(void* raw) {
     stage = "apis";
     apis = true;
     const char* paths[] = {"/api/status", "/api/clock", "/api/config", "/api/messages", "/api/nodes", "/api/maps", "/api/maps/areas", "/api/navigation", "/api/connections", "/api/radar", "/api/chess"};
-    DynamicJsonDocument d(24576);
+    JsonDocument d;
     for(auto path : paths) {
       String response = get(path);
       if(failure.length() || deserializeJson(d, response)) {
@@ -162,7 +162,7 @@ String startWifiProbe(JsonObjectConst values) {
   return "OK physical Wi-Fi probe started";
 }
 String wifiProbeResult() {
-  StaticJsonDocument<1024> d;
+  JsonDocument d;
   bool active, complete;
   taskENTER_CRITICAL(&guard);
   active = running;

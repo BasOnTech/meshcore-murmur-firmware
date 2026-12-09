@@ -1504,9 +1504,9 @@ void MeshRadio::pathJson(JsonObject j, const ChatMessage& m) {
   }
   if(m.heard) j["heard"] = m.heard;
   if(m.echoes) {
-    JsonArray a = j.createNestedArray("echoes");
+    JsonArray a = j["echoes"].to<JsonArray>();
     for(unsigned i = 0; i < m.echoes; i++) {
-      JsonObject e = a.createNestedObject();
+      JsonObject e = a.add<JsonObject>();
       e["hash"] = hexOf(m.echo[i].hash, m.echo[i].size);
       e["snr"] = m.echo[i].snr / 4.0f;
     }

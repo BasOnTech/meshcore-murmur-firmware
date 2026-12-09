@@ -65,7 +65,7 @@ String json() {
   String r = "{\"max\":" + String(Max) + ",\"aliases\":[";
   for(unsigned i = 0; i < st.n; i++) {
     if(i) r += ',';
-    StaticJsonDocument<160> d;
+    JsonDocument d;
     d["id"] = idText(st.e[i].id);
     d["name"] = st.e[i].name;
     String one;
@@ -77,7 +77,7 @@ String json() {
 String command(const String& line) {
   if(line == "alias") return json();
   if(line.startsWith("alias set ")) {
-    StaticJsonDocument<256> d;
+    JsonDocument d;
     if(deserializeJson(d, line.substring(10))) return "ERR alias JSON";
     const char* hex = d["id"] | "";
     char* end = nullptr;

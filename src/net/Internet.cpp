@@ -189,10 +189,10 @@ double number(JsonVariantConst v) { return v.is<const char*>() ? atof(v.as<const
 bool locateBy(const char* url, Job& j) {
   Sink sink;
   if(!get(url, sink, j.code, j.error)) return false;
-  StaticJsonDocument<96> filter;
+  JsonDocument filter;
   filter["latitude"] = true;
   filter["longitude"] = true;
-  DynamicJsonDocument d(512);
+  JsonDocument d;
   if(deserializeJson(d, (const char*)body, sink.size, DeserializationOption::Filter(filter))) {
     strlcpy(j.error, "Location JSON", 64);
     return false;
@@ -748,7 +748,7 @@ String Internet::stateText() {
 // No passwords and no names of other people's networks: only the saved ones.
 String Internet::info() {
   static const char* names[] = {"off", "no_network", "scanning", "connecting", "online", "paused"};
-  DynamicJsonDocument d(1536);
+  JsonDocument d;
   d["enabled"] = enabled;
   d["state"] = nameAt(names, state);
   d["online"] = online();
@@ -762,11 +762,11 @@ String Internet::info() {
   d["clock_source"] = hardware.clockSource;
   d["visible"] = seenCount;
   d["scan_age"] = scannedAt ? int32_t((millis() - scannedAt) / 1000) : -1;
-  JsonArray a = d.createNestedArray("saved");
+  JsonArray a = d["saved"].to<JsonArray>();
   for(unsigned i = 0; i < MaxSaved; i++) {
     String n = savedName(i);
     if(!n.length()) continue;
-    JsonObject o = a.createNestedObject();
+    JsonObject o = a.add<JsonObject>();
     o["ssid"] = n;
     bool inRange = false;
     for(unsigned k = 0; k < seenCount; k++)
@@ -813,12 +813,12 @@ String Internet::command(const String& line) {
     return "OK scan requested";
   }
   if(line.startsWith("internet save ")) {
-    StaticJsonDocument<256> d;
+    JsonDocument d;
     if(deserializeJson(d, line.substring(14)) || !d["ssid"].is<const char*>()) return "ERR internet save JSON";
     return save(d["ssid"], d["password"] | "") ? "OK network saved" : "ERR " + error;
   }
   if(line.startsWith("internet add ")) {
-    StaticJsonDocument<256> d;
+    JsonDocument d;
     if(deserializeJson(d, line.substring(13)) || !d["ssid"].is<const char*>()) return "ERR internet add JSON";
     String name = d["ssid"].as<String>(), password = d["password"] | "";
     if(!save(name, password)) return "ERR " + error;

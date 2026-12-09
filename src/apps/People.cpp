@@ -186,13 +186,13 @@ void tick() {
   wifiTick();
 }
 String json() {
-  DynamicJsonDocument d(2048);
+  JsonDocument d;
   d["manual"] = value();
   d["current"] = tally.current;
   d["counters_max"] = Counters;
-  JsonArray cards = d.createNestedArray("counters");
+  JsonArray cards = d["counters"].to<JsonArray>();
   for(unsigned i = 0; i < tally.count; i++) {
-    JsonObject o = cards.createNestedObject();
+    JsonObject o = cards.add<JsonObject>();
     o["name"] = tally.list[i].name;
     o["value"] = tally.list[i].value;
     o["color"] = tally.list[i].color;

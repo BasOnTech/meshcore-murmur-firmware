@@ -91,7 +91,7 @@ String json() {
   String r = "{\"max\":" + String(Max) + ",\"dropped\":" + String(drops) + ",\"blocked\":[";
   for(unsigned i = 0; i < st.n; i++) {
     if(i) r += ',';
-    StaticJsonDocument<192> d;
+    JsonDocument d;
     d["name"] = st.e[i].name;
     if(!zeroKey(st.e[i].key)) d["key"] = hex(st.e[i].key);
     String one;
@@ -104,7 +104,7 @@ String json() {
 String command(const String& line) {
   if(line == "block") return json();
   if(line.startsWith("block add ")) {
-    StaticJsonDocument<256> d;
+    JsonDocument d;
     if(deserializeJson(d, line.substring(10))) return "ERR block JSON";
     uint8_t key[32];
     const char* k = d["key"] | "";

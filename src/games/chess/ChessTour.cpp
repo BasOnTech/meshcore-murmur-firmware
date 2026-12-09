@@ -864,13 +864,13 @@ uint64_t Net::opponent(const Tour& t, const Pair& p) const {
 }
 
 String Net::json() const {
-  DynamicJsonDocument d(12288);
+  JsonDocument d;
   JsonArray list = d.to<JsonArray>();
   static const char* states[] = {"free", "inviting", "invited", "declined", "running", "over", "cancelled"};
   static const char* results[] = {"", "white", "black", "draw", "bye", "disputed"};
   for(auto& t : tours) {
     if(t.state == Free) continue;
-    JsonObject o = list.createNestedObject();
+    JsonObject o = list.add<JsonObject>();
     o["id"] = hex4(t.id);
     o["name"] = t.name;
     o["state"] = nameAt(states, t.state);
@@ -882,10 +882,10 @@ String Net::json() const {
     o["round"] = t.round;
     o["unseen"] = t.unseen;
     if(t.organising()) {
-      JsonArray ps = o.createNestedArray("players");
+      JsonArray ps = o["players"].to<JsonArray>();
       static const char* ps_[] = {"asked", "joined", "refused"};
       for(unsigned i = 0; i < t.playerCount; i++) {
-        JsonObject p = ps.createNestedObject();
+        JsonObject p = ps.add<JsonObject>();
         p["id"] = meshRadio.idText(t.players[i].id);
         p["name"] = t.players[i].name;
         p["state"] = ps_[t.players[i].state < 3 ? t.players[i].state : 0];
@@ -893,20 +893,20 @@ String Net::json() const {
     }
     Row rows[MaxPlayers];
     unsigned n = standings(t, rows);
-    JsonArray st = o.createNestedArray("standings");
+    JsonArray st = o["standings"].to<JsonArray>();
     for(unsigned i = 0; i < n; i++) {
-      JsonObject r = st.createNestedObject();
+      JsonObject r = st.add<JsonObject>();
       r["id"] = hex6(rows[i].id);
       r["name"] = rows[i].name;
       r["points"] = rows[i].half / 2.0;
       r["buchholz"] = rows[i].buch / 2.0;
       r["me"] = rows[i].me;
     }
-    JsonArray games = o.createNestedArray("my_games");
+    JsonArray games = o["my_games"].to<JsonArray>();
     for(unsigned r = 1; r <= t.round && r <= MaxRounds; r++) {
       const Pair* p = myPair(t, r);
       if(!p) continue;
-      JsonObject g = games.createNestedObject();
+      JsonObject g = games.add<JsonObject>();
       g["round"] = r;
       uint8_t c = myColor(t, *p);
       g["color"] = c == 2 ? "bye" : c ? "black"
@@ -919,11 +919,11 @@ String Net::json() const {
       g["result"] = nameAt(results, p->result);
     }
     if(t.organising() && t.round) {
-      JsonArray pr = o.createNestedArray("pairs");
+      JsonArray pr = o["pairs"].to<JsonArray>();
       unsigned r = t.round - 1;
       for(unsigned k = 0; k < t.pairCount[r]; k++) {
         const Pair& p = t.pairs[r][k];
-        JsonObject x = pr.createNestedObject();
+        JsonObject x = pr.add<JsonObject>();
         x["white"] = t.players[p.white].name;
         if(p.black < MaxPlayers) {
           x["black"] = t.players[p.black].name;

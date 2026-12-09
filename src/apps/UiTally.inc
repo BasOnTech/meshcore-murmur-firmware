@@ -137,7 +137,7 @@ bool tallyKey(int key) {
   }
   if(key == 'b' || key == 'w') {
     bool ble = key == 'b', on = ble ? !people::settings.ble : !people::settings.wifi;
-    StaticJsonDocument<96> j;
+    JsonDocument j;
     j["action"] = "settings";
     j[ble ? "ble" : "wifi"] = on;
     String r = people::command(j.as<JsonObjectConst>());

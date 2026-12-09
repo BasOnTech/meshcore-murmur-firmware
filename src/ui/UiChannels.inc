@@ -658,7 +658,7 @@ void chatSoundToggle(const channels::Channel* c) {
     notice(!done ? String(t("Too many chats with their own sound")) : done == 2 ? String(t("Not saved: kept until restart")) : on ? t("Sound on") : t("Sound off"), done == 1 ? ok : warn);
     return;
   }
-  StaticJsonDocument<32> d;
+  JsonDocument d;
   d["sound"] = c->policy.sound ? 0 : 1;
   String r = channelPolicy::set(c->id, d.as<JsonObjectConst>());
   bool saved = r.startsWith("OK");

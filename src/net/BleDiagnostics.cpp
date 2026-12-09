@@ -167,7 +167,7 @@ void probe(void*) {
     portENTER_CRITICAL(&guard);
     state.statusBytes = used;
     portEXIT_CRITICAL(&guard);
-    DynamicJsonDocument document(capacity);
+    JsonDocument document;
     if(!flag(&State::status, !deserializeJson(document, response) && document["firmware"] == MESHMM_FIRMWARE && document["radio"].as<bool>())) {
       error("Invalid fragmented status JSON");
       break;
@@ -265,7 +265,7 @@ String startBleProbe(JsonObjectConst options) {
 }
 String bleProbeResult() {
   State value = snapshot();
-  StaticJsonDocument<768> d;
+  JsonDocument d;
   d["running"] = value.running;
   d["done"] = value.done;
   d["stage"] = value.stage;

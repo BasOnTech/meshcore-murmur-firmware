@@ -165,7 +165,7 @@ void Radar::addActivity(float value, uint32_t at) {
 // USB diagnostics: counts, strengths, channels and mesh node IDs; nearby networks and
 // Bluetooth addresses stay on the screen and are never exported.
 String Radar::json() const {
-  StaticJsonDocument<2048> d;
+  JsonDocument d;
   const char *states[] = {"off", "ready", "portal", "busy", "failed"}, *bleStates[] = {"off", "ready", "busy", "failed"}, *kinds[] = {"wifi", "ble", "lora"}, *devices[] = {"unknown", "phone", "watch", "audio", "personal"};
   uint32_t now = millis();
   d["active"] = active;
@@ -185,11 +185,11 @@ String Radar::json() const {
   if(t.kind==RadarTarget::Wifi)o["channel"]=t.channel;if(t.kind==RadarTarget::Ble)o["device"]=devices[t.device];
   if(t.kind==RadarTarget::Lora){char node[17];snprintf(node,sizeof node,"%04lX%08lX",(unsigned long)(t.id>>32),(unsigned long)(t.id&0xffffffffu));o["node"]=node;}
   o["meshmesh"]=t.kind==RadarTarget::Lora||(t.kind==RadarTarget::Ble?!strncmp(t.name,"MeshCore-",9)||!strncmp(t.name,"Murmur ",7)||!strncmp(t.name,"MeshMesh ",9):!strncmp(t.name,"MM-",3));o["age_ms"]=now-t.seen; };
-  JsonArray a = d.createNestedArray("strongest");
-  for(unsigned i = 0; i < count && i < 10; i++) describe(a.createNestedObject(), targets[i]);
+  JsonArray a = d["strongest"].to<JsonArray>();
+  for(unsigned i = 0; i < count && i < 10; i++) describe(a.add<JsonObject>(), targets[i]);
   d["tracking"] = tracking;
   if(tracking) {
-    JsonObject f = d.createNestedObject("focus");
+    JsonObject f = d["focus"].to<JsonObject>();
     describe(f, focus);
     f["samples"] = samples;
     f["rate"] = rate;
@@ -206,7 +206,7 @@ String Radar::json() const {
     }
   }
   const char* roles[] = {"off", "beacon", "sensor"};
-  JsonObject c = d.createNestedObject("csi");
+  JsonObject c = d["csi"].to<JsonObject>();
   c["role"] = roles[csi];
   c["running"] = csiRunning;
   c["rate"] = csiRate;
@@ -237,7 +237,7 @@ String Radar::json() const {
   return s;
 }
 String Radar::webJson() const {
-  DynamicJsonDocument d(16384);
+  JsonDocument d;
   const char *states[] = {"off", "ready", "portal", "busy", "failed"}, *bleStates[] = {"off", "ready", "busy", "failed"}, *kinds[] = {"wifi", "ble", "lora"}, *devices[] = {"unknown", "phone", "watch", "audio", "personal"}, *roles[] = {"off", "beacon", "sensor"};
   uint32_t now = millis();
   d["active"] = active;
@@ -250,10 +250,10 @@ String Radar::webJson() const {
   if(t.kind==RadarTarget::Wifi){o["channel"]=t.channel;o["open"]=t.open;}
   if(t.kind==RadarTarget::Ble){o["device"]=devices[t.device];if(t.vendor!=0xffff)o["vendor"]=t.vendor;}
   if(t.kind==RadarTarget::Lora){char node[17];snprintf(node,sizeof node,"%04lX%08lX",(unsigned long)(t.id>>32),(unsigned long)(t.id&0xffffffffu));o["node"]=node;} };
-  JsonArray a = d.createNestedArray("targets");
-  for(unsigned i = 0; i < count && i < 40; i++) describe(a.createNestedObject(), targets[i]);
+  JsonArray a = d["targets"].to<JsonArray>();
+  for(unsigned i = 0; i < count && i < 40; i++) describe(a.add<JsonObject>(), targets[i]);
   if(tracking) {
-    JsonObject f = d.createNestedObject("focus");
+    JsonObject f = d["focus"].to<JsonObject>();
     describe(f, focus);
     f["samples"] = samples;
     f["rate"] = rate;
@@ -269,10 +269,10 @@ String Radar::webJson() const {
       f["ask_paused"] = askPaused;
       if(heardUs != -128) f["heard_us_snr"] = heardUs / 4.0f;
     }
-    JsonArray h = f.createNestedArray("history");
+    JsonArray h = f["history"].to<JsonArray>();
     for(unsigned i = 0; i < historyCount(); i++) h.add(sample(i));
   }
-  JsonObject c = d.createNestedObject("csi");
+  JsonObject c = d["csi"].to<JsonObject>();
   c["role"] = roles[csi];
   c["running"] = csiRunning;
   c["rate"] = csiRate;
@@ -285,7 +285,7 @@ String Radar::webJson() const {
     c["threshold"] = serialized(String(motionThreshold() * 1000, 2));
     c["calibrated"] = baseline > 0;
     if(calibrateUntil) c["calibrating_ms"] = int32_t(calibrateUntil - now) > 0 ? calibrateUntil - now : 0;
-    JsonArray m = c.createNestedArray("history");
+    JsonArray m = c["history"].to<JsonArray>();
     for(unsigned i = 0; i < motionCount(); i++) m.add(serialized(String(motion(i) * 1000, 2)));
   }
   String s;

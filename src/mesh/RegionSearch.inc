@@ -186,15 +186,15 @@ bool onAnswer(const uint8_t* key, const uint8_t* data, uint8_t len) {
 }
 bool onResponse(const ContactInfo& c, const uint8_t* data, uint8_t len) { return onAnswer(c.id.pub_key, data, len); }
 String json() {
-  StaticJsonDocument<1024> d;
+  JsonDocument d;
   const char* states[] = {"idle", "listening", "asking", "done"};
   d["state"] = states[search.state];
   d["repeaters"] = search.repeaters;
   d["answered"] = search.answered;
   if(search.at) d["age"] = (millis() - search.at) / 1000;
-  JsonArray a = d.createNestedArray("found");
+  JsonArray a = d["found"].to<JsonArray>();
   for(unsigned i = 0; i < search.count; i++) {
-    JsonObject o = a.createNestedObject();
+    JsonObject o = a.add<JsonObject>();
     o["name"] = search.found[i].name;
     o["repeaters"] = search.found[i].repeaters;
   }

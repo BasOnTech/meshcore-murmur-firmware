@@ -83,7 +83,7 @@ uint32_t rowChecksum(uint32_t crc, const char* row, size_t length) {
 }
 uint32_t rowChecksum(uint32_t crc, const String& row) { return rowChecksum(crc, row.c_str(), row.length()); }
 String historyRow(const MeshRadio& radio, const ChatMessage& m) {
-  StaticJsonDocument<1024> d;
+  JsonDocument d;
   d["protocol"] = m.protocol;
   d["source"] = radio.idText(m.source);
   d["destination"] = radio.idText(m.destination);
@@ -113,13 +113,13 @@ bool completedHistory(HistoryFs* fs) {
   std::unique_ptr<RowReader> reader(new(std::nothrow) RowReader(f));
   size_t length;
   while(const char* row = reader ? reader->next(length) : nullptr) {
-    StaticJsonDocument<1024> d;
+    JsonDocument d;
     if(deserializeJson(d, row, length)) break;
-    if(d.containsKey("mm_commit")) {
+    if(!d["mm_commit"].isUnbound()) {
       valid = reader->done() && d["mm_commit"].as<unsigned>() == n && d["crc"].as<uint32_t>() == crc;
       break;
     }
-    if(!d.containsKey("source") || ++n > 4 * MeshRadio::HistoryCap) break;
+    if(d["source"].isUnbound() || ++n > 4 * MeshRadio::HistoryCap) break;
     crc = rowChecksum(crc, row, length);
   }
   f.close();
@@ -234,8 +234,8 @@ void MeshRadio::restoreHistory() {
     std::unique_ptr<RowReader> reader(new(std::nothrow) RowReader(f));
     size_t length;
     while(const char* row = reader ? reader->next(length) : nullptr) {
-      StaticJsonDocument<1024> d;
-      if(deserializeJson(d, row, length) || !d.containsKey("source")) continue;
+      JsonDocument d;
+      if(deserializeJson(d, row, length) || d["source"].isUnbound()) continue;
       logRows++;
       ChatMessage m;
       m.protocol = d["protocol"] | 1;

@@ -251,7 +251,7 @@ void alter(int dir) {
 }
 // Keep the settings JSON off uiKey's stack: the saved-map library also needs SD/JSON stack space.
 void saveDraft() {
-  DynamicJsonDocument d(4096);
+  JsonDocument d;
   auto error = deserializeJson(d, configJson());
   if(error) {
     notice(error.c_str(), bad);

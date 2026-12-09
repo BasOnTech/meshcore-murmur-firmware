@@ -110,7 +110,7 @@ bool Hardware::setUtc(uint32_t epoch, const char* source, bool persist) {
   return true;
 }
 String Hardware::clockInfo() {
-  StaticJsonDocument<768> d;
+  JsonDocument d;
   d["unix"] = int64_t(time(nullptr));
   d["source"] = clockSource;
   d["trusted"] = clockTrusted;

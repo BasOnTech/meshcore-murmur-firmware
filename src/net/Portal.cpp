@@ -197,7 +197,7 @@ String webRadarCommand(const String& line) {
     webRadarAt = millis();
     return radar.webJson();
   }
-  StaticJsonDocument<256> d;
+  JsonDocument d;
   if(deserializeJson(d, line.substring(9)) || !d.is<JsonObject>()) return "ERR radar do {JSON}";
   if(webRadar) webRadarAt = millis();
   return radarAction(d.as<JsonObjectConst>());
@@ -214,7 +214,7 @@ bool bleConnected() {
 }
 uint32_t blePin() { return pinCode; }
 String connectionCredentials() {
-  StaticJsonDocument<512> d;
+  JsonDocument d;
   d["wifi"] = wifiOn;
   d["ssid"] = "MM-" + meshRadio.idText(meshRadio.nodeId).substring(6);
   d["password"] = password;
@@ -255,11 +255,11 @@ void portalBegin() {
   server.on("/api/navigation", HTTP_GET, [] {if(authorized())answer(navigation.info()); });
   server.on("/api/maps/areas", HTTP_GET, [] {if(authorized())answer(maps.areas()); });
   server.on("/api/maps", HTTP_GET, [] {if(authorized())answer(maps.info()); });
-  server.on("/api/maps/chunk", HTTP_POST, [] {if(!authorized())return;DynamicJsonDocument d(4096);if(deserializeJson(d,server.arg("plain"))||!d["data"].is<const char*>()){answer("ERR map chunk JSON",false);return;}String encoded=d["data"];uint8_t bytes[2048];size_t n=0;if(mbedtls_base64_decode(bytes,sizeof(bytes),&n,(const uint8_t*)encoded.c_str(),encoded.length())){answer("ERR map base64",false);return;}bool ok=maps.uploadChunk(bytes,n);answer(ok?"OK map chunk":"ERR "+maps.error,ok); });
+  server.on("/api/maps/chunk", HTTP_POST, [] {if(!authorized())return;JsonDocument d;if(deserializeJson(d,server.arg("plain"))||!d["data"].is<const char*>()){answer("ERR map chunk JSON",false);return;}String encoded=d["data"];uint8_t bytes[2048];size_t n=0;if(mbedtls_base64_decode(bytes,sizeof(bytes),&n,(const uint8_t*)encoded.c_str(),encoded.length())){answer("ERR map base64",false);return;}bool ok=maps.uploadChunk(bytes,n);answer(ok?"OK map chunk":"ERR "+maps.error,ok); });
   server.on("/api/maps/tile", HTTP_GET, [] {if(!authorized())return;if(!server.hasArg("z")||!server.hasArg("x")||!server.hasArg("y")){answer("ERR tile coordinates",false);return;}File f=maps.openTile(server.arg("z").toInt(),server.arg("x").toInt(),server.arg("y").toInt());if(!f){server.send(404,"text/plain","Map tile not saved");return;}server.streamFile(f,"application/octet-stream");f.close(); });
   server.on("/api/connections", HTTP_GET, [] {if(authorized())answer(connectionCredentials()); });
   server.on("/api/radar", HTTP_GET, [] {if(!authorized())return;if(server.arg("open")=="1"){if(!radar.active)radar.open();webRadar=true;webRadarAt=millis();}answer(radar.webJson()); });
-  server.on("/api/radar", HTTP_POST, [] {if(!authorized())return;StaticJsonDocument<256>d;if(deserializeJson(d,server.arg("plain"))||!d.is<JsonObject>()){answer("Invalid JSON",false);return;}if(webRadar)webRadarAt=millis();String reply=radarAction(d.as<JsonObjectConst>());answer(reply,reply.startsWith("OK")); });
+  server.on("/api/radar", HTTP_POST, [] {if(!authorized())return;JsonDocument d;if(deserializeJson(d,server.arg("plain"))||!d.is<JsonObject>()){answer("Invalid JSON",false);return;}if(webRadar)webRadarAt=millis();String reply=radarAction(d.as<JsonObjectConst>());answer(reply,reply.startsWith("OK")); });
   // Chess: the list with the latest news, or one game (?id=3F2A); moves go through /api/command.
   server.on("/api/pet", HTTP_GET, [] {if(authorized())answer(creature.json()); }); // actions through /api/command ("pet ...")
   server.on("/api/dice", HTTP_GET, [] {if(authorized())answer(dicer.json()); }); // actions through /api/command ("dice ...")
@@ -268,7 +268,7 @@ void portalBegin() {
   server.on("/api/chess", HTTP_GET, [] {if(!authorized())return;if(server.hasArg("rating")){answer(chessNet.command("chess rating"));return;}if(!server.hasArg("id")){answer(chessNet.web());return;}char* e=nullptr;unsigned long id=strtoul(server.arg("id").c_str(),&e,16);ChessMatch* m=id&&e&&!*e?chessNet.find(uint16_t(id)):nullptr;if(!m){answer("Unknown game",false);return;}answer(chessNet.detail(*m)); });
   // Channels: the private keys only over the access point, as /api/key (the home network carries plain HTTP).
   server.on("/api/channels", HTTP_GET, [] {if(authorized())answer(channelsJson(wifiOn)); });
-  server.on("/api/channels", HTTP_POST, [] {if(!authorized())return;StaticJsonDocument<512>d;if(deserializeJson(d,server.arg("plain"))||!d.is<JsonObject>()){answer("Invalid JSON",false);return;}String reply=channelCommand(d.as<JsonObjectConst>());answer(reply,!reply.startsWith("ERR")); });
+  server.on("/api/channels", HTTP_POST, [] {if(!authorized())return;JsonDocument d;if(deserializeJson(d,server.arg("plain"))||!d.is<JsonObject>()){answer("Invalid JSON",false);return;}String reply=channelCommand(d.as<JsonObjectConst>());answer(reply,!reply.startsWith("ERR")); });
   server.on("/api/wardrive", HTTP_GET, [] {if(authorized())answer(executeCommand("wardrive")); });
   server.on("/api/wardrive", HTTP_POST, [] {if(authorized()){String reply=executeCommand("wardrive do "+server.arg("plain"));answer(reply,!reply.startsWith("ERR"));} });
   server.on("/api/wardrive/log", HTTP_GET, [] {if(authorized()){String reply=executeCommand("wardrive log "+server.arg("kind")+" "+String(server.arg("from").toInt()));answer(reply,!reply.startsWith("ERR"));} });
@@ -281,10 +281,10 @@ void portalBegin() {
     server.setContentLength(CONTENT_LENGTH_UNKNOWN);server.send(200,"application/json","");
     for(size_t n=0;;){const uint8_t* b=h.peek(n);if(!b||!n)break;server.sendContent((const char*)b,n);h.advance(n);}server.sendContent(""); });
   server.on("/api/config", HTTP_GET, [] {if(authorized())answer(configJson()); });
-  server.on("/api/config", HTTP_POST, [] {if(!authorized())return;StaticJsonDocument<2048>d;if(deserializeJson(d,server.arg("plain"))||!d.is<JsonObject>()){answer("Invalid JSON",false);return;}String reply=applySettings(d.as<JsonObjectConst>());answer(reply,reply.startsWith("OK")); });
+  server.on("/api/config", HTTP_POST, [] {if(!authorized())return;JsonDocument d;if(deserializeJson(d,server.arg("plain"))||!d.is<JsonObject>()){answer("Invalid JSON",false);return;}String reply=applySettings(d.as<JsonObjectConst>());answer(reply,reply.startsWith("OK")); });
   // Commands can enter SD/FAT while the WebServer call chain is on the loop stack.
-  server.on("/api/command", HTTP_POST, [] {if(!authorized())return;DynamicJsonDocument d(2048);if(deserializeJson(d,server.arg("plain"))||!d["command"].is<const char*>()){answer("Invalid command",false);return;}if(d["command"]=="wifi"){wifiOffPending=true;answer("OK Wi-Fi off after this reply");return;}String line=d["command"].as<String>();line.trim();if(!wifiOn&&line.startsWith("identity")){answer("ERR the key is given out on the device access point only",false);return;}String reply=executeCommand(d["command"].as<String>());answer(reply,!reply.startsWith("ERR")); });
-  server.on("/api/send", HTTP_POST, [] {if(!authorized())return;StaticJsonDocument<1024>d;if(deserializeJson(d,server.arg("plain"))||!d["text"].is<const char*>()||!d["to"].is<const char*>()){answer("Invalid message",false);return;}String reply=executeCommand("send "+d["to"].as<String>()+" "+d["text"].as<String>());answer(reply,reply.startsWith("OK")); });
+  server.on("/api/command", HTTP_POST, [] {if(!authorized())return;JsonDocument d;if(deserializeJson(d,server.arg("plain"))||!d["command"].is<const char*>()){answer("Invalid command",false);return;}if(d["command"]=="wifi"){wifiOffPending=true;answer("OK Wi-Fi off after this reply");return;}String line=d["command"].as<String>();line.trim();if(!wifiOn&&line.startsWith("identity")){answer("ERR the key is given out on the device access point only",false);return;}String reply=executeCommand(d["command"].as<String>());answer(reply,!reply.startsWith("ERR")); });
+  server.on("/api/send", HTTP_POST, [] {if(!authorized())return;JsonDocument d;if(deserializeJson(d,server.arg("plain"))||!d["text"].is<const char*>()||!d["to"].is<const char*>()){answer("Invalid message",false);return;}String reply=executeCommand("send "+d["to"].as<String>()+" "+d["text"].as<String>());answer(reply,reply.startsWith("OK")); });
   server.onNotFound([] { server.send(404, "text/plain", "Not found"); });
 }
 void portalToggle() {
