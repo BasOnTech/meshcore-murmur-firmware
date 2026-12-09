@@ -25,6 +25,8 @@
 #include <bootloader_random.h>
 #include <mbedtls/base64.h>
 #include "nimble/porting/nimble/include/os/os_mbuf.h"
+#include "nimble/nimble/host/include/host/ble_store.h"
+#include <nvs.h>
 
 namespace {
 WebServer server(80);
@@ -174,6 +176,28 @@ void advertise() {
   a->setAdvertisementData(adv);
   a->setScanResponseData(scan);
 }
+}
+// NimBLE-Arduino 1.4 (Arduino 2) and 2 (Arduino 4) keep pairings under the same NVS keys with different record
+// layouts (2 added bond_count and sign_counter), and 1.4 reads a record of the stored length into its smaller
+// struct: a board going back after pairing on the other version crashed in NimBLEDevice::init (stack check in
+// populate_db_from_nvs), and 2 misreads 1.4's keys. Before the stack starts, any record of another size erases
+// every pairing: phones pair again once. The CCCD record is the same in both.
+void bleDropForeignBonds() {
+  nvs_handle_t h;
+  if(nvs_open("nimble_bond", NVS_READWRITE, &h) != ESP_OK) return;
+  bool foreign = false;
+  char key[20];
+  for(const char* kind : {"our_sec", "peer_sec"})
+    for(int i = 1; i <= 16 && !foreign; i++) {
+      snprintf(key, sizeof key, "%s_%d", kind, i);
+      size_t size = 0;
+      foreign = nvs_get_blob(h, key, nullptr, &size) == ESP_OK && size != sizeof(ble_store_value_sec);
+    }
+  if(foreign) {
+    nvs_erase_all(h);
+    nvs_commit(h);
+  }
+  nvs_close(h);
 }
 String bleName() {
   // The scan response holds 29 bytes: "MeshCore-" and the node name, cut to 20 bytes only when longer, then 4 hex
@@ -365,6 +389,7 @@ void bleToggle() {
       return;
     }
     String name = "Murmur " + meshRadio.idText(meshRadio.nodeId).substring(6);
+    bleDropForeignBonds();
     NimBLEDevice::init(name.c_str());
     NimBLEDevice::setDeviceName(name.c_str()); // the radar may have started the stack unnamed
     NimBLEDevice::setSecurityAuth(true, true, true);

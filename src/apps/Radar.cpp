@@ -251,6 +251,7 @@ void Radar::bleTick(uint32_t now) {
     return;
   }
   if(!NimBLEDevice::isInitialized()) {
+    bleDropForeignBonds();
     NimBLEDevice::init("");
     bleScanning = false;
   } // stays up for the rest of the boot

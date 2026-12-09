@@ -64,6 +64,7 @@ bool portalActive();
 String portalPassword();
 String connectionCredentials();
 void bleToggle();
+void bleDropForeignBonds(); // before NimBLEDevice::init: pairings stored by another NimBLE version
 bool bleActive();
 bool bleRestartSaves(); // Bluetooth off, its controller still up: a restart saves battery
 bool bleConnected(); // a phone or computer is connected over BLE
