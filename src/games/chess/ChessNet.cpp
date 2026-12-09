@@ -818,7 +818,7 @@ String ChessNet::pgn(const ChessMatch& m) const {
   return s + line + "\n";
 }
 String ChessNet::web() const {
-  StaticJsonDocument<256> d;
+  JsonDocument d;
   d["events"] = events;
   d["event"] = event;
   d["waiting"] = waiting();
@@ -831,12 +831,12 @@ String ChessNet::web() const {
   return s + ",\"games\":" + json() + "}";
 }
 String ChessNet::detail(const ChessMatch& m) const {
-  DynamicJsonDocument d(12288);
+  JsonDocument d;
   char id[5];
   snprintf(id, sizeof id, "%04X", m.id);
   d["id"] = id;
   // Standard notation of every move, replayed from the start (the saved form is the move list).
-  JsonArray san = d.createNestedArray("san");
+  JsonArray san = d["san"].to<JsonArray>();
   Position p;
   p.start();
   char b[12];
@@ -845,7 +845,7 @@ String ChessNet::detail(const ChessMatch& m) const {
     san.add(b);
     p.apply(m.game.moves[i]);
   }
-  JsonArray legal = d.createNestedArray("legal");
+  JsonArray legal = d["legal"].to<JsonArray>();
   if(m.myTurn()) {
     Move list[MaxMoves];
     unsigned n = m.game.pos.legal(list);
@@ -860,14 +860,14 @@ String ChessNet::detail(const ChessMatch& m) const {
   return s;
 }
 String ChessNet::json() const {
-  DynamicJsonDocument d(6144);
+  JsonDocument d;
   JsonArray list = d.to<JsonArray>();
   static const char* states[] = {"free", "inviting", "invited", "playing", "over"};
   static const char* results[] = {"", "white", "black", "draw"};
   static const char* reasons[] = {"", "mate", "resigned", "stalemate", "repetition", "fifty", "material", "too_long", "agreed", "declined", "cancelled"};
   for(auto& m : matches) {
     if(m.state == ChessMatch::Free) continue;
-    JsonObject o = list.createNestedObject();
+    JsonObject o = list.add<JsonObject>();
     char id[5];
     snprintf(id, sizeof id, "%04X", m.id);
     char fen[96];
@@ -945,7 +945,7 @@ String ChessNet::command(const String& line) {
   if(line.startsWith("chess archive ")) {
     String name = line.substring(14), text = chessArchiveRead(name);
     if(!text.length()) return "ERR no such game in the archive";
-    DynamicJsonDocument d(text.length() + 256);
+    JsonDocument d;
     d["name"] = name;
     d["pgn"] = text;
     String s;
@@ -994,7 +994,7 @@ String ChessNet::command(const String& line) {
   else if(verb == "show") return detail(*m);
   else if(verb == "pgn") {
     String text = pgn(*m);
-    DynamicJsonDocument d(text.length() + 128);
+    JsonDocument d;
     d["id"] = gid;
     d["pgn"] = text;
     String s;
@@ -1030,8 +1030,8 @@ static bool archiveName(const String& n) {
 }
 // The list and the names live on the heap: the SD driver needs the loop task's stack (a panic showed it).
 String chessArchiveList() {
-  DynamicJsonDocument d(3072);
-  JsonArray list = d.createNestedArray("games");
+  JsonDocument d;
+  JsonArray list = d["games"].to<JsonArray>();
   d["sd"] = hardware.sdOk;
   if(hardware.sdOk) {
     File dir = SD.open("/meshmesh/chess");

@@ -6,7 +6,7 @@
 #include <esp_heap_caps.h>
 #include <mbedtls/base64.h>
 #include <math.h>
-#include <esp32s3/rom/miniz.h>
+#include <miniz.h>
 #include "core/Wire.h"
 Maps maps;
 uint32_t mapCrc(uint32_t crc, const uint8_t* bytes, size_t size) {
@@ -85,7 +85,7 @@ void Maps::begin() {
   if(!SD.exists("/meshmesh/maps/area.json") && SD.exists("/meshmesh/maps/area.json.old")) SD.rename("/meshmesh/maps/area.json.old", "/meshmesh/maps/area.json");
   File f = SD.open("/meshmesh/maps/area.json");
   if(f) {
-    DynamicJsonDocument d(2048);
+    JsonDocument d;
     if(!deserializeJson(d, f)) {
       double lat = d["latitude"] | 0.0, lon = d["longitude"] | 0.0;
       int z = d["default_zoom"] | 15;
@@ -287,7 +287,7 @@ void Maps::draw(int x, int y, int w, int h) {
     }
 }
 String Maps::info() {
-  StaticJsonDocument<1024> d;
+  JsonDocument d;
   d["available"] = available;
   d["tiles"] = tileCount;
   d["name"] = title;
@@ -508,7 +508,7 @@ void Maps::uploadCancel() {
   writeSize = 0;
 }
 bool Maps::saveManifest(const String& value) {
-  DynamicJsonDocument d(2048);
+  JsonDocument d;
   if(!available || output || deserializeJson(d, value) || !d.is<JsonObject>() || !d["latitude"].is<double>() || !d["longitude"].is<double>() || !d["tiles"].is<unsigned>() || !d["name"].is<const char*>()) {
     error = "Invalid map manifest";
     return false;
@@ -544,7 +544,7 @@ bool Maps::saveManifest(const String& value) {
   SD.remove(p + ".old");
   String identity = d["name"].as<String>() + String(lat, 5) + String(lon, 5) + String(z);
   char id[9];
-  snprintf(id, sizeof(id), "%08x", mapCrc(0xffffffff, (const uint8_t*)identity.c_str(), identity.length()) ^ 0xffffffff);
+  snprintf(id, sizeof(id), "%08lx", (unsigned long)(mapCrc(0xffffffff, (const uint8_t*)identity.c_str(), identity.length()) ^ 0xffffffff));
   String catalog = "/meshmesh/maps/areas/" + String(id) + ".json";
   SD.remove(catalog + ".part");
   File entry = SD.open(catalog + ".part", FILE_WRITE);
@@ -565,16 +565,16 @@ bool Maps::saveManifest(const String& value) {
   return true;
 }
 String Maps::areas() {
-  DynamicJsonDocument d(8192);
+  JsonDocument d;
   JsonArray list = d.to<JsonArray>();
   if(available) {
     File dir = SD.open("/meshmesh/maps/areas");
     for(File f = dir.openNextFile(); f && list.size() < 24; f = dir.openNextFile()) {
       String name = f.name();
       if(name.endsWith(".json")) {
-        StaticJsonDocument<2048> area;
+        JsonDocument area;
         if(!deserializeJson(area, f)) {
-          JsonObject j = list.createNestedObject();
+          JsonObject j = list.add<JsonObject>();
           j["id"] = name.substring(name.lastIndexOf('/') + 1, name.length() - 5);
           j["name"] = area["name"];
           j["latitude"] = area["latitude"];
@@ -663,12 +663,12 @@ String Maps::command(const String& line) {
   }
   if(line == "map finish") return uploadFinish() ? "OK map tile saved" : "ERR " + error;
   if(line.startsWith("map zbegin ")) {
-    StaticJsonDocument<384> d;
+    JsonDocument d;
     if(deserializeJson(d, line.substring(11)) || !d["z"].is<unsigned>() || !d["x"].is<uint32_t>() || !d["y"].is<uint32_t>() || !d["size"].is<uint32_t>() || !d["crc"].is<uint32_t>() || !d["packed_size"].is<uint32_t>()) return "ERR compressed map JSON";
     return uploadCompressedBegin(d["z"], d["x"], d["y"], d["size"], d["crc"], d["packed_size"]) ? "OK compressed map started" : "ERR " + error;
   }
   if(line.startsWith("map begin ")) {
-    StaticJsonDocument<256> d;
+    JsonDocument d;
     if(deserializeJson(d, line.substring(10)) || !d["z"].is<unsigned>() || !d["x"].is<uint32_t>() || !d["y"].is<uint32_t>() || !d["size"].is<uint32_t>() || !d["crc"].is<uint32_t>()) return "ERR map begin JSON";
     return uploadBegin(d["z"], d["x"], d["y"], d["size"], d["crc"]) ? "OK map upload started" : "ERR " + error;
   }
@@ -681,13 +681,13 @@ String Maps::command(const String& line) {
   }
   if(line.startsWith("map manifest ")) return saveManifest(line.substring(13)) ? "OK map area saved" : "ERR " + error;
   if(line.startsWith("map view ")) {
-    StaticJsonDocument<256> d;
+    JsonDocument d;
     if(deserializeJson(d, line.substring(9)) || !d.is<JsonObject>()) return "ERR map view JSON";
     for(JsonPairConst pair : d.as<JsonObjectConst>()) {
       String k = pair.key().c_str();
       if(k != "latitude" && k != "longitude" && k != "zoom" && k != "follow") return "ERR unknown map view setting";
     }
-    bool location = d.containsKey("latitude") || d.containsKey("longitude");
+    bool location = !d["latitude"].isUnbound() || !d["longitude"].isUnbound();
     double lat = latitude, lon = longitude;
     int z = zoom;
     bool track = follow;
@@ -697,12 +697,12 @@ String Maps::command(const String& line) {
       lon = d["longitude"];
       if(!isfinite(lat) || !isfinite(lon) || fabs(lat) > 85.05112878 || fabs(lon) > 180) return "ERR map coordinates";
     }
-    if(d.containsKey("zoom")) {
+    if(!d["zoom"].isUnbound()) {
       if(!d["zoom"].is<int>()) return "ERR map zoom integer";
       z = d["zoom"];
       if(z < MinZoom || z > MaxZoom) return "ERR map zoom 3..18";
     }
-    if(d.containsKey("follow")) {
+    if(!d["follow"].isUnbound()) {
       if(!d["follow"].is<bool>()) return "ERR map follow boolean";
       track = d["follow"];
     }

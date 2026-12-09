@@ -187,7 +187,11 @@ of all networks: each device has one LoRa transceiver, different radio profiles 
   (rules, rated results, the companion page against `Chess.cpp`), `duel_check.py` (checkers and sea battle), `web/`
   (the device page's chat filter and map codec, on data taken from a board). `sh tests/run.sh` runs all of them but
   `web/` (needs `pio run -e m9` first for the libraries).
-- Dependencies are pinned in `platformio.ini`; change them only when necessary.
+- Dependencies are pinned in `platformio.ini`; change them only when necessary. The platform is espressif32 9.0.0
+  (Arduino-ESP32 4, ESP-IDF 6.1, prebuilt: its sdkconfig cannot be rebuilt here). `boards/sdkconfig/sdkconfig.h`
+  comes first in the include path and overrides what NimBLE-Arduino 2 builds its host from (buffer counts as on
+  NimBLE 1.4, host memory in PSRAM). ArduinoJson 7: `serializeJson(doc, string)` replaces the string's content, it
+  does not append. NimBLE 1.4 and 2 store pairings in different record layouts (`bleDropForeignBonds`).
 
 ```sh
 .venv/bin/pio run -e m9 -e heltec_v4 -e heltec_v4_r8
@@ -348,8 +352,9 @@ receiver). Rules found on hardware:
   after stopping the scan caused an M9 panic in the NimBLE task, and deinitialising with a restart "froze" CSI data
   until reboot. "BLE off" means no advertising and no connections. The message
   `wifi:timeout when WiFi un-init, type=4` when turning Wi-Fi off with a live controller caused no failures.
-- Wi-Fi scanning goes through `esp_wifi_scan_start` with a zeroed configuration: Arduino 2.0.17's `scanNetworks()`
-  does not fill `home_chan_dwell_time`.
+- Wi-Fi scanning goes through `src/net/WifiScan.cpp` (`esp_wifi_scan_start` with a zeroed configuration): since
+  Arduino 3 the `WiFi` class sets `WIFI_SCAN_DONE_BIT` and keeps results only for its own `scanNetworks()`, so the end
+  comes from our SCAN_DONE handler and the records from the driver. A sweep takes ~4.8 s on the M9 with ESP-IDF 6.
 - The CSI beacon: ESP-NOW, OFDM 6 Mbit/s, channel 1 (MCS0 frames did not go on air); when stopping the beacon restore
   the default rate, otherwise CSI on reception on the same board "freezes".
 - USB `radar` does not output other people's network names or Bluetooth addresses; `radar web` outputs the names,

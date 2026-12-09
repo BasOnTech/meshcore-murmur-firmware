@@ -39,7 +39,7 @@
 #include <time.h>
 const char* firmwareRevision() { return MESHMM_REVISION; } // defined for App.cpp only (pio_version.py)
 String statusJson() {
-  StaticJsonDocument<3072> d;
+  JsonDocument d;
   d["version"] = MESHMM_VERSION;
   d["build"] = MESHMM_BUILD;
   d["revision"] = MESHMM_REVISION;
@@ -55,7 +55,7 @@ String statusJson() {
 #endif
   {
     static const int absent[] = {MM_ABSENT - 1};
-    JsonArray a = d.createNestedArray("absent");
+    JsonArray a = d["absent"].to<JsonArray>();
     for(int i : absent)
       if(i >= 0) a.add(i);
   }
@@ -65,7 +65,7 @@ String statusJson() {
   d["name"] = config.name;
   d["network"] = meshRadio.networkId;
   char buildHash[65];
-  mesh::Utils::toHex(buildHash, esp_ota_get_app_description()->app_elf_sha256, 32);
+  mesh::Utils::toHex(buildHash, esp_app_get_description()->app_elf_sha256, 32);
   d["build_sha256"] = buildHash;
   d["protocol"] = "MeshCore";
   d["public_key"] = meshRadio.publicKeyText();
@@ -144,9 +144,9 @@ String statusJson() {
     d["latitude"] = hardware.gps.location.lat();
     d["longitude"] = hardware.gps.location.lng();
   }
-  JsonArray a = d.createNestedArray("mag");
+  JsonArray a = d["mag"].to<JsonArray>();
   for(float n : hardware.mag) a.add(n);
-  a = d.createNestedArray("accel");
+  a = d["accel"].to<JsonArray>();
   for(float n : hardware.accel) a.add(n);
   d["clock_trusted"] = hardware.clockTrusted;
   d["busy"] = meshRadio.busy();
@@ -183,7 +183,7 @@ String messagesJson(uint64_t chat) {
   // Measure first so allocation failure is an explicit error, never a misleading empty array.
   const uint16_t* picked;
   unsigned n = meshRadio.historySelect(picked, chat, chat ? 0 : 128);
-  StaticJsonDocument<1024> d;
+  JsonDocument d;
   auto record = [&](unsigned i) { historyJsonRecord(d, meshRadio.history[picked[i]]); };
   size_t bytes = 2;
   for(unsigned i = 0; i < n; i++) {
@@ -193,11 +193,18 @@ String messagesJson(uint64_t chat) {
   }
   String s;
   if(!s.reserve(bytes)) return "ERR history response memory";
+  // ArduinoJson 7 replaces a String's content: append each record through a Print.
+  struct Append : Print {
+    String& to;
+    explicit Append(String& s) : to(s) {}
+    size_t write(uint8_t c) override { return to.concat(char(c)) ? 1 : 0; }
+    size_t write(const uint8_t* b, size_t n) override { return to.concat(b, n) ? n : 0; }
+  } append(s);
   s += '[';
   for(unsigned i = 0; i < n; i++) {
     record(i);
     if(i) s += ',';
-    serializeJson(d, s);
+    serializeJson(d, append);
   }
   s += ']';
   if(s.length() != bytes) return "ERR history response truncated";
@@ -208,7 +215,7 @@ String messagesJson(uint64_t chat) {
 String nodesJson() {
   String s = "[";
   s.reserve(meshRadio.peerCount * 330 + 2);
-  StaticJsonDocument<768> j;
+  JsonDocument j;
   for(unsigned i = 0; i < meshRadio.peerCount; i++) {
     auto& p = meshRadio.peers[i];
     j.clear();
@@ -240,12 +247,12 @@ String nodesJson() {
   return s;
 }
 String channelsJson(bool secrets) {
-  DynamicJsonDocument d(6144);
+  JsonDocument d;
   d["max"] = channels::Max;
-  JsonArray a = d.createNestedArray("channels");
+  JsonArray a = d["channels"].to<JsonArray>();
   for(unsigned i = 0; i < meshRadio.channelCount; i++) {
     const auto& c = meshRadio.channelList[i];
-    JsonObject j = a.createNestedObject();
+    JsonObject j = a.add<JsonObject>();
     bool open = !i || channels::isHashtag(c);
     j["id"] = meshRadio.idText(c.id);
     j["name"] = c.name;
@@ -256,7 +263,7 @@ String channelsJson(bool secrets) {
     j["hash"] = hash;
     if(secrets || open) j["link"] = channels::link(c);
     j["region"] = c.region;
-    JsonObject policy = j.createNestedObject("policy");
+    JsonObject policy = j["policy"].to<JsonObject>();
     policy["led"] = c.policy.led;
     policy["wake"] = c.policy.wake;
     policy["popup"] = c.policy.popup;
@@ -264,10 +271,10 @@ String channelsJson(bool secrets) {
     policy["device_limit"] = c.policy.deviceLimit;
     policy["sound"] = c.policy.sound;
   }
-  a = d.createNestedArray("heard");
+  a = d["heard"].to<JsonArray>();
   for(unsigned i = 0; i < meshRadio.heardCount; i++) {
     const auto& h = meshRadio.heard[i];
-    JsonObject j = a.createNestedObject();
+    JsonObject j = a.add<JsonObject>();
     char hash[3];
     snprintf(hash, 3, "%02X", h.hash);
     j["hash"] = hash;
@@ -278,7 +285,7 @@ String channelsJson(bool secrets) {
   d["samples"] = meshRadio.heardSamples;
   d["region"] = config.region;
   {
-    StaticJsonDocument<1024> r;
+    JsonDocument r;
     if(!deserializeJson(r, regions::json())) d["regions"] = r.as<JsonObjectConst>();
   } // the last region search
   String s;
@@ -293,10 +300,10 @@ String channelCommand(JsonObjectConst v) {
     if(config.role != RoleNormal || !meshRadio.ready) return "ERR mode: channels need the normal mode and a working radio";
     MeshRadio::ChannelResult r;
     uint64_t added = 0;
-    if(v.containsKey("hashtag")) r = meshRadio.joinHashtag(v["hashtag"] | "", &added);
-    else if(v.containsKey("link")) r = meshRadio.joinLink(v["link"] | "", &added);
-    else if(v.containsKey("create")) r = meshRadio.createChannel(v["create"] | "", &added);
-    else if(v.containsKey("key")) {
+    if(!v["hashtag"].isUnbound()) r = meshRadio.joinHashtag(v["hashtag"] | "", &added);
+    else if(!v["link"].isUnbound()) r = meshRadio.joinLink(v["link"] | "", &added);
+    else if(!v["create"].isUnbound()) r = meshRadio.createChannel(v["create"] | "", &added);
+    else if(!v["key"].isUnbound()) {
       uint8_t key[16];
       if(!channels::parseKey(v["key"] | "", key)) return "ERR key: 32 hexadecimal digits or base64 of 16 bytes";
       r = meshRadio.addChannel(v["name"] | "", key, &added);
@@ -339,7 +346,7 @@ String channelCommand(JsonObjectConst v) {
     int n = meshRadio.probeHashtag(tag);
     uint8_t key[16];
     channels::hashtagSecret(tag, key);
-    StaticJsonDocument<192> d;
+    JsonDocument d;
     d["name"] = tag;
     char hash[3];
     snprintf(hash, 3, "%02X", channels::hashOf(key));
@@ -376,7 +383,7 @@ void profileJson(JsonObject o, const RadioProfile& r) {
 }
 }
 String configJson() {
-  DynamicJsonDocument d(2560);
+  JsonDocument d;
   d["name"] = config.name;
   d["frequency"] = config.frequency;
   d["bandwidth"] = config.bandwidth;
@@ -415,8 +422,8 @@ String configJson() {
 #if defined(MM_COMPACT)
   d["double_back"] = config.doubleBack; // the page shows the switch only where the board has it
 #endif
-  if(config.previous.set()) profileJson(d.createNestedObject("radio_prev"), config.previous);
-  if(config.trial.set()) profileJson(d.createNestedObject("radio_trial"), config.trial);
+  if(config.previous.set()) profileJson(d["radio_prev"].to<JsonObject>(), config.previous);
+  if(config.trial.set()) profileJson(d["radio_trial"].to<JsonObject>(), config.trial);
   String s;
   serializeJson(d, s);
   return s;
@@ -593,10 +600,10 @@ String radioCommand(const String& line) {
   String reply;
   const char* usage = "ERR radio try {frequency,bandwidth,sf,cr}|keep|revert|previous";
   if(line.startsWith("radio try ")) {
-    StaticJsonDocument<192> d;
+    JsonDocument d;
     if(deserializeJson(d, line.substring(10)) || !d.is<JsonObject>() || d.size() != 4) return usage;
     for(const char* k : {"frequency", "bandwidth", "sf", "cr"})
-      if(!d.containsKey(k)) return usage;
+      if(d[k].isUnbound()) return usage;
     radioWrite = WriteTry;
     reply = applySettings(d.as<JsonObjectConst>());
     radioWrite = WriteNormal;
@@ -618,7 +625,7 @@ String radioCommand(const String& line) {
   if(!back && line != "radio previous") return usage;
   if(back != test) return test ? "ERR radio: test running" : "ERR radio: no test";
   if(!test && !c.previous.set()) return "ERR radio: no previous settings";
-  StaticJsonDocument<192> j;
+  JsonDocument j;
   profileJson(j.to<JsonObject>(), test ? c.trial : c.previous);
   radioWrite = test ? WriteRevert : WriteNormal;
   reply = applySettings(j.as<JsonObjectConst>());
@@ -666,7 +673,7 @@ String executeCommand(const String& input) {
   if(line == "calibrate finish") return navigation.finish() ? "OK compass calibration saved" : "ERR calibration needs 20 samples and wider rotation";
   if(line == "clock") return hardware.clockInfo();
   if(line.startsWith("clock ")) {
-    StaticJsonDocument<128> d;
+    JsonDocument d;
     if(deserializeJson(d, line.substring(6)) || !d["unix"].is<uint32_t>()) return "ERR clock JSON unix seconds";
     return hardware.setUtc(d["unix"], d["source"] == "phone" ? "phone" : "manual", true) ? "OK UTC clock synchronized" : "ERR clock range 2025..2038";
   }
@@ -716,7 +723,7 @@ String executeCommand(const String& input) {
                                                               : "ERR identity storage";
   }
   if(line.startsWith("contact add ")) {
-    StaticJsonDocument<384> d;
+    JsonDocument d;
     uint8_t key[32];
     const char* k = nullptr;
     bool ok = !deserializeJson(d, line.substring(12)) && (k = d["key"]) && strlen(k) == 64;
@@ -726,20 +733,20 @@ String executeCommand(const String& input) {
   }
   if(line == "wardrive") return wardrive::json();
   if(line.startsWith("wardrive do ")) {
-    StaticJsonDocument<512> d;
+    JsonDocument d;
     if(deserializeJson(d, line.substring(12)) || !d.is<JsonObject>()) return "ERR wardrive do {JSON}";
     return wardrive::command(d.as<JsonObjectConst>());
   }
   if(line.startsWith("wardrive log ")) return wardrive::log(line.substring(13));
   if(line == "people") return people::json();
   if(line.startsWith("people do ")) {
-    StaticJsonDocument<256> d;
+    JsonDocument d;
     if(deserializeJson(d, line.substring(10)) || !d.is<JsonObject>()) return "ERR people JSON";
     return people::command(d.as<JsonObjectConst>());
   }
   if(line == "quick") return quickSend::json();
   if(line.startsWith("quick do ")) {
-    StaticJsonDocument<512> d;
+    JsonDocument d;
     if(deserializeJson(d, line.substring(9)) || !d.is<JsonObject>()) return "ERR quick do {JSON}";
     return quickSend::command(d.as<JsonObjectConst>());
   }
@@ -766,7 +773,7 @@ String executeCommand(const String& input) {
   if(line == "regions find") return config.role != RoleNormal ? "ERR mode: the region search needs the normal mode" : regions::find() ? "OK region search started"
                                                                                                                                       : "ERR radio offline";
   if(line.startsWith("channel do ")) {
-    StaticJsonDocument<512> d;
+    JsonDocument d;
     if(deserializeJson(d, line.substring(11)) || !d.is<JsonObject>()) return "ERR channel do {JSON}";
     return channelCommand(d.as<JsonObjectConst>());
   }
@@ -878,7 +885,7 @@ String executeCommand(const String& input) {
   }
   // The app over USB or BLE: text with line breaks, which a command line cannot carry.
   if(line.startsWith("sendjson ")) {
-    StaticJsonDocument<1024> d;
+    JsonDocument d;
     if(deserializeJson(d, line.substring(9)) || !d["to"].is<const char*>() || !d["text"].is<const char*>()) return "ERR sendjson {\"to\":\"ALL|NODE_ID\",\"text\":\"...\"}";
     return executeCommand("send " + d["to"].as<String>() + " " + d["text"].as<String>());
   }
@@ -895,7 +902,7 @@ String executeCommand(const String& input) {
     return meshRadio.sendMessage(line.substring(at + 1), id) ? "OK message queued" : "ERR message rejected";
   }
   if(line.startsWith("set ")) {
-    DynamicJsonDocument d(2048);
+    JsonDocument d;
     if(deserializeJson(d, line.substring(4)) || !d.is<JsonObject>()) return "ERR set {JSON object}";
     return applySettings(d.as<JsonObjectConst>());
   }

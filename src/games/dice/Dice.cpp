@@ -1633,22 +1633,22 @@ void Dicer::tick() {
   }
 }
 String Dicer::json() const {
-  DynamicJsonDocument d(8192);
+  JsonDocument d;
   const char* modes[] = {"rpg", "grid", "sheet"};
   d["mode"] = modes[s.mode < ModeCount ? s.mode : 0];
   d["character"] = s.character;
-  JsonArray hs = d.createNestedArray("characters");
+  JsonArray hs = d["characters"].to<JsonArray>();
   for(unsigned i = 0; i < s.characters; i++) hs.add(heroName(i));
-  JsonObject p = d.createNestedObject("pool");
+  JsonObject p = d["pool"].to<JsonObject>();
   p["count"] = s.count;
   p["type"] = typeNames[s.type];
   p["mod"] = s.mod;
   p["text"] = poolText();
-  JsonArray rs = d.createNestedArray("rolls");
+  JsonArray rs = d["rolls"].to<JsonArray>();
   for(unsigned k = 0; k < savedCount(); k++) {
     int i = savedBlock(k);
     const Block& b = sheet.block[i];
-    JsonObject o = rs.createNestedObject();
+    JsonObject o = rs.add<JsonObject>();
     o["name"] = b.name;
     o["formula"] = b.formula;
     String r = rollFormula(i);
@@ -1657,14 +1657,14 @@ String Dicer::json() const {
     o["block"] = i;
   }
   // Parts: value*4+kind (kind 0 die, 1 number, 2 d66, 3 d%), negative when subtracted; one number each keeps the reply small.
-  JsonArray out = d.createNestedArray("results");
+  JsonArray out = d["results"].to<JsonArray>();
   for(unsigned i = 0; i < resultCount; i++) {
     const Result& r = results[i];
-    JsonObject o = out.createNestedObject();
+    JsonObject o = out.add<JsonObject>();
     o["n"] = r.serial;
     if(r.label[0]) o["label"] = r.label;
     o["formula"] = r.formula;
-    JsonArray ps = o.createNestedArray("parts");
+    JsonArray ps = o["parts"].to<JsonArray>();
     for(unsigned k = 0; k < r.parts; k++) {
       long v = long(r.value[k]) * 4 + r.kind[k];
       ps.add(r.negative[k] ? -v : v);
@@ -1675,12 +1675,12 @@ String Dicer::json() const {
     if(r.successes) o["successes"] = r.successes;
     if(r.fail) o["fail"] = r.fail;
     if(strchr(r.formula, 'r')) {
-      JsonArray ds = o.createNestedArray("dice");
+      JsonArray ds = o["dice"].to<JsonArray>();
       for(unsigned k = 0; k < r.parts; k++) ds.add(r.kind[k] == PartNumber ? "n" : r.shape[k] < TypeCount ? typeNames[r.shape[k]]
                                                                                                           : "");
     }
   } // R.E.T.: the dice of each level
-  JsonObject g = d.createNestedObject("grid");
+  JsonObject g = d["grid"].to<JsonObject>();
   g["type"] = typeNames[s.gridType];
   g["size"] = s.gridSize;
   g["chosen"] = s.gridChosen;
@@ -1688,19 +1688,19 @@ String Dicer::json() const {
   g["threshold"] = s.threshold;
   g["threshold_on"] = s.thresholdOn;
   g["successes"] = gridSuccesses();
-  JsonArray gv = g.createNestedArray("values");
+  JsonArray gv = g["values"].to<JsonArray>();
   for(unsigned i = 0; i < s.gridSize; i++) gv.add(grid[i]);
-  JsonObject sh = d.createNestedObject("sheet");
+  JsonObject sh = d["sheet"].to<JsonObject>();
   sh["rev"] = sheetRev;
   sh["blocks"] = sheet.count;
   if(offered) {
-    JsonObject o = d.createNestedObject("offer");
+    JsonObject o = d["offer"].to<JsonObject>();
     o["from"] = offer.from;
     o["name"] = offer.name;
     o["peer"] = meshRadio.idText(offer.peer);
   }
   if(this->out.parts) {
-    JsonObject o = d.createNestedObject("send");
+    JsonObject o = d["send"].to<JsonObject>();
     o["to"] = this->out.name;
     o["part"] = this->out.part;
     o["parts"] = this->out.parts;

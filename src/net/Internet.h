@@ -50,6 +50,7 @@ class Internet {
   // until the loop calls release().
   bool idle();
   bool fetchTile(int z, int x, int y);
+  bool startWorker();
   bool locate();
   enum Result { None,
                 TileOk,

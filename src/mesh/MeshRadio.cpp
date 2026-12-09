@@ -1257,10 +1257,20 @@ bool MeshRadio::recalibrate() {
 bool MeshRadio::startRadio(bool quiet) {
   const RadioProfile r = config.radio();
   uint16_t preamble = r.sf <= 8 ? 32 : 16;
-  radioError = radio.begin(r.frequency, r.bandwidth, r.sf, r.cr, RADIOLIB_LR11X0_LORA_SYNC_WORD_PRIVATE, config.power, preamble, pins::radioTcxo);
+  // RadioLib 8 takes Hz and the TCXO voltage as a member set before begin().
+  ConfigLoRa_t lora;
+  lora.frequency = uint32_t(lround(double(r.frequency) * 1e6));
+  lora.bandwidth = uint32_t(lroundf(r.bandwidth * 1000));
+  lora.spreadingFactor = r.sf;
+  lora.codingRate = r.cr;
+  lora.syncWord = RADIOLIB_LR11X0_LORA_SYNC_WORD_PRIVATE;
+  lora.power = config.power;
+  lora.preambleLength = preamble;
+  radio.tcxoVoltage = pins::radioTcxo > 3.0f ? Voltage3V3 : Voltage1V8;
+  radioError = radio.begin(lora);
   if(radioError) {
     delay(150);
-    radioError = radio.begin(r.frequency, r.bandwidth, r.sf, r.cr, RADIOLIB_LR11X0_LORA_SYNC_WORD_PRIVATE, config.power, preamble, pins::radioTcxo);
+    radioError = radio.begin(lora);
   }
   ready = radioError == 0;
   if(ready) {
@@ -1282,7 +1292,7 @@ bool MeshRadio::startRadio(bool quiet) {
     radio.setRfSwitchTable(dios, modes);
 #endif
     radio.setRxBoostedGainMode(true);
-    radio.setPacketReceivedAction(onRadioIrq);
+    radio.setIrqAction(onRadioIrq);
     radioIrq = false;
     radioError = startReceiving();
     ready = radioError == 0;
@@ -1494,9 +1504,9 @@ void MeshRadio::pathJson(JsonObject j, const ChatMessage& m) {
   }
   if(m.heard) j["heard"] = m.heard;
   if(m.echoes) {
-    JsonArray a = j.createNestedArray("echoes");
+    JsonArray a = j["echoes"].to<JsonArray>();
     for(unsigned i = 0; i < m.echoes; i++) {
-      JsonObject e = a.createNestedObject();
+      JsonObject e = a.add<JsonObject>();
       e["hash"] = hexOf(m.echo[i].hash, m.echo[i].size);
       e["snr"] = m.echo[i].snr / 4.0f;
     }

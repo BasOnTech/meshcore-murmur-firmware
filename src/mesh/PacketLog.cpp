@@ -189,7 +189,7 @@ String json(unsigned max) {
   String r = "{\"total\":" + String(added) + ",\"now\":" + String(millis()) + ",\"packets\":[";
   for(unsigned i = 0; i < n && i < max; i++) {
     const Entry& e = at(i);
-    StaticJsonDocument<640> d;
+    JsonDocument d;
     d["age_ms"] = millis() - e.at;
     if(e.epoch) d["unix"] = e.epoch;
     d["dir"] = e.tx ? "tx" : "rx";
@@ -220,7 +220,7 @@ String json(unsigned max) {
       const Entry::Trace& v = e.d.trace;
       d["route_hops"] = v.hops;
       d["trace_route"] = hex(v.hash, min<unsigned>(v.hops, sizeof v.hash)); // each repeater's first hash byte
-      JsonArray snr = d.createNestedArray("hop_snr");
+      JsonArray snr = d["hop_snr"].to<JsonArray>();
       for(unsigned i = 0; i < e.hops && i < sizeof e.path; i++) snr.add(int8_t(e.path[i]) / 4.0f);
       d.remove("path");
     } else if(e.type == Msg || e.type == Req || e.type == Resp || e.type == Path || e.type == Anon) {

@@ -59,7 +59,7 @@ void Navigation::tick() {
   }
 }
 String Navigation::info() {
-  StaticJsonDocument<512> d;
+  JsonDocument d;
   d["available"] = hardware.compassOk;
   d["calibrated"] = calibrated;
   d["calibrating"] = calibrating;

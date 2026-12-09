@@ -72,13 +72,13 @@ String send(unsigned index, uint64_t to) {
   return meshRadio.sendMessage(text, to) ? "OK quick message queued" : "ERR quick send: queue full or radio offline";
 }
 String json() {
-  DynamicJsonDocument d(2560);
+  JsonDocument d;
   d["to"] = meshRadio.idText(state.to);
   d["name"] = targetName();
   d["valid"] = targetValid(state.to);
   d["gps"] = state.gps;
   d["limit"] = meshRadio.messageLimit(state.to);
-  JsonArray a = d.createNestedArray("presets");
+  JsonArray a = d["presets"].to<JsonArray>();
   for(const auto& text : state.text) a.add(text);
   String out;
   serializeJson(d, out);
@@ -92,7 +92,7 @@ String command(JsonObjectConst values) {
   if(action == "send") {
     if(!values["index"].is<unsigned>() || values["index"].as<unsigned>() >= Count) return "ERR quick index 0..9";
     uint64_t to = 0;
-    if(values.containsKey("to")) {
+    if(!values["to"].isUnbound()) {
       String raw = values["to"] | "";
       char* end = nullptr;
       to = raw == "ALL" ? wire::Broadcast : strtoull(raw.c_str(), &end, 16);

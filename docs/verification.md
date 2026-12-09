@@ -3,6 +3,24 @@
 What was checked on the boards for each Murmur release, newest first. Building or packaging an image is not a
 hardware check, and a result belongs to the image it was taken on, not to every image with the same version.
 
+> **After 1.9.0, M9 (8–9 December 2026): platform upgrade.** espressif32 6.11.0 → 9.0.0 (Arduino-ESP32 2.0.17 → 4,
+> ESP-IDF 4.4 → 6.1), RadioLib 8, NimBLE-Arduino 2, ArduinoJson 7. Branch images installed on the user's M9 (v1.1)
+> with `pio run -e m9 -t upload`, last 8e34b59; the Heltec V4 and V4-R8 were only built (no board at hand). The
+> full pass was not run. Kept across the update and back: NVS settings, LittleFS (192 contacts, the history); going
+> back crashed as Bluetooth started on pairings stored by NimBLE 2 until 8131fc8. Checked: LoRa receive and send
+> (overnight 7926 packets in, 97 out, no restart), the spectrum (~1 s a sweep), the display, flash and crypto self
+> tests, the radar (Wi-Fi sweeps take 4.8 s instead of 3.4 s; Bluetooth scan), Internet over Wi-Fi (online in 6 s,
+> NTP, HTTPS map tiles), light sleep (94 % of a night) and waking it over USB-UART. Internal heap free (largest
+> block) before → after: boot 146.5 (131) → 147.4 (106) KB; Bluetooth on 94.1 (82) → 104.1 (63); radar 60.5 (51)
+> → 56.9 (32); map tiles 62 (30) → 85 (39). Bluetooth: status and the full history from a Mac; the owner paired
+> MeshCore One on an iPhone and reported it working (after f009fe8). Overnight on battery (screen dark, Bluetooth
+> off, indoors, 997ab76): 4308 → 4096 mV in 11 h; 4200 → 4096 mV took 5.9 h, about the rate of 1.6.0's
+> 4200 → 4070 mV in 7.5 h (one night each). The backlight flashing in light sleep (Arduino 4's ledcWrite) was seen
+> by the owner and fixed in 997ab76; none seen in the evening after it. Long USB replies lose a few bytes on this M9's
+> CH340 link with either firmware (4 of 8 48 KB message lists short on 077fa44, 3 of 8 on the branch). Not
+> checked: the Heltec boards, Wi-Fi CSI and the BLE probe (two boards), the device web page over the access point,
+> a GPS fix, repeater and room modes, power on a meter.
+
 > **After 1.8.0, M9 (8 December 2026): About page.** Installed on the user's M9 (v1.1, build 459, `-dirty` on
 > b9daf08) with `pio run -e m9 -t upload`; the Heltec V4 and V4-R8 were only built and rendered in the preview. The
 > full pass was not run. The user's saved menu order gained About just above Settings; Up twice from the top of Home

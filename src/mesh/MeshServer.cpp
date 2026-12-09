@@ -365,7 +365,7 @@ class ServerMesh : public mesh::Mesh, public CommonCLICallbacks {
     f.print(getLogDateTime());
     f.printf(": %s, len=%d (type=%d, route=%s, payload_len=%d)%s", what, len, p->getPayloadType(), p->isRouteDirect() ? "D" : "F", p->payload_len, extra);
     uint8_t t = p->getPayloadType();
-    if(t == PAYLOAD_TYPE_PATH || t == PAYLOAD_TYPE_REQ || t == PAYLOAD_TYPE_RESPONSE || t == PAYLOAD_TYPE_TXT_MSG) f.printf(" [%02X -> %02X]\n", (uint32_t)p->payload[1], (uint32_t)p->payload[0]);
+    if(t == PAYLOAD_TYPE_PATH || t == PAYLOAD_TYPE_REQ || t == PAYLOAD_TYPE_RESPONSE || t == PAYLOAD_TYPE_TXT_MSG) f.printf(" [%02X -> %02X]\n", unsigned(p->payload[1]), unsigned(p->payload[0]));
     else f.printf("\n");
     f.close();
   }
@@ -1022,12 +1022,12 @@ class RepeaterMesh : public ServerMesh {
       if(!memcmp(n.id.pub_key, key, len)) n = NeighbourInfo();
   }
   void addJson(JsonDocument& d) override {
-    JsonArray a = d.createNestedArray("neighbours");
+    JsonArray a = d["neighbours"].to<JsonArray>();
     NeighbourInfo* sorted[maxNeighbours];
     int16_t n = sortedNeighbours(sorted, 0);
     uint32_t t = now();
     for(int i = 0; i < n; i++) {
-      JsonObject o = a.createNestedObject();
+      JsonObject o = a.add<JsonObject>();
       char hex[17];
       mesh::Utils::toHex(hex, sorted[i]->id.pub_key, 8);
       o["key"] = hex;
@@ -1372,11 +1372,11 @@ class RoomMesh : public ServerMesh {
     d["read_only_login"] = bool(prefs.allow_read_only);
     d["posted"] = posted;
     d["pushed"] = pushes;
-    JsonArray a = d.createNestedArray("posts");
+    JsonArray a = d["posts"].to<JsonArray>();
     for(unsigned k = maxPosts; k > 0; k--) {
       auto& p = posts[(nextPostIdx + k - 1) % maxPosts];
       if(!p.post_timestamp) continue; // newest first
-      JsonObject o = a.createNestedObject();
+      JsonObject o = a.add<JsonObject>();
       char hex[9];
       mesh::Utils::toHex(hex, p.author.pub_key, 4);
       o["author"] = hex;
@@ -1463,7 +1463,7 @@ ServerView MeshServer::view() {
   return v;
 }
 String MeshServer::json(bool secrets) {
-  DynamicJsonDocument d(12288);
+  JsonDocument d;
   d["running"] = running();
   if(!node) {
     String s;

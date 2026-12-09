@@ -43,7 +43,7 @@ void drawWardrive() {
 }
 // OK starts (listening and pings) or stops; P pings now; N switches the Wi-Fi/BLE log.
 bool wardriveKey(int key) {
-  StaticJsonDocument<128> d;
+  JsonDocument d;
   d["action"] = "settings";
   if(key == Enter) {
     if(wardrive::running()) {

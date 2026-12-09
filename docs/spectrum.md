@@ -22,8 +22,8 @@ screen locks or goes dark. Repeater and room modes do not lend it.
 Each step: standby with the TCXO running, tune, start receiving, wait 1 ms, keep the strongest of three
 readings. Measured on the M9: the LR1110 answers −127.5 dBm (no reading) for about the first millisecond after
 the receiver starts; from RC standby every receive start waited ~5.7 ms for the TCXO, from TCXO standby
-~0.7 ms. RadioLib 7.8.1 defines `RADIOLIB_LR11X0_STANDBY_XOSC` as 0 (the RC value), so `Spectrum.cpp` passes
-the datasheet's 1. Image rejection is calibrated once for the Mesh span and every 20 MHz in Full.
+~0.7 ms (RadioLib 7 defined `RADIOLIB_LR11X0_STANDBY_XOSC` as the RC value 0; RadioLib 8 has the datasheet's 1).
+Image rejection is calibrated once for the Mesh span and every 20 MHz in Full.
 
 Limits: not a calibrated instrument (the RSSI is a few dB off), the antenna is tuned for 868 MHz so other
 bands look weaker than they are, and a short packet shows only if it is on air when its step is measured (peak

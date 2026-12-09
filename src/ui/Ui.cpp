@@ -175,7 +175,7 @@ struct ReadMark {
   uint32_t at;
 } marks[65];
 unsigned markCount = 0;
-DynamicJsonDocument library(8192);
+JsonDocument library;
 uint64_t conversations[65];
 unsigned conversationCount = 1;
 unsigned nodeOrder[MAX_CONTACTS], nodeTotal = 0;
@@ -1771,7 +1771,7 @@ void uiBegin() {
   draw();
 } // the role choice after every boot
 String uiStatus() {
-  StaticJsonDocument<1024> d;
+  JsonDocument d;
   d["page"] = pageNames[page];
   d["role"] = roleName(config.role);
   if(page == RolePick) d["boot_pick"] = bootPick;
@@ -1962,7 +1962,7 @@ void uiKey(int key) {
         return;
       }
       if(page == Network) {
-        StaticJsonDocument<128> d;
+        JsonDocument d;
         d["key"] = edit;
         String r = applySettings(d.as<JsonObjectConst>());
         if(r.startsWith("OK")) editing = false;

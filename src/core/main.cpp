@@ -267,11 +267,11 @@ void appLoop() {
       } else if(command == "bleprobe") usbLine(bleProbeResult());
       else if(command == "wifiprobe") usbLine(wifiProbeResult());
       else if(command.startsWith("wifiprobe ")) {
-        StaticJsonDocument<512> d;
+        JsonDocument d;
         if(deserializeJson(d, command.substring(10))) usbLine("ERR Wi-Fi probe JSON");
         else usbLine(startWifiProbe(d.as<JsonObjectConst>()));
       } else if(command.startsWith("bleprobe ")) {
-        StaticJsonDocument<512> options;
+        JsonDocument options;
         if(deserializeJson(options, command.substring(9)) || !options.is<JsonObject>()) usbLine("ERR bleprobe JSON");
         else usbLine(startBleProbe(options.as<JsonObjectConst>()));
       }

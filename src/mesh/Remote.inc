@@ -221,11 +221,11 @@ void tick() {
   if(ping.state == Waiting && int32_t(now - ping.due) >= 0) ping.state = Silent;
 }
 String json() {
-  DynamicJsonDocument d(3072);
-  JsonArray a = d.createNestedArray("sessions");
+  JsonDocument d;
+  JsonArray a = d["sessions"].to<JsonArray>();
   for(auto& s : sessions) {
     if(!s.id) continue;
-    JsonObject o = a.createNestedObject();
+    JsonObject o = a.add<JsonObject>();
     o["id"] = meshRadio.idText(s.id);
     Peer* p = RemoteAccess::peer(s.id);
     if(p) o["name"] = p->name;
@@ -236,7 +236,7 @@ String json() {
     o["status_state"] = stateName(s.status);
     o["command_state"] = stateName(s.command);
     if(s.statusAt && s.status == Done) {
-      JsonObject st = o.createNestedObject("status");
+      JsonObject st = o["status"].to<JsonObject>();
       st["battery_mv"] = s.battery;
       st["uptime"] = s.uptime;
       st["received"] = s.received;
@@ -249,17 +249,17 @@ String json() {
       if(s.room) st["posts"] = s.posted;
       st["age"] = (millis() - s.statusAt) / 1000;
     }
-    JsonArray r = o.createNestedArray("replies");
+    JsonArray r = o["replies"].to<JsonArray>();
     for(unsigned i = 0; i < s.replies; i++) r.add(s.reply[i]);
   }
   if(trace.id) {
-    JsonObject t = d.createNestedObject("trace");
+    JsonObject t = d["trace"].to<JsonObject>();
     t["id"] = meshRadio.idText(trace.id);
     t["state"] = stateName(trace.state);
     if(trace.state == Done) {
-      JsonArray h = t.createNestedArray("hops");
+      JsonArray h = t["hops"].to<JsonArray>();
       for(unsigned i = 0; i < trace.hops; i++) {
-        JsonObject x = h.createNestedObject();
+        JsonObject x = h.add<JsonObject>();
         char hash[3];
         snprintf(hash, 3, "%02X", trace.hashes[i]);
         x["hash"] = hash;

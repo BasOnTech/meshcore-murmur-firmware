@@ -539,7 +539,7 @@ void Pet::sprite(uint8_t grid[Size][Size], uint32_t now) const {
   if(m == Lonely && (now / 700) % 3 && skin(f.left, f.eye + 2)) px(f.left, f.eye + 2, InkTear);
 }
 String Pet::json() const {
-  DynamicJsonDocument d(2048);
+  JsonDocument d;
   d["stage"] = s.stage == Egg ? "egg" : s.stage == Baby  ? "baby"
                                       : s.stage == Child ? "kid"
                                       : s.stage == Teen  ? "teen"
@@ -548,9 +548,9 @@ String Pet::json() const {
                                                          : "none";
   d["generation"] = s.generation;
   d["mortal"] = s.mortal;
-  JsonArray g = d.createNestedArray("graves");
+  JsonArray g = d["graves"].to<JsonArray>();
   for(unsigned i = 0; i < s.graveCount; i++) {
-    JsonObject o = g.createNestedObject();
+    JsonObject o = g.add<JsonObject>();
     o["name"] = s.graves[i].name;
     o["age_s"] = s.graves[i].age;
     o["level"] = s.graves[i].level;

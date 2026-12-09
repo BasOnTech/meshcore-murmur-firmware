@@ -326,18 +326,18 @@ void Ledger::tick() {
   }
 }
 String Ledger::json() const {
-  DynamicJsonDocument d(2048);
+  JsonDocument d;
   d["received"] = received;
   d["synced"] = synced();
   unsigned q = 0;
   if(buf)
     for(auto& o : buf->outbox) q += o.used;
   d["queue"] = q;
-  JsonArray list = d.createNestedArray("peers");
+  JsonArray list = d["peers"].to<JsonArray>();
   uint32_t now = millis();
   for(auto& p : peers) {
     if(!p.id) continue;
-    JsonObject o = list.createNestedObject();
+    JsonObject o = list.add<JsonObject>();
     o["id"] = meshRadio.idText(p.id);
     o["ago"] = p.lastAt ? (now - p.lastAt) / 1000 : -1;
     o["got"] = p.got;

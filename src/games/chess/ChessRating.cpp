@@ -402,7 +402,7 @@ bool Book::clear() {
   return save(nullptr, 0);
 }
 String Book::json() const {
-  DynamicJsonDocument d(6144);
+  JsonDocument d;
   const Player& me = players[0];
   d["elo"] = myElo();
   d["games"] = ready ? me.games : 0;
@@ -411,7 +411,7 @@ String Book::json() const {
   d["losses"] = ready ? me.losses : 0;
   d["records"] = records;
   d["max_records"] = MaxRecords;
-  JsonArray h = d.createNestedArray("history");
+  JsonArray h = d["history"].to<JsonArray>();
   for(unsigned i = 0; i < historyCount; i++) h.add(history[i]);
   // Other players, the highest rating first.
   unsigned order[MaxPlayers], n = 0;
@@ -419,10 +419,10 @@ String Book::json() const {
     if(players[i].games || players[i].wins + players[i].draws + players[i].losses) order[n++] = i;
   for(unsigned i = 1; i < n; i++)
     for(unsigned j = i; j > 0 && players[order[j]].elo > players[order[j - 1]].elo; j--) std::swap(order[j], order[j - 1]);
-  JsonArray list = d.createNestedArray("players");
+  JsonArray list = d["players"].to<JsonArray>();
   for(unsigned i = 0; i < n; i++) {
     const Player& p = players[order[i]];
-    JsonObject o = list.createNestedObject();
+    JsonObject o = list.add<JsonObject>();
     char id[17];
     snprintf(id, sizeof id, "%08lX%08lX", (unsigned long)(idOf(p.key) >> 32), (unsigned long)idOf(p.key));
     o["id"] = id;

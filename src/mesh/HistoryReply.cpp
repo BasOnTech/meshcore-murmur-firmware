@@ -41,7 +41,7 @@ const uint8_t* HistoryReply::peek(size_t& size) {
   case Newline: return &newline;
   case Record:
     if(!row.length()) {
-      StaticJsonDocument<1024> d;
+      JsonDocument d;
       historyJsonRecord(d, rows[index]);
       size_t bytes = measureJson(d);
       if(d.overflowed() || !row.reserve(bytes)) {

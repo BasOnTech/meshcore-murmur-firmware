@@ -60,7 +60,9 @@ void Hardware::brightness(uint8_t level) {
   static bool asleep = false;
   static uint32_t sleptAt = 0;
   if(!level) {
-    ledcWrite(7, 255);
+    // 256 of 256: always HIGH (the backlight is active LOW). Arduino 2 turned 255 into 256 itself; Arduino 4
+    // keeps a LOW slice each period, and light sleep stopping the timer inside it lit the screen until wake-up.
+    ledcWrite(pins::backlight, 256);
     if(!asleep && canvas) {
       display.enableDisplay(false);
       display.enableSleep(true);
@@ -78,7 +80,7 @@ void Hardware::brightness(uint8_t level) {
     asleep = false;
     shownValid = false;
   }
-  ledcWrite(7, 255 - level);
+  ledcWrite(pins::backlight, 255 - level);
 }
 // V1.1 (keyboard at 0x6d, Airoha AG3335): the enable is active HIGH, GPIO10 is pulsed after power-on and
 // $PAIR650 (backup mode) is sent before power-off, as the stock firmware does. V1.0: the enable is active LOW.
@@ -185,8 +187,7 @@ void Hardware::begin() {
   display.setSPISpeed(80000000); // APB/1; the next step down is 40 MHz
   display.setRotation(1);
   display.fillScreen(0x0862);
-  ledcSetup(7, 5000, 8);
-  ledcAttachPin(pins::backlight, 7);
+  ledcAttachChannel(pins::backlight, 5000, 8, 7);
   brightness(config.brightness);
   canvas = new FastCanvas16(320, 240); // Arduino ESP32 allocates this large buffer from PSRAM when available.
   if(!canvas || !canvas->getBuffer()) {
@@ -224,7 +225,7 @@ void Hardware::begin() {
   if(read(Wire, 0x6b, 0, &id, 1) && id == 5) {
     imuOk = write(0x6b, 0x02, 0x40) && write(0x6b, 0x03, 0x07) && write(0x6b, 0x04, 0) && write(0x6b, 0x06, 1) && write(0x6b, 0x08, 1);
   }
-  Serial.printf("HW %s keyboard=%d at=%02x hw=%02x fw=%02x rtc=%d valid=%d sd=%d fs=%d compass=%d imu=%d psram=%u\n", boardName, keyboardOk, keyboardAt, keyboardHw, keyboardFw, rtcOk, rtcValid, sdOk, fsOk, compassOk, imuOk, ESP.getPsramSize());
+  Serial.printf("HW %s keyboard=%d at=%02x hw=%02x fw=%02x rtc=%d valid=%d sd=%d fs=%d compass=%d imu=%d psram=%lu\n", boardName, keyboardOk, keyboardAt, keyboardHw, keyboardFw, rtcOk, rtcValid, sdOk, fsOk, compassOk, imuOk, (unsigned long)ESP.getPsramSize());
 }
 void Hardware::tick() {
   gpsSave();
@@ -309,7 +310,7 @@ int Hardware::readKey() {
 // The M9 has no button on a GPIO: RESET or the power slider turns it on.
 void Hardware::powerDown(bool started) {
   if(started) {
-    ledcDetachPin(pins::backlight);
+    ledcDetach(pins::backlight);
     setGps(false);
     keyLight(0); // the keyboard controller may stay powered: dark keys while off
   }

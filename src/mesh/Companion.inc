@@ -783,7 +783,7 @@ struct CompanionCore {
       char raw[33] = {};
       memcpy(raw, frame + 1, k);
       copyUtf8(name, raw, sizeof(name));
-      StaticJsonDocument<96> j;
+      JsonDocument j;
       j["name"] = name;
       settingsReply(apply(j));
       return;
@@ -810,7 +810,7 @@ struct CompanionCore {
       uint32_t freq, bw;
       memcpy(&freq, frame + 1, 4);
       memcpy(&bw, frame + 5, 4);
-      StaticJsonDocument<192> j;
+      JsonDocument j;
       j["frequency"] = freq / 1000.0f;
       j["bandwidth"] = bw / 1000.0f;
       j["sf"] = frame[9];
@@ -821,7 +821,7 @@ struct CompanionCore {
     }
     case CmdSetPower: {
       if(len < 2) break;
-      StaticJsonDocument<64> j;
+      JsonDocument j;
       j["power"] = int8_t(frame[1]);
       settingsReply(apply(j));
       return;
@@ -994,7 +994,7 @@ struct CompanionCore {
         err(ErrIllegalArg);
         return;
       }
-      StaticJsonDocument<32> j;
+      JsonDocument j;
       j["path_hash"] = frame[2] + 1;
       settingsReply(apply(j));
       return;

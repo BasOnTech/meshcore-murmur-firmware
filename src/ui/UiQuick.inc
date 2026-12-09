@@ -55,7 +55,7 @@ bool quickKey(int key) {
   if(key == Enter) {
     if(quickTargets) {
       if(!n) return true;
-      StaticJsonDocument<128> d;
+      JsonDocument d;
       d["action"] = "target";
       d["to"] = meshRadio.idText(quickSend::target(selected % n));
       String r = quickSend::command(d.as<JsonObjectConst>());

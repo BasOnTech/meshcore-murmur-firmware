@@ -731,14 +731,14 @@ void common(JsonObject o, const Duel& g, int32_t retry) {
 }
 }
 String DuelNet::json() const {
-  DynamicJsonDocument d(6144);
-  JsonArray list = d.createNestedArray("games");
+  JsonDocument d;
+  JsonArray list = d["games"].to<JsonArray>();
   for(auto& g : games)
-    if(g.state != Duel::Free) common(list.createNestedObject(), g, retryIn(g));
+    if(g.state != Duel::Free) common(list.add<JsonObject>(), g, retryIn(g));
   d["events"] = events;
   d["event"] = event;
   d["waiting"] = waiting();
-  JsonArray k = d.createNestedArray("kinds");
+  JsonArray k = d["kinds"].to<JsonArray>();
   if(MM_CHECKERS) k.add("checkers");
   if(MM_SEA) k.add("sea");
   String s;
@@ -746,7 +746,7 @@ String DuelNet::json() const {
   return s;
 }
 String DuelNet::detail(const Duel& g) const {
-  DynamicJsonDocument d(4096);
+  JsonDocument d;
   JsonObject o = d.to<JsonObject>();
   common(o, g, retryIn(g));
   if(g.kind == Duel::Checkers) {
@@ -760,7 +760,7 @@ String DuelNet::detail(const Duel& g) const {
     }
     b[32] = 0;
     o["board"] = b;
-    JsonArray legal = o.createNestedArray("legal");
+    JsonArray legal = o["legal"].to<JsonArray>();
     if(g.myTurn()) {
       checkers::Move list[checkers::MaxMoves];
       unsigned n = g.game.pos.legal(list);
@@ -771,7 +771,7 @@ String DuelNet::detail(const Duel& g) const {
       }
     }
     if(g.game.plies) {
-      JsonArray path = o.createNestedArray("last_path");
+      JsonArray path = o["last_path"].to<JsonArray>();
       char s[3];
       for(unsigned i = 0; i < g.game.last.n; i++) {
         checkers::squareName(g.game.last.path[i], s);

@@ -467,7 +467,7 @@ void ble(uint64_t address, const char* name, int rssi) {
   netLog.add(n);
 }
 String json() {
-  DynamicJsonDocument d(4096);
+  JsonDocument d;
   d["supported"] = true;
   d["passive"] = settings.passive;
   d["ping"] = settings.ping;
@@ -483,7 +483,7 @@ String json() {
   }
   int32_t lat, lon;
   if(position(lat, lon)) {
-    JsonObject p = d.createNestedObject("position");
+    JsonObject p = d["position"].to<JsonObject>();
     p["lat"] = lat / 1e6;
     p["lon"] = lon / 1e6;
     p["source"] = "gps";
@@ -502,7 +502,7 @@ String json() {
   d["pinging"] = pinging();
   if(havePing) d["ping_age"] = (millis() - lastPingAt) / 1000;
   if(result.done) {
-    JsonObject r = d.createNestedObject("last");
+    JsonObject r = d["last"].to<JsonObject>();
     r["age"] = (millis() - result.at) / 1000;
     r["count"] = result.count;
     if(result.count) {
@@ -510,10 +510,10 @@ String json() {
       r["snr"] = result.snr / 4.0f;
     }
   }
-  JsonArray a = d.createNestedArray("repeaters");
+  JsonArray a = d["repeaters"].to<JsonArray>();
   for(unsigned i = 0; i < tableCount; i++) {
     auto& r = table[i];
-    JsonObject o = a.createNestedObject();
+    JsonObject o = a.add<JsonObject>();
     o["hash"] = hex(r.hash, three(r.size));
     o["snr"] = r.snr / 4.0f;
     o["rx"] = r.rx;
@@ -593,16 +593,16 @@ String log(const String& args) {
   uint32_t from = space < 0 ? 0 : strtoul(args.c_str() + space + 1, nullptr, 10);
   if(kind != "mesh" && kind != "nets") return "ERR wardrive log mesh|nets FROM";
   bool mesh = kind == "mesh";
-  DynamicJsonDocument d(mesh ? 12288 : 12288);
+  JsonDocument d;
   d["kind"] = kind;
   d["total"] = mesh ? pointLog.total() : netLog.total();
   d["from"] = from;
-  JsonArray a = d.createNestedArray("records");
+  JsonArray a = d["records"].to<JsonArray>();
   if(mesh) {
     Point r[32];
     unsigned n = pointLog.read(from, r, 32);
     for(unsigned i = 0; i < n; i++) {
-      JsonArray o = a.createNestedArray();
+      JsonArray o = a.add<JsonArray>();
       o.add(r[i].time);
       o.add(r[i].lat);
       o.add(r[i].lon);
@@ -620,7 +620,7 @@ String log(const String& args) {
     Net r[16];
     unsigned n = netLog.read(from, r, 16);
     for(unsigned i = 0; i < n; i++) {
-      JsonArray o = a.createNestedArray();
+      JsonArray o = a.add<JsonArray>();
       o.add(r[i].time);
       o.add(r[i].lat);
       o.add(r[i].lon);

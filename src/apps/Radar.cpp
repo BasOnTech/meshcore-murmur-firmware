@@ -1,4 +1,5 @@
 #include "apps/Radar.h"
+#include "net/WifiScan.h"
 #include "apps/People.h"
 #include "core/App.h"
 #include "mesh/MeshRadio.h"
@@ -35,17 +36,7 @@ void onScanDone(void*, esp_event_base_t, int32_t, void* data) {
   radar.doneNumber = e->number;
 }
 bool scanHandler = false;
-// Arduino 2.0.17 scanNetworks() leaves wifi_scan_config_t::home_chan_dwell_time uninitialised;
-// with stack garbage there the driver rejects the scan (seen on M9: SCAN_DONE status 1 after 3 ms).
-esp_err_t startScan() {
-  WiFi.scanDelete();
-  wifi_scan_config_t c = {};
-  c.show_hidden = true;
-  c.scan_type = WIFI_SCAN_TYPE_ACTIVE;
-  c.scan_time.active.min = 100;
-  c.scan_time.active.max = 110;
-  return esp_wifi_scan_start(&c, false);
-}
+esp_err_t startScan() { return wifiscan::start(true, 100, 110); }
 uint64_t macId(const uint8_t* m) {
   uint64_t v = 0;
   for(int i = 0; i < 6; i++) v = v << 8 | m[i];
@@ -61,10 +52,10 @@ struct Heard {
 };
 Heard heard[32];
 unsigned heardHead = 0, heardTail = 0, heardDropped = 0;
-class Scanner : public NimBLEAdvertisedDeviceCallbacks {
-  void onResult(NimBLEAdvertisedDevice* d) override {
+class Scanner : public NimBLEScanCallbacks {
+  void onResult(const NimBLEAdvertisedDevice* d) override {
     Heard h{};
-    const uint8_t* a = d->getAddress().getNative();
+    const uint8_t* a = d->getAddress().getVal();
     for(int i = 5; i >= 0; i--) h.address = h.address << 8 | a[i];
     h.rssi = constrain(d->getRSSI(), -127, 0);
     std::string maker = d->haveManufacturerData() ? d->getManufacturerData() : std::string();
@@ -120,20 +111,17 @@ void Radar::close() {
 void Radar::release() {
   csiStop();
   sniff(false);
-  if(scanning) {
-    esp_wifi_scan_stop();
-    scanning = false;
-  }
-  WiFi.scanDelete();
+  scanning = false;
+  wifiscan::stop();
   if(wifi == WifiReady) wifi = WifiOff;
 }
 // Stops our scan and restores the scan defaults the BLE probe relies on.
 void Radar::releaseBle() {
   // The stack stays up (see bleToggle in Portal.cpp): a deinit and a later init froze Wi-Fi CSI data.
-  if(NimBLEDevice::getInitialized()) {
+  if(NimBLEDevice::isInitialized()) {
     NimBLEScan* s = NimBLEDevice::getScan();
     if(bleScanning) s->stop();
-    s->setAdvertisedDeviceCallbacks(nullptr);
+    s->setScanCallbacks(nullptr);
     s->setMaxResults(0xff);
     s->setDuplicateFilter(true);
     s->clearResults();
@@ -179,28 +167,21 @@ void Radar::sniff(bool on) {
   }
   sniffing = true;
 }
-void Radar::mergeScan(int n) {
-  uint32_t now = millis();
-  for(int i = 0; i < n; i++) {
-    String ssid;
-    uint8_t security;
-    int32_t rssi, channel;
-    uint8_t* mac;
-    if(!WiFi.getNetworkInfo(i, ssid, security, rssi, mac, channel) || !mac) continue;
-    RadarTarget* t = upsert(RadarTarget::Wifi, macId(mac));
-    if(!t) continue;
-    // SSIDs are raw bytes: keep valid UTF-8, replace anything else by '?'.
-    strlcpy(t->name, ssid.c_str(), sizeof(t->name));
-    size_t len = strlen(t->name);
-    if(!wire::validUtf8((const uint8_t*)t->name, len))
-      for(size_t k = 0; k < len; k++)
-        if(uint8_t(t->name[k]) >= 0x80) t->name[k] = '?';
-    t->channel = channel;
-    t->open = security == WIFI_AUTH_OPEN;
-    t->rssi = constrain(rssi, -127, 0);
-    t->seen = now;
-    wardrive::wifi(mac, t->name, channel, security, rssi);
-  }
+// One network of a scan.
+void Radar::mergeScan(const uint8_t* mac, const char* ssid, uint8_t security, int32_t rssi, int32_t channel, uint32_t now) {
+  RadarTarget* t = upsert(RadarTarget::Wifi, macId(mac));
+  if(!t) return;
+  // SSIDs are raw bytes: keep valid UTF-8, replace anything else by '?'.
+  strlcpy(t->name, ssid, sizeof(t->name));
+  size_t len = strlen(t->name);
+  if(!wire::validUtf8((const uint8_t*)t->name, len))
+    for(size_t k = 0; k < len; k++)
+      if(uint8_t(t->name[k]) >= 0x80) t->name[k] = '?';
+  t->channel = channel;
+  t->open = security == WIFI_AUTH_OPEN;
+  t->rssi = constrain(rssi, -127, 0);
+  t->seen = now;
+  wardrive::wifi(mac, t->name, channel, security, rssi);
 }
 // LoRa strength means the node itself only for packets heard directly (zero hops).
 void Radar::refreshLora(uint32_t now) {
@@ -265,11 +246,11 @@ void Radar::bleTick(uint32_t now) {
   if(ble == BleFailed) return;
   bool wanted = csi == CsiOff && (!tracking || focus.kind != RadarTarget::Wifi); // CSI and homing on Wi-Fi get all the 2.4 GHz airtime
   if(!wanted) {
-    if(bleScanning && NimBLEDevice::getInitialized()) NimBLEDevice::getScan()->stop();
+    if(bleScanning && NimBLEDevice::isInitialized()) NimBLEDevice::getScan()->stop();
     bleScanning = false;
     return;
   }
-  if(!NimBLEDevice::getInitialized()) {
+  if(!NimBLEDevice::isInitialized()) {
     bleDropForeignBonds();
     NimBLEDevice::init("");
     bleScanning = false;
@@ -277,13 +258,13 @@ void Radar::bleTick(uint32_t now) {
   ble = BleReady;
   NimBLEScan* s = NimBLEDevice::getScan();
   if(!bleScanning || !s->isScanning()) {
-    s->setAdvertisedDeviceCallbacks(&scanner, true);
+    s->setScanCallbacks(&scanner, true);
     s->setMaxResults(0);
     s->setDuplicateFilter(false);
     s->setActiveScan(active);
     s->setInterval(100);
     s->setWindow(active ? 90 : 30);
-    bleScanning = s->start(0, nullptr, false);
+    bleScanning = s->start(0, false);
     if(!bleScanning) {
       ble = BleFailed;
       dirty = true;
@@ -356,26 +337,31 @@ void Radar::tick() {
   // CSI keeps the radio on one channel: finish no sweep, just stop it.
   if(csi != CsiOff) {
     if(scanning) {
-      esp_wifi_scan_stop();
-      WiFi.scanDelete();
+      wifiscan::stop();
       scanning = false;
     }
     csiTick(now);
   } else if(wifi == WifiReady) {
     if(scanning) {
-      if(WiFiGenericClass::getStatusBits() & WIFI_SCAN_DONE_BIT) {
-        int n = WiFi.scanComplete();
+      if(wifiscan::done()) {
+        constexpr uint16_t MaxRecords = 40;
+        auto* records = (wifi_ap_record_t*)malloc(MaxRecords * sizeof(wifi_ap_record_t));
+        int n = records ? wifiscan::take(records, MaxRecords) : 0;
+        if(!records) wifiscan::stop();
         scanResult = n;
         scanMs = now - scanAt;
-        if(n > 0) mergeScan(n);
-        WiFi.scanDelete();
+        for(int i = 0; i < n; i++) {
+          char ssid[sizeof(records[i].ssid) + 1] = {};
+          memcpy(ssid, records[i].ssid, sizeof(records[i].ssid));
+          mergeScan(records[i].bssid, ssid, records[i].authmode, records[i].rssi, records[i].primary, now);
+        }
+        free(records);
         scanning = false;
         lastSweep = now;
         sweeps++;
         dirty = true;
-      } else if(now - scanAt > 4000) {
-        esp_wifi_scan_stop();
-        WiFi.scanDelete();
+      } else if(now - scanAt > 8000) { // a sweep took 4.8 s on the M9 with ESP-IDF 6 (the BLE scan shares the radio)
+        wifiscan::stop();
         scanning = false;
         scanResult = WIFI_SCAN_FAILED;
         lastSweep = now;

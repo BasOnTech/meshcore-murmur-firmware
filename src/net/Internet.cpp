@@ -1,4 +1,6 @@
 #include "net/Internet.h"
+#include "net/WifiScan.h"
+#include <mbedtls/platform.h>
 #include "core/Names.h"
 Internet internet;
 #include "core/App.h"
@@ -187,10 +189,10 @@ double number(JsonVariantConst v) { return v.is<const char*>() ? atof(v.as<const
 bool locateBy(const char* url, Job& j) {
   Sink sink;
   if(!get(url, sink, j.code, j.error)) return false;
-  StaticJsonDocument<96> filter;
+  JsonDocument filter;
   filter["latitude"] = true;
   filter["longitude"] = true;
-  DynamicJsonDocument d(512);
+  JsonDocument d;
   if(deserializeJson(d, (const char*)body, sink.size, DeserializationOption::Filter(filter))) {
     strlcpy(j.error, "Location JSON", 64);
     return false;
@@ -242,15 +244,7 @@ String urlFor(int z, int x, int y) {
   u.replace("{y}", String(y));
   return u;
 }
-esp_err_t scanStart() {
-  WiFi.scanDelete();
-  wifi_scan_config_t c = {};
-  c.show_hidden = false;
-  c.scan_type = WIFI_SCAN_TYPE_ACTIVE;
-  c.scan_time.active.min = 100;
-  c.scan_time.active.max = 300;
-  return esp_wifi_scan_start(&c, false);
-}
+esp_err_t scanStart() { return wifiscan::start(false, 100, 300); }
 bool othersUseWifi() { return portalActive() || radar.active || wifiProbeActive(); }
 }
 void Internet::begin() {
@@ -266,19 +260,6 @@ void Internet::begin() {
   } else strlcpy(tileTemplate, DefaultTiles, sizeof tileTemplate);
   sntp_set_time_sync_notification_cb(ntpReady);
   ntpDue = millis() + 60000;
-#if !defined(MM_COMPACT)
-  pixels = (uint16_t*)heap_caps_malloc(256 * 256 * 2, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-  body = (uint8_t*)heap_caps_malloc(BodyMax, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-  // Core 0 beside the Wi-Fi stack, below its priority; the loop (LoRa, UI, SD) keeps core 1.
-  if(!pixels || !body || xTaskCreatePinnedToCore(work, "internet", 12288, nullptr, 1, &worker, 0) != pdPASS) {
-    free(pixels);
-    free(body);
-    pixels = nullptr;
-    body = nullptr;
-    worker = nullptr;
-    error = "Internet task RAM";
-  }
-#endif
 }
 void Internet::load(unsigned i, String& name, String& password) {
   Preferences p;
@@ -404,7 +385,7 @@ void Internet::setPeriodic(bool on) {
     p.end();
   }
   if(!on && temporary) {
-    sntp_stop();
+    esp_sntp_stop();
     temporary = false;
     stop(true);
   }
@@ -435,8 +416,7 @@ void Internet::connectTo(const String& name) {
   }
   if(!owned) return; // tick() scans and picks the preferred network first
   if(scanning) {
-    esp_wifi_scan_stop();
-    WiFi.scanDelete();
+    wifiscan::stop();
     scanning = false;
   }
   WiFi.disconnect();
@@ -461,16 +441,20 @@ void Internet::startScan() {
   dirty = true;
 }
 void Internet::finishScan() {
-  int n = WiFi.scanComplete();
+  constexpr uint16_t MaxRecords = 40;
+  auto* records = (wifi_ap_record_t*)malloc(MaxRecords * sizeof(wifi_ap_record_t));
+  int n = records ? wifiscan::take(records, MaxRecords) : 0;
+  if(!records) wifiscan::stop();
   scanning = false;
   scannedAt = millis();
   seenCount = 0;
   for(int i = 0; i < n; i++) {
-    String name;
-    uint8_t security;
-    int32_t rssi, channel;
-    uint8_t* mac;
-    if(!WiFi.getNetworkInfo(i, name, security, rssi, mac, channel) || !name.length() || name.length() > 32) continue;
+    char raw[sizeof(records[i].ssid) + 1] = {};
+    memcpy(raw, records[i].ssid, sizeof(records[i].ssid));
+    String name = raw;
+    int32_t rssi = records[i].rssi;
+    uint8_t security = records[i].authmode;
+    if(!name.length() || name.length() > 32) continue;
     int at = -1;
     for(unsigned k = 0; k < seenCount; k++)
       if(name == seen[k].ssid) at = k;
@@ -486,7 +470,7 @@ void Internet::finishScan() {
       s.saved = isSaved(name);
     }
   }
-  WiFi.scanDelete();
+  free(records);
   for(unsigned i = 1; i < seenCount; i++)
     for(unsigned j = i; j > 0 && seen[j].rssi > seen[j - 1].rssi; j--) {
       Seen t = seen[j];
@@ -535,8 +519,7 @@ void Internet::nextCandidate() {
 }
 void Internet::stop(bool radioOff) {
   if(scanning) {
-    esp_wifi_scan_stop();
-    WiFi.scanDelete();
+    wifiscan::stop();
     scanning = false;
   }
   WiFi.disconnect();
@@ -552,7 +535,7 @@ void Internet::yieldRadio() {
     state = Paused;
   }
   if(temporary) {
-    sntp_stop();
+    esp_sntp_stop();
     temporary = false;
     ntpDue = millis() + 60000;
   }
@@ -572,7 +555,7 @@ void Internet::tick() {
   if(temporary && (timeSynced || hardware.clockAge() < 3600000 || now - temporaryAt >= 45000 || !ntpEnabled)) {
     bool success = timeSynced || hardware.clockAge() < 3600000;
     temporary = false;
-    sntp_stop();
+    esp_sntp_stop();
     stop(true);
     if(!success) {
       ntpFailures = min<unsigned>(ntpFailures + 1, 4);
@@ -620,10 +603,9 @@ void Internet::tick() {
     return;
   }
   if(scanning) {
-    if(WiFiGenericClass::getStatusBits() & WIFI_SCAN_DONE_BIT) finishScan();
+    if(wifiscan::done()) finishScan();
     else if(now - stateAt > 8000) {
-      esp_wifi_scan_stop();
-      WiFi.scanDelete();
+      wifiscan::stop();
       scanning = false;
       if(state != Online) {
         state = NoNetwork;
@@ -663,10 +645,36 @@ void Internet::tick() {
   }
 }
 #if !defined(MM_COMPACT)
-bool Internet::idle() { return worker && current() == Idle; }
+// The worker and its buffers start with the first tile or position request: its 12 KB stack is internal
+// RAM, which a board that never uses the Internet (the default) keeps for Bluetooth and the radar.
+// mbedTLS buffers (records, certificates, handshake state: tens of KB per connection) in PSRAM, as ESP-IDF's
+// CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC would put them; internal RAM only when PSRAM is full. Measured on the M9
+// with ESP-IDF 6: in internal RAM a tile download left a largest free block of 14 KB.
+static void* tlsCalloc(size_t n, size_t size) {
+  void* p = heap_caps_calloc(n, size, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  return p ? p : heap_caps_calloc(n, size, MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+}
+bool Internet::startWorker() {
+  if(worker) return true;
+  mbedtls_platform_set_calloc_free(tlsCalloc, heap_caps_free);
+  pixels = (uint16_t*)heap_caps_malloc(256 * 256 * 2, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  body = (uint8_t*)heap_caps_malloc(BodyMax, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
+  // Core 0 beside the Wi-Fi stack, below its priority; the loop (LoRa, UI, SD) keeps core 1.
+  if(!pixels || !body || xTaskCreatePinnedToCore(work, "internet", 12288, nullptr, 1, &worker, 0) != pdPASS) {
+    free(pixels);
+    free(body);
+    pixels = nullptr;
+    body = nullptr;
+    worker = nullptr;
+    error = "Internet task RAM";
+    return false;
+  }
+  return true;
+}
+bool Internet::idle() { return current() == Idle; }
 bool Internet::backingOff() { return int32_t(millis() - backoffUntil) < 0; }
 bool Internet::fetchTile(int z, int x, int y) {
-  if(!online() || !idle() || backingOff()) return false;
+  if(!online() || !idle() || backingOff() || !startWorker()) return false;
   job.kind = JobTile;
   job.z = z;
   job.x = x;
@@ -677,7 +685,7 @@ bool Internet::fetchTile(int z, int x, int y) {
   return true;
 }
 bool Internet::locate() {
-  if(!online() || !idle()) return false;
+  if(!online() || !idle() || !startWorker()) return false;
   job.kind = JobLocate;
   setPhase(Busy);
   xTaskNotifyGive(worker);
@@ -740,7 +748,7 @@ String Internet::stateText() {
 // No passwords and no names of other people's networks: only the saved ones.
 String Internet::info() {
   static const char* names[] = {"off", "no_network", "scanning", "connecting", "online", "paused"};
-  DynamicJsonDocument d(1536);
+  JsonDocument d;
   d["enabled"] = enabled;
   d["state"] = nameAt(names, state);
   d["online"] = online();
@@ -754,11 +762,11 @@ String Internet::info() {
   d["clock_source"] = hardware.clockSource;
   d["visible"] = seenCount;
   d["scan_age"] = scannedAt ? int32_t((millis() - scannedAt) / 1000) : -1;
-  JsonArray a = d.createNestedArray("saved");
+  JsonArray a = d["saved"].to<JsonArray>();
   for(unsigned i = 0; i < MaxSaved; i++) {
     String n = savedName(i);
     if(!n.length()) continue;
-    JsonObject o = a.createNestedObject();
+    JsonObject o = a.add<JsonObject>();
     o["ssid"] = n;
     bool inRange = false;
     for(unsigned k = 0; k < seenCount; k++)
@@ -805,12 +813,12 @@ String Internet::command(const String& line) {
     return "OK scan requested";
   }
   if(line.startsWith("internet save ")) {
-    StaticJsonDocument<256> d;
+    JsonDocument d;
     if(deserializeJson(d, line.substring(14)) || !d["ssid"].is<const char*>()) return "ERR internet save JSON";
     return save(d["ssid"], d["password"] | "") ? "OK network saved" : "ERR " + error;
   }
   if(line.startsWith("internet add ")) {
-    StaticJsonDocument<256> d;
+    JsonDocument d;
     if(deserializeJson(d, line.substring(13)) || !d["ssid"].is<const char*>()) return "ERR internet add JSON";
     String name = d["ssid"].as<String>(), password = d["password"] | "";
     if(!save(name, password)) return "ERR " + error;
