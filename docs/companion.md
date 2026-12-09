@@ -12,8 +12,8 @@ Heltec: the Bluetooth page, hold; the device web page: the Bluetooth LE card; US
 updated from an earlier version keeps Bluetooth as it was. The board's Bluetooth advertises as stock firmware does: the Nordic UART
 service (`6E400001-B5A3-F393-E0A9-E50E24DCCA9E`) and the name `MeshCore-<node name> XXXX` (XXXX are the first 4 hex digits of the
 node key, so boards with the same name differ in the list of devices; they are left out when the name is longer than 15
-bytes, which is then cut to 20; on the mesh the node keeps its plain name). MeshCore apps find the board by this name. The advert also carries the `MM` mark in the manufacturer data
-(company ID 0xFFFF, "no company"), and the board's own service `7a9e0001-…` still answers. One phone connects at a
+bytes, which is then cut to 20; on the mesh the node keeps its plain name). MeshCore apps find the board by this name. Like stock firmware it carries the TX power and no manufacturer data: iOS's AccessorySetupKit (MeshCore One)
+did not list the board while it carried an `MM` mark there. The board's own service `7a9e0001-…` still answers. One phone connects at a
 time.
 
 Pairing is protected by the same PIN shown on the screen. The `MeshCore-…` name is shown in "Connections"
