@@ -237,14 +237,18 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
   RadioProfile before;before.frequency=869.525f;before.bandwidth=250;before.sf=11;before.cr=5;
   config.trial=before;config.setRadio(test);key(0x90);key(13);for(int i=0;i<13;i++)key(0xb6);shot("radio-test");key(0xb6);if(uiStatus().indexOf("\"selected\":14")<0){fprintf(stderr,"The airtime row is not row 14: %s\n",uiStatus().c_str());exit(1);}shot("radio-airtime");key(0xb5);
   key(0x86);config.trial=RadioProfile();config.setRadio(saved);}
- // Radio area (mesh/RadioArea.h): OK on the row after the airtime opens the list; the boot flow shows it while
- // none is chosen. Choosing the United States moves the radio to the USA preset; back to Europe keeps a European one.
+ // Radio area (mesh/RadioArea.h): OK on the row under the name opens the list; the boot flow shows it while none is
+ // chosen. Choosing the United States moves the radio to the USA preset and opens the US presets (USA marked); the
+ // choice there is saved at once and returns to the Radio page. BACK on that list keeps USA.
  {config.area=radioarea::Unset;key(0x90);key(13);key(0xb6);if(uiStatus().indexOf("\"selected\":1,")<0){fprintf(stderr,"The area row is not row 1: %s\n",uiStatus().c_str());exit(1);}
   shot("radio-area");key(13);if(uiStatus().indexOf("\"page\":\"area\"")<0){fprintf(stderr,"OK on Radio area did not open the list: %s\n",uiStatus().c_str());exit(1);}
   RadioProfile saved=config.radio();char was[sizeof config.preset];strcpy(was,config.preset);
   shot("area-pick");for(int i=0;i<3;i++)key(0xb5);shot("area-pick-us");key(13);if(config.area!=radioarea::UnitedStates||fabsf(config.frequency-910.525f)>.001f||uiStatus().indexOf("\"page\":\"radio\"")<0){fprintf(stderr,"United States did not apply the USA preset: %s %.3f\n",uiStatus().c_str(),config.frequency);exit(1);}
-  key(0xb6);key(13);if(uiStatus().indexOf("\"pick\":\"preset\"")<0){fprintf(stderr,"OK on the preset did not open the list: %s\n",uiStatus().c_str());exit(1);}shot("radio-preset-list-us");key(0x86);key(0xb5);
-  key(0x86);key(0x86);key(0x82);
+  if(uiStatus().indexOf("\"pick\":\"preset\"")<0){fprintf(stderr,"the US presets did not open after the country: %s\n",uiStatus().c_str());exit(1);}shot("radio-preset-list-us");
+  key(0xb6);key(13);if(fabsf(config.frequency-927.875f)>.001f||strcmp(config.preset,"USA - Southern California")||uiStatus().indexOf("\"pick\"")>=0||uiStatus().indexOf("\"selected\":2,")<0){fprintf(stderr,"Southern California was not saved from the list: %s %.3f %s\n",uiStatus().c_str(),config.frequency,config.preset);exit(1);}
+  key(0xb5);key(13);for(int i=0;i<12;i++)key(0xb5);key(13);if(uiStatus().indexOf("\"pick\":\"preset\"")>=0){fprintf(stderr,"Canada (one preset) opened a preset list: %s\n",uiStatus().c_str());exit(1);}
+  if(config.area!=radioarea::Canada||strcmp(config.preset,"Canada")){fprintf(stderr,"Canada did not take its preset: %s %s\n",uiStatus().c_str(),config.preset);exit(1);}
+  key(0x86);key(0x82);
   config.area=radioarea::Europe;config.setRadio(saved);strcpy(config.preset,was);}
  // Regional presets: the first row shows the preset the radio settings match; <> on it changes nothing (OK opens
  // the list, below); a changed CR leaves no preset (Custom).
@@ -473,12 +477,19 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
  // A fixed start below the band edge, so +1 MHz stays inside 863-870 whatever the default.
  config.frequency=868.731f;config.sf=8;config.cr=6;
  for(int i=0;i<11;i++)tick();go("settings");
- key(0xa3);expect("settings menu","\"menu\":true");key(0xa3);expect("radio screen","\"page\":\"radio\"");shot("heltec-radio");
+ key(0xa3);expect("settings menu","\"menu\":true");key(0xa3);expect("radio screen","\"page\":\"radio\"");shot("heltec-radio-area");key(13);key(13);expect("Frequency row","\"radio_row\":2");shot("heltec-radio");
  key(0xa3);expect("hundreds digit first","\"radio_digit\":0");key(0xa3);key(0xa3);key(13);expect("MHz +1","\"radio_draft\":\"869.731\"");key(0xa3);key(0xa3);key(13);key(13);expect("10 kHz +2","\"radio_draft\":\"869.751\"");shot("heltec-radio-freq");
  key(0xa3);key(0xa3);expect("digits done","\"radio_editing\":false");key(13);key(13);key(0xa3);key(13);expect("SF9","\"radio_draft\":\"9\"");shot("heltec-radio-sf");key(0xa3);
- for(int i=0;i<7;i++)key(13);expect("Find row","\"radio_row\":9");key(0xa3);shot("heltec-radio-find");
- for(int i=0;i<13;i++)key(13);expect("Region row","\"radio_row\":8");key(0xa3);key(13);key(13);key(13);key(0xa3);shot("heltec-radio-region");
- for(int i=0;i<2;i++)key(13);expect("Previous row","\"radio_row\":10");shot("heltec-radio-prev");key(13);expect("Area row","\"radio_row\":11");shot("heltec-radio-area");key(13);expect("Save row","\"radio_row\":12");shot("heltec-radio-save");key(0xa3);expect("saved and closed","\"page\":\"settings\"");
+ for(int i=0;i<7;i++)key(13);expect("Find row","\"radio_row\":11");key(0xa3);shot("heltec-radio-find");
+ for(int i=0;i<14;i++)key(13);expect("Region row","\"radio_row\":10");key(0xa3);key(13);key(13);key(13);key(0xa3);shot("heltec-radio-region");
+ for(int i=0;i<2;i++)key(13);expect("Previous row","\"radio_row\":12");shot("heltec-radio-prev");key(13);expect("Save row","\"radio_row\":13");shot("heltec-radio-save");key(0xa3);expect("saved and closed","\"page\":\"settings\"");
+ // A country, then its presets: the Area edit goes on to Preset (the United States has two), the Preset edit to
+ // Save; Cancel leaves the saved settings as they were.
+ {RadioProfile before=config.radio();
+  for(int i=0;i<3&&uiStatus().indexOf("\"page\":\"radio\"")<0;i++)key(0xa3);expect("radio again","\"radio_row\":0");key(0xa3);for(int i=0;i<3;i++)key(13);expect("United States","\"radio_draft\":\"United States\"");
+  key(0xa3);expect("on to Preset","\"radio_row\":1");expect("USA preset","\"radio_draft\":\"USA\"");key(0xa3);key(13);expect("Southern California","\"radio_draft\":\"USA - Southern California\"");shot("heltec-radio-preset");
+  key(0xa3);expect("on to Save","\"radio_row\":13");key(13);key(0xa3);expect("cancelled","\"page\":\"settings\"");
+  if(!config.sameRadio(before)||config.area!=radioarea::Europe){printf("FAIL Cancel changed the radio\n");exit(1);}}
 #else
  config.role=RoleRepeater;key(0x82);shot("repeater");key(0x86);
  config.role=RoleRoom;key(0x82);shot("room");key(13);for(char ch:std::string("Meet at the gate after lunch"))key(ch);shot("room-post");key(0x86);

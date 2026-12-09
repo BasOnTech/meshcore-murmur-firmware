@@ -15,7 +15,11 @@ hardware check, and a result belongs to the image it was taken on, not to every 
 > Netherlands and Netherlands (Limburg); the settings kept. Fifth image (boot 354): `area gb` moved the
 > Netherlands preset to EU/UK (Narrow) and dropped region `nl`; `area nl` then kept EU/UK (offered there); the
 > owner's settings were set back with `set` (Netherlands, 869.618/62.5/SF7/CR5, region `nl`, the previous profile
-> as before). Not checked on hardware: a new
+> as before). Sixth image (boot 355): `radio presets us` lists USA and USA - Southern California, `nl` the six
+> above, `other` all 27, `xx` is refused; the settings kept. The country-then-preset screens (M9 list after a
+> country, Heltec Area → Preset → Save, the web card) and the site installer (time zone guess, the three tags in
+> the flashed table) are checked only in the preview, the web demo and headless Chrome; no board has yet been
+> installed from the site with an area, and the installer tags have not been read back on hardware. Not checked on hardware: a new
 > install without an area (listen only, the boot list; checked in the preview), an area outside Europe on a board, a
 > 915 MHz board, the web page served by a board (checked with the demo in Chrome).
 

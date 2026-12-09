@@ -35,6 +35,7 @@ void pickRegions(const String& now, bool channel) {
   pickAdd(t("Type a region..."), regions::search.count ? String() : String(t("None found yet")), PickType);
 }
 void openPick(PickKind kind) {
+  presetAfterArea = PresetNormal; // a list left by another key (HOME...) must not save a later one; set by the caller
   pick.kind = kind;
   pick.count = 0;
   pick.current = -1;
@@ -111,10 +112,16 @@ void drawPick() {
   scrollbar(first, shown, pick.count, 46, shown * rowH - 2);
   footer({{"OK", t("Choose")}, {"^v", t("Select")}, {"BACK", t("Back")}});
 }
+void presetAfterAreaDone(int chosen); // UiSettings.inc
 void pickChoose(int i) {
   String value = pick.values[i];
   PickKind kind = pick.kind;
   closePick();
+  if(kind == PickPreset && presetAfterArea != PresetNormal && pick.index[i] >= 0) { // right after a country: saved now
+    presetAfterAreaDone(pick.index[i]);
+    return;
+  }
+  presetAfterArea = PresetNormal; // Custom after a country: typed on the Radio page and saved there
   if(kind == PickPreset) { // saved with the other radio settings (Save)
     if(pick.index[i] >= 0) radiopresets::apply(draft, pick.index[i]);
     else { // Custom: type the frequency, then step BW, SF and CR
@@ -146,7 +153,10 @@ void pickChoose(int i) {
 }
 bool pickKey(int key) {
   if(!pickOpen) return false;
-  if(key == KeyBack) closePick();
+  if(key == KeyBack) {
+    closePick();
+    if(presetAfterArea != PresetNormal) presetAfterAreaDone(-1); // the country's usual preset stays
+  }
   else if(key == KeyUp || key == KeyDown) selected = listMove(selected, pick.count, key);
   else if(key == Enter || key == KeyHold) pickChoose(constrain(selected, 0, pick.count - 1));
   return true; // other keys wait until the list is closed

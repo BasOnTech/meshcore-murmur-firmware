@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SITE = ROOT / 'site'
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from changelog import changelog  # noqa: E402
+from radio_json import radio_json  # noqa: E402
 
 RELOAD = b"""<script>(async()=>{let t=0;for(;;){try{const r=await fetch('/__reload?t='+t);const n=+(await r.text());
 if(t&&n!==t)return location.reload();t=n}catch(e){await new Promise(r=>setTimeout(r,1000))}}})()</script>"""
@@ -50,6 +51,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             try:
                 return self.send(json.dumps(changelog(), ensure_ascii=False).encode(), 'application/json')
             except Exception as e:  # e.g. a shallow clone: the page shows its placeholder
+                return self.send_error(500, str(e))
+        if path == '/firmware/radio.json':  # the installer's countries and presets (tools/site/radio_json.py)
+            try:
+                return self.send(json.dumps(radio_json()).encode(), 'application/json')
+            except Exception as e:
                 return self.send_error(500, str(e))
         if path in ('/', '/index.html'):
             body = (SITE / 'index.html').read_bytes().replace(b'</body>', RELOAD + b'</body>', 1)

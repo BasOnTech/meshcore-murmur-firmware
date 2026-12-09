@@ -2025,6 +2025,12 @@
                 ><select id="fwLang"></select
                 ><small data-i18n="lang.deviceNote"></small>
               </div>
+              <div class="fwlang" id="fwAreaRow" hidden>
+                <label for="fwArea" data-i18n="area.device"></label
+                ><select id="fwArea"></select
+                ><select id="fwPreset" aria-label="Preset"></select
+                ><small id="fwAreaNote"></small>
+              </div>
               <ol id="espSteps">
                 <li><span data-i18n="esp.step1"></span></li>
                 <li><span data-i18n="esp.step2"></span></li>
@@ -2692,6 +2698,7 @@
           return `<a class="doc" href="${REPO}/blob/main/${p}"><b>${L(d[1])}</b><span dir="ltr">${p.replace(/^docs\/(en\/)?/, "")}</span></a>`;
         }).join("");
         fwLangDefault();
+        renderArea();
         buildHero();
         renderBoards();
       }
@@ -2910,14 +2917,7 @@
         document.getElementById("espSteps").hidden = false;
         for (const e of document.querySelectorAll(".esp-only"))
           e.style.display = "";
-        document
-          .getElementById("installer")
-          .setAttribute(
-            "manifest",
-            b.langs
-              ? `firmware/${b.env}/manifest-${fwLang()}.json`
-              : `firmware/${b.env}/manifest.json`,
-          );
+        setManifest(b);
         document.getElementById("zip").href = b.zip;
         document.getElementById("chosenName").textContent = b.name;
         document.getElementById("chosenInfo").textContent =
@@ -2948,6 +2948,148 @@
         fwLangPicked = true;
         renderBoards();
       });
+      // The radio area and preset (firmware/radio.json, tools/site/radio_json.py: the board's own lists). The
+      // installer writes them into the partition table it flashes, after the language: "MMAREA:<code>" at 0x8C10,
+      // "MMP:<preset>" at 0x8C20 (the table is built here, in the browser). A board without an area applies them
+      // once (Config::load); an updated board keeps its own. The country is guessed from the time zone; "Ask on
+      // the device" flashes the plain table, and the board asks on its screen (listening only until then).
+      let AREAS = [],
+        fwAreaPicked = false,
+        fwPresetPicked = "",
+        manifestToken = 0,
+        manifestUrls = [];
+      const ZONE_US =
+        /^(America\/(New_York|Chicago|Denver|Los_Angeles|Phoenix|Anchorage|Detroit|Boise|Juneau|Sitka|Nome|Adak|Metlakatla|Yakutat|Menominee|Indiana\/.*|Kentucky\/.*|North_Dakota\/.*)|Pacific\/Honolulu)$/;
+      const ZONE_CA =
+        /^America\/(Toronto|Montreal|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Moncton|Whitehorse|Yellowknife|Iqaluit|Swift_Current|Dawson_Creek|Dawson|Fort_Nelson|Glace_Bay|Goose_Bay|Rankin_Inlet|Cambridge_Bay|Inuvik|Atikokan|Creston|Nipigon|Thunder_Bay|Rainy_River|Resolute|Pangnirtung|Blanc-Sablon)$/;
+      const ZONE_BR =
+        /^America\/(Sao_Paulo|Fortaleza|Recife|Bahia|Belem|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Boa_Vista|Rio_Branco|Araguaina|Maceio|Santarem|Noronha|Eirunepe)$/;
+      const ZONE_ONE = {
+        "Europe/Amsterdam": "nl",
+        "Europe/Prague": "cz",
+        "Europe/Budapest": "hu",
+        "Europe/Lisbon": "pt",
+        "Atlantic/Madeira": "pt",
+        "Atlantic/Azores": "pt",
+        "Europe/Bratislava": "sk",
+        "Europe/Zurich": "ch",
+        "Europe/London": "gb",
+        "America/Costa_Rica": "cr",
+        "Pacific/Auckland": "nz",
+        "Pacific/Chatham": "nz",
+        "Asia/Bangkok": "th",
+        "Asia/Ho_Chi_Minh": "vn",
+        "Asia/Saigon": "vn",
+      };
+      function areaFromZone() {
+        let z = "";
+        try {
+          z = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+        } catch (e) {}
+        if (ZONE_ONE[z]) return ZONE_ONE[z];
+        if (ZONE_US.test(z)) return "us";
+        if (ZONE_CA.test(z)) return "ca";
+        if (ZONE_BR.test(z)) return "br";
+        if (z.startsWith("Australia/")) return "au";
+        if (/^Europe\/(Moscow|Samara|Volgograd|Kirov|Ulyanovsk|Astrakhan|Saratov|Minsk|Kaliningrad|Istanbul)$/.test(z)) return "";
+        if (z.startsWith("Europe/")) return "eu";
+        return "";
+      }
+      const fwArea = () => document.getElementById("fwArea").value;
+      const fwPreset = () => {
+        const s = document.getElementById("fwPreset");
+        return s.hidden ? "" : s.value;
+      };
+      function renderArea() {
+        const row = document.getElementById("fwAreaRow");
+        row.hidden = !AREAS.length;
+        if (!AREAS.length) return;
+        const sel = document.getElementById("fwArea");
+        const code = fwAreaPicked ? sel.value : areaFromZone();
+        sel.innerHTML =
+          `<option value="">${esc(L("area.ask"))}</option>` +
+          AREAS.map(
+            (a) =>
+              `<option value="${esc(a.code)}">${esc(a.name)} — ${esc(a.bands)}</option>`,
+          ).join("");
+        sel.value = AREAS.some((a) => a.code === code) ? code : "";
+        const a = AREAS.find((x) => x.code === sel.value);
+        const ps = a ? a.presets : [];
+        const pre = document.getElementById("fwPreset");
+        pre.hidden = !ps.length;
+        pre.innerHTML = ps
+          .map(
+            (p) =>
+              `<option value="${esc(p.name)}">${esc(p.name)} — ${p.frequency.toFixed(3)} MHz · SF${p.sf} · BW${p.bandwidth}</option>`,
+          )
+          .join("");
+        const keep = ps.find((p) => p.name === fwPresetPicked);
+        pre.value = keep ? keep.name : (a && a.preset) || (ps[0] && ps[0].name) || "";
+        document.getElementById("fwAreaNote").textContent = L(
+          !a ? "area.askNote" : a.code === "other" ? "area.otherNote" : "area.note",
+        );
+      }
+      document.getElementById("fwArea").addEventListener("change", () => {
+        fwAreaPicked = true;
+        fwPresetPicked = "";
+        renderArea();
+        renderBoards();
+      });
+      document.getElementById("fwPreset").addEventListener("change", (e) => {
+        fwPresetPicked = e.target.value;
+        renderBoards();
+      });
+      fetch("firmware/radio.json")
+        .then((r) => r.json())
+        .then((j) => {
+          AREAS = j;
+          renderArea();
+          renderBoards();
+        })
+        .catch(() => {});
+      const tagBytes = (s, n) => {
+        const b = new Uint8Array(n);
+        b.set(new TextEncoder().encode(s).slice(0, n - 1));
+        return b;
+      };
+      // The installer's manifest: the published one, or with a country chosen a copy whose partition table carries
+      // the language, area and preset fields (the other parts stay the published files).
+      async function setManifest(b) {
+        const inst = document.getElementById("installer");
+        const plain = b.langs
+          ? `firmware/${b.env}/manifest-${fwLang()}.json`
+          : `firmware/${b.env}/manifest.json`;
+        const token = ++manifestToken;
+        inst.setAttribute("manifest", plain);
+        const area = AREAS.length ? fwArea() : "";
+        if (!area || !b.langs) return;
+        try {
+          const base = new URL(`firmware/${b.env}/`, location.href);
+          const [m, t] = await Promise.all([
+            fetch(new URL("manifest.json", base)).then((r) => r.json()),
+            fetch(new URL("partitions.bin", base)).then((r) => r.arrayBuffer()),
+          ]);
+          if (token !== manifestToken || t.byteLength > 0xc00) return;
+          const table = new Uint8Array(0x1000).fill(0xff);
+          table.set(new Uint8Array(t));
+          table.set(tagBytes("MMLANG:" + fwLang(), 16), 0xc00);
+          table.set(tagBytes("MMAREA:" + area, 16), 0xc10);
+          const preset = fwPreset();
+          if (preset) table.set(tagBytes("MMP:" + preset, 32), 0xc20);
+          for (const u of manifestUrls) URL.revokeObjectURL(u);
+          const tableUrl = URL.createObjectURL(new Blob([table]));
+          for (const part of m.builds[0].parts)
+            part.path =
+              part.path === "partitions.bin"
+                ? tableUrl
+                : new URL(part.path, base).href;
+          const url = URL.createObjectURL(
+            new Blob([JSON.stringify(m)], { type: "application/json" }),
+          );
+          manifestUrls = [tableUrl, url];
+          inst.setAttribute("manifest", url);
+        } catch (e) {}
+      }
       let VERSION = "",
         BUILD = 0,
         BUILD_DATE = "";

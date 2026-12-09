@@ -56,6 +56,9 @@ String applySettings(JsonObjectConst v){if(v.containsKey("double_back"))config.d
  if(v.containsKey("notify_wake"))config.notifyWake=v["notify_wake"];if(v.containsKey("notify_popup"))config.notifyPopup=v["notify_popup"];
  if(v.containsKey("key_light"))config.keyLight=v["key_light"];
  if(v.containsKey("area")){int a=radioarea::fromCode(v["area"]|"");if(a<0)return "ERR area";uint8_t from=config.area;config.area=a;radiopresets::areaChanged(config,from);}
+ if(v.containsKey("frequency"))config.frequency=v["frequency"];if(v.containsKey("bandwidth"))config.bandwidth=v["bandwidth"];
+ if(v.containsKey("sf"))config.sf=v["sf"];if(v.containsKey("cr"))config.cr=v["cr"];if(v.containsKey("path_hash"))config.pathHash=v["path_hash"];
+ if(v.containsKey("preset"))strlcpy(config.preset,v["preset"]|"",sizeof config.preset);if(v.containsKey("region"))strlcpy(config.region,v["region"]|"",sizeof config.region);
  return "OK settings saved";}
 // Hardware
 const char* firmwareRevision(){return "0123456789abcdef0123456789abcdef01234567-dirty";}

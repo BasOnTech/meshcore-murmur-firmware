@@ -378,10 +378,17 @@ void editorEnter() {
 }
 // Radio area (mesh/RadioArea.h): the list offered after the device mode at every boot while none is chosen (the
 // board only listens until then); Settings -> Radio -> Radio area changes it later. Rows in radioarea::order, the
-// bands on the right, the focused one's bands and preset below. OK takes the area and, the first time (or when the
-// channel leaves its bands), its preset; BACK leaves it for now.
+// bands on the right, the focused one's bands and preset below. OK takes the area (and the preset it brings,
+// radiopresets::areaChanged); a country with several presets then opens their list on the Radio page, its usual
+// one marked, and the choice there is saved at once (presetAfterArea; BACK keeps the usual one). BACK on the
+// areas leaves them for now.
 Page homePage(); // UiServer.inc
 bool areaFromRadio = false; // opened from the Radio page: back there
+// The preset list opened right after a country was chosen: its choice is saved at once, then the page the area
+// list was opened from (Home after boot, the Radio page from Settings).
+enum PresetAfter : uint8_t { PresetNormal,
+                             PresetThenHome,
+                             PresetThenRadio } presetAfterArea = PresetNormal;
 const int AreaRows = radioarea::Count - 1;
 void openAreaPick(bool fromRadio) {
   change(AreaPick);
@@ -439,6 +446,40 @@ bool areaPickKey(int key) {
   bool done = reply.startsWith("OK");
   int p = radiopresets::match(config);
   notice(done ? String(trText(radioarea::list[a].name)) + " · " + (p < 0 ? String(config.frequency, 3) + t(" MHz") : String(radiopresets::list[p].name)) : reply, done ? ok : bad);
-  if(done) leaveAreaPick();
+  if(!done) return true;
+  if(a == radioarea::Other || radiopresets::offeredCount(config) < 2) {
+    leaveAreaPick();
+    return true;
+  }
+  bool fromRadio = areaFromRadio;
+  change(Radio); // the draft is the saved settings
+  selected = RowPreset;
+  openPick(PickPreset);
+  presetAfterArea = fromRadio ? PresetThenRadio : PresetThenHome;
   return true;
+}
+// The preset list after a country ends: chosen (index into radiopresets::list) or left with BACK (-1, the usual
+// preset stays). A chosen preset is saved at once.
+void presetAfterAreaDone(int chosen) {
+  PresetAfter then = presetAfterArea;
+  presetAfterArea = PresetNormal;
+  if(chosen >= 0) {
+    radiopresets::switchTo(draft, chosen);
+    JsonDocument d;
+    d["frequency"] = draft.frequency;
+    d["bandwidth"] = draft.bandwidth;
+    d["sf"] = int(draft.sf);
+    d["cr"] = int(draft.cr);
+    d["path_hash"] = int(draft.pathHash);
+    d["preset"] = draft.preset;
+    d["region"] = draft.region;
+    String reply = applySettings(d.as<JsonObjectConst>());
+    bool done = reply.startsWith("OK");
+    notice(done ? String(trText(radioarea::list[config.area].name)) + " · " + radiopresets::list[chosen].name : reply, done ? ok : bad);
+  }
+  if(then == PresetThenHome) change(homePage());
+  else {
+    change(Radio);
+    selected = RowPreset;
+  }
 }

@@ -24,6 +24,17 @@ int installArea() {
   b[16] = 0;
   return strncmp(b, "MMAREA:", 7) ? -1 : radioarea::fromCode(b + 7);
 }
+// The preset chosen with it: "MMP:<name>" (RadioPresets.h, up to 27 bytes) in the next 32 bytes. -1: none.
+int installPreset() {
+  char b[33] = {};
+#if defined(MM_UI_PREVIEW)
+  return -1;
+#else
+  if(esp_flash_read(nullptr, b, 0x8c20, 32) != ESP_OK) return -1;
+#endif
+  b[32] = 0;
+  return strncmp(b, "MMP:", 4) ? -1 : radiopresets::find(b + 4);
+}
 }
 bool Config::allowed() const { return radioarea::allows(area, frequency, bandwidth); }
 bool Config::canTransmit() const { return bootCounter && area != radioarea::Unset && allowed(); }
@@ -146,6 +157,8 @@ void Config::load() {
     if(tagged > 0) {
       area = tagged;
       radiopresets::applyArea(*this, area);
+      int chosen = installPreset(); // one of the area's presets, chosen with it; otherwise its usual one stays
+      if(chosen >= 0 && radiopresets::usable(*this, chosen)) radiopresets::switchTo(*this, chosen);
       if(region[0]) { // the preset's scope (Netherlands: "nl")
         regions::keyOf(region, regionKey);
         p.putString("region", region);

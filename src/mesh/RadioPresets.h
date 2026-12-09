@@ -73,9 +73,8 @@ inline int find(const char* name) {
 // The preset a radio area starts on (RadioArea.h); false: the area has none, the settings stay. A flood region the
 // previous preset set (its scope: Netherlands -> "nl") goes with it unless the new one sets its own. The caller
 // works out the region's key when c.region changed (regions::keyOf).
-inline bool applyArea(Config& c, uint8_t area) {
-  int i = radioarea::known(area) && radioarea::list[area].preset ? find(radioarea::list[area].preset) : -1;
-  if(i < 0) return false;
+// apply(), and a flood region the preset in use set goes with it unless the new one sets its own.
+inline void switchTo(Config& c, int i) {
   int was = find(c.preset);
   bool scoped = was >= 0 && list[was].scope && !strcmp(c.region, list[was].scope);
   apply(c, i);
@@ -83,6 +82,11 @@ inline bool applyArea(Config& c, uint8_t area) {
     c.region[0] = 0;
     memset(c.regionKey, 0, sizeof c.regionKey);
   }
+}
+inline bool applyArea(Config& c, uint8_t area) {
+  int i = radioarea::known(area) && radioarea::list[area].preset ? find(radioarea::list[area].preset) : -1;
+  if(i < 0) return false;
+  switchTo(c, i);
   return true;
 }
 // c has just moved to another radio area (c.area), from `from`. The new area's preset replaces the settings when
@@ -110,6 +114,13 @@ inline bool areaChanged(Config& c, uint8_t from) {
   bool foreign = now >= 0 && !radioarea::offers(c.area, list[now].name);
   if(from != radioarea::Unset && c.allowed() && !foreign) return false;
   return applyArea(c, c.area);
+}
+// How many presets the lists offer with these settings (the radio area's own, usable): more than one - the
+// choice of a country is followed by the choice of its preset.
+inline int offeredCount(const Config& c) {
+  int n = 0;
+  for(int i = 0; i < Count; i++) n += usable(c, i);
+  return n;
 }
 // The next (dir>0) or previous usable preset from the current one; -1 when the board takes none.
 inline int step(const Config& c, int dir) {

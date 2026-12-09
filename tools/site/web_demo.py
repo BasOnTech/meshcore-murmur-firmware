@@ -333,6 +333,8 @@ def radio_set(values, mode='normal'):
     if not 150 <= nxt['frequency'] <= 960:
         return 'ERR invalid settings; frequency 150..960 MHz'
     CONFIG.update({k: v for k, v in values.items() if k not in RADIO})
+    if 'area' in values:
+        STATUS.update(area=values['area'], tx_allowed=True)
     if nxt != now:
         trial = CONFIG.get('radio_trial')
         if mode == 'try':
@@ -388,6 +390,13 @@ def area_list():
 def radio_command(line):
     if line == 'radio presets':
         return radio_presets()
+    if line.startswith('radio presets '):  # an area's presets: in the demo, those inside its bands
+        area = next((a for a in json.loads(area_list()) if a['code'] == line[14:]), None)
+        if not area:
+            return 'ERR area: a code of "area list"'
+        bands = [tuple(map(float, b.split('-'))) for b in area['bands'][:-4].split(', ')]
+        fits = lambda p: any(f <= p['frequency'] - p['bandwidth'] / 2000 and p['frequency'] + p['bandwidth'] / 2000 <= t for f, t in bands)
+        return json.dumps({'current': '', 'presets': [p for p in json.loads(radio_presets())['presets'] if fits(p)]})
     if line.startswith('radio try '):
         return radio_set(json.loads(line[10:]), 'try')
     if line == 'radio keep':
@@ -599,10 +608,14 @@ if __name__ == '__main__':
     p.add_argument('--port', type=int, default=8790)
     p.add_argument('--no-storage', action='store_true', help='a board after Meshtastic: no storage, sending off, until fsformat')
     p.add_argument('--duel', metavar='PROGRAM', help='checkers and sea battle by the real code against a scripted Bob (tools/ui_preview/build.sh KEEP=PROGRAM)')
+    p.add_argument('--no-area', action='store_true', help='a new install: no radio area chosen, listening only')
     a = p.parse_args()
     if a.duel:
         DUEL = DuelEngine(a.duel)
     if a.no_storage:
         STATUS.update(storage=False, radio=False)
+    if a.no_area:
+        STATUS.update(area='', tx_allowed=False)
+        CONFIG['area'] = ''
     print(f'http://127.0.0.1:{a.port}/?lang=en#home')
     serve(a.port).serve_forever()

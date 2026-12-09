@@ -548,9 +548,13 @@ String applyOne(const char* key, T value) {
 // Region: the default one of our floods (Regions.h), chosen among the regions found; Find regions: asks the
 // repeaters that hear this node (hold). Previous: the profile before the last change of frequency, BW, SF or CR (hold
 // returns to it); during a test of a network profile from the page or app it is the test (hold keeps it, a restart
-// returns the saved one). Area: the radio area (mesh/RadioArea.h); the first one chosen, or one whose bands the
-// channel leaves, brings its preset into the draft. Opened on it after the boot's mode choice while none is chosen.
-enum RadioRow { RowFreq,
+// returns the saved one). Area (first): the radio area (mesh/RadioArea.h); a new one brings its preset into the draft
+// (radiopresets::areaChanged). Preset: the area's presets (as the M9's list), click steps through them. Ending the
+// Area edit goes on to Preset when the area has several, else to Save; ending the Preset edit goes to Save. Opened
+// on Area after the boot's mode choice while none is chosen.
+enum RadioRow { RowArea,
+                RowPreset,
+                RowFreq,
                 RowBw,
                 RowSf,
                 RowCr,
@@ -561,7 +565,6 @@ enum RadioRow { RowFreq,
                 RowRegion,
                 RowFind,
                 RowPrev,
-                RowArea,
                 RowSave,
                 RowCancel,
                 RadioRows };
@@ -593,6 +596,7 @@ String radioName(int i) {
   case RowFind: return t("Find regions");
   case RowPrev: return config.trial.set() ? t("Test") : t("Previous");
   case RowArea: return t("Area");
+  case RowPreset: return t("Preset");
   case RowSave: return t("Save");
   default: return t("Cancel");
   }
@@ -608,6 +612,10 @@ String radioValue(const Config& c, int i) {
   case RowRelay: return c.relay ? t("on") : t("off");
   case RowHash: return plural(c.pathHash, "byte", "bytes");
   case RowRegion: return c.region[0] ? String(c.region) : String(t("none"));
+  case RowPreset: {
+    int m = radiopresets::match(c);
+    return m < 0 ? String(t("Custom")) : String(radiopresets::list[m].name);
+  }
   case RowArea: { // a name too wide beside "Area" shows as its code (EU, GB)
     uint8_t a = radioarea::known(c.area) ? c.area : 0;
     String n = trText(radioarea::list[a].name);
@@ -663,6 +671,12 @@ void radioStep(int dir) {
   case RowRelay: d.relay = !d.relay; break;
   case RowHash: d.pathHash = 1 + (d.pathHash - 1 + dir + 3) % 3; break;
   case RowRegion: strlcpy(d.region, regions::cycle(d.region, dir, false).c_str(), sizeof d.region); break;
+  case RowPreset: {
+    int i = radiopresets::step(d, dir);
+    if(i >= 0) radiopresets::switchTo(d, i);
+    else notice(t("No presets here"));
+    break;
+  }
   case RowArea: {
     const int n = radioarea::Count - 1; // in the lists' order (radioarea::order)
     int at = radioarea::orderOf(d.area);
@@ -710,6 +724,7 @@ void radioSave() {
   j["relay"] = d.relay;
   j["path_hash"] = int(d.pathHash);
   j["region"] = d.region;
+  j["preset"] = d.preset;
   if(d.area) j["area"] = radioarea::list[d.area].code;
   String r = applySettings(j.as<JsonObjectConst>());
   bool saved = r.startsWith("OK");
@@ -725,6 +740,9 @@ void radioButton(bool click, bool hold) {
       else {
         radioEditing = false;
         radioDigit = 0;
+        // A country chosen: its presets next (when it has several), then Save.
+        if(radioRow == RowArea) radioRow = radioDraft.area != radioarea::Other && radiopresets::offeredCount(radioDraft) > 1 ? RowPreset : RowSave;
+        else if(radioRow == RowPreset) radioRow = RowSave;
       }
     }
     return;
@@ -1872,6 +1890,8 @@ void drawRadioEdit() {
     say(3, y, radioName(r), small, !focus);
     if(r >= RowSave) continue;
     String v = radioValue(radioDraft, r);
+    if(!(focus && radioEditing && r == RowFreq)) // a long preset name gives way to the row's name
+      while(v.length() > 1 && width(v, small) > 119 - width(radioName(r), small)) v.remove(v.length() - 1);
     int x = 125 - width(v, small);
     sayRight(125, y, v, small, !focus);
     if(radioValue(config, r) != v) c.fillRect(x - 4, y - 5, 2, 2, !focus); // changed, not saved yet

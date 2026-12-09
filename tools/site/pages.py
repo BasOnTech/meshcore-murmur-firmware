@@ -10,6 +10,9 @@ chooses to erase the device.
 Device language: manifest-<lang>.json writes partitions-<lang>.bin, the partition table with
 "MMLANG:<lang>" in the unused tail of its sector (0x8C00); the firmware applies it once
 (src/i18n/I18n.cpp, Config::load).
+Radio area and preset: firmware/radio.json (tools/site/radio_json.py) lists each country's presets; the site
+writes "MMAREA:<code>" at 0x8C10 and "MMP:<preset>" at 0x8C20 into the table it flashes (built in the browser),
+applied once by a board without an area (Config::load).
 Screenshots in every language come from tools/site/site_shots.py (artifacts/site-shots) and tools/site/web_shots.py
 (artifacts/web-shots).
 """
@@ -30,6 +33,7 @@ from changelog import changelog  # noqa: E402
 from i18n import CODES  # noqa: E402
 from site_only import site_only  # noqa: E402
 from version import VERSION, check  # noqa: E402
+from radio_json import radio_json  # noqa: E402
 
 LANG_AT = 0xc00  # in the partition table sector; the table itself ends before it
 
@@ -114,6 +118,8 @@ def main():
         table = (package/'partitions.bin').read_bytes()
         if len(table) > LANG_AT or table[LANG_AT - 32:].strip(b'\xff'):
             raise SystemExit(f'{env}: partition table reaches the language field')
+        if table[LANG_AT:LANG_AT + 0x40].strip(b'\xff'):
+            raise SystemExit(f'{env}: the language, area and preset fields are not free')
         for code in CODES:
             (target/f'partitions-{code}.bin').write_bytes(table.ljust(LANG_AT, b'\xff') + lang_field(code) + b'\xff'*(0x1000 - LANG_AT - 16))
             localized = json.loads(json.dumps(manifest))
@@ -138,6 +144,7 @@ def main():
         raise SystemExit('Packages were built from another commit than the changelog')
     date = subprocess.check_output(['git', 'show', '-s', '--format=%cs', first['revision'].removesuffix('-dirty')],
                                    cwd=ROOT, text=True).strip()
+    (out/'firmware/radio.json').write_text(json.dumps(radio_json(), ensure_ascii=False) + '\n')
     (out/'changelog.json').write_text(json.dumps(log, ensure_ascii=False, indent=1) + '\n')
     (out/'firmware/boards.json').write_text(json.dumps({'version': version, 'build': first['build'], 'date': date,
                                                         'boards': boards}, ensure_ascii=False, indent=2) + '\n')

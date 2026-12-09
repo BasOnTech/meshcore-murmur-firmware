@@ -54,19 +54,31 @@ responsible for the rules there, as with Custom values anywhere. These were chec
 
 ## Where to choose
 
+Everywhere the country is chosen first, then one of its presets (its usual one is preselected), so a board
+installed by hand (esptool, PlatformIO) starts on the right network as well as one from the site. A country with a
+single preset (Canada, Brazil, Thailand…) skips the second step; Other keeps the device's settings.
+
 - **M9:** a list (by name, Other last; the bands on the right, the focused area's bands and preset below) after the
   device mode choice at boot while none is chosen (BACK: later), and Settings → Radio → Radio area (OK opens it;
-  saved at once, so other unsaved radio changes must be saved or cancelled first).
-- **Heltec V4:** after the device mode choice at boot the radio editor opens on its Area row; click steps through
-  the areas in the same order, hold ends editing, Save stores it. A name too wide for the row shows as its code.
-- **Web page:** a card on Home and Settings while none is chosen, and the Radio area field in Settings → Radio;
-  both list what the board's `area list` gives.
+  saved at once, so other unsaved radio changes must be saved or cancelled first). A country with several presets
+  then opens their list; the one chosen is saved at once (`presetAfterAreaDone` in `src/ui/UiSettings.inc`), BACK
+  keeps the usual one. The board sends once the country is saved.
+- **Heltec V4:** the radio editor starts with Area and Preset. After the device mode choice at boot it opens on
+  Area; click steps through the areas in the same order, hold ends editing and moves on to Preset when the area
+  has several (click steps through them), then to Save. A name too wide for the row shows as its code; a long
+  preset name is cut.
+- **Web page:** a card on Home and Settings while none is chosen: a country, then its presets (`radio presets
+  CODE`), one Save for both; and the Radio area field in Settings → Radio.
 - **USB/BLE:** `area` shows it (`{"area":"nl","name":"Netherlands","bands":"…","tx_allowed":true}`), `area list`
   lists them (code, name, bands, preset), `area CODE` sets it; `set {"area":"us"}` does the same. Codes: ISO 3166
   (`au br ca cr cz hu nl pt sk ch gb nz th us vn`), `eu` (another European country) and `other`. `status` and `config` carry `area` ("" when not chosen) and `status`
   carries `tx_allowed`.
-- **Site installer:** the firmware reads `MMAREA:<code>` at 0x8C10 of the partition table sector, after the
-  language tag at 0x8C00, and takes it only when no area is set: it never changes one already chosen or guessed.
-  The site does not write it yet.
+- **Site installer:** a Radio area row under the device language: the country (guessed from the browser's time
+  zone, or "Ask on the device") and its presets, from `firmware/radio.json` (`tools/site/radio_json.py` compiles
+  the firmware's own tables, so the lists match the board's). The page builds the partition table it flashes:
+  `MMLANG:<lang>` at 0x8C00, `MMAREA:<code>` at 0x8C10 and `MMP:<preset>` at 0x8C20 (32 bytes) of the table's
+  sector. The firmware takes them only when no area is set (`Config::load`): it never changes one already chosen
+  or guessed, and a preset the area does not offer is ignored (its usual one is used).
+- **USB/BLE:** `radio presets CODE` lists the presets another area offers, without changing anything.
 
 NVS key `area` (one byte, `radioarea::Area`; new areas are added at the end, numbers never move). A backup carries it; a restore sets the area before the radio profile.

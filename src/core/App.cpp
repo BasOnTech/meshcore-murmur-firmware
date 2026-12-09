@@ -614,8 +614,14 @@ String applySettings(JsonObjectConst v) {
 String radioCommand(const String& line) {
   const Config& c = config;
   String reply;
-  const char* usage = "ERR radio try {frequency,bandwidth,sf,cr}|keep|revert|previous|presets";
-  if(line == "radio presets") {
+  const char* usage = "ERR radio try {frequency,bandwidth,sf,cr}|keep|revert|previous|presets [AREA]";
+  if(line == "radio presets" || line.startsWith("radio presets ")) { // AREA: the presets another radio area offers
+    Config c = config;
+    if(line.length() > 14) {
+      int a = radioarea::fromCode(line.substring(14).c_str());
+      if(a < 0) return "ERR area: a code of \"area list\"";
+      c.area = a;
+    }
     JsonDocument d;
     int now = radiopresets::match(c);
     d["current"] = now < 0 ? "" : radiopresets::list[now].name;

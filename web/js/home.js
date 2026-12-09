@@ -76,10 +76,23 @@ let radioAreaList=null,radioAreasAsked=false;
 async function loadRadioAreas(){if(radioAreasAsked)return;radioAreasAsked=true;try{const r=await command('area list');radioAreaList=bkJson(r)}catch{radioAreaList=[]}
  if(route==='radio')buildEditor('radio');else render()}
 const RADIO_AREAS=()=>(radioAreaList||[]).map(a=>[a.code,a.name,a.bands+(a.preset?' · '+a.preset:'')]);
+// The card asks the country, then that country's presets (radio presets CODE; its usual one first chosen), and
+// saves both at once, so the board starts on the right network. Other has no preset: the settings stay.
+const areaCardPick={code:'',presets:null,preset:''};
+const areaCardFocus=()=>['areaPick','areaPreset'].includes(document.activeElement?.id);
 function areaCard(){if(status.area!=='')return'';if(!radioAreaList){loadRadioAreas();return''}
- return `<div class="card" style="border:1px solid var(--warn);margin-bottom:12px"><b class="warn">${L('Choose the radio area')}</b><p class="small" style="margin:6px 0 10px">${L('Until you choose the country where this device is used, it only listens: no messages, adverts or relaying. The area limits the frequencies it may send on.')}</p><div style="display:flex;gap:8px"><select id="areaPick" style="flex:1"><option value="" selected disabled>${L('Choose a country…')}</option>${RADIO_AREAS().map(([k,n,d])=>`<option value="${esc(k)}">${esc(n)} — ${esc(d)}</option>`).join('')}</select><button class="btn primary" data-area-save>${L('Save')}</button></div></div>`}
-async function areaChoose(code){try{await request('/api/config',{area:code});config=await request('/api/config');radioPresets=null;radioPresetsAsked=false;notify(L('Radio area saved'),'ok');await refresh()}catch(e){notify(e.message.replace(/^ERR /,''),'bad')}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-area-save]');if(b&&!b.disabled&&$('areaPick')){if(!$('areaPick').value){notify(L('Choose a country first'),'warn');return}b.disabled=true;areaChoose($('areaPick').value)}});
+ const s=areaCardPick,ps=s.presets||[];
+ const presetSel=!s.code||s.code==='other'?'':s.presets===null?`<p class="small">${L('Loading presets…')}</p>`:`<label class="small" style="display:block;margin-top:8px">${L('Preset: the network of your area')}</label><select id="areaPreset" style="width:100%">${ps.map(p=>`<option value="${esc(p.name)}"${p.name===s.preset?' selected':''}>${esc(p.name)} — ${p.frequency.toFixed(3)} MHz · SF${p.sf} · BW${p.bandwidth}</option>`).join('')}</select>`;
+ return `<div class="card" style="border:1px solid var(--warn);margin-bottom:12px"><b class="warn">${L('Choose the radio area')}</b><p class="small" style="margin:6px 0 10px">${L('Until you choose the country where this device is used, it only listens: no messages, adverts or relaying. The area limits the frequencies it may send on.')}</p><select id="areaPick" style="width:100%"><option value=""${s.code?'':' selected'} disabled>${L('Choose a country…')}</option>${RADIO_AREAS().map(([k,n,d])=>`<option value="${esc(k)}"${k===s.code?' selected':''}>${esc(n)} — ${esc(d)}</option>`).join('')}</select>${presetSel}<div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn primary" data-area-save>${L('Save')}</button></div></div>`}
+function areaCardRedraw(){for(const id of['storeWarn','settingsList'])if($(id)&&$(id).querySelector('#areaPick')){if(id==='storeWarn')$(id).innerHTML=storageCard()+areaCard();else renderSettings?.()}}
+async function areaCardCountry(code){const s=areaCardPick;s.code=code;s.presets=null;s.preset='';areaCardRedraw();if(code==='other')return
+ try{const r=bkJson(await command('radio presets '+code));if(s.code!==code)return;s.presets=r.presets||[];const a=(radioAreaList||[]).find(x=>x.code===code);s.preset=(s.presets.find(p=>p.name===a?.preset)||s.presets[0])?.name||''}catch{s.presets=[]}
+ areaCardRedraw()}
+async function areaChoose(code,preset){try{const body={area:code};if(preset)Object.assign(body,{frequency:preset.frequency,bandwidth:preset.bandwidth,sf:preset.sf,cr:preset.cr,path_hash:preset.path_hash||2,preset:preset.name,region:preset.region||''});
+ await request('/api/config',body);config=await request('/api/config');radioPresets=null;radioPresetsAsked=false;areaCardPick.code='';areaCardPick.presets=null;notify(L('Radio area saved'),'ok');await refresh()}catch(e){notify(e.message.replace(/^ERR /,''),'bad')}}
+document.addEventListener('change',e=>{if(e.target.id==='areaPick')areaCardCountry(e.target.value);if(e.target.id==='areaPreset')areaCardPick.preset=e.target.value});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-area-save]');if(!b||b.disabled||!$('areaPick'))return;const s=areaCardPick;if(!s.code){notify(L('Choose a country first'),'warn');return}
+ if(s.code!=='other'&&s.presets===null){notify(L('Loading presets…'),'warn');return}b.disabled=true;areaChoose(s.code,(s.presets||[]).find(p=>p.name===s.preset))});
 async function storageCreate(b){ // the second press within 5 s on the same button
  if(!b.dataset.at||Date.now()-b.dataset.at>5000){const at=b.dataset.at=Date.now();b.classList.add('armed');b.textContent=L('Press again: the previous firmware\'s data will be erased');setTimeout(()=>{if(b.dataset.at==at){delete b.dataset.at;b.classList.remove('armed');b.textContent=L('Create storage')}},5000);return}
  delete b.dataset.at;b.disabled=true;b.textContent=L('Creating storage…');
@@ -88,7 +101,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fsformat]'
 
 // Home: identity strip and the nine destinations of the M9 menu.
 function renderHome(){
- if(status.storage!==false||!$('storeWarn').querySelector('.armed,[disabled]'))if(document.activeElement?.id!=='areaPick')$('storeWarn').innerHTML=storageCard()+areaCard(); // a pressed button and an open area list are kept
+ if(status.storage!==false||!$('storeWarn').querySelector('.armed,[disabled]'))if(!areaCardFocus())$('storeWarn').innerHTML=storageCard()+areaCard(); // a pressed button and an open area list are kept
  const r=config,ready=status.radio;
  $('ident').innerHTML=`${ic('radio',ready?'acc':'bad')}<div class="who"><b>${esc(config.name)}</b><small class="${ready?'muted':'bad'}">${ready?L`${Number(r.frequency).toFixed(3)} MHz · SF${r.sf} · BW ${r.bandwidth} · CR 4/${r.cr}`:status.storage===false?L('No storage'):L`Radio error ${status.radio_error}`}</small></div><div class="txrx"><div><i class="acc">▲</i>${status.tx??'—'}</div><div><i class="ok">▼</i>${status.rx??'—'}</div></div>`;
  const u=unreadTotal(),near=peers.filter(p=>p.heard&&age(p)<1800).length,f=faults(),links=status.wifi&&status.ble?'Wi-Fi + BLE':status.wifi?'Wi-Fi':status.ble?'Bluetooth':L('All off');
