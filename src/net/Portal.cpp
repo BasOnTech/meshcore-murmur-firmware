@@ -176,16 +176,17 @@ void advertise() {
 }
 }
 String bleName() {
-  // The scan response holds 29 bytes: the name cut to 15, then 4 hex digits of the node key, so boards
-  // with the same name differ in the list of devices. A name that already ends in them ("M9 7B8A") is not given them twice.
+  // The scan response holds 29 bytes: "MeshCore-" and the node name, cut to 20 bytes only when longer, then 4 hex
+  // digits of the node key when they still fit (a name of up to 15 bytes), so boards with the same short name differ
+  // in the list of devices. A name that already ends in them ("M9 7B8A") is not given them twice.
   String name = config.name, tag = meshRadio.idText(meshRadio.nodeId).substring(0, 4);
   if(name.endsWith(" " + tag)) name.remove(name.length() - 5);
-  while(name.length() > 15) {
+  while(name.length() > 20) {
     unsigned cut = name.length() - 1;
     while(cut && (uint8_t(name[cut]) & 0xc0) == 0x80) cut--;
     name.remove(cut);
   }
-  return "MeshCore-" + name + " " + tag;
+  return "MeshCore-" + name + (name.length() <= 15 ? " " + tag : String());
 }
 bool webRadarActive() { return webRadar; }
 // The page's radar over USB or BLE: the same hold, JSON and actions as /api/radar.

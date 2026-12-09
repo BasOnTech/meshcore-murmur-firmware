@@ -10,8 +10,9 @@ the radar stay on the board's screen and web page.
 A newly installed board starts with Bluetooth off to save power: turn it on once (M9: Settings → Connections → Bluetooth LE, OK;
 Heltec: the Bluetooth page, hold; the device web page: the Bluetooth LE card; USB: `ble`). It then stays on across restarts until you turn it off. A board
 updated from an earlier version keeps Bluetooth as it was. The board's Bluetooth advertises as stock firmware does: the Nordic UART
-service (`6E400001-B5A3-F393-E0A9-E50E24DCCA9E`) and the name `MeshCore-<node name> XXXX` (the name is cut to 15 bytes, XXXX are the first 4 hex digits of the
-node key: boards with the same name differ in the list of devices; on the mesh the node keeps its plain name). MeshCore apps find the board by this name. The advert also carries the `MM` mark in the manufacturer data
+service (`6E400001-B5A3-F393-E0A9-E50E24DCCA9E`) and the name `MeshCore-<node name> XXXX` (XXXX are the first 4 hex digits of the
+node key, so boards with the same name differ in the list of devices; they are left out when the name is longer than 15
+bytes, which is then cut to 20; on the mesh the node keeps its plain name). MeshCore apps find the board by this name. The advert also carries the `MM` mark in the manufacturer data
 (company ID 0xFFFF, "no company"), and the board's own service `7a9e0001-…` still answers. One phone connects at a
 time.
 
