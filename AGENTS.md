@@ -187,7 +187,11 @@ of all networks: each device has one LoRa transceiver, different radio profiles 
   (rules, rated results, the companion page against `Chess.cpp`), `duel_check.py` (checkers and sea battle), `web/`
   (the device page's chat filter and map codec, on data taken from a board). `sh tests/run.sh` runs all of them but
   `web/` (needs `pio run -e m9` first for the libraries).
-- Dependencies are pinned in `platformio.ini`; change them only when necessary.
+- Dependencies are pinned in `platformio.ini`; change them only when necessary. The platform is espressif32 9.0.0
+  (Arduino-ESP32 4, ESP-IDF 6.1, prebuilt: its sdkconfig cannot be rebuilt here). `boards/sdkconfig/sdkconfig.h`
+  comes first in the include path and overrides what NimBLE-Arduino 2 builds its host from (buffer counts as on
+  NimBLE 1.4, host memory in PSRAM). ArduinoJson 7: `serializeJson(doc, string)` replaces the string's content, it
+  does not append. NimBLE 1.4 and 2 store pairings in different record layouts (`bleDropForeignBonds`).
 
 ```sh
 .venv/bin/pio run -e m9 -e heltec_v4 -e heltec_v4_r8
