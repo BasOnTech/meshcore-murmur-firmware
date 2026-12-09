@@ -28,7 +28,8 @@ struct Config {
   bool relay = true, gps = true, sound = true, batteryVolts = false;
   uint8_t lang = LangEn; // interface language, I18n.h
   uint16_t autoLock = 90, dimAfter = 30;
-  int16_t utcOffset = 60; // CET
+  int16_t utcOffset = 60; // the Fixed zone's offset, minutes east of UTC
+  uint8_t zone = 0; // the time zone (core/TimeZone.h, zones::Id); 0 - Fixed: utcOffset all year
   // Quiet hours: no sound from quietFrom to quietUntil (minutes after local midnight, 30 minute steps; may pass
   // midnight), even with sound on. Without a set clock the hours are unknown and sound stays as set.
   bool quiet = false;
@@ -87,6 +88,7 @@ struct Config {
   bool allowed() const;     // the channel lies in the area's bands (any channel while no area is chosen)
   bool canTransmit() const; // an area chosen, the channel in it and the boot counter saved
   bool quietNow() const; // within the quiet hours now
+  int offsetAt(time_t at) const; // minutes east of UTC at a moment: the zone with its summer time, or utcOffset
   bool saveRole(uint8_t next); // stored for the next boot; role stays the running one
   void saveBle(bool on);
   void nameFromKey(const uint8_t* key); // a new install: the default name gets the new key's first 4 hex digits

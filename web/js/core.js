@@ -48,7 +48,12 @@ async function run(line,ok,tone='ok'){try{const r=await command(line);notify(ok|
 
 // Time: the device clock and its UTC offset, as on the status bar.
 function deviceNow(){return clockBase.unix?clockBase.unix+(Date.now()-clockBase.at)/1000:0}
-function local(unix){if(!unix||unix<1700000000)return null;return new Date((unix+(config.utc_offset||0)*60)*1000)}
+// The board's local time as a Date whose UTC fields read local: its time zone (config.time_zone, an IANA name of
+// core/TimeZone.h) with the browser's zone data, summer time included; "" - the fixed UTC offset.
+const zoneFormats={};
+function zoneOffset(unix,zone){try{const f=zoneFormats[zone]||(zoneFormats[zone]=new Intl.DateTimeFormat('en-US',{timeZone:zone,hourCycle:'h23',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'}));
+ const p=Object.fromEntries(f.formatToParts(new Date(unix*1000)).map(x=>[x.type,x.value]));return Math.round((Date.UTC(+p.year,p.month-1,+p.day,+p.hour,+p.minute,+p.second)/1000-Math.floor(unix))/60)}catch{return null}}
+function local(unix){if(!unix||unix<1700000000)return null;const z=config.time_zone?zoneOffset(unix,config.time_zone):null;return new Date((unix+(z??config.utc_offset??0)*60)*1000)}
 const two=n=>String(n).padStart(2,'0');
 function clockText(){const d=local(deviceNow());return d?two(d.getUTCHours())+':'+two(d.getUTCMinutes()):'--:--'}
 function timeText(at){const d=local(at),now=local(deviceNow());if(!d)return'';return now&&d.toISOString().slice(0,10)!==now.toISOString().slice(0,10)?two(d.getUTCDate())+'-'+two(d.getUTCMonth()+1):two(d.getUTCHours())+':'+two(d.getUTCMinutes())}

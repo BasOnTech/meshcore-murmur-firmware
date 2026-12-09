@@ -19,7 +19,12 @@ hardware check, and a result belongs to the image it was taken on, not to every 
 > above, `other` all 27, `xx` is refused; the settings kept. The country-then-preset screens (M9 list after a
 > country, Heltec Area → Preset → Save, the web card) and the site installer (time zone guess, the three tags in
 > the flashed table) are checked only in the preview, the web demo and headless Chrome; no board has yet been
-> installed from the site with an area, and the installer tags have not been read back on hardware. Not checked on hardware: a new
+> installed from the site with an area, and the installer tags have not been read back on hardware. Seventh image (boot 356):
+> time zones. The update moved the saved offset +60 with area `nl` to Central Europe (`status` `time_zone`
+> Europe/Amsterdam, `local_offset` 60 in December); `timezone America/New_York` gave −300 and was set back;
+> `timezone Mars/Base` refused; radio settings unchanged. The DST rules are checked against the IANA data on the
+> host (`tests/time/zone_check.py`); a switch to summer time has not been seen on a board, and the installer's
+> `MMTZ:` tag only in headless Chrome. Not checked on hardware: a new
 > install without an area (listen only, the boot list; checked in the preview), an area outside Europe on a board, a
 > 915 MHz board, the web page served by a board (checked with the demo in Chrome).
 

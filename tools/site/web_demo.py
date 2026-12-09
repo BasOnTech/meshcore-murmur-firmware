@@ -103,7 +103,7 @@ CONFIG = {
     'name': 'M9', 'frequency': 869.618, 'bandwidth': 62.5, 'sf': 8, 'cr': 8, 'power': 14, 'hops': 3, 'path_hash': 2,
     'relay': False, 'gps': True, 'sound': True, 'battery_volts': False, 'lang': 'en', 'brightness': 180,
     'auto_lock': 120, 'dim_after': 30, 'lock_details': False, 'notify_led': 1, 'notify_wake': 1, 'notify_popup': 1,
-    'notify_failed': True, 'notify_words': '', 'utc_offset': 120, 'region': '', 'area': 'eu',
+    'notify_failed': True, 'notify_words': '', 'utc_offset': 120, 'time_zone': 'Europe/Amsterdam', 'region': '', 'area': 'eu',
     'apps': 'chats quick nodes nav map radar wardrive people {games chess checkers sea pet dice solitaire} connect health settings',
 }
 CHANNELS = {'max': 8, 'channels': [
@@ -368,6 +368,24 @@ def radio_presets():
     return json.dumps({'current': '', 'presets': out})
 
 
+def timezone_list():
+    """The time zones as "timezone list" gives them, read from src/core/TimeZone.h (offset now: from Python's zone data)."""
+    import re
+    from datetime import datetime, timezone
+    from zoneinfo import ZoneInfo
+    text = (ROOT / 'src/core/TimeZone.h').read_text()
+    zones = re.findall(r'\{"([^"]*)", N_\("([^"]+)"\), (-?\d+), (\w+)\}', text)
+    enum = dict(re.findall(r'(\w+) = (\d+)', text.split('enum Id')[1].split('};')[0]))
+    order = re.search(r'order\[Count\] = \{([^}]+)\}', text).group(1).replace(' ', '').replace('\n', '').split(',')
+    now = datetime.now(timezone.utc)
+    out = []
+    for name in order:
+        code, label, offset, rule = zones[int(enum[name])]
+        here = int(ZoneInfo(code).utcoffset(now).total_seconds() // 60) if code else CONFIG['utc_offset']
+        out.append({'code': code, 'name': label, 'offset': int(offset), 'dst': rule != 'NoDst', 'now': here})
+    return json.dumps(out)
+
+
 def area_list():
     """The radio areas as "area list" gives them, read from src/mesh/RadioArea.h (in its display order)."""
     import re
@@ -574,6 +592,8 @@ class Handler(BaseHTTPRequestHandler):
             reply = radio_command(body['command'])
         elif url.path == '/api/command' and isinstance(body, dict) and body.get('command') == 'area list':
             reply = area_list()
+        elif url.path == '/api/command' and isinstance(body, dict) and body.get('command') == 'timezone list':
+            reply = timezone_list()
         elif url.path == '/api/command' and isinstance(body, dict) and str(body.get('command', '')).startswith('duel'):
             reply = duel_command(body['command'])
         elif url.path == '/api/command' and isinstance(body, dict) and body.get('command') == 'battery log':

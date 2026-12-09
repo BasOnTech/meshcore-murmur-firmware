@@ -28,6 +28,7 @@
 #include <algorithm>
 #include "mesh/Regions.h"
 #include "mesh/RadioPresets.h"
+#include "core/TimeZone.h"
 #include "ui/Notifications.h"
 #include "mesh/ChannelPolicy.h"
 #include "mesh/QuickSend.h"
@@ -1073,7 +1074,8 @@ bool pickOpen = false; // a list picker (UiPick.inc) covers the page; changing t
 enum PickKind { PickPreset, // the radio preset (Radio)
                 PickRegion, // the default region of our floods (Radio)
                 PickScope, // a channel's region (its card and the chat settings)
-                PickNode }; // the nodes with a position (MNU on the map)
+                PickNode, // the nodes with a position (MNU on the map)
+                PickZone }; // the time zone (Screen & device)
 void openPick(PickKind kind);
 bool mapPathShown = false; // the map shows a message's path (UiMap.inc); any change of page ends it
 void change(Page next, bool back = false) {
@@ -1145,7 +1147,7 @@ void change(Page next, bool back = false) {
 // Time, distances and short labels.
 bool localTime(time_t at, tm& out) {
   if(at < 1700000000) return false;
-  at += config.utcOffset * 60;
+  at += config.offsetAt(at) * 60;
   out = *gmtime(&at);
   return true;
 }
@@ -1176,7 +1178,7 @@ String hourText(uint32_t at) {
 long dayNumber(uint32_t at) {
   tm v;
   if(!localTime(at, v)) return -1;
-  return (long(at) + config.utcOffset * 60L) / 86400;
+  return (long(at) + config.offsetAt(at) * 60L) / 86400;
 }
 String dateText(uint32_t at);
 // A chat's day line: "Today", "Yesterday", else the date ("Thursday, December 4").
@@ -1790,7 +1792,7 @@ String uiStatus() {
   }
   d["locked"] = locked;
   if(toast.length() && millis() - toastAt < 5000) d["toast"] = toast; // the notice on screen (checks)
-  if(pickOpen) d["pick"] = pick.kind == PickPreset ? "preset" : pick.kind == PickRegion ? "region" : pick.kind == PickScope ? "scope" : "nodes";
+  if(pickOpen) d["pick"] = pick.kind == PickPreset ? "preset" : pick.kind == PickRegion ? "region" : pick.kind == PickScope ? "scope" : pick.kind == PickZone ? "zone" : "nodes";
   d["selected"] = selected;
   if(page == PeopleView) {
     d["tally_current"] = people::tally.current;

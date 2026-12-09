@@ -2031,6 +2031,11 @@
                 ><select id="fwPreset" aria-label="Preset"></select
                 ><small id="fwAreaNote"></small>
               </div>
+              <div class="fwlang" id="fwZoneRow" hidden>
+                <label for="fwZone" data-i18n="zone.device"></label
+                ><select id="fwZone"></select
+                ><small data-i18n="zone.note"></small>
+              </div>
               <ol id="espSteps">
                 <li><span data-i18n="esp.step1"></span></li>
                 <li><span data-i18n="esp.step2"></span></li>
@@ -2954,6 +2959,8 @@
       // once (Config::load); an updated board keeps its own. The country is guessed from the time zone; "Ask on
       // the device" flashes the plain table, and the board asks on its screen (listening only until then).
       let AREAS = [],
+        ZONES = [],
+        fwZonePicked = false,
         fwAreaPicked = false,
         fwPresetPicked = "",
         manifestToken = 0,
@@ -3028,7 +3035,56 @@
         document.getElementById("fwAreaNote").textContent = L(
           !a ? "area.askNote" : a.code === "other" ? "area.otherNote" : "area.note",
         );
+        renderZone(a);
       }
+      // The time zone (core/TimeZone.h): the browser's own when the list has it, else a zone of the list with the
+      // same offsets in January and July, else the one the country implies; "" leaves it to the device.
+      const zoneOffsets = (code, year) =>
+        [0, 6].map((m) => {
+          const d = new Date(Date.UTC(year, m, 15, 12));
+          const p = Object.fromEntries(
+            new Intl.DateTimeFormat("en-US", {
+              timeZone: code,
+              hourCycle: "h23",
+              year: "numeric",
+              month: "2-digit",
+              day: "2-digit",
+              hour: "2-digit",
+              minute: "2-digit",
+            })
+              .formatToParts(d)
+              .map((x) => [x.type, x.value]),
+          );
+          return (Date.UTC(+p.year, p.month - 1, +p.day, +p.hour, +p.minute) - d) / 60000;
+        }).join();
+      function browserZone() {
+        try {
+          const own = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
+          if (ZONES.some((z) => z.code === own)) return own;
+          const year = new Date().getUTCFullYear(),
+            mine = zoneOffsets(own, year),
+            region = own.split("/")[0];
+          const same = ZONES.filter((z) => zoneOffsets(z.code, year) === mine);
+          return ((same.find((z) => z.code.startsWith(region + "/")) || same[0]) || {}).code || "";
+        } catch (e) {
+          return "";
+        }
+      }
+      function renderZone(a) {
+        const row = document.getElementById("fwZoneRow");
+        row.hidden = !a || a.code === "other" || !ZONES.length;
+        if (row.hidden) return;
+        const sel = document.getElementById("fwZone");
+        const was = sel.value;
+        sel.innerHTML =
+          `<option value="">${esc(L(a.zone ? "zone.device.ask" : "zone.device.later"))}</option>` +
+          ZONES.map((z) => `<option value="${esc(z.code)}">${esc(z.name)}</option>`).join("");
+        sel.value = fwZonePicked ? was : browserZone() || a.zone || "";
+      }
+      document.getElementById("fwZone").addEventListener("change", () => {
+        fwZonePicked = true;
+        renderBoards();
+      });
       document.getElementById("fwArea").addEventListener("change", () => {
         fwAreaPicked = true;
         fwPresetPicked = "";
@@ -3042,7 +3098,8 @@
       fetch("firmware/radio.json")
         .then((r) => r.json())
         .then((j) => {
-          AREAS = j;
+          AREAS = j.areas;
+          ZONES = j.zones;
           renderArea();
           renderBoards();
         })
@@ -3076,6 +3133,8 @@
           table.set(tagBytes("MMAREA:" + area, 16), 0xc10);
           const preset = fwPreset();
           if (preset) table.set(tagBytes("MMP:" + preset, 32), 0xc20);
+          const zone = document.getElementById("fwZoneRow").hidden ? "" : document.getElementById("fwZone").value;
+          if (zone) table.set(tagBytes("MMTZ:" + zone, 32), 0xc40);
           for (const u of manifestUrls) URL.revokeObjectURL(u);
           const tableUrl = URL.createObjectURL(new Blob([table]));
           for (const part of m.builds[0].parts)

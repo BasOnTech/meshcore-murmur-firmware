@@ -7,6 +7,7 @@
 #include "core/App.h"
 #include "mesh/RadioArea.h"
 #include "mesh/RadioPresets.h"
+#include "core/TimeZone.h"
 #if !defined(MM_UI_PREVIEW)
 #include <esp_flash.h>
 #endif
@@ -24,6 +25,17 @@ int installArea() {
   b[16] = 0;
   return strncmp(b, "MMAREA:", 7) ? -1 : radioarea::fromCode(b + 7);
 }
+// The time zone chosen with it: "MMTZ:<IANA name>" (TimeZone.h codes) in the 32 bytes after the preset. -1: none.
+int installZone() {
+  char b[33] = {};
+#if defined(MM_UI_PREVIEW)
+  return -1;
+#else
+  if(esp_flash_read(nullptr, b, 0x8c40, 32) != ESP_OK) return -1;
+#endif
+  b[32] = 0;
+  return strncmp(b, "MMTZ:", 5) ? -1 : zones::fromCode(b + 5);
+}
 // The preset chosen with it: "MMP:<name>" (RadioPresets.h, up to 27 bytes) in the next 32 bytes. -1: none.
 int installPreset() {
   char b[33] = {};
@@ -36,6 +48,7 @@ int installPreset() {
   return strncmp(b, "MMP:", 4) ? -1 : radiopresets::find(b + 4);
 }
 }
+int Config::offsetAt(time_t at) const { return zones::offsetAt(zone, utcOffset, at); }
 bool Config::allowed() const { return radioarea::allows(area, frequency, bandwidth); }
 bool Config::canTransmit() const { return bootCounter && area != radioarea::Unset && allowed(); }
 bool Config::valid() const {
@@ -52,7 +65,7 @@ bool Config::valid() const {
 bool Config::quietNow() const {
   time_t at = time(nullptr);
   if(!quiet || quietFrom == quietUntil || at < 1700000000) return false;
-  unsigned m = (at + utcOffset * 60) / 60 % 1440;
+  unsigned m = (at + offsetAt(at) * 60) / 60 % 1440;
   return quietFrom < quietUntil ? m >= quietFrom && m < quietUntil : m >= quietFrom || m < quietUntil;
 }
 void Config::load() {
@@ -171,8 +184,19 @@ void Config::load() {
       p.putUChar("cr", cr);
       p.putUChar("path_hash", pathHash);
       p.putString("preset", preset);
+      int z = installZone(); // the browser's zone, else the one the country implies
+      zone = z > 0 ? z : zones::ofArea(area);
+      p.putUChar("tz", zone);
     }
   }
+  // Time zone: NVS "tz"; versions before it kept only the fixed UTC offset. An updated board in Europe moves from the
+  // offset of winter or summer time to its zone (zones::migrate), so the clock follows summer time from now on.
+  if(p.isKey("tz")) zone = p.getUChar("tz", zones::Fixed);
+  else if(p.isKey("boot")) {
+    zone = zones::migrate(area, utcOffset);
+    p.putUChar("tz", zone);
+  }
+  if(!zones::known(zone)) zone = zones::Fixed;
   // Language: "lang" since 0.3.7; older versions kept only "russian".
   lang = p.getUChar("lang", LangEn);
   if(!langAvailable(lang)) lang = LangEn; // not in this image: English until an image with it is installed
@@ -272,6 +296,7 @@ bool Config::save() {
   p.putString("apps", apps);
   p.putString("preset", preset); // "": Custom, kept so it does not fall back to the default
   p.putUChar("area", area);
+  p.putUChar("tz", zone);
   if(region[0]) {
     p.putString("region", region);
     p.putBytes("region_key", regionKey, 16);

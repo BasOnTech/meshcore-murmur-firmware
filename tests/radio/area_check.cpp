@@ -2,6 +2,7 @@
 // tests/radio/area_check.sh. The tables are data typed by hand: an area's preset must exist and fit its bands, the
 // North American presets must fit their area, and an updated board must keep sending (the guess).
 #include "mesh/RadioPresets.h"
+#include "core/TimeZone.h"
 #include <cstdio>
 #include <string>
 Config config;
@@ -113,6 +114,14 @@ int main() {
     radiopresets::areaChanged(c, UnitedKingdom);
     expect(!strcmp(c.region, "ams"), "a typed region stays");
   }
+  // Time zones: an updated board in Europe moves from its winter or summer offset to its zone; elsewhere, or with
+  // another offset, it keeps the fixed one. A new install takes the zone its country implies, when it has one.
+  expect(zones::migrate(Netherlands, 60) == zones::CentralEurope && zones::migrate(Netherlands, 120) == zones::CentralEurope, "NL +60/+120: Central Europe");
+  expect(zones::migrate(Europe, 120) == zones::CentralEurope, "Europe +120: Central Europe");
+  expect(zones::migrate(UnitedKingdom, 0) == zones::WesternEurope && zones::migrate(Portugal, 60) == zones::WesternEurope, "GB/PT: Western Europe");
+  expect(zones::migrate(Netherlands, 180) == zones::Fixed && zones::migrate(UnitedStates, -300) == zones::Fixed && zones::migrate(Unset, 60) == zones::Fixed, "others stay fixed");
+  expect(zones::ofArea(Netherlands) == zones::CentralEurope && zones::ofArea(UnitedStates) == zones::Fixed && zones::ofArea(NewZealand) == zones::NewZealand, "zone of an area");
+  for(int z = 0; z < zones::Count; z++) expect(zones::orderOf(z) >= 0 && zones::fromCode(zones::list[z].code) == z, zones::list[z].name); // listed once, codes unique
   // The channel's edges count, not only its centre; nothing outside Europe's bands there.
   expect(allows(Europe, 869.618f, 62.5f), "869.618/62.5 in Europe");
   expect(!allows(Europe, 869.99f, 62.5f), "869.99/62.5 crosses 870 MHz");

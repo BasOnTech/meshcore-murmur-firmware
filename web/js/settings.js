@@ -207,6 +207,10 @@ function radioPresetSync(k){
  if(k==='preset'){const p=radioPresets.find(x=>x.name===draft.preset);if(!p){$('set-frequency')?.focus();return}
   for(const f of PRESET_KEYS){if(p[f]===undefined||!(f in draft))continue;draft[f]=f==='frequency'?Math.round(p[f]*1000)/1000:p[f];const el=$('set-'+f);if(el)el.value=el.tagName==='SELECT'?JSON.stringify(draft[f]):f==='frequency'?draft[f].toFixed(3):draft[f]}return}
  if(PRESET_KEYS.includes(k)&&draft.preset&&!presetFits(radioPresets.find(x=>x.name===draft.preset),draft)){draft.preset='';sel.value=JSON.stringify('')}}
+// Time zones (core/TimeZone.h) as the board lists them ("timezone list"); loaded once for the Screen settings.
+let timeZoneList=null,timeZonesAsked=false;
+async function loadTimeZones(page){if(timeZonesAsked)return;timeZonesAsked=true;try{timeZoneList=bkJson(await command('timezone list'))}catch{timeZoneList=[]}if(route===page)buildEditor(page)}
+const offsetText=m=>(m<0?'−':'+')+two(Math.abs(m)/60|0)+':'+two(Math.abs(m)%60);
 function fields(page){const h=heltec();return page==='radio'?[
  ...config.area===undefined||!radioAreaList?.length?[]:[{k:'area',n:L('Radio area'),h:L('The country where this device is used: it sends only on its frequencies. Saved at once; a new area may move the radio to its preset'),t:'sel',o:[...config.area===''?[['',L('Not chosen')]]:[],...RADIO_AREAS().map(([k,n,d])=>[k,`${n} — ${d}`])]}],
  ...radioPresets?.length?[{k:'preset',n:L('Preset'),h:L('MeshCore regional settings. Custom: type your own values below'),t:'sel',o:[['',L('Custom')],...radioPresets.map(p=>[p.name,p.name])]}]:[],
@@ -239,12 +243,13 @@ function fields(page){const h=heltec();return page==='radio'?[
  ...absent(5)?[]:[{k:'gps',n:extGps()?L('External GPS'):L('GPS receiver'),h:L('Receiver power'),t:'sw'}],
  ...config.pos_advert===undefined?[]:[{k:'pos_advert',n:L('Position in adverts'),h:L('Off: only Send position tells others where you are'),t:'sw'},
  {k:'pos_precision',n:L('Position precision'),h:L('Grid for every position sent: adverts, quick send, wardrive pings'),t:'sel',o:[['exact',L('Exact')],['100m',L('About 100 m')],['1km',L('About 1 km')],['5km',L('About 5 km')]]}],
- {k:'utc_offset',n:L('UTC offset'),h:L('Local time, 15-minute steps'),t:'sel',o:utcOptions()},
+ ...config.time_zone===undefined||!timeZoneList?.length?[]:[{k:'time_zone',n:L('Time zone'),h:L('The clock follows the zone\'s summer time; Fixed keeps the UTC offset below all year'),t:'sel',o:timeZoneList.map(z=>[z.code,z.code?`${z.name} (UTC${offsetText(z.now)})`:L('Fixed UTC offset')])}],
+ {k:'utc_offset',n:L('UTC offset'),h:config.time_zone===undefined?L('Local time, 15-minute steps'):L('Used with Fixed UTC offset; 15-minute steps'),t:'sel',o:utcOptions()},
  {k:'battery_volts',n:L('Battery in status bar'),h:L('Node battery level: on the board screen and in this page\'s status bar'),t:'sel',o:[[false,L('Percent')],[true,L('Volts')]]}]}
 document.addEventListener('change',async e=>{const k=e.target.dataset.chpolicy;if(!k)return;try{await chanDo({action:'policy',channel:e.target.dataset.channel,[k]:Number(e.target.value)});await loadChans();render()}catch(error){notify(error.message,'bad')}});
 let draft={};
 const same=(k,a,b)=>k==='frequency'?Math.abs(a-b)<.0005:a===b;
-function buildEditor(page){if(page==='radio'){if(radioPresets)config.preset=presetMatch(config);else loadRadioPresets();if(config.area!==undefined)loadRadioAreas()}draft={...config};const form=$(page+'Form');
+function buildEditor(page){if(page==='radio'){if(radioPresets)config.preset=presetMatch(config);else loadRadioPresets();if(config.area!==undefined)loadRadioAreas()}else if(page!=='gps'&&config.time_zone!==undefined)loadTimeZones(page);draft={...config};const form=$(page+'Form');
  form.innerHTML=fields(page).map(f=>{const v=config[f.k],id='set-'+f.k;let c;
   if(f.t==='sel')c=`<select id="${id}" data-k="${f.k}">${f.o.map(([val,label])=>`<option value='${JSON.stringify(val)}'${same(f.k,val,v)?' selected':''}>${label}</option>`).join('')}</select>`;
   else if(f.t==='sw')c=`<button type="button" id="${id}" class="sw${v?' on':''}" data-k="${f.k}" role="switch" aria-checked="${!!v}"></button>`;

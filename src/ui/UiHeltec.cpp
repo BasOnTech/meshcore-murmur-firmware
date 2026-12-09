@@ -224,7 +224,7 @@ String linkText(uint8_t link, bool stopped) {
 }
 String clockText(time_t at) {
   if(at < 1700000000) return "--:--";
-  at += config.utcOffset * 60;
+  at += config.offsetAt(at) * 60;
   tm* v = gmtime(&at);
   char b[6];
   snprintf(b, sizeof b, "%d:%02d", v->tm_hour, v->tm_min);

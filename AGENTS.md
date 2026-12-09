@@ -18,6 +18,10 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
   `area`/`area list`/`radio presets CODE`, the site installer (`firmware/radio.json` from `tools/site/radio_json.py`;
   tags `MMAREA:` 0x8C10 and `MMP:` 0x8C20 in the table it builds) — `src/mesh/RadioArea.h`,
   `docs/radio-area.md`, check `tests/radio/area_check.sh`.
+- Time zones with summer time (`Config::zone`, NVS `tz`, numbers only appended; Fixed keeps `utc_offset`): every
+  local time goes through `Config::offsetAt`; set by the first area chosen (`zones::ofArea`), migrated once from
+  +60/+120 in Europe, M9 Screen & device, web Screen settings (browser zone data), USB `timezone`, installer tag
+  `MMTZ:` 0x8C40 — `src/core/TimeZone.h`, `docs/time-zones.md`, check `tests/time/zone_check.py`.
 - Radio settings test and previous profile — `radio try|keep|revert|previous`, `renderNet` in `web/js/settings.js`.
 - Regional radio presets with Custom first (M9 preset list types the frequency — `freqEdit*` in `src/ui/UiSettings.inc`;
   web `radio presets`, `radioPreset*` in `web/js/settings.js`; Config::preset "" is Custom) — `src/mesh/RadioPresets.h`.

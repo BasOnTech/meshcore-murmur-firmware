@@ -21,6 +21,7 @@
 #include "core/Power.h"
 #include "mesh/Regions.h"
 #include "mesh/RadioPresets.h"
+#include "core/TimeZone.h"
 #include "ui/Notifications.h"
 #include "mesh/ChannelPolicy.h"
 #include "mesh/QuickSend.h"
@@ -81,6 +82,8 @@ String statusJson() {
   d["boot"] = config.bootCounter;
   d["area"] = radioarea::list[radioarea::known(config.area) ? config.area : 0].code; // "": not chosen, listening only
   d["tx_allowed"] = config.canTransmit();
+  d["time_zone"] = zones::list[config.zone].code; // "": the fixed UTC offset
+  d["local_offset"] = config.offsetAt(time(nullptr)); // minutes east of UTC now, summer time included
   d["reset_reason"] = int(esp_reset_reason());
   d["heap"] = ESP.getFreeHeap();
   d["psram"] = ESP.getFreePsram();
@@ -416,6 +419,7 @@ String configJson() {
   d["notify_failed"] = config.notifyFailed;
   d["notify_words"] = config.notifyWords;
   d["utc_offset"] = config.utcOffset;
+  d["time_zone"] = zones::list[config.zone].code;
   d["quiet"] = config.quiet;
   d["quiet_from"] = config.quietFrom;
   d["quiet_until"] = config.quietUntil;
@@ -490,6 +494,10 @@ String applySettings(JsonObjectConst v) {
       int n = value.as<int>();
       if(n < -720 || n > 840 || n % 15) return "ERR UTC offset minutes: -720..840, step 15";
       next.utcOffset = n;
+    } else if(name == "time_zone") { // core/TimeZone.h: an IANA name of the list ("timezone list"), "" - the fixed offset
+      int z = value.is<const char*>() ? zones::fromCode(value.as<const char*>()) : -1;
+      if(z < 0) return "ERR time_zone: a code of \"timezone list\", \"\" for the fixed UTC offset";
+      next.zone = z;
     } else if(name == "quiet_from" || name == "quiet_until") {
       if(!value.is<int>()) return "ERR integer minutes required";
       int n = value.as<int>();
@@ -568,6 +576,9 @@ String applySettings(JsonObjectConst v) {
     radiopresets::areaChanged(next, config.area);
     if(region != next.region && next.region[0]) regions::keyOf(next.region, next.regionKey); // a preset's scope
   }
+  // The first area chosen also sets the time zone when the country has one (zones::ofArea) and none was chosen.
+  if(config.area == radioarea::Unset && next.area != radioarea::Unset && next.zone == zones::Fixed && v["time_zone"].isUnbound())
+    next.zone = zones::ofArea(next.area);
   if(!next.valid()) return "ERR invalid settings; frequency 150..960 MHz";
   if(!next.allowed()) return "ERR frequency outside the radio area (" + String(radioarea::list[next.area].name) + ": " + radioarea::bandsText(next.area) + ")";
   if(!next.sameRadio(config.radio())) {
@@ -752,6 +763,35 @@ String executeCommand(const String& input) {
   }
   if(line == "config") return configJson();
   if(line.startsWith("radio ")) return radioCommand(line);
+  if(line == "timezone" || line.startsWith("timezone ")) { // core/TimeZone.h: shows, lists ("list") or sets the zone
+    JsonDocument d;
+    if(line == "timezone list") {
+      JsonArray l = d.to<JsonArray>();
+      time_t now = time(nullptr);
+      for(int i = 0; i < zones::Count; i++) {
+        uint8_t z = zones::order[i];
+        JsonObject o = l.add<JsonObject>();
+        o["code"] = zones::list[z].code;
+        o["name"] = zones::list[z].name;
+        o["offset"] = zones::list[z].offset; // standard time
+        o["dst"] = zones::list[z].rule != zones::NoDst;
+        o["now"] = zones::offsetAt(z, config.utcOffset, now);
+      }
+    } else if(line == "timezone") {
+      d["time_zone"] = zones::list[config.zone].code;
+      d["name"] = zones::list[config.zone].name;
+      d["utc_offset"] = config.utcOffset;
+      d["local_offset"] = config.offsetAt(time(nullptr));
+    } else {
+      String code = line.substring(9);
+      d["time_zone"] = code == "fixed" ? "" : code;
+      String r = applySettings(d.as<JsonObjectConst>());
+      return r.startsWith("OK") ? "OK timezone " + String(zones::list[config.zone].code) + " " + String(config.offsetAt(time(nullptr))) + " min" : r;
+    }
+    String r;
+    serializeJson(d, r);
+    return r;
+  }
   if(line == "area" || line.startsWith("area ")) { // mesh/RadioArea.h: "area" shows it, "area list" lists them, "area CODE" sets it
     if(line == "area list") { // in the lists' order, for the web page
       JsonDocument d;
@@ -979,5 +1019,5 @@ String executeCommand(const String& input) {
     if(deserializeJson(d, line.substring(4)) || !d.is<JsonObject>()) return "ERR set {JSON object}";
     return applySettings(d.as<JsonObjectConst>());
   }
-  return "Commands: status, role, role normal|repeater|room, server, server secrets, server cli TEXT, server post TEXT, config, identity, identity set HEX, contact add {JSON}, connections, messages, message delete SOURCE SESSION ID, quick, quick do {JSON}, people, people do {JSON}, wardrive, wardrive do {JSON}, wardrive log mesh|nets FROM, radar, radar web, radar do {JSON}, set {JSON}, radio try {JSON}|keep|revert|previous, area [list|CODE], send ALL|NODE_ID|CHANNEL_ID text, sendjson {JSON}, channels, channel do {JSON}, regions, regions find, chess, duel, duel invite NODE_ID checkers|sea, pet, pet adopt|release|cuddle|feed|heal|mortal on|off|name NAME|skip SECONDS, hello, position, resetpath NODE_ID, forget NODE_ID, telemetry NODE_ID [none|all|battery,position,sensors], favourite NODE_ID [on|off], selftest, wifi, internet, ble, remote, remote login|status|cli|trace NODE_ID [text], recalibrate, fsformat, restart, poweroff";
+  return "Commands: status, role, role normal|repeater|room, server, server secrets, server cli TEXT, server post TEXT, config, identity, identity set HEX, contact add {JSON}, connections, messages, message delete SOURCE SESSION ID, quick, quick do {JSON}, people, people do {JSON}, wardrive, wardrive do {JSON}, wardrive log mesh|nets FROM, radar, radar web, radar do {JSON}, set {JSON}, radio try {JSON}|keep|revert|previous, area [list|CODE], timezone [list|CODE], send ALL|NODE_ID|CHANNEL_ID text, sendjson {JSON}, channels, channel do {JSON}, regions, regions find, chess, duel, duel invite NODE_ID checkers|sea, pet, pet adopt|release|cuddle|feed|heal|mortal on|off|name NAME|skip SECONDS, hello, position, resetpath NODE_ID, forget NODE_ID, telemetry NODE_ID [none|all|battery,position,sensors], favourite NODE_ID [on|off], selftest, wifi, internet, ble, remote, remote login|status|cli|trace NODE_ID [text], recalibrate, fsformat, restart, poweroff";
 }

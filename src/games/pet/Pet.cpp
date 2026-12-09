@@ -66,7 +66,8 @@ unsigned Pet::level() const {
 }
 bool Pet::asleep() const {
   if(!MeshRadio::clockSet() || !alive() || s.stage == Egg) return false;
-  time_t now = time(nullptr) + config.utcOffset * 60;
+  time_t now = time(nullptr);
+  now += config.offsetAt(now) * 60;
   tm v = *gmtime(&now);
   return v.tm_hour >= 23 || v.tm_hour < 7;
 }

@@ -3,6 +3,7 @@
 // (or src/ui/UiHeltec.cpp) against in-memory state and writes PPM frames, so
 // layout can be reviewed without a device. It is not a hardware check.
 #include "core/App.h"
+#include "core/TimeZone.h"
 #include "mesh/HistoryReply.h"
 #include "ui/Notifications.h"
 #include "mesh/QuickSend.h"
@@ -32,9 +33,9 @@ static uint32_t fakeMillis=100000;
 uint32_t millis(){return fakeMillis;}
 Config config;Hardware hardware;MeshRadio meshRadio;Maps maps;Navigation navigation;
 void Config::load(){}bool Config::save(){return true;}bool Config::valid() const{return true;}
-bool Config::allowed() const{return radioarea::allows(area,frequency,bandwidth);}bool Config::canTransmit() const{return area&&allowed();}
+bool Config::allowed() const{return radioarea::allows(area,frequency,bandwidth);}int Config::offsetAt(time_t at) const{return zones::offsetAt(zone,utcOffset,at);}bool Config::canTransmit() const{return area&&allowed();}
 
-bool Config::quietNow() const{time_t at=time(nullptr);if(!quiet||quietFrom==quietUntil||at<1700000000)return false;unsigned m=(at+utcOffset*60)/60%1440;return quietFrom<quietUntil?m>=quietFrom&&m<quietUntil:m>=quietFrom||m<quietUntil;} // as Config.cpp
+bool Config::quietNow() const{time_t at=time(nullptr);if(!quiet||quietFrom==quietUntil||at<1700000000)return false;unsigned m=(at+offsetAt(at)*60)/60%1440;return quietFrom<quietUntil?m>=quietFrom&&m<quietUntil:m>=quietFrom||m<quietUntil;} // as Config.cpp
 static bool wifiOn=false,bleOn=false;
 bool portalActive(){return wifiOn;}String portalPassword(){return "k7pm3xq9rt4w";}void portalToggle(){wifiOn=!wifiOn;}
 bool bleEver=false;bool bleActive(){return bleOn;}void bleToggle(){bleOn=!bleOn;bleEver|=bleOn;}bool bleRestartSaves(){return !bleOn&&bleEver;}uint32_t blePin(){return 123456;}
@@ -51,7 +52,7 @@ String applySettings(JsonObjectConst v){if(v.containsKey("double_back"))config.d
  if(v.containsKey("sound"))config.sound=v["sound"];if(v.containsKey("quiet"))config.quiet=v["quiet"];
  if(v.containsKey("quiet_from"))config.quietFrom=v["quiet_from"];if(v.containsKey("quiet_until"))config.quietUntil=v["quiet_until"];
  if(v.containsKey("brightness"))config.brightness=v["brightness"];if(v.containsKey("auto_lock"))config.autoLock=v["auto_lock"];
- if(v.containsKey("dim_after"))config.dimAfter=v["dim_after"];if(v.containsKey("utc_offset"))config.utcOffset=v["utc_offset"];
+ if(v.containsKey("dim_after"))config.dimAfter=v["dim_after"];if(v.containsKey("utc_offset"))config.utcOffset=v["utc_offset"];if(v.containsKey("time_zone")){int z=zones::fromCode(v["time_zone"]|"");if(z<0)return "ERR time_zone";config.zone=z;}
  if(v.containsKey("battery_volts"))config.batteryVolts=v["battery_volts"];if(v.containsKey("lock_details"))config.lockDetails=v["lock_details"];
  if(v.containsKey("notify_wake"))config.notifyWake=v["notify_wake"];if(v.containsKey("notify_popup"))config.notifyPopup=v["notify_popup"];
  if(v.containsKey("key_light"))config.keyLight=v["key_light"];

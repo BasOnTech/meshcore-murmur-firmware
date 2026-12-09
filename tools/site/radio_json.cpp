@@ -1,6 +1,8 @@
-// The radio areas and the presets each offers, as JSON for the site installer (tools/site/pages.py -> radio.json):
-// the same tables and rules as the firmware (src/mesh/RadioArea.h, src/mesh/RadioPresets.h), in the lists' order.
+// The radio areas with the presets each offers, and the time zones, as JSON for the site installer
+// (tools/site/pages.py -> radio.json): the same tables and rules as the firmware (src/mesh/RadioArea.h,
+// src/mesh/RadioPresets.h, src/core/TimeZone.h), in the lists' order.
 #include "mesh/RadioPresets.h"
+#include "core/TimeZone.h"
 #include <cstdio>
 Config config;
 bool Config::valid() const { return frequency >= FreqMin && frequency <= FreqMax; }
@@ -14,7 +16,7 @@ static void str(const char* s) {
   putchar('"');
 }
 int main() {
-  printf("[");
+  printf("{\"areas\":[");
   for(int k = 0; k < radioarea::Count - 1; k++) {
     uint8_t a = radioarea::order[k];
     const auto& info = radioarea::list[a];
@@ -26,6 +28,8 @@ int main() {
     str(radioarea::bandsText(a).c_str());
     printf(",\"preset\":");
     str(info.preset ? info.preset : "");
+    printf(",\"zone\":"); // the zone the board takes with this country when the installer gives none
+    str(zones::list[zones::ofArea(a)].code);
     printf(",\"presets\":[");
     Config c;
     c.area = a;
@@ -41,6 +45,15 @@ int main() {
       }
     printf("]}");
   }
-  printf("\n]\n");
+  printf("\n],\"zones\":[");
+  for(int k = 1; k < zones::Count; k++) { // Fixed is not offered: without a zone the country's applies
+    const auto& z = zones::list[zones::order[k]];
+    printf("%s\n{\"code\":", k > 1 ? "," : "");
+    str(z.code);
+    printf(",\"name\":");
+    str(z.name);
+    printf("}");
+  }
+  printf("\n]}\n");
   return 0;
 }

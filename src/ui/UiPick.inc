@@ -1,6 +1,6 @@
 // List picker (included by Ui.cpp after UiSettings.inc and UiChannels.inc): a long choice opened with OK instead of
 // stepping through it with <>. The radio preset and the default region (Radio), a channel's region (its card and
-// the chat settings), and the nodes with a position, nearest the map's centre first (MNU on the map). ^v choose, OK takes it, BACK closes; leaving the page closes it too (change()). It borrows
+// the chat settings), the time zone (Screen & device), and the nodes with a position, nearest the map's centre first (MNU on the map). ^v choose, OK takes it, BACK closes; leaving the page closes it too (change()). It borrows
 // `selected`, so touch picks a row as on any list, and gives the page its row back.
 const int PickMax = 64;
 struct Pick {
@@ -77,6 +77,17 @@ void openPick(PickKind kind) {
       if(p.id == mapFocus) pick.current = pick.count;
       pickAdd(p.name, far + " · " + (p.heard ? ago(now - p.seen) : String(t("saved"))), "", order[j]);
     }
+  } else if(kind == PickZone) { // Fixed first, then west to east, each with its offset now
+    pick.title = t("Time zone");
+    time_t now = time(nullptr);
+    for(int k = 0; k < zones::Count; k++) {
+      uint8_t z = zones::order[k];
+      int o = zones::offsetAt(z, draft.utcOffset, now), m = abs(o);
+      char b[16];
+      snprintf(b, sizeof b, "UTC%c%02d:%02d", o < 0 ? '-' : '+', m / 60, m % 60);
+      if(z == draft.zone) pick.current = pick.count;
+      pickAdd(trText(zones::list[z].name), b, "", z);
+    }
   } else if(kind == PickRegion) {
     pick.title = t("Region of our floods");
     pickRegions(draft.region, false);
@@ -129,6 +140,10 @@ void pickChoose(int i) {
       selected = RowFreq;
       freqEditStart();
     }
+    return;
+  }
+  if(kind == PickZone) { // saved with the other settings (Save)
+    draft.zone = pick.index[i];
     return;
   }
   if(kind == PickNode) { // centre the map on it, ring it and show its name

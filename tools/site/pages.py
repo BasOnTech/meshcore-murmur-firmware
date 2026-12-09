@@ -11,7 +11,7 @@ Device language: manifest-<lang>.json writes partitions-<lang>.bin, the partitio
 "MMLANG:<lang>" in the unused tail of its sector (0x8C00); the firmware applies it once
 (src/i18n/I18n.cpp, Config::load).
 Radio area and preset: firmware/radio.json (tools/site/radio_json.py) lists each country's presets; the site
-writes "MMAREA:<code>" at 0x8C10 and "MMP:<preset>" at 0x8C20 into the table it flashes (built in the browser),
+writes "MMAREA:<code>" at 0x8C10, "MMP:<preset>" at 0x8C20 and "MMTZ:<zone>" at 0x8C40 into the table it flashes (built in the browser),
 applied once by a board without an area (Config::load).
 Screenshots in every language come from tools/site/site_shots.py (artifacts/site-shots) and tools/site/web_shots.py
 (artifacts/web-shots).
@@ -118,8 +118,8 @@ def main():
         table = (package/'partitions.bin').read_bytes()
         if len(table) > LANG_AT or table[LANG_AT - 32:].strip(b'\xff'):
             raise SystemExit(f'{env}: partition table reaches the language field')
-        if table[LANG_AT:LANG_AT + 0x40].strip(b'\xff'):
-            raise SystemExit(f'{env}: the language, area and preset fields are not free')
+        if table[LANG_AT:LANG_AT + 0x60].strip(b'\xff'):
+            raise SystemExit(f'{env}: the language, area, preset and time zone fields are not free')
         for code in CODES:
             (target/f'partitions-{code}.bin').write_bytes(table.ljust(LANG_AT, b'\xff') + lang_field(code) + b'\xff'*(0x1000 - LANG_AT - 16))
             localized = json.loads(json.dumps(manifest))
