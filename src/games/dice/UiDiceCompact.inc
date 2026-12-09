@@ -7,7 +7,7 @@
 bool diceRepeatSaved = false;
 int diceSavedSel = 0, diceBlockSel = 0;
 uint32_t diceSeen = 0, diceNotes = 0, diceRollsSeen = 0, diceSeenAt = 0; // diceSeenAt: when the last roll came
-String diceTypeName(uint8_t type) { return dice::typeNames[type < dice::TypeCount ? type : dice::D6]; }
+String diceTypeName(uint8_t type) { return dice::typeNames[type < dice::TypeCount ? unsigned(type) : unsigned(dice::D6)]; }
 String diceModeName(uint8_t m) { return m == dice::Rpg ? String("RPG") : m == dice::Grid ? String("Warhammer")
                                                                                          : t("Sheet"); }
 String diceSigned(int v) { return v > 0 ? "+" + String(v) : String(v); }

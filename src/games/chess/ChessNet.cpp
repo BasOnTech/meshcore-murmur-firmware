@@ -719,7 +719,7 @@ void ChessNet::load() {
       uint8_t q[4];
       get(r, q, 4);
       m.rated = q[0];
-      m.sign = q[1] <= ChessMatch::SignBad ? q[1] : ChessMatch::SignNone;
+      m.sign = q[1] <= ChessMatch::SignBad ? q[1] : uint8_t(ChessMatch::SignNone);
       m.theirSigned = q[2];
       m.sigOpen = q[3];
       get(r, m.peerKey, 32);

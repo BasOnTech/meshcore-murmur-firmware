@@ -27,7 +27,7 @@ uint8_t langStep(uint8_t l, int dir) {
 }
 
 namespace {
-uint8_t lang() { return config.lang < LangCount ? config.lang : LangEn; }
+uint8_t lang() { return config.lang < LangCount ? config.lang : uint8_t(LangEn); }
 // FNV-1a over the parts joined by 0x1f, as tools/gen/i18n.py keys the translations.
 uint32_t hashParts(std::initializer_list<const char*> parts) {
   uint32_t h = 0x811c9dc5;

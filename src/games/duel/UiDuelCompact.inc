@@ -591,7 +591,7 @@ void seaBoard(const Duel& g) {
   bool unfair = g.state == Duel::Over && g.revealed && !g.fair; // their fleet shown at the end: some answer was false
   if(unfair) textLinesAt(t("answers do not match!"), 64, 44, 2, 12);
   else if(!duelFleet && g.lastOut >= 0) say(64, 48, t("you ") + seaCell(g.lastOut) + " " + seaMark(g.target.mark[g.lastOut]), tiny);
-  if(!unfair) say(64, 55, g.lastIn >= 0 && g.state == Duel::Playing ? t("they ") + seaCell(g.lastIn) + " " + seaMark(g.lastAnswer == sea::AnswerWin ? sea::Sunk : g.lastAnswer) : clipped(linkText(g.link(), g.autoStopped), 15), tiny);
+  if(!unfair) say(64, 55, g.lastIn >= 0 && g.state == Duel::Playing ? t("they ") + seaCell(g.lastIn) + " " + seaMark(g.lastAnswer == sea::AnswerWin ? uint8_t(sea::Sunk) : g.lastAnswer) : clipped(linkText(g.link(), g.autoStopped), 15), tiny);
   say(64, 63, duelFleet && g.state == Duel::Playing ? t("click: back") : t("hold: menu"), tiny);
 }
 #endif

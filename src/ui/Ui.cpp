@@ -1004,7 +1004,7 @@ uint8_t nodeKindOf(uint8_t type) { return type == 1 ? KindUsers : type == 2 ? Ki
                                                                               : KindOther; }
 String nodeKindName(uint8_t kind) {
   const char* names[] = {tr("Users"), tr("Repeaters"), tr("Rooms"), tr("Sensors"), tr("Other")};
-  return names[kind < NodeKinds ? kind : KindOther];
+  return names[kind < NodeKinds ? unsigned(kind) : unsigned(KindOther)];
 }
 // Whether a node's name holds q, ASCII letters in either case.
 bool nameHas(const char* name, const String& q) {

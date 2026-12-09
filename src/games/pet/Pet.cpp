@@ -483,7 +483,7 @@ void Pet::sprite(uint8_t grid[Size][Size], uint32_t now) const {
   for(unsigned y = 0; y < Size; y++)
     for(unsigned x = 0; x < Size; x++) {
       uint8_t v = (f.rows[y] >> (2 * x)) & 3;
-      grid[y][x] = v == 3 ? (glow && y < 4 ? InkGlow : InkLight) : v;
+      grid[y][x] = v == 3 ? uint8_t(glow && y < 4 ? InkGlow : InkLight) : v;
     } // 1 outline, 2 body
   Mood m = mood();
   auto px = [&](int x, int y, uint8_t ink) {if(x>=0&&x<int(Size)&&y>=0&&y<int(Size))grid[y][x]=ink; };

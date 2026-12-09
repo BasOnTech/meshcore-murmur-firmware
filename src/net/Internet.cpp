@@ -21,12 +21,12 @@ Internet internet;
 bool decodePngTile(const uint8_t* png, size_t size, uint16_t* out, String& error);
 namespace {
 const char* DefaultTiles = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-// OSM tile policy: identify the application; tiles are cached on SD.
-const char* Agent = "Murmur/" MESHMM_VERSION " (ESP32-S3 ThinkNode M9 map viewer)";
 char tileTemplate[160] = "";
 volatile uint32_t ntpReceived = 0;
 void ntpReady(struct timeval* tv) { ntpReceived = uint32_t(tv->tv_sec); }
 #if !defined(MM_COMPACT)
+// OSM tile policy: identify the application; tiles are cached on SD.
+const char* Agent = "Murmur/" MESHMM_VERSION " (ESP32-S3 ThinkNode M9 map viewer)";
 const size_t BodyMax = 768 * 1024;
 // Worker hand-off: the loop fills a job and sets Busy; the worker sets Done;
 // the loop reads the result and sets Idle. Buffers belong to whoever holds the phase.
@@ -236,7 +236,6 @@ void work(void*) {
     setPhase(Done);
   }
 }
-#endif
 String urlFor(int z, int x, int y) {
   String u = tileTemplate;
   u.replace("{z}", String(z));
@@ -244,6 +243,7 @@ String urlFor(int z, int x, int y) {
   u.replace("{y}", String(y));
   return u;
 }
+#endif
 esp_err_t scanStart() { return wifiscan::start(false, 100, 300); }
 bool othersUseWifi() { return portalActive() || radar.active || wifiProbeActive(); }
 }

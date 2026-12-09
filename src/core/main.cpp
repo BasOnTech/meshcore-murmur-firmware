@@ -39,7 +39,9 @@ uint8_t* usbBytes = nullptr;
 std::unique_ptr<String> usbText;
 bool usbBusy() { return usbBytes || usbText; }
 size_t usbSize = 0, usbOffset = 0;
+#if !defined(MM_NATIVE_USB)
 unsigned usbBaud = 115200, pendingBaud = 0;
+#endif
 uint32_t baudExpires = 0;
 // MeshCore companion apps over USB: '<', a 16-bit length and the frame in; '>', the length and the frame out.
 // A text command on the port ends that link, so the frames never mix with text replies.

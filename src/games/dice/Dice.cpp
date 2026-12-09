@@ -438,7 +438,7 @@ String Dicer::heroName(uint8_t i) const {
   return s.list[i].name[0] ? String(s.list[i].name) : t("General");
 }
 String Dicer::poolText() const {
-  String v = String(s.count) + typeNames[s.type < TypeCount ? s.type : D6];
+  String v = String(s.count) + typeNames[s.type < TypeCount ? unsigned(s.type) : unsigned(D6)];
   if(s.mod > 0) v += "+" + String(s.mod);
   else if(s.mod < 0) v += String(s.mod);
   return v;

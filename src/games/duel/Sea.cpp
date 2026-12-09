@@ -2,7 +2,7 @@
 #include <string.h>
 #include <stdio.h>
 namespace sea {
-void cellName(int c, char out[4]) { snprintf(out, 4, "%c%d", 'a' + c % Size, c / Size + 1); }
+void cellName(int c, char out[4]) { snprintf(out, 4, "%c%u", 'a' + c % Size, unsigned(c / Size + 1) % 100); } // a cell 0..99: "a1".."j10"
 int parseCell(const char* t, const char** end) {
   if(t[0] < 'a' || t[0] > 'j' || t[1] < '1' || t[1] > '9') return -1;
   int row = t[1] - '0';
