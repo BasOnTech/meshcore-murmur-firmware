@@ -74,7 +74,7 @@ void Hardware::begin() {
   }
   setGps(config.gps);
   fsOk = LittleFS.begin(false, "/littlefs", 10, "littlefs");
-  Serial.printf("HW Heltec FEM=%s tx_pin=%d psram=%u fs=%d\n", kct ? "KCT8103L" : "GC1109", heltecFemTx, ESP.getPsramSize(), fsOk);
+  Serial.printf("HW Heltec FEM=%s tx_pin=%d psram=%lu fs=%d\n", kct ? "KCT8103L" : "GC1109", heltecFemTx, (unsigned long)ESP.getPsramSize(), fsOk);
 }
 void Hardware::tick() {
   if(gpsEnabled) {

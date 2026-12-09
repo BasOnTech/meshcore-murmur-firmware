@@ -544,7 +544,7 @@ bool Maps::saveManifest(const String& value) {
   SD.remove(p + ".old");
   String identity = d["name"].as<String>() + String(lat, 5) + String(lon, 5) + String(z);
   char id[9];
-  snprintf(id, sizeof(id), "%08x", mapCrc(0xffffffff, (const uint8_t*)identity.c_str(), identity.length()) ^ 0xffffffff);
+  snprintf(id, sizeof(id), "%08lx", (unsigned long)(mapCrc(0xffffffff, (const uint8_t*)identity.c_str(), identity.length()) ^ 0xffffffff));
   String catalog = "/meshmesh/maps/areas/" + String(id) + ".json";
   SD.remove(catalog + ".part");
   File entry = SD.open(catalog + ".part", FILE_WRITE);

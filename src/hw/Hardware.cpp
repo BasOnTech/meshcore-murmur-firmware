@@ -225,7 +225,7 @@ void Hardware::begin() {
   if(read(Wire, 0x6b, 0, &id, 1) && id == 5) {
     imuOk = write(0x6b, 0x02, 0x40) && write(0x6b, 0x03, 0x07) && write(0x6b, 0x04, 0) && write(0x6b, 0x06, 1) && write(0x6b, 0x08, 1);
   }
-  Serial.printf("HW %s keyboard=%d at=%02x hw=%02x fw=%02x rtc=%d valid=%d sd=%d fs=%d compass=%d imu=%d psram=%u\n", boardName, keyboardOk, keyboardAt, keyboardHw, keyboardFw, rtcOk, rtcValid, sdOk, fsOk, compassOk, imuOk, ESP.getPsramSize());
+  Serial.printf("HW %s keyboard=%d at=%02x hw=%02x fw=%02x rtc=%d valid=%d sd=%d fs=%d compass=%d imu=%d psram=%lu\n", boardName, keyboardOk, keyboardAt, keyboardHw, keyboardFw, rtcOk, rtcValid, sdOk, fsOk, compassOk, imuOk, (unsigned long)ESP.getPsramSize());
 }
 void Hardware::tick() {
   gpsSave();

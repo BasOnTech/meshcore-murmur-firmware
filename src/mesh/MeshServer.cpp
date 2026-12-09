@@ -365,7 +365,7 @@ class ServerMesh : public mesh::Mesh, public CommonCLICallbacks {
     f.print(getLogDateTime());
     f.printf(": %s, len=%d (type=%d, route=%s, payload_len=%d)%s", what, len, p->getPayloadType(), p->isRouteDirect() ? "D" : "F", p->payload_len, extra);
     uint8_t t = p->getPayloadType();
-    if(t == PAYLOAD_TYPE_PATH || t == PAYLOAD_TYPE_REQ || t == PAYLOAD_TYPE_RESPONSE || t == PAYLOAD_TYPE_TXT_MSG) f.printf(" [%02X -> %02X]\n", (uint32_t)p->payload[1], (uint32_t)p->payload[0]);
+    if(t == PAYLOAD_TYPE_PATH || t == PAYLOAD_TYPE_REQ || t == PAYLOAD_TYPE_RESPONSE || t == PAYLOAD_TYPE_TXT_MSG) f.printf(" [%02X -> %02X]\n", unsigned(p->payload[1]), unsigned(p->payload[0]));
     else f.printf("\n");
     f.close();
   }
