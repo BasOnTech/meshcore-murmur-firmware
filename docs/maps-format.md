@@ -26,7 +26,7 @@ Maps from multiple areas coexist. Shared tile coordinates use the newest tile.
 
 Uploads use bounded chunks: 512 binary bytes encoded as base64 in USB commands,
 up to 2048 decoded bytes via authenticated `/api/maps/chunk` JSON `{data: base64}`.
-Using binary HTTP `arg("plain")` on Arduino 2.x would truncate at NUL, so the
+Binary HTTP bodies read with `arg("plain")` were truncated at NUL (seen on Arduino 2.x), so the
 API deliberately uses base64 and tests payloads containing NUL bytes.
 The tile GET API returns the exact binary `.mmt` file.
 

@@ -8,26 +8,27 @@ over Bluetooth or USB ([companion.md](companion.md)).
 
 ## Settings and discovery
 
-On both devices: 868.731 MHz, BW 62.5 kHz, SF8, CR 4/6, chip power
-10 dBm. MeshCore preamble: 32 symbols at SF7–8, 16 at SF9–12; sync word 0x12.
+At the move to MeshCore both devices used 868.731 MHz, BW 62.5 kHz, SF8, CR 4/6, chip power
+10 dBm. Today the radio profile comes from the radio area and its presets ([radio-area.md](radio-area.md)); the
+default is the Netherlands preset (869.618 MHz). MeshCore preamble: 32 symbols at SF7–8, 16 at SF9–12; sync word 0x12.
 Listen before talk, as in MeshCore: while a preamble or header is being received, sends wait (at most 4 s). A
 preamble flag with no header after the time one takes, or a header older than the longest packet, is cleared.
 The radio parameters must match on the third-party device. Matching the
 frequency alone is not enough. Meshtastic and the old MM/1 are not supported by this radio layer.
 
-An advert is sent after boot, then every five minutes. On the M9 holding the GPS key
+An advert is sent a few seconds after boot; as in the stock companion there are no periodic adverts after that. On the M9 holding the GPS key
 sends an advert manually (a press turns the GPS on or off). Send an advert from the third-party device as well;
 after a signed advert is received, the node appears in “Nodes”.
 A chat node can be sent a direct message. Repeaters, room servers
 and sensors are also shown with their role; ordinary direct chat is meant
 for the chat role. In the node card (0.3.1) you can reset the discovered route — the next
 message goes by flood — or delete the contact; its next advert adds the
-node again. Room login, server commands and telemetry have not been added yet
-([comparison](feature-parity.md)).
+node again. Room login, server commands and telemetry came later ([companion.md](companion.md),
+[comparison](feature-parity.md)).
 
-The contact table holds 24 nodes. When it is full, an advert from a new node takes
+The contact table holds 192 nodes. When it is full, an advert from a new node takes
 the place of the contact that has not been heard from for the longest time (the MeshCore rule
-“overwrite when full”). Chat nodes and nodes with a conversation in the history
+“overwrite when full”). Favourites, chat nodes and nodes with a conversation in the history
 or a chess game are not evicted; in practice it is long-silent
 repeaters that go. A repeater does not need an entry to relay our messages;
 its next advert returns it to the list. The counter is `contacts_replaced` in `status`.

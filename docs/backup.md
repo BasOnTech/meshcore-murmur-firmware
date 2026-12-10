@@ -7,8 +7,8 @@ The page reads and writes the copy with the board's ordinary commands, so the sa
 
 ## What it holds
 
-- **Settings** (`config`): name, radio profile, power, relaying, path hash, region, screen language and
-  brightness, the M9's keyboard light, lock, notifications, time zone, app order. The previous and test radio
+- **Settings** (`config`): name, radio area, preset and radio profile, power, relaying, path hash, region, screen
+  language and brightness, the M9's keyboard light, lock, notifications, time zone, units, app order. The previous and test radio
   profiles (`radio_prev`, `radio_trial`) are not carried over.
 - **Node key** (optional, ticked by default): the MeshCore private key in MeshCore's export format — 64 bytes as
   hexadecimal digits. With it a restored or new board stays the same node for your contacts.
@@ -42,8 +42,8 @@ Once a file is chosen the page compares it with the board and shows only what wi
 - character sheets whose names the board does not have (the general set is not restored);
 - the node key, if it differs from the current one.
 
-Only what is ticked is written, in this order: settings (the radio profile in one command, the rest in pieces of up
-to 200 bytes — a BLE write holds 255; if a piece fails, its settings are retried one by one), channels, contacts,
+Only what is ticked is written, in this order: settings (the radio area first, so the radio profile that follows fits
+it; the radio profile in one command, the rest in pieces of up to 200 bytes — a BLE write holds 255; if a piece fails, its settings are retried one by one), channels, contacts,
 renamed chats, Quick Send, counters, sheets and, last, the node key. The result is shown line by line. A new key is stored and
 takes effect after a restart the board makes by itself 1.5 s later; contact changes still pending are saved first.
 With the new key the board announces itself once.
@@ -101,7 +101,8 @@ If the node key could not be read (home network, older firmware), `identity_erro
 ## Limits
 
 - Older firmware (before 0.30.0) saves a copy without the node key and does not take contacts; the rest works.
-- The contact table holds 24 nodes: when it is full a new contact replaces one not heard for a long time.
+- The contact table holds 192 nodes: when it is full a new contact replaces the one not heard from for the longest
+  time, never a favourite, a chat node or one with a conversation or a chess game.
 - At most 8 channels including Public, 6 characters and 16 renamed chats. A copy made by firmware without renaming
   has no `aliases`; restoring renamed chats to such firmware is not offered.
 
