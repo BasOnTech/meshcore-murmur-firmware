@@ -103,6 +103,15 @@ once. The cell's voltage moves by tens of mV with the load and a charger's curre
 3.75 V: read raw, the percentage jumped back and forth on USB power. The screens, the page, the app, the battery log
 and the low-battery guard all use the smoothed value.
 
+On the charger the charge current lifts the measured voltage by about 160 mV on the M9: taken as it is, 49 % became
+74 % on plugging in. While its sense pin reports USB power the M9 shows the cell's estimated resting voltage instead:
+over the first minute it measures the lift against the last reading on battery (150 mV when it started on USB) and
+takes it off; once the reading reaches 4.17 V the charger holds its full voltage, its current tapers, and the lift
+fades over an hour. On the charger the shown charge never falls. Unplugged, the reading starts from that estimate
+and stays at or below it for 5 minutes: after a charge the cell's voltage stays raised for minutes (66 % on the
+charger read 72, 71, 70 ... after unplugging). `status` gives the measured voltage as
+`battery_measured_mv` while it differs. The Heltec has no sense pin and shows the measured voltage.
+
 ## Battery log
 
 `src/apps/BatteryLog.cpp` keeps the battery voltage every 5 minutes for 48 hours (576 points) and, for each

@@ -93,6 +93,14 @@ hardware check, and a result belongs to the image it was taken on, not to every 
 > homing; BACK back to the card) and over USB (`radar do {"action":"track","node":ID}`); pings stop when homing
 > ends. Not checked: the trend while walking, the airtime pause near the EU limit, the Heltec's "Track (radar)".
 
+> **After 1.10.0, M9 (10 December 2026): battery percentage on plugging in and out.** Installed on the user's M9
+> (v1.1) with `pio run -e m9 -t upload`; the Heltec V4 was only built (it has no USB sense pin, unchanged). Before,
+> 49 % became 74 % on plugging in. With the charger's lift taken off (`Hardware::batterySample`, `docs/power.md`):
+> 61 % on battery stayed 61 % on plugging in; the charger lifted the measured voltage by about 140–150 mV. Unplugging
+> after a charge first read 72 % falling every few seconds against 66 % on the charger, from the cell's raised
+> voltage; with the estimate held for 5 minutes after unplugging the user saw the percentage stay steady both ways.
+> Not checked: a full charge to 100 % (the lift's fade above 4.17 V), the Heltec, the full pass.
+
 > **After 1.1.0, M9 (1 December 2026): battery log, spectrum analyser, low battery, blocking, airtime, packet log.**
 > Installed on the user's M9 (v1.1) with `pio run -e m9 -t upload` (application only; settings and data kept); the
 > Heltec V4 and V4-R8 were only built, not flashed. The full pass (`finish_on_hardware.py`) was not run.

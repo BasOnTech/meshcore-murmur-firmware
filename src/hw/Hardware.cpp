@@ -267,7 +267,7 @@ void Hardware::tick() {
     }
   }
   int8_t usb = digitalRead(pins::usbSense) == LOW;
-  if(count) batterySample(2 * sum / count, usb != usbPower); // plugged in or out: the voltage steps
+  if(count) batterySample(2 * sum / count, usb != usbPower, usb); // plugged in or out: the voltage steps
   usbPower = usb;
   uint8_t status = 0, data[6];
   if(compassOk && read(Wire, 0x7c, 9, &status, 1) && (status & 1) && !(status & 2) && read(Wire, 0x7c, 1, data, 6)) {

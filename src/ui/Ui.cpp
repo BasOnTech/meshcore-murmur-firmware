@@ -1362,8 +1362,8 @@ void statusBar() {
   uint16_t mv = hardware.batteryMv;
   bool external = hardware.usbPower >= 0 ? hardware.usbPower > 0 : mv > 4250;
   unsigned pct = batteryPercent(mv);
-  // Always the percentage (or volts), also while charging: the M9 always has its battery. On the charger the
-  // measured voltage runs a little high, so the figure is a few percent over the true charge until it is full.
+  // Always the percentage (or volts), also while charging: the M9 always has its battery. On the charger batteryMv
+  // is the cell's estimated resting voltage, without the charger's lift (Hardware::batterySample).
   if(mv) {
     String p = config.batteryVolts ? String(mv / 1000.f, 2) + "V" : String(pct) + "%";
     textRight(x, 14, p, textMuted, small);

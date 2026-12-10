@@ -44,13 +44,58 @@ class Hardware {
   // voltage moves by tens of mV with the load and, on a charger, its current, and 10 mV is 2 % around 3.75 V: shown
   // raw, the percentage jumped (57, 60, 61, 58 on USB power). A step of 150 mV, or plugging in or out (step), is
   // taken at once.
-  void batterySample(uint16_t mv, bool step = false) {
+  // On the charger (charging, from a sense pin) the charge current lifts the measured voltage by about 160 mV on the
+  // M9: shown as it is, 49 % became 74 % on plugging in. batteryMv is then the cell's estimated resting voltage:
+  // the lift is measured over the first minute (the average settles in about 16 s, the charger later) against the
+  // last batteryMv on battery (ChargeLift when the board started on USB) and taken off; once the charger holds its
+  // full voltage (ChargeFullMv) its current tapers and the lift fades over ChargeTaperMs. On the charger batteryMv
+  // does not fall.
+  // Unplugged, the average starts from that estimate rather than from one sample taken while the charger lets go,
+  // and for UnplugHoldMs batteryMv stays at or below it: the cell's voltage stays raised for minutes after a charge
+  // (66 % on the charger read 72, 71, 70 ... after unplugging).
+  static constexpr int ChargeLift = 150, ChargeFullMv = 4170;
+  static constexpr uint32_t ChargeLiftMs = 60000, ChargeTaperMs = 3600000, UnplugHoldMs = 300000;
+  uint16_t batteryRawMv = 0; // smoothed, as measured (on the charger with its lift)
+  uint16_t restMv = 0;       // the last batteryMv on battery, 0: none since the start
+  uint16_t unplugMv = 0;     // batteryMv when unplugged, 0 once UnplugHoldMs has passed
+  int chargeLift = 0;
+  bool wasCharging = false;
+  uint32_t chargeSince = 0, chargeFullSince = 0, unplugAt = 0;
+  void batterySample(uint16_t mv, bool step = false, bool charging = false) {
+    uint32_t now = millis();
+    bool unplugged = step && !charging && wasCharging && batteryMv;
+    wasCharging = charging;
     int32_t target = int32_t(mv) << 4, avg = int32_t(batteryAvg);
-    if(!batteryAvg || step || abs(int(mv) - (avg >> 4)) >= 150) avg = target;
+    if(unplugged) {
+      avg = int32_t(batteryMv) << 4;
+      unplugMv = batteryMv;
+      unplugAt = now;
+    } else if(!batteryAvg || step || abs(int(mv) - (avg >> 4)) >= 150) avg = target;
     else avg += (target - avg) / 16;
     batteryAvg = uint32_t(avg);
-    uint16_t shown = uint16_t((avg + 8) >> 4);
-    if(!batteryMv || step || abs(int(shown) - int(batteryMv)) >= 8 || avg == target) batteryMv = shown;
+    batteryRawMv = uint16_t((avg + 8) >> 4);
+    int shown = batteryRawMv;
+    if(charging) {
+      unplugMv = 0;
+      if(step) {
+        chargeSince = now;
+        chargeFullSince = 0;
+        chargeLift = restMv ? 0 : ChargeLift;
+      }
+      if(restMv && now - chargeSince < ChargeLiftMs) chargeLift = max(0, int(batteryRawMv) - int(restMv));
+      if(!chargeFullSince && batteryRawMv >= ChargeFullMv) chargeFullSince = now | 1;
+      int lift = chargeLift;
+      if(chargeFullSince) {
+        uint32_t t = min(now - chargeFullSince, ChargeTaperMs);
+        lift = int(int64_t(chargeLift) * (ChargeTaperMs - t) / ChargeTaperMs);
+      }
+      shown = max(shown - lift, int(batteryMv)); // at plug-in batteryMv is still the reading on battery
+    } else if(unplugMv) {
+      if(now - unplugAt < UnplugHoldMs) shown = min(shown, int(unplugMv));
+      else unplugMv = 0;
+    }
+    if(!batteryMv || (step && !unplugged) || abs(shown - int(batteryMv)) >= 8 || avg == target) batteryMv = uint16_t(shown);
+    if(!charging) restMv = batteryMv;
   }
   int8_t usbPower = -1; // USB power (charging) from a sense pin: 1 yes, 0 battery, -1 no pin (the screens guess from the voltage)
   uint32_t gpsBytes = 0, lastKey = 0, keyCount = 0, utc = 0;

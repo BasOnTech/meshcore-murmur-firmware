@@ -126,6 +126,7 @@ String statusJson() {
   d["key_count"] = hardware.keyCount;
   d["last_key"] = hardware.lastKey;
   d["battery_mv"] = hardware.batteryMv;
+  if(hardware.batteryRawMv != hardware.batteryMv) d["battery_measured_mv"] = hardware.batteryRawMv; // charger's lift
   if(hardware.usbPower >= 0) d["usb_power"] = hardware.usbPower > 0;
   d["sd"] = hardware.sdOk;
   d["storage"] = hardware.fsOk;
