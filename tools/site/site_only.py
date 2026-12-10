@@ -21,6 +21,8 @@ SITE_ONLY = (
     'docs/*',
     '*.md',  # README.md, AGENTS.md... (fnmatch's * also crosses /, so this is every Markdown file but lib/)
     'tools/site/pages.py',
+    'tools/site/prerender.py',
+    'tools/site/serve.py',
     'tools/site/publish_check.py',
     'tools/site/site_only.py',
     'tools/site/changelog.py',

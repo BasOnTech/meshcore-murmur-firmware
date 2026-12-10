@@ -18,4 +18,10 @@ if set(release['boards']) != set(TARGETS):
 if (os.environ.get('GITHUB_ACTIONS') == 'true' and release['revision'] != os.environ['GITHUB_SHA']
         and not site_only(release['revision'])):
     raise SystemExit('Site does not match this clean commit')
+page = (root / 'index.html').read_text()  # crawlers read the English text without the script (prerender.py)
+if '<h1 data-i18n="hero.title"></h1>' in page or 'id="features-grid"></div>' in page:
+    raise SystemExit('index.html carries no prerendered text')
+for f in ('robots.txt', 'sitemap.xml', 'favicon.ico'):
+    if not (root / f).exists():
+        raise SystemExit(f'{f} missing')
 print('PASS complete site, consistent versions/revisions')

@@ -26,8 +26,9 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-sys.path[:0] = [str(ROOT / 'tools/build'), str(ROOT / 'tools/gen')]  # package.py, version.py; i18n.py
+sys.path[:0] = [str(ROOT / 'tools/build'), str(ROOT / 'tools/gen'), str(Path(__file__).resolve().parent)]
 from package import TARGETS  # noqa: E402
+from prerender import render_file  # noqa: E402  (the English text in the page, for crawlers)
 from changelog import changelog  # noqa: E402
 from i18n import CODES  # noqa: E402
 from site_only import site_only  # noqa: E402
@@ -60,6 +61,7 @@ def main():
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(ROOT/'site', out)
+    (out/'index.html').write_text(render_file())
     shots = ROOT/'artifacts'/'site-shots'
     if shots.exists():  # screenshots over the committed ones in site/img
         for f in shots.glob('*.png'):

@@ -1,9 +1,16 @@
 <!doctype html>
-<html lang="en" class="loading">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
+    <script>
+      // The page carries its English text (tools/site/prerender.py): hide it only while another language loads.
+      try {
+        const l = new URLSearchParams(location.search).get("lang") || localStorage.getItem("mm-lang");
+        if (l && l !== "en") document.documentElement.classList.add("loading");
+      } catch (e) {}
+    </script>
     <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Murmur MeshCore firmware</title>
+    <title>Murmur – MeshCore firmware for ThinkNode M9 and Heltec V4</title>
     <!-- Google tag (gtag.js) -->
     <script async src="https://www.googletagmanager.com/gtag/js?id=G-FGXQF2H8WZ"></script>
     <script>
