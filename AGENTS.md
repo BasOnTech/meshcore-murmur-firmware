@@ -105,8 +105,8 @@ GitHub: this fork, `BasOnTech/meshcore-murmur-firmware`, of the public `IKrasnod
 (https://murmur.basontech.com/): `.github/workflows/pages.yml` builds all boards and `tools/site/pages.py`
 (ESP Web Tools browser-install manifests, writing at offsets without erasing NVS). Local preview with live reload —
 `tools/site/serve.py [PORT]` (serves `site/` and a generated `changelog.json`; no board list). The link preview image
-`site/img/og.png` — `tools/site/og_image.py` (from `site/img/m9-home-en.png`; run by hand, not in CI). Screen
-screenshots — `tools/ui_preview`; the interactive simulator in an SDL2 window — `tools/ui_preview/sim.sh [m9] [LANG]`
+`site/img/og.png` — `tools/site/og_image.py` (a grid of the M9 screens in `site/img`, with Montserrat and Lato
+installed; run by hand, not in CI). Screen screenshots — `tools/ui_preview`; the interactive simulator in an SDL2 window — `tools/ui_preview/sim.sh [m9] [LANG]`
 (`SIM=1` in `build.sh`, code in `tools/ui_preview/live.inc`; rebuilds via fswatch).
 
 Keep sources, vendored MeshCore with its licences, tools and documentation in Git. `backups/`, `artifacts/`, `logs/`,

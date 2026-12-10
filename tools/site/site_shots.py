@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT/'tools/gen'))  # i18n.py
 from i18n import CODES  # noqa: E402
 
-# Names the site shows (site/index.html HERO, OLED, FEATURES); the M9 preview writes them without "m9-".
+# Names the site shows (site/index.html: the screenshots grid and FEATURES); the M9 preview writes them without "m9-".
 M9 = ['m9-checkers', 'm9-sea-mid', 'm9-home-folder', 'm9-folder', 'm9-checkers-chain', 'm9-sea-lost', 'dice-sheet', 'dice-sheet-ret', 'dice-templates', 'dice-offer', 'people-cards', 'people-new', 'wardrive', 'wardrive-map', 'radio-regions', 'channel-region', 'network-ble', 'dice-shapes', 'dice-grid', 'dice-counters', 'dice-saved', 'pet-happy', 'pet-hungry', 'pet-dead', 'threads-channels', 'channel-private', 'channel-add', 'chat-invite', 'role-boot', 'repeater', 'room', 'room-post', 'threads', 'chat', 'chat-public', 'map', 'library', 'nodes', 'node', 'radar',
       'homing', 'motion', 'chess-italian', 'chess-promotion', 'locked-chess', 'chess-rating', 'chess-pick-rated', 'chess-rated-result', 'tour-final', 'tour-new-players', 'tour-invite', 'solitaire-played', 'sensors', 'home', 'locked', 'settings',
       'radio', 'diagnostics', 'spectrum', 'spectrum-full',
