@@ -562,6 +562,17 @@
         padding: 4px 8px;
         border-radius: 7px;
         border: 1px solid #2a3542;
+        display: flex;
+        align-items: center;
+        gap: 5px;
+      }
+      .feat .count svg {
+        width: 13px;
+        height: 13px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 1.5;
+        stroke-linecap: round;
       }
       .feat .txt {
         padding: 18px 20px 22px;
@@ -2010,6 +2021,9 @@
         n.startsWith("web-") ? `img/${n}-${lang}.webp` : `img/${n}-${lang}.png`;
       const shotFallback =
         "onerror=\"if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace(/-[a-z]+\\.(png|webp)$/,'-en.$1')}\"";
+      // A card with more screenshots: a stack before their number (tools/site/prerender.py writes the same).
+      const stackIcon =
+        '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="5.5" width="9" height="9" rx="1.5"/><path d="M5.5 2.5h6.5a1.5 1.5 0 0 1 1.5 1.5v6.5"/></svg>';
       const dicts = {};
       function loadDict(code) {
         return (
@@ -2073,7 +2087,7 @@
           (f, i) => {
             const s = f.shots[0];
             const cls = f.oled ? "shot oled" : f.phone ? "shot phone" : "shot";
-            return `<button class="feat" data-f="${i}"><div class="${cls}">${s ? `<img loading="lazy" src="${shotSrc(s)}" ${shotFallback} alt="${L("f." + f.id + ".t")}">` : ""}${f.shots.length > 1 ? `<span class="count">${f.shots.length}</span>` : ""}</div><div class="txt"><h3>${L("f." + f.id + ".t")}</h3><p>${L("f." + f.id + ".d")}</p></div></button>`;
+            return `<button class="feat" data-f="${i}"><div class="${cls}">${s ? `<img loading="lazy" src="${shotSrc(s)}" ${shotFallback} alt="${L("f." + f.id + ".t")}">` : ""}${f.shots.length > 1 ? `<span class="count">${stackIcon}${f.shots.length}</span>` : ""}</div><div class="txt"><h3>${L("f." + f.id + ".t")}</h3><p>${L("f." + f.id + ".d")}</p></div></button>`;
           },
         ).join("");
         document.getElementById("docs-list").innerHTML = DOCS.map((d) => {

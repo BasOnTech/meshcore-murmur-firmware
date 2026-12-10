@@ -19,6 +19,9 @@ SITE = ROOT/'site'
 REPO = 'https://github.com/BasOnTech/meshcore-murmur-firmware'
 SHOT_FALLBACK = ('onerror="if(!this.dataset.f){this.dataset.f=1;'
                  'this.src=this.src.replace(/-[a-z]+\\.(png|webp)$/,\'-en.$1\')}"')
+# The stack before a card's number of screenshots: stackIcon in site/index.html.
+STACK_ICON = ('<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="1.5" y="5.5" width="9" height="9" rx="1.5"/>'
+              '<path d="M5.5 2.5h6.5a1.5 1.5 0 0 1 1.5 1.5v6.5"/></svg>')
 
 
 def features(page):
@@ -70,7 +73,7 @@ def prerender(page, en):
         src = f'img/{s}-en.webp' if s and s.startswith('web-') else f'img/{s}-en.png'
         img = f'<img loading="lazy" src="{src}" {SHOT_FALLBACK} alt="{title}">' if s else ''
         n = len(f['shots'])
-        count = f'<span class="count">{n}</span>' if n > 1 else ''
+        count = f'<span class="count">{STACK_ICON}{n}</span>' if n > 1 else ''
         cards.append(f'<button class="feat" data-f="{i}"><div class="{cls}">{img}{count}</div>'
                      f'<div class="txt"><h3>{title}</h3><p>{desc}</p></div></button>')
     page = page.replace('<div class="grid" id="features-grid"></div>',
