@@ -116,7 +116,7 @@ void drawPick() {
     bool focus = selected == i;
     listRow(y, rowH - 2, focus);
     target(8, y, 304, rowH - 2, i);
-    if(i == pick.current) g().fillCircle(17, y + 12, 3, accent);
+    if(i == pick.current) g().fillCircle(17, y + 12, 3, onRow(accent, 17, y + 12));
     text(26, y + 17, fit(pick.names[i], 150, focus ? bold : body), focus ? textPrimary : textMuted, focus ? bold : body);
     if(pick.details[i].length()) textRight(300, y + 16, fit(pick.details[i], 120, small), textSubtle, small);
   }

@@ -195,7 +195,7 @@ void drawEditor() {
     String value = settingValue(draft, i);
     bool diff = !(page == Radio && i == RowAir) && value != settingValue(config, i);
     settingRow(y, 21, settingName(i), focus);
-    if(diff) g().fillCircle(17, y + 10, 2, accent);
+    if(diff) g().fillCircle(17, y + 10, 2, onRow(accent, 17, y + 10));
     bool listed = page == Radio && (i == RowPreset || i == RowRegion || i == RowArea); // OK opens a list (UiPick.inc, drawAreaPick)
     if(focus && !listed && !(page == Radio && (i == RowName || i == RowFind || i == RowPrev || i == RowAir))) stepValue(y, 21, value);
     else {
@@ -432,7 +432,7 @@ void drawAreaPick() {
     bool focus = selected == i;
     listRow(y, rowH - 2, focus);
     target(8, y, 304, rowH - 2, i);
-    if(config.area == a) g().fillCircle(17, y + 12, 3, accent);
+    if(config.area == a) g().fillCircle(17, y + 12, 3, onRow(accent, 17, y + 12));
     text(26, y + 17, fit(trText(radioarea::list[a].name), 150, focus ? bold : body), focus ? textPrimary : textMuted, focus ? bold : body);
     textRight(300, y + 16, fit(radioarea::bandsText(a, false), 124, small), textSubtle, small); // MHz: in the line below
   }

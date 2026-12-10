@@ -83,7 +83,7 @@ void drawNodeList() {
     listRow(y, 45, focus);
     target(8, y, 304, 45, i);
     uint8_t kind = nodeKindOf(p.type);
-    kindIcon(30, y + 22, 9, kind, focus ? surfaceFocus : surfacePage);
+    kindIcon(30, y + 22, 9, kind, focus ? surfaceSelect : surfacePage);
     String age = p.heard ? ago(now - p.seen) : t("saved");
     textRight(306, y + 18, age, p.heard && now - p.seen < 1800000 ? ok : textMuted, small);
     if(p.heard) {

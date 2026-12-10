@@ -376,10 +376,11 @@ void drawLibrary() {
     text(58, y + 19, fit(name, 200, bold), textPrimary, bold);
     text(58, y + 36, count(library[i]["tiles"].as<unsigned>(), "tile on SD", "tiles on SD"), textMuted, small);
     if(name == maps.title) {
-      g().drawLine(284, y + 22, 288, y + 26, accent);
-      g().drawLine(288, y + 26, 296, y + 17, accent);
-      g().drawLine(284, y + 23, 288, y + 27, accent);
-      g().drawLine(288, y + 27, 296, y + 18, accent);
+      uint16_t c = onRow(accent, 290, y + 22);
+      g().drawLine(284, y + 22, 288, y + 26, c);
+      g().drawLine(288, y + 26, 296, y + 17, c);
+      g().drawLine(284, y + 23, 288, y + 27, c);
+      g().drawLine(288, y + 27, 296, y + 18, c);
     }
   }
   scrollbar(first, 4, total, 24, 190);

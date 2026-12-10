@@ -35,8 +35,10 @@ void drawThreads() {
     if(unsigned n = unread(id)) {
       String b = n > 99 ? "99+" : String(n);
       int w = max(18, measure(b, small) + 10);
-      g().fillRoundRect(right - w, mid - 7, w, 14, radiusPill, accent);
-      textCenter(right - w / 2, mid + 3, b, onFill, small);
+      bool sel = inSelect(right - w / 2, mid);
+      g().fillRoundRect(right - w, mid - 7, w, 14, radiusPill, sel ? badgeOnSelect : accent);
+      SelectHold hold;
+      textCenter(right - w / 2, mid + 3, b, sel ? textPrimary : onFill, small);
       right -= w + 6;
     }
     String when = last ? timeText(last->timestamp) : "";

@@ -232,7 +232,11 @@ duplicate the implementation.
 - Colours are named by role, never by hue or a vague word (no `violet`, `pink`, `ink`, `dim`, `card`). Hue names live
   only in a theme file's own palette namespace (`midnight::violet`), and the theme assigns them to roles.
 - The roles: surfaces `surfacePage`, `surfaceBar` (status and key bars), `surfaceSubbar` (a page's own bars around
-  scrolling content: a chat's subtitle and composer), `surfaceCard`, `surfaceFocus` (focused row), `surfaceWell`
+  scrolling content: a chat's subtitle and composer), `surfaceCard`, `surfaceFocus` (focused panel, dialog),
+  `surfaceSelect` (the selected row of a list or menu, `listRow`: a light fill, so it shows in sunlight; what a row
+  draws on it turns `onSelect`/`onSelectMuted` by itself through `onRow()` in `text()`, `icon()`, `tri()`, `bars()`
+  and `toggle()`; a shape a row draws itself in `accent` goes through `onRow()` too, a count badge on it is
+  `badgeOnSelect` with `textPrimary`, and drawing on a fill of its own inside the row takes `SelectHold`), `surfaceWell`
   (inset: icon squares, input fields), `border`, `gridLine`; foreground per kind, each with `Primary`/`Muted`/`Subtle`
   — `text*` for text, `icon*` for `icon()` and arrow glyphs, `graphic*` for drawn shapes (lines, knobs, bars, chart
   strokes, the toast's colour bar); `onFill` for text and glyphs on a coloured fill (badges, buttons, toggle knob,

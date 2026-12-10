@@ -191,19 +191,19 @@ bool nodeBar = false; // a node list's search bar is selected (Up from its first
 // Palette: the active theme (ui/Theme.h, ui/themes/) as RGB565 and its corner radii; theme keeps its 0xRRGGBB values for mix().
 constexpr uint16_t rgb(uint32_t v) { return ((v >> 8) & 0xf800) | ((v >> 5) & 0x07e0) | ((v >> 3) & 0x1f); }
 const Theme* theme = themes[0];
-uint16_t surfacePage, surfaceBar, surfaceCard, surfaceFocus, surfaceSubbar, surfaceWell, border, gridLine, accent, accentDeep;
-uint16_t textPrimary, textMuted, textSubtle, iconPrimary, iconMuted, iconSubtle, graphicPrimary, graphicMuted, graphicSubtle, onFill;
+uint16_t surfacePage, surfaceBar, surfaceCard, surfaceFocus, surfaceSelect, surfaceSubbar, surfaceWell, border, gridLine, accent, accentDeep;
+uint16_t textPrimary, textMuted, textSubtle, iconPrimary, iconMuted, iconSubtle, graphicPrimary, graphicMuted, graphicSubtle, onFill, onSelect, onSelectMuted, badgeOnSelect;
 uint16_t secondary, secondaryDeep, tertiary, favourite, mapRoute, info, ok, okDeep, warn, warnDeep, alert, bad, badDeep;
 uint16_t avatarHues[8];
 uint8_t radiusDialog, radiusCard, radiusRow, radiusRowCompact, radiusField, radiusWell, radiusToast, radiusOverlay, radiusKey, radiusPill, radiusSwitch, radiusBar, radiusStripe;
 const int buttonGap = 8; // the space above a menu's closing button (Save, Erase...): set apart from the rows above it
 void applyTheme(const Theme& t) {
   theme = &t;
-  surfacePage = rgb(t.surfacePage), surfaceBar = rgb(t.surfaceBar), surfaceCard = rgb(t.surfaceCard), surfaceFocus = rgb(t.surfaceFocus), surfaceSubbar = rgb(t.surfaceSubbar), surfaceWell = rgb(t.surfaceWell), border = rgb(t.border), gridLine = rgb(t.gridLine);
+  surfacePage = rgb(t.surfacePage), surfaceBar = rgb(t.surfaceBar), surfaceCard = rgb(t.surfaceCard), surfaceFocus = rgb(t.surfaceFocus), surfaceSelect = rgb(t.surfaceSelect), surfaceSubbar = rgb(t.surfaceSubbar), surfaceWell = rgb(t.surfaceWell), border = rgb(t.border), gridLine = rgb(t.gridLine);
   textPrimary = rgb(t.textPrimary), textMuted = rgb(t.textMuted), textSubtle = rgb(t.textSubtle);
   iconPrimary = rgb(t.iconPrimary), iconMuted = rgb(t.iconMuted), iconSubtle = rgb(t.iconSubtle);
   graphicPrimary = rgb(t.graphicPrimary), graphicMuted = rgb(t.graphicMuted), graphicSubtle = rgb(t.graphicSubtle);
-  onFill = rgb(t.onFill);
+  onFill = rgb(t.onFill), onSelect = rgb(t.onSelect), onSelectMuted = rgb(t.onSelectMuted), badgeOnSelect = rgb(t.badgeOnSelect);
   accent = rgb(t.accent), accentDeep = rgb(t.accentDeep);
   secondary = rgb(t.secondary), secondaryDeep = rgb(t.secondaryDeep), tertiary = rgb(t.tertiary), favourite = rgb(t.favourite), mapRoute = rgb(t.mapRoute), info = rgb(t.info);
   ok = rgb(t.ok), okDeep = rgb(t.okDeep), warn = rgb(t.warn), warnDeep = rgb(t.warnDeep), alert = rgb(t.alert), bad = rgb(t.bad), badDeep = rgb(t.badDeep);
@@ -213,6 +213,26 @@ void applyTheme(const Theme& t) {
   radiusPill = t.radiusPill, radiusSwitch = t.radiusSwitch, radiusBar = t.radiusBar, radiusStripe = t.radiusStripe;
 }
 const bool themeApplied = (applyTheme(*themes[0]), true); // before any drawing, also in the host preview
+// The selected row of a list (listRow) is a light fill, so what a row draws on it in the page's light colours turns
+// dark there: text(), icon() and bars() take their colour through onRow(), which maps any colour drawn inside that
+// row to onSelect, or onSelectMuted for the muted and subtle levels. The rows need not know: the colours they pass are
+// the page's. A panel drawn over the row (a menu, a dialog) ends it, and draw() clears it each frame. Drawing on a
+// fill of its own inside the row (an avatar's disc, a badge's pill) holds the mapping with SelectHold.
+struct SelectRow {
+  int16_t x0, y0, x1, y1;
+  bool on, held;
+} selRow{};
+bool inSelect(int x, int y) { return selRow.on && !selRow.held && x >= selRow.x0 && x < selRow.x1 && y >= selRow.y0 && y < selRow.y1; }
+uint16_t onRow(uint16_t c, int x, int y) {
+  if(!inSelect(x, y)) return c;
+  bool muted = c == textMuted || c == textSubtle || c == iconMuted || c == iconSubtle || c == graphicMuted || c == graphicSubtle || c == border;
+  return muted ? onSelectMuted : onSelect;
+}
+struct SelectHold {
+  bool was = selRow.held;
+  SelectHold() { selRow.held = true; }
+  ~SelectHold() { selRow.held = was; }
+};
 
 // Text: the Cyrillic fonts lack Latin-1 and punctuation such as "·", "°", "№"; other languages' letters
 // come from the fallback fonts of I18n.h, and Arabic is drawn in visual order.
@@ -385,6 +405,7 @@ int measure(const String& text, const Face& f = body) {
   return w;
 }
 int text(int x, int y, const String& s, uint16_t color = textPrimary, const Face& f = body) {
+  color = onRow(color, x, y - 3);
   for(unsigned i = 0; i < s.length();) x += nextGlyph(x, y, s, i, f, color, true);
   return x;
 }
@@ -525,7 +546,10 @@ void notice(const String& value, uint16_t color = accent) {
 
 // Drawing primitives and icons (drawn, not font glyphs, so they scale and take state colours).
 GFXcanvas16& g() { return *hardware.canvas; }
-void panel(int x, int y, int w, int h, uint16_t fill, int r = 6) { g().fillRoundRect(x, y, w, h, r, fill); }
+void panel(int x, int y, int w, int h, uint16_t fill, int r = 6) {
+  if(selRow.on && (y < selRow.y0 || y + h > selRow.y1)) selRow.on = false; // drawn over the selected row: a menu or a dialog
+  g().fillRoundRect(x, y, w, h, r, fill);
+}
 void ring(int x, int y, int w, int h, int r = 6, uint16_t color = accent) {
   g().drawRoundRect(x, y, w, h, r, color);
   g().drawRoundRect(x + 1, y + 1, w - 2, h - 2, max(r - 1, 1), color);
@@ -533,6 +557,7 @@ void ring(int x, int y, int w, int h, int r = 6, uint16_t color = accent) {
 // Arrow head pointing up (0), right (1), down (2) or left (3): 45 degree spans mirrored about its axis, base half-width
 // s. GFX's fillTriangle rounds the two halves of a vertical-based triangle differently, so < and > came out lopsided.
 void tri(int x, int y, int dir, int s, uint16_t c) {
+  c = onRow(c, x, y);
   for(int i = 0; i <= s; i++) {
     int w = i, d = i - (s + 1) / 2;
     if(dir == 0) g().drawFastHLine(x - w, y + d, 2 * w + 1, c);
@@ -561,14 +586,20 @@ void thickLine(int x0, int y0, int x1, int y1, uint16_t c) {
   g().drawLine(x0, y0, x1, y1, c);
   g().drawLine(x0 + 1, y0, x1 + 1, y1, c);
 }
+// On the selected row only an icon drawn on the row itself turns dark; one on a well or a disc keeps its colours.
 void icon(Icon id, int cx, int cy, int s, uint16_t c, uint16_t hole = surfacePage) {
-  drawIcon(g(), id, cx, cy, s, c, hole, iconSubtle);
+  uint16_t subtle = iconSubtle;
+  if(inSelect(cx, cy) && (hole == surfacePage || hole == surfaceSelect)) c = onRow(c, cx, cy), subtle = onSelectMuted, hole = surfaceSelect;
+  SelectHold hold; // the ? and i drawn below already have their colour
+  drawIcon(g(), id, cx, cy, s, c, hole, subtle);
   if(id == IcHelp || id == IcInfo) textCenter(cx, cy + 5, id == IcHelp ? "?" : "i", c, bold);
 }
 void bars(int x, int y, unsigned level, uint16_t color) {
+  uint16_t off = onRow(border, x, y - 1);
+  color = onRow(color, x, y - 1);
   for(unsigned k = 0; k < 4; k++) {
     int h = 3 + k * 2;
-    g().fillRect(x + k * 4, y - h, 3, h, k < level ? color : border);
+    g().fillRect(x + k * 4, y - h, 3, h, k < level ? color : off);
   }
 }
 // A vertical battery: body 6×8 from y with the nub above it, filled from the bottom; fill: 0..6 rows.
@@ -616,6 +647,7 @@ String initial(const String& name) {
   return b;
 }
 void avatar(int cx, int cy, int r, uint64_t id, const String& name, int type = -1) {
+  SelectHold hold; // drawn on its own disc
   uint16_t hue = avatarHues[(id ^ id >> 17 ^ id >> 41) % 8];
   if(!id) {
     g().fillCircle(cx, cy, r, surfaceCard);
@@ -1446,10 +1478,13 @@ void scrollbar(int first, int visible, int total, int y, int h) {
   g().fillRoundRect(315, y, 3, h, radiusStripe, surfaceCard);
   g().fillRoundRect(315, ty, 3, th, radiusStripe, graphicSubtle);
 }
-// The highlight alone marks the selection, as on home. An unselected row is not painted: it would only write
-// bg over the cleared bg, and on the M9 every filled pixel is a PSRAM write (half of a home frame was fills).
+// The highlight alone marks the selection, as on home: surfaceSelect, light so that it shows in sunlight; what the row
+// draws on it turns dark (onRow). An unselected row is not painted: it would only write bg over the cleared bg, and on
+// the M9 every filled pixel is a PSRAM write (half of a home frame was fills).
 void listRow(int y, int h, bool focus) {
-  if(focus) panel(8, y, 304, h, surfaceFocus, radiusRow);
+  if(!focus) return;
+  panel(8, y, 304, h, surfaceSelect, radiusRow);
+  selRow = {8, int16_t(y), 312, int16_t(y + h), true, false};
 }
 // The first row of a game list (chess, checkers, sea battle): a plus in a disc centred at cy, "New game" and a hint.
 void newGameRow(int cy, int r, int hintY, const String& hint, int hintW) {
@@ -1484,9 +1519,11 @@ void buttonRow(int y, int h, const String& label, bool focus, uint16_t fill, uin
   textCenter(160, rowBaseline(y, h), label, active ? (focus ? onFill : textPrimary) : textMuted, bold);
 }
 // An on/off switch, 30 x 16 (Connections, Sensors, the server page, the nodes' menu).
+// On the selected row: a dark track (muted when off) with a knob in the row's colour.
 void toggle(int x, int y, bool on) {
-  panel(x, y, 30, 16, on ? accent : border, radiusSwitch);
-  g().fillCircle(on ? x + 22 : x + 8, y + 8, 6, on ? onFill : graphicMuted);
+  bool sel = inSelect(x + 15, y + 8);
+  g().fillRoundRect(x, y, 30, 16, radiusSwitch, sel ? (on ? onSelect : onSelectMuted) : on ? accent : border);
+  g().fillCircle(on ? x + 22 : x + 8, y + 8, 6, sel ? surfaceSelect : on ? onFill : graphicMuted);
 }
 
 // Module health: the same eight modules as the diagnostics page.
@@ -1631,6 +1668,7 @@ void draw() {
   uint32_t started = micros();
   auto& c = g();
   c.fillScreen(surfacePage);
+  selRow = {};
   targetCount = hintCount = 0;
   unreadOnPage = false;
   if(powerOffPending()) {

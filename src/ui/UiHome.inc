@@ -79,12 +79,13 @@ void menuRow(int y, int i, Icon ic, uint16_t hue, const String& name, const Stri
   bool focus = selected == i;
   listRow(y, h, focus);
   target(8, y, 304, h, i);
-  icon(ic, 20, y + h / 2, 7, hue, focus ? surfaceFocus : surfacePage);
+  icon(ic, 20, y + h / 2, 7, hue, focus ? surfaceSelect : surfacePage);
   int right = 306;
   if(badge) {
     String b = badge > 99 ? "99+" : String(badge);
     int w = max(20, measure(b, bold) + 10);
-    d.fillRoundRect(right - w, y + (h - 19) / 2, w, 19, radiusPill, bad); // odd, so the 9 px digits sit 5 px from both edges
+    d.fillRoundRect(right - w, y + (h - 19) / 2, w, 19, radiusPill, focus ? badgeOnSelect : bad); // odd, so the 9 px digits sit 5 px from both edges
+    SelectHold hold; // light text on the pill
     textCenter(right - w / 2, y + (h - 19) / 2 + 14, b, textPrimary, bold);
     right -= w + 6;
   }

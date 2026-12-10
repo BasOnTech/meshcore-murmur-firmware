@@ -7,13 +7,16 @@
 struct Theme {
   const char* name;
   uint32_t surfacePage, surfaceBar, surfaceCard, surfaceFocus;    // surfaces: page, status and key bars, panels, focused panel
-  uint32_t surfaceSubbar;                                         // a page's own bars around scrolling content: a chat's subtitle and composer
+  uint32_t surfaceSelect;                                         // the selected row of a list or menu: must stand out from the page in sunlight
+  uint32_t surfaceSubbar;                                     // a page's own bars around scrolling content: a chat's subtitle and composer
   uint32_t surfaceWell;                                           // inset on a surface: icon squares, input fields
   uint32_t border, gridLine;                                      // outlines and dividers; chart grid
   uint32_t textPrimary, textMuted, textSubtle;                    // text: main, secondary info, hints and disabled
   uint32_t iconPrimary, iconMuted, iconSubtle;                    // icons and arrow glyphs, same levels
   uint32_t graphicPrimary, graphicMuted, graphicSubtle;           // drawn shapes: outlines, knobs, dividers, chart strokes, same levels
   uint32_t onFill;                                                // text and glyphs on a coloured fill: badges, buttons, knobs, checkmarks
+  uint32_t onSelect, onSelectMuted;                               // text, icons and shapes on the selected row (surfaceSelect): main, secondary
+  uint32_t badgeOnSelect;                                         // a count badge on the selected row, with textPrimary in it
   uint32_t accent, accentDeep;                                    // focus and the brand colour; its dark fill behind accent icons
   uint32_t secondary, secondaryDeep;                              // the second category: private channels, repeaters, nodes, LoRa, tournaments
   uint32_t tertiary;                                              // a third: the pet, BLE devices
