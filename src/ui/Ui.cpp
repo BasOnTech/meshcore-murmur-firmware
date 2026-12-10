@@ -2088,11 +2088,6 @@ void uiKey(int key) {
     mapPathBack();
     return;
   }
-  if(page == Chat && key == KeyBack && chatPicked) { // BACK first lets go of the picked message
-    chatPicked = false;
-    dirty = true;
-    return;
-  }
   if(page == NodesMenu && key == KeyBack && nodesMenuBack()) return;
   if(page == ThreadsMenu && key == KeyBack) { // back to the chat that was highlighted
     closeThreadsMenu();
