@@ -1,11 +1,11 @@
 // Chess with contacts. The device keeps the rules, the games and the radio commands (src/games/chess/ChessNet.cpp);
 // this page shows them, sends moves through /api/command and announces the other player's moves.
 let chess={games:[],events:0,event:'',waiting:0},chessLoaded=false,chessDetail=null,chessSel=null,chessPromo=null,chessArmed='',chessQuiet=false;
-// Rating (firmware with "chess rating"; the companion page has none): the tab, the rated choice for new games and the last answer of "chess rating".
+// Rating (firmware with "chess rating"): the tab, the rated choice for new games and the last answer of "chess rating".
 let chessTab=store('chess-tab')||'games',chessRated=store('chess-rated')??true,chessRating=null,chessRatingAt='';
 let tours=null,tourForm=null,tourArmed=''; // tournaments (firmware with "tour"): the list, the creation form, a confirmation
 let chessColor=store('chess-color')??2,chessSound=store('chess-sound')||false,chessAudio=null;
-// System notifications while the tab is in the background: only on HTTPS (the site's chess page).
+// System notifications while the tab is in the background: only on HTTPS (browsers refuse them on http://192.168.4.1).
 const chessAlertsUsable=typeof Notification!=='undefined'&&typeof window!=='undefined'&&window.isSecureContext;let chessAlerts=chessAlertsUsable&&!!store('chess-alerts')&&Notification.permission==='granted';
 const CHESS_ART=['..................|..................|..................|........##........|.......####.......|......######......|......######......|.......####.......|......######......|.......####.......|.......####.......|......######......|.....########.....|....##########....|...############...|...############...','........#.#.......|.......#####......|......########....|.....##+#######...|....############..|...#############..|..###############.|.#######..#######.|.#####....#######.|..###....#######..|........#######...|.......#######....|......########....|....#++++++++#....|...############...|..##############..','........##........|........##........|.......####.......|......###+##......|.....###+####.....|.....##+#####.....|.....########.....|......######......|.......####.......|......#++++#......|.....########.....|......######......|.....########.....|....##########....|..##############..|..##############..','..................|..##...####...##..|..##...####...##..|..##############..|..##############..|...#++++++++++#...|....##########....|....##########....|....##########....|....##########....|....##########....|...#++++++++++#...|..##############..|..##############..|.################.|.################.','.#......##......#.|.##....####....##.|.###..######..###.|.####.######.####.|.################.|..##############..|...############...|....##########....|.....########.....|.....########.....|....#++++++++#....|....##########....|.....########.....|...############...|..##############..|..##############..','........##........|......######......|........##........|....###.##.###....|..######++######..|.#######++#######.|.################.|.################.|..##############..|...############...|....#++++++++#....|....##########....|.....########.....|...############...|..##############..|..##############..'].map(a=>a.split('|')); // P N B R Q K, as src/games/chess/UiChess.inc
 const pieceCache={};
@@ -60,12 +60,12 @@ function chessBeep(test){
  catch{if(test)notify(L('Sound is not available in this browser'),'warn')}}
 async function refreshChess(quiet,draw=true){
  let next;try{next=await request('/api/chess')}catch{return}
- if(chessLoaded&&!quiet&&!chessQuiet){const news=chessNews(chess.games,next.games),here=route==='chess'||route==='board';if(news.text&&news.act&&alerts.chess&&!companion)logAlert('chess',L('Chess'),news.text,news.game?'board/'+news.game:'chess');
-  if(news.text&&(alerts.chess||here||companion)){notify(news.text,news.act?'accent':'muted');if(news.act){if(chessSound&&!quietNow())chessBeep();try{navigator.vibrate?.([120,80,120])}catch{}}
+ if(chessLoaded&&!quiet&&!chessQuiet){const news=chessNews(chess.games,next.games),here=route==='chess'||route==='board';if(news.text&&news.act&&alerts.chess)logAlert('chess',L('Chess'),news.text,news.game?'board/'+news.game:'chess');
+  if(news.text&&(alerts.chess||here)){notify(news.text,news.act?'accent':'muted');if(news.act){if(chessSound&&!quietNow())chessBeep();try{navigator.vibrate?.([120,80,120])}catch{}}
   if(news.act&&chessAlerts&&document.hidden)try{const n=new Notification(L('Chess'),{body:news.text,tag:'meshmesh-chess'});n.onclick=()=>{window.focus();if(news.game)go('board/'+news.game);n.close()}}catch{}}}
  chess=next;chessLoaded=true;
  if(chess.tours!==undefined&&route==='chess'&&(chessTab==='tours'||!tours)){try{tours=await request('/api/tour')}catch{}}
- const rk=chess.elo+'/'+chess.games.filter(g=>g.sign==='stored').length;if(chess.elo!==undefined&&route==='chess'&&(chessRatingAt!==rk||!chessRating)){chessRatingAt=rk;try{chessRating=await request('/api/chess?rating=1')}catch{}}if(typeof document!=='undefined'){const w=companion?chess.waiting:gamesWaiting();document.title=w?`(${w}) Murmur`:'Murmur'}
+ const rk=chess.elo+'/'+chess.games.filter(g=>g.sign==='stored').length;if(chess.elo!==undefined&&route==='chess'&&(chessRatingAt!==rk||!chessRating)){chessRatingAt=rk;try{chessRating=await request('/api/chess?rating=1')}catch{}}if(typeof document!=='undefined'){const w=gamesWaiting();document.title=w?`(${w}) Murmur`:'Murmur'}
  if(route==='board'&&chessGame(param)){try{const d=await request('/api/chess?id='+param);chessDetail={...d,at:Date.now()}}catch{chessDetail=null}
   if(chessGame(param).unseen)command('chess seen '+param).catch(()=>{})}
  if(draw){if(route==='chess')renderChessList();else if(route==='board')renderBoard();else if(route==='home')renderHome();else if(route==='games')renderGames();hud()}}
@@ -129,7 +129,7 @@ function renderChessList(){
  $('chessColors').innerHTML=[L('White'),L('Black'),L('Random')].map((n,i)=>`<button data-chesscolor="${i}" class="${i===chessColor?'on':''}">${i<2?`<span class="disc ${'wb'[i]}"></span>`:''}${n}</button>`).join('');
  const contacts=peers.filter(p=>p.type===1).sort((a,b)=>(b.heard?1:0)-(a.heard?1:0)||(a.heard?age(a)-age(b):0));
  $('chessPeers').innerHTML=contacts.length?contacts.map(p=>`<button class="row" data-invite="${p.id}">${avatar(p.id,p.name,1)}<span class="main"><b>${esc(p.name)}</b><small>${rated&&chessRated&&eloChange(p.id)?(c=>`ELO ${c.them} · <span class="ok">+${c.win}</span>/<span class="bad">${c.loss}</span> · `)(eloChange(p.id)):''}${p.heard?(age(p)<60?L('now'):L`${ago(age(p))} ago`)+' · ':''}${pathText(p)}</small></span><span class="side acc">${L`Challenge ${ic('next')}`}</span></button>`).join('')
-  :`<p class="small muted" style="margin:8px 4px">${L`No chat contacts yet: advertise ${companion?L('yourself with the “Advertise” button above'):L('the node in “Nodes”')} and wait for the opponent's advert.`}</p>`;
+  :`<p class="small muted" style="margin:8px 4px">${L`No chat contacts yet: advertise ${L('the node in “Nodes”')} and wait for the opponent's advert.`}</p>`;
  $('chessArchive').hidden=!chess.sd;
  $('chessSound').innerHTML=L`${ic('pulse',chessSound?'acc':'faint')}Opponent move sound: ${chessSound?L('on'):L('off')}`;
  $('chessAlerts').hidden=!chessAlertsUsable;if(chessAlertsUsable)$('chessAlerts').innerHTML=L`${ic('mail',chessAlerts?'acc':'faint')}Background notifications: ${Notification.permission==='denied'?L('blocked in the browser'):chessAlerts?L('on'):L('off')}`}

@@ -1906,9 +1906,6 @@
             "m9-tour-final",
             "m9-tour-new-players",
             "m9-tour-invite",
-            "web-chess-companion-board",
-            "web-chess-companion-list",
-            "web-chess-companion-connect",
           ],
         },
         {
@@ -2000,13 +1997,9 @@
         }
       };
       // Screenshots: generated for each language (tools/site/site_shots.py); English when one is missing.
-      // The device page in the site's language (tools/site/web_shots.py); the chess page's companion shots are one set.
+      // The device page in the site's language (tools/site/web_shots.py).
       const shotSrc = (n) =>
-        n.startsWith("web-chess-")
-          ? `img/${n}.webp`
-          : n.startsWith("web-")
-            ? `img/${n}-${lang}.webp`
-            : `img/${n}-${lang}.png`;
+        n.startsWith("web-") ? `img/${n}-${lang}.webp` : `img/${n}-${lang}.png`;
       const shotFallback =
         "onerror=\"if(!this.dataset.f){this.dataset.f=1;this.src=this.src.replace(/-[a-z]+\\.(png|webp)$/,'-en.$1')}\"";
       const dicts = {};

@@ -36,9 +36,7 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
   card) asks it to answer: a zero-hop trace with its 2-byte hash (`remote::pingRepeater`), paced by airtime
   (`Radar::askTick`); its answer is a sample, not its advertised position (often faked).
 - Chess with contacts over MeshCore direct messages: rated ELO games signed by both nodes' keys
-  (`src/games/chess/ChessRating.cpp`), Swiss tournaments (`src/games/chess/ChessTour.cpp`), `docs/chess.md`. The site
-  page `chess/` plays through a stock MeshCore companion over Web Serial/Bluetooth — `web/chess-companion.js`,
-  `tools/site/chess_site.py`.
+  (`src/games/chess/ChessRating.cpp`), Swiss tournaments (`src/games/chess/ChessTour.cpp`), `docs/chess.md`.
 - Draughts and battleship, unrated — `src/games/duel/` (`Checkers.cpp`, `Sea.cpp`, `Duel.cpp`, `UiDuel.inc`,
   `UiDuelCompact.inc`), `docs/games.md`, check `tests/duel_check.py`. Menu folders ("Games") — `src/core/Apps.cpp`.
 - Network pet that feeds on radio traffic — `src/games/pet/`, `docs/pet.md`.
@@ -190,7 +188,7 @@ of all networks: each device has one LoRa transceiver, different radio profiles 
   order as one script, so a part may use what an earlier one defines at the top level; a new section goes into the
   file of its area or a new file named in `index.html`. `tools/build/web_page.py` (and `web_page.cjs` for the Node
   tools) assembles the page; everything that serves, ships or checks it — the firmware build, `web_demo.py`,
-  `web_usb_bridge.py`, `chess_site.py`, `tests/web/`, `web_i18n.cjs` — reads it through them. The firmware serves the
+  `web_usb_bridge.py`, `tests/web/`, `web_i18n.cjs` — reads it through them. The firmware serves the
   page and the dictionaries compressed (gzip): `tools/build/pio_web.py` generates `PortalWeb.h` in the build folder at build time; it is not in Git. The page is
   English; a further language's dictionary is packed with its keys once (`/i18n/keys.js`) and `/i18n/<lang>.js`
   carrying the translations in order (`MeshMeshWebDict`). Page text — `L('…')`/`` L`…${x}` `` and `plural(n,…)`
@@ -203,7 +201,7 @@ of all networks: each device has one LoRa transceiver, different radio profiles 
   UI and simulator). A tool that imports from another folder adds it to `sys.path`
   (e.g. `tools/hw/flash.py` → `tools/build/version.py`). Run them from the repository root.
 - `tests/` — checks that run on the computer alone, against the real sources: `chess/`
-  (rules, rated results, the companion page against `Chess.cpp`), `duel_check.py` (checkers and sea battle), `web/`
+  (rules and rated results), `duel_check.py` (checkers and sea battle), `web/`
   (the device page's chat filter and map codec, on data taken from a board). `sh tests/run.sh` runs all of them but
   `web/` (needs `pio run -e m9` first for the libraries).
 - Dependencies are pinned in `platformio.ini`; change them only when necessary. The platform is espressif32 9.0.0
@@ -282,7 +280,7 @@ text in the code is the dictionary key of `i18n/web/<lang>.json` for a further l
 `node tools/gen/web_i18n.cjs sync`, `node tools/gen/web_i18n.cjs check` (needs `npm ci --prefix tools`). The page
 language — `?lang=`, chosen on the login screen/in "Settings" (`mm-lang`), otherwise the browser language. Page
 screenshots for the site — `tools/site/web_shots.py` (demo data `tools/site/web_demo.py`, in CI); `site/img` holds the
-fallbacks. The site's chess page (`chess/`) is the same page in English and gets the same dictionaries.
+fallbacks.
 The site installs the firmware with the chosen language: `partitions-<lang>.bin` with a tag at 0x8C00; the tag is
 applied once. `src/core/Modules.h` (`MM_CHESS`, `MM_PET`, `MM_DICE`, `MM_WARDRIVE`, `MM_CHECKERS`, `MM_SEA`): both
 boards build every module. Cyrillic fonts stay in all images: Cyrillic messages arrive over the radio.

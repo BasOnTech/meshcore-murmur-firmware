@@ -36,7 +36,7 @@ async function roomPost(){const t=$('roomText').value.trim();if(!t)return;if(byt
 
 // One refused poll is not a logout: a busy board can lose a request's headers (Authorization among them).
 let authFails=0;
-async function refresh(){if(refreshing||uploading||!auth||companion)return;refreshing=true;refreshAgain=false;const started=Date.now();try{
+async function refresh(){if(refreshing||uploading||!auth)return;refreshing=true;refreshAgain=false;const started=Date.now();try{
  const got=[];for(const path of ['/api/status','/api/messages'+(route==='chat'?'?chat='+encodeURIComponent(recipient):''),'/api/nodes','/api/config','/api/navigation','/api/maps'])got.push(await request(path)); // an open chat: all its messages
  const obj=v=>v&&typeof v==='object'&&!Array.isArray(v);if(!obj(got[0])||!Array.isArray(got[1])||!Array.isArray(got[2])||!obj(got[3]))throw Error(L('unexpected reply, retrying')); // a mixed-up answer must not replace the data
  [status,history,peers,config,navInfo,mapInfo]=got;outbox=outbox.filter(m=>!m.okAt||m.okAt>started);fetchedAt=Date.now();clockBase={unix:status.unix_time,at:Date.now()};

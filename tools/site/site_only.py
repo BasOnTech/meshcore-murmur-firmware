@@ -25,7 +25,6 @@ SITE_ONLY = (
     'tools/site/site_only.py',
     'tools/site/changelog.py',
     'tools/site/changelog_edits.json',
-    'tools/site/chess_site.py',
     'tools/site/og_image.py',
 )
 

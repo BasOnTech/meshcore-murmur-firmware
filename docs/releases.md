@@ -46,7 +46,7 @@ A push to `main` or manual `.github/workflows/pages.yml` run:
 2. Builds and packages the three targets (`m9`, `heltec_v4`, `heltec_v4_r8`) and the ESP32 installer
    language markers.
 3. Generates site screenshots in every language; failure now blocks publication.
-4. Assembles the site, chess page, ZIP packages, installer manifests, `release.json`. Checks hashes,
+4. Assembles the site, ZIP packages, installer manifests, `release.json`. Checks hashes,
    the complete board list and consistent revisions.
 5. Deploys the complete artifact to GitHub Pages only after every required job succeeds and while
    the commit is still the head of `main`. Failure leaves the previously published site available.

@@ -3,7 +3,7 @@
 
 tools/site/serve.py [PORT]   http://localhost:8000 by default
 
-changelog.json is generated from Git on each request (tools/site/changelog.py). The board list and the chess page come
+changelog.json is generated from Git on each request (tools/site/changelog.py). The board list comes
 from the full build (tools/site/pages.py), so the installer shows its "publishing" placeholder here.
 Live reload: index.html gets a script that long-polls /__reload; the server answers when a file under site/ changes.
 """

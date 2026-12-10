@@ -28,7 +28,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'tools/build'), str(ROOT / 'tools/gen')]  # package.py, version.py; i18n.py
 from package import TARGETS  # noqa: E402
-from chess_site import build as build_chess  # noqa: E402
 from changelog import changelog  # noqa: E402
 from i18n import CODES  # noqa: E402
 from site_only import site_only  # noqa: E402
@@ -61,7 +60,6 @@ def main():
     if out.exists():
         shutil.rmtree(out)
     shutil.copytree(ROOT/'site', out)
-    build_chess(out)  # chess/: the chess page for a stock MeshCore companion
     shots = ROOT/'artifacts'/'site-shots'
     if shots.exists():  # screenshots over the committed ones in site/img
         for f in shots.glob('*.png'):

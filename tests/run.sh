@@ -7,7 +7,6 @@ sh "$ROOT/tests/chess/rules_check.sh"
 sh "$ROOT/tests/radio/area_check.sh"
 python3 "$ROOT/tests/time/zone_check.py"
 sh "$ROOT/tests/chess/rating_check.sh"
-node "$ROOT/tests/chess/companion_check.cjs"
 KEEP="$B/duel" sh "$ROOT/tools/ui_preview/build.sh" m9 "$B/preview" en >/dev/null
 python3 "$ROOT/tests/duel_check.py" "$B/duel" --games 4
 echo "PASS all host checks"

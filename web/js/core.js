@@ -17,8 +17,6 @@ function L(s,...v){
 const $=id=>document.getElementById(id);
 let auth='',status={},config={},history=[],peers=[],mapInfo={},navInfo={},areas=[],conn=null,radarData=null;
 let route='home',param='',fetchedAt=Date.now(),clockBase={unix:0,at:0},refreshing=false,timer=null,uploading=false,standaloneMode=false;
-// The site's chess page talks to a stock MeshCore companion instead of a board (web/chess-companion.js).
-let companion=null;
 let recipient='ALL',eventSeen=null,readInit=false,trackAt=0,deleteArmed='',wifiArmed=0,scopeRef=null,scopeManual=false,radarTimer=null,radarBusy=false;
 let chans=null,chTab='tag',probeTimer=0;
 let mapState={lat:0,lon:0,z:14,center:false,follow:false};const tileCache=new Map(),tilePending=new Set(),drafts=new Map(),cameFrom={};let chatRows=[],replyTo=null;
@@ -42,7 +40,7 @@ function notify(text,tone='accent',kind='action'){
  const prefs=typeof alerts==='undefined'?{}:alerts,show=kind==='incoming'?prefs.banners!=='off'&&(prefs.banners!=='mention'||tone==='warn'):prefs.actions!=='off'&&(prefs.actions!=='errors'||tone==='bad');
  if(!show){if(tone==='bad'){const page=document.querySelector('.page:not([hidden])')||$('login');let e=page.querySelector('.inline-error');if(!e){e=document.createElement('p');e.className='inline-error bad small';e.setAttribute('role','alert');page.prepend(e)}e.textContent=text}return}
  const n=$('notice');n.textContent=text;n.style.setProperty('--tone',`var(--${tone})`);clearTimeout(notify.timer);notify.timer=setTimeout(()=>n.textContent='',4000)}
-async function request(path,data){if(companion)return companion.request(path,data);const r=await fetch(path,{method:data===undefined?'GET':'POST',headers:{Authorization:auth,'Content-Type':data instanceof Uint8Array?'application/octet-stream':'application/json'},body:data===undefined?undefined:data instanceof Uint8Array?data:JSON.stringify(data)});const text=await r.text();if(!r.ok)throw Error(text||r.status);try{return JSON.parse(text)}catch{return text}}
+async function request(path,data){const r=await fetch(path,{method:data===undefined?'GET':'POST',headers:{Authorization:auth,'Content-Type':data instanceof Uint8Array?'application/octet-stream':'application/json'},body:data===undefined?undefined:data instanceof Uint8Array?data:JSON.stringify(data)});const text=await r.text();if(!r.ok)throw Error(text||r.status);try{return JSON.parse(text)}catch{return text}}
 async function command(line){const r=await request('/api/command',{command:line});if(typeof r==='string'&&r.startsWith('ERR'))throw Error(r);return r}
 async function run(line,ok,tone='ok'){try{const r=await command(line);notify(ok||r,tone);await refresh()}catch(e){notify(e.message,'bad')}}
 

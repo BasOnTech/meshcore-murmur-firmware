@@ -61,8 +61,6 @@ MeshCore nodes.
 - **Checkers and sea battle** with your contacts over the mesh (0.33.0): Russian draughts and a 10×10 sea battle, each move an acknowledged message, no rating; all games sit in a Games folder of the menu, and folders can be created, renamed, hidden and filled on the web page. [docs/games.md](docs/games.md)
 - **Mesh pet** — a Tamagotchi-like pixel creature on every board that feeds on radio traffic, grows up and can die of hunger or loneliness. [docs/pet.md](docs/pet.md)
 - **Dice** — the DIC3R dice roller on every board: RPG pools and formulas (2d6+1, d20, d66, d%), a Warhammer grid with a success threshold and a character sheet of blocks (stats, tracks, marks, abilities that roll and spend) with D&D 5e and R.E.T. templates, built on the web page and sent to a contact over the mesh; the same on the screen and the web page. [docs/dice.md](docs/dice.md)
-- **Chess without Murmur on your device**: [the chess page](https://murmur.basontech.com/chess/) plays through a
-  board running the official MeshCore Companion firmware, over USB (Web Serial) or Bluetooth (Web Bluetooth), in Chrome or Edge.
 - **Repeater and room server modes** — chosen at boot (M9 screen, Heltec button) or in Settings,
   on the web page, over USB: the device becomes a stock-compatible MeshCore repeater or room server
   with admin login and remote CLI from the MeshCore app; key, contacts and history stay.

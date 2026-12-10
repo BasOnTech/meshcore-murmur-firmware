@@ -104,7 +104,7 @@ jobs:
       - if: matrix.env == 'm9'
         run: pip install pillow && python tools/site/site_shots.py artifacts/site-shots
       # Host checks against the real sources (tests/run.sh; needs the m9 libraries): chess rules, rated
-      # results and the companion page, checkers and sea battle between two host copies of src/games/duel/Duel.cpp.
+      # results, checkers and sea battle between two host copies of src/games/duel/Duel.cpp.
       - if: matrix.env == 'm9'
         run: sh tests/run.sh
       # The device page in every language (made-up data, headless Chrome of the runner).

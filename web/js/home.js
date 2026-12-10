@@ -4,7 +4,7 @@ const RADAR_PAGES=['radar','homing','motion'];
 function go(target){if(location.hash==='#'+target)show();else location.hash='#'+target}
 function show(){
  if(!auth&&!standaloneMode)return;
- let [name,...rest]=(location.hash.slice(1)||'home').split('/');if(!PAGES[name]||standaloneMode&&!['map','library'].includes(name))name=standaloneMode?'map':'home';if(companion&&name!=='board')name='chess';
+ let [name,...rest]=(location.hash.slice(1)||'home').split('/');if(!PAGES[name]||standaloneMode&&!['map','library'].includes(name))name=standaloneMode?'map':'home';
  const prev=route,next=name,arg=decodeURIComponent(rest.join('/'));
  if(prev==='settings'&&['nav','connect','modules','library','alerts'].includes(next))cameFrom[next]='settings';else if(prev==='home')delete cameFrom[next];
  if(next==='msg'&&prev==='chat')cameFrom.msg='chat/'+param;
@@ -53,9 +53,9 @@ function render(){hud();const f={home:renderHome,wardrive:renderWardrive,chats:r
 // Status bar: title on the left; unread, links, GPS, radio, clock and battery on the right.
 function hud(){
  const t=standaloneMode&&route==='map'?L('Maps'):PAGES[route][0]??(route==='chat'?nodeName(recipient):route==='board'?L`Chess · ${chessGame(param)?.name||''}`:route==='duel'?(duelGame(param)?.kind==='sea'?L`Sea battle · ${duelGame(param).name}`:L`Checkers · ${duelGame(param)?.name||''}`):peer(param)?.name||L('Node'));
- $('title').textContent=t;$('title').className=route==='home'&&!standaloneMode?'home':'';$('back').hidden=route==='home'||standaloneMode&&route!=='library'||!!companion&&route==='chess';$('chanInfo').hidden=!(route==='chat'&&chan(recipient));$('quickReply').hidden=!(route==='chat'&&status.quick_send);
+ $('title').textContent=t;$('title').className=route==='home'&&!standaloneMode?'home':'';$('back').hidden=route==='home'||standaloneMode&&route!=='library';$('chanInfo').hidden=!(route==='chat'&&chan(recipient));$('quickReply').hidden=!(route==='chat'&&status.quick_send);
  if(!auth){$('icons').innerHTML='';return}
- if(companion){$('icons').innerHTML=companion.icons();return}
+ 
  let h='';const n=route==='chats'||route==='chat'?0:unreadTotal();
  if(n)h+=`<span class="warn" style="display:inline-flex;align-items:center;gap:3px">${ic('mail')}${n}</span>`;
  if(status.ble)h+=`<span class="info" title="${L('Bluetooth on')}">${ic('ble')}</span>`;

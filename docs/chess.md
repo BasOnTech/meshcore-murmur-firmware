@@ -90,7 +90,7 @@ as an ordinary chat; there is no convenient interface for them.
 A game is rated (the default) or friendly: the choice is the “Game” row on the M9 challenge screen
 (the F key or a tap), a switch on the web page, `chess invite NODE w|b|r friendly` over USB.
 A rated challenge carries the `r` mark (`♟3F2A new w r · …`); by accepting it the opponent agrees to a rated game.
-Older versions and the companion page do not read the mark and play a friendly game.
+Older versions do not read the mark and play a friendly game.
 
 **Signing the result.** When a game is over (mate, stalemate, resignation, a draw and so on) and each side
 made at least one move, each side, in the main loop (not in the radio handler), builds the same record and
@@ -242,38 +242,6 @@ in the firmware: `GET /api/chess` — the list and the latest news, `GET /api/ch
 the move record and legal moves, actions — `POST /api/command` (`chess move 3F2A e2e4`).
 The page polls the device every 3 s.
 
-## With a stock MeshCore companion (website page)
-
-https://murmur.basontech.com/chess/ — the same chess page, but without Murmur on your own
-device: it connects to a board running the stock MeshCore Companion firmware over USB (Web Serial)
-or Bluetooth (Web Bluetooth) and plays through it with ordinary direct messages. The opponent plays
-on Murmur (M9, Heltec V4) or on the same page.
-
-- The rules and games run in the browser: `web/chess-companion.js` is a port of `src/games/chess/Chess.cpp` and
-  `src/games/chess/ChessNet.cpp` (the same commands, reception, retries, automatic resending of undelivered commands).
-  `tools/site/chess_site.py` builds the page from the device page (`web/`) and this file
-  (`tools/site/pages.py` puts it into `chess/` on the website); the file is not part of the firmware.
-- The companion protocol (MeshCore `companion-v1.17.1`, `examples/companion_radio/MyMesh.cpp`):
-  `DEVICE_QUERY` (version 3), `APP_START`, setting the clock (forward only, as in the app),
-  `GET_CONTACTS`, `SEND_TXT_MSG`, ACK — `PUSH_SEND_CONFIRMED`, reception — `MSG_WAITING` and
-  `SYNC_NEXT_MESSAGE`. USB: `<`/`>` frames with a length; Bluetooth: Nordic UART, one frame per
-  notification, PIN — handled by the OS. Sending works as in the MeshCore app: up to three attempts with
-  one timestamp, and the path is reset before the third (flooding).
-- Games are stored in the browser (`localStorage`), separately for each companion's key. A move
-  made without a connection is marked “not delivered” and is sent after connecting.
-- The opponent's moves that arrive while the page is closed wait in the companion's queue (16 messages in
-  the USB build) and are fetched on connection. Automatic resending of your own moves works while the page is open.
-- Only one app can connect to a companion: while the page is open, do not connect the MeshCore app to that
-  device. Direct and channel messages unrelated to chess are taken from the queue by the page
-  and shown in the “Other messages” section; they will no longer be in the MeshCore app.
-- The page is in English, like the boards' web page; moves use the piece letters K Q R B N, and the note in a
-  challenge (“Murmur chess: you play Black”) is English, as from the boards.
-- Chrome or Edge on a computer and Chrome on Android; Safari, iOS and Firefox support neither Web Serial
-  nor Web Bluetooth. The page opens a previously allowed USB port by itself on load.
-- Last checked on 2 October 2026 on MeshMesh 0.3.3, before the fork: a stock USB companion v1.17.1 against the M9 over
-  the radio (`tools/hw/chess_companion_check.py`) and in Chrome over Web Serial. Not rerun on Murmur; Bluetooth and
-  Chrome on Android were not checked.
-
 ## Notifications
 
 - M9: a pop-up message “Heltec V4: Nf3, your move” (on any page except
@@ -293,9 +261,8 @@ on Murmur (M9, Heltec V4) or on the same page.
   tab title and on the tile; optionally a sound (a button on the “Chess” page) and vibration
   where the browser supports it. System browser notifications (Notification API)
   are not available at `http://192.168.4.1`: browsers allow them only over HTTPS.
-  The page reports a move while it is open. On the site's `chess/` page (HTTPS) the
-  “Background notifications” button turns on system notifications while the tab is in the
-  background; a click opens the game.
+  The page reports a move while it is open. Served over HTTPS, the “Background notifications”
+  button turns on system notifications while the tab is in the background; a click opens the game.
 
 ## Storage
 
@@ -338,13 +305,3 @@ is a separate file, `rating.bin` (see “ELO rating”).
   no restarts. Part of `finish_on_hardware.py` after the radio check. With `--heltec-screen` the
   Heltec plays its moves on its screen with the one button (USB click and hold events; this does not
   check the physical button).
-- `node tests/chess/companion_check.cjs` — on a computer, for the companion page: perft, the move
-  record and the browser rules' game endings, 300 random games checked half-move by half-move against
-  `src/games/chess/Chess.cpp` (`tests/chess/replay.cpp`); a game between two instances with a lost ACK, a retry,
-  checkmate, automatic resending, a draw and storage; the companion protocol on a simulator (frames with garbage
-  in front of them, contacts, ACK, three attempts with a path reset, “not delivered”).
-- `tools/hw/chess_companion_check.py --companion PORT` — over the radio: the page code in Node
-  (`tools/hw/chess_companion_node.cjs`) through `usb_tcp_bridge.py --raw` and the stock USB companion
-  against the M9 on Murmur: an invitation from the page and checkmate, a repeat and an illegal move as text are ignored,
-  an invitation from the M9 and a draw by agreement, an ordinary message lands in “Other messages” as a single copy,
-  an ACK for every command, matching positions, the M9 does not restart and does not show the commands in the chat.
