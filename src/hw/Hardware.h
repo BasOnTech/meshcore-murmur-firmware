@@ -184,32 +184,29 @@ extern Hardware hardware;
 // the canvas is in PSRAM, and comparing with a copy read both frames (300 KB) and wrote the changed rows again.
 // Every step of both lanes is a bijection, so a change confined to one 32-bit word is always seen; a wider
 // change goes unnoticed only if both lanes collide (about 1 in 2^64).
-inline uint64_t rowHash(const uint32_t* p, int words) {
+struct RowHash {
   uint32_t a = 0x811c9dc5, b = 0x9747b28c;
-  for(int i = 0; i < words; i++) {
-    const uint32_t w = p[i];
+  void add(uint32_t w) {
     a = (a ^ w) * 0x01000193u;
     b = (b + w) * 0x9e3779b1u;
     b ^= b >> 15;
   }
-  return uint64_t(a) << 32 | b;
+  uint64_t value() const { return uint64_t(a) << 32 | b; }
+};
+inline uint64_t rowHash(const uint32_t* p, int words) {
+  RowHash r;
+  for(int i = 0; i < words; i++) r.add(p[i]);
+  return r.value();
 }
 inline void flushChangedRows(Hardware& h) {
   const int W = h.canvas->width(), H = h.canvas->height();
   uint16_t* buf = h.canvas->getBuffer();
-  if(H > Hardware::HashRows || W % 2) {
+  static constexpr int Strip = Hardware::StripColumns; // columns gathered at a time: one PSRAM cache line a row
+  if(H > Hardware::HashRows || W % Strip) {
     h.display.drawRGBBitmap(0, 0, buf, W, H);
     h.flushRows = H;
     return;
   }
-  const bool all = !h.shownValid;
-  // Hashes the row, remembers it and tells whether it differs from the row on the panel.
-  auto changed = [&](int y) {
-    const uint64_t v = rowHash(reinterpret_cast<const uint32_t*>(buf + y * W), W / 2);
-    const bool differs = all || v != h.shownHash[y];
-    h.shownHash[y] = v;
-    return differs;
-  };
   // The panel is portrait: it refreshes along our columns. Rows written in landscape (MADCTL MV) met its scan line on
   // a diagonal, so a moving highlight showed a triangle of the old frame; and two bands written one after the other
   // (the old and the new highlight) could be split by a refresh, both rows lit or neither for a frame. So the rows
@@ -217,37 +214,52 @@ inline void flushChangedRows(Hardware& h) {
   // canvas column x is memory row 319 - x, CASET y): the scan overtakes the write at most once, along a straight
   // line. Restored to rotation 1's MY|MV after the frame.
   static constexpr uint8_t Native = 0x80, Landscape = 0xA0; // ST77XX_MADCTL_MY; MY | MV
-  static constexpr int Strip = Hardware::StripColumns; // columns gathered at a time: one PSRAM cache line a row
-  int first = -1, last = -1;
-  for(int y = 0; y < H; y++)
-    if(changed(y)) {
-      if(first < 0) first = y;
-      last = y;
-    }
+  // Only the rows outside the window are hashed before it is sent: from the top down to the first changed row and
+  // from the bottom up to the last (their hashes are unchanged, so nothing is stored). The rows in the window are
+  // hashed while their columns are gathered, as the strip before goes out by DMA: hashing every row first read the
+  // whole canvas from PSRAM again and took 6 ms of a frame.
+  auto differs = [&](int y) { return rowHash(reinterpret_cast<const uint32_t*>(buf + y * W), W / 2) != h.shownHash[y]; };
+  int first = 0, last = H - 1;
+  if(h.shownValid) {
+    while(first < H && !differs(first)) first++;
+    if(first < H)
+      while(last > first && !differs(last)) last--;
+  }
   h.flushRows = 0;
-  if(first >= 0) {
+  if(first < H) {
     const int rows = last - first + 1;
+    static RowHash hashes[Hardware::HashRows];
+    for(int r = 0; r < rows; r++) hashes[r] = RowHash();
     h.display.sendCommand(ST77XX_MADCTL, &Native, 1);
     h.display.startWrite();
     h.display.setAddrWindow(first, 0, rows, W); // CASET first..last, RASET every column
     const bool dma = h.pixelsBegin();
     int k = 0;
     for(int x0 = 0; x0 < W; x0 += Strip, k ^= 1) {
-      const int n = min(Strip, W - x0);
       uint16_t* line = h.strip[k]; // the other strip may still be going out
       for(int r = 0; r < rows; r++) {
-        const uint16_t* src = buf + (first + r) * W + x0;
-        if(dma)
-          for(int i = 0; i < n; i++) line[i * rows + r] = __builtin_bswap16(src[i]); // the panel takes big-endian
-        else
-          for(int i = 0; i < n; i++) line[i * rows + r] = src[i];
+        const uint32_t* src = reinterpret_cast<const uint32_t*>(buf + (first + r) * W + x0);
+        RowHash& rh = hashes[r];
+        uint16_t* out = line + r;
+        for(int i = 0; i < Strip / 2; i++, out += 2 * rows) {
+          const uint32_t w = src[i]; // two pixels, the left one in the low half
+          rh.add(w);
+          if(dma) { // the panel takes big-endian
+            out[0] = __builtin_bswap16(uint16_t(w));
+            out[rows] = __builtin_bswap16(uint16_t(w >> 16));
+          } else {
+            out[0] = uint16_t(w);
+            out[rows] = uint16_t(w >> 16);
+          }
+        }
       }
-      if(dma) h.pixelsSend(line, size_t(n) * rows);
-      else h.display.writePixels(line, uint32_t(n) * rows);
+      if(dma) h.pixelsSend(line, size_t(Strip) * rows);
+      else h.display.writePixels(line, uint32_t(Strip) * rows);
     }
     if(dma) h.pixelsEnd();
     h.display.endWrite();
     h.display.sendCommand(ST77XX_MADCTL, &Landscape, 1);
+    for(int r = 0; r < rows; r++) h.shownHash[first + r] = hashes[r].value();
     h.flushRows = rows;
   }
   h.shownValid = true;

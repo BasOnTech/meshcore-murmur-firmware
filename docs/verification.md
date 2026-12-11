@@ -3,6 +3,12 @@
 What was checked on the boards for each Murmur release, newest first. Building or packaging an image is not a
 hardware check, and a result belongs to the image it was taken on, not to every image with the same version.
 
+> **After 1.10.1, M9 (11 December 2026): changed rows hashed while they are sent.** An uncommitted image on a8bc833
+> installed on the user's M9 (v1.1) with `pio run -e m9 -t upload` (boot 401); the full pass was not run. `uiperf`
+> over the same key sequence as below: the longest flush (a whole frame) 24.1 → 16.7 ms (the bus alone needs 15.4),
+> averages Home 16.1 → 11.0, Chats 20.9 → 14.5, a chat 15.3 → 10.7, the map 17.0 → 11.3 ms. The radio kept
+> receiving and map tiles loaded from the SD; no restart. Not checked: the picture on the panel by eye.
+
 > **After 1.10.1, M9 (11 December 2026): screen frames sent by DMA, chat line counts remembered.** Uncommitted
 > images on 8756c6e installed on the user's M9 (v1.1) with `pio run -e m9 -t upload`; the Heltec V4 was only built.
 > The full pass was not run. `uiperf` over the same key sequence (Home, Chats, a chat, the map): temporary timing
