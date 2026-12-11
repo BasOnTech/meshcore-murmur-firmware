@@ -68,21 +68,24 @@ void statusMark(int x, int y, const ChatMessage& m) {
     d.drawPixel(x + 3, y - 2, onFill);
     return;
   }
+  const uint16_t muted = onRow(graphicMuted, x, y - 4); // dark on a picked message's highlight
   switch(m.status) {
   case ChatMessage::Queued:
-    d.drawCircle(x + 3, y - 4, 3, graphicMuted);
-    d.drawFastVLine(x + 3, y - 6, 3, graphicMuted);
-    d.drawFastHLine(x + 3, y - 4, 2, graphicMuted);
+    d.drawCircle(x + 3, y - 4, 3, muted);
+    d.drawFastVLine(x + 3, y - 6, 3, muted);
+    d.drawFastHLine(x + 3, y - 4, 2, muted);
     break;
   case ChatMessage::Sent:
-    d.drawLine(x, y - 3, x + 2, y - 1, graphicMuted);
-    d.drawLine(x + 2, y - 1, x + 6, y - 6, graphicMuted);
+    d.drawLine(x, y - 3, x + 2, y - 1, muted);
+    d.drawLine(x + 2, y - 1, x + 6, y - 6, muted);
     break;
-  case ChatMessage::Delivered: // in the ok colour: apart from the accent stripe that marks our own messages
+  case ChatMessage::Delivered: { // in the ok colour: apart from the accent stripe that marks our own messages
+    const uint16_t c = onRow(ok, x, y - 4);
     for(int k : {0, 4}) {
-      d.drawLine(x + k, y - 3, x + k + 2, y - 1, ok);
-      d.drawLine(x + k + 2, y - 1, x + k + 6, y - 6, ok);
+      d.drawLine(x + k, y - 3, x + k + 2, y - 1, c);
+      d.drawLine(x + k + 2, y - 1, x + k + 6, y - 6, c);
     }
+  }
     break;
   case ChatMessage::Failed:
     d.fillCircle(x + 3, y - 4, 4, bad);
@@ -213,7 +216,14 @@ void drawChat() {
   chatOffset = constrain(chatOffset, 0, range);
   int bottom = floor - 4 + chatOffset;
   bool group = channels::isChannel(recipient) || isRoom(recipient); // a channel or room post names its author
+  // The picked message is highlighted as a list's selected row (surfaceSelect, its text turned dark by onRow); the
+  // mapping ends with that message, so nothing drawn later over its area (the bars) turns dark.
+  auto pickRow = [&](int y, int h) {
+    panel(2, y - 3, 316, h + 5, surfaceSelect, radiusRowCompact);
+    selRow = {2, int16_t(y - 3), 318, int16_t(y + h + 2), true, false};
+  };
   for(int j = total - 1; j >= 0 && bottom > 21; j--) {
+    selRow.on = false;
     int h = heights[j], y = bottom - h, hy = y + 8;
     bottom = y - (cont[j] ? mergedGap : gap);
     if(y > floor) continue; // under the composer
@@ -232,10 +242,10 @@ void drawChat() {
     String lines[7];
     unsigned n = wrap(bubbleText(m), lines, 7, textWidth(j));
     if(cont[j]) { // no header: the text from the top, our ticks beside its first line
-      if(j == pick) d.fillRoundRect(2, y - 3, 316, h + 5, radiusRowCompact, surfaceFocus);
+      if(j == pick) pickRow(y, h);
       if(j != total - 1 && !cont[j + 1] && !newDay[j + 1]) d.drawFastHLine(4, y + h + 3, right - 4, gridLine); // a day line parts them itself
       if(m.outgoing) {
-        d.fillRoundRect(4, y - mergedGap, 2, h + mergedGap, radiusStripe, accent); // the stripe runs on from the one above
+        d.fillRoundRect(4, y - mergedGap, 2, h + mergedGap, radiusStripe, onRow(accent, 4, y)); // the stripe runs on from the one above
         statusMark(right - 10, y + 12, m);
       }
       for(unsigned k = 0; k < n; k++) text(textX, y + 12 + k * pitch, lines[k]);
@@ -243,9 +253,9 @@ void drawChat() {
     }
     String when = hourText(m.timestamp), state = hopText(m); // the day is on the day line
     int metaW = measure(when, small) + (m.outgoing ? 14 : 0) + (state.length() ? measure(state, small) + 4 : 0);
-    if(j == pick) d.fillRoundRect(2, y - 3, 316, h + 5, radiusRowCompact, surfaceFocus);
+    if(j == pick) pickRow(y, h);
     if(j != total - 1 && !cont[j + 1] && !newDay[j + 1]) d.drawFastHLine(4, y + h + 3, right - 4, gridLine); // a day line parts them itself
-    if(m.outgoing) d.fillRoundRect(4, y, 2, h, radiusStripe, accent);
+    if(m.outgoing) d.fillRoundRect(4, y, 2, h, radiusStripe, onRow(accent, 4, y));
     String name = m.outgoing ? String(t("You")) : group && m.name[0] ? String(m.name) : nameOf(recipient);
     text(textX, hy, fit(name, right - textX - metaW - 8, small), m.outgoing ? accent : avatarHues[(m.source ^ m.source >> 17 ^ m.source >> 41) % 8] | 0x4208, small);
     int mx = right;
@@ -258,6 +268,7 @@ void drawChat() {
     if(state.length()) textRight(mx, hy, state, m.status == ChatMessage::Failed ? bad : notRepeated(m) ? warn : textSubtle, small);
     for(unsigned k = 0; k < n; k++) text(textX, hy + 15 + k * pitch, lines[k]);
   }
+  selRow.on = false;
   // The subtitle and the composer sit on bars of their own; messages scrolled past the edges go under them (the status
   // bar is drawn over the page).
   d.fillRect(0, 21, 320, top - 21, surfaceSubbar);
