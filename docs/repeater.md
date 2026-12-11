@@ -121,7 +121,21 @@ MeshCore app does (`src/mesh/Remote.h`, `src/mesh/Remote.inc`):
 - **USB:** `remote` (sessions and the trace as JSON), `remote login|status|cli|trace NODE_ID [text]`.
 
 A password that logged in is kept on the board (`/meshmesh/remote.bin`, up to six servers) and used when the field
-is empty. A room's posts arrive in the history as its conversation, under the author's name (a contact, else 8 hex
+is empty.
+
+A room's advert does not say whether it needs a password; the login's answer does. A room with a room password that
+allows reading without it lets a guest (an empty or a wrong password) in to read only, and ignores its posts; one
+that does not allow it does not answer at all, which looks the same as a lost packet. Murmur reads the role in the
+answer (`read_only` in `remote`): such a login is not kept as the saved password, the room's page and chat say "read
+only", and where the room is shown (its "Server and route" page or its chat menu on the M9, its node card on the web
+page) the notice "Read only: the room password lets you post" comes with the password field again. On the M9 the
+room's chat menu (MNU in its chat) has "Room password", the same login; the chat's empty composer says
+"Read only: MNU > Room password to post".
+
+A login with no answer is a guess (`no_answer` in `remote`): when the server was heard in the last 30 minutes (an
+advert, or a direct zero-hop ACK) the screens say "probably needs a password" (none tried) or "probably a wrong
+password" (one tried, the saved one included) and ask for it again as above; otherwise "out of reach, or a password
+is needed". No second login is sent to find out. A room's posts arrive in the history as its conversation, under the author's name (a contact, else 8 hex
 digits of the key); a post from the screen is an ordinary message to the room with a delivery ACK. A room takes posts
 and sends new ones only after a login. The trace goes through the route's repeaters (1-byte hashes) and back, for a
 repeater up to the repeater itself, and shows the SNR of every hop. A server does not answer a wrong password: after

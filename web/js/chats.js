@@ -35,6 +35,8 @@ document.addEventListener('scroll',updateToBottom,{passive:true}); // viewport s
 $('toBottom').onclick=()=>window.scrollTo({top:document.body.scrollHeight,behavior:'smooth'});
 function renderChat(){
  const p=peer(recipient),c=chan(recipient);$('chatSub').textContent=isChan(recipient)?(chans&&!c?L('You are not in this channel'):L`${c?.kind==='private'?L('Private'):L('Public')} channel · names not verified · no confirmations`):p?`${typeText(p.type)} · ${pathText(p)}${p.heard?' · '+ago(age(p)):''}`:L('Not in contacts');
+ const readOnly=p?.type===3&&remoteInfo?.sessions?.find(s=>s.id===recipient)?.read_only; // the room ignores our posts
+ $('text').placeholder=readOnly?L('Read only: log in with the room password on its card'):L('Message…');
  $('chatHint').textContent=L`✓ on air · ✓✓ passed on${isChan(recipient)?'':L(' or delivered')} · time — packet path`;
  const rows=history.filter(m=>matches(m,recipient)).concat(outbox.filter(m=>m.destination===recipient)),box=$('messages'),fingerprint=recipient+JSON.stringify(rows)+chans?.channels?.length+'|'+peers.length+'|'+rows.filter(m=>m.outgoing&&m.status===2&&!m.heard&&deviceNow()-m.time>=TICK_WAIT).length; // ticks turn red with time
  if(box.dataset.fingerprint!==fingerprint){const near=document.documentElement.scrollHeight-window.scrollY-window.innerHeight<120,first=!box.dataset.fingerprint;box.dataset.fingerprint=fingerprint;

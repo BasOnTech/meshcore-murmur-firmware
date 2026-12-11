@@ -14,6 +14,11 @@ struct Session {
   uint64_t id = 0;
   State login = Idle, status = Idle, command = Idle;
   bool admin = false;
+  bool readOnly = false; // a room let us in to read only: its password (the guest password) lets us post
+  // A login without an answer: a wrong password gets none, nor does a guest where the server lets no guest in, and
+  // neither can be told from a lost packet. nearby: the server was heard (an advert, a direct ACK) in the last
+  // HeardRecentlyMs when the login timed out, so a password is the likely cause.
+  bool nearby = false;
   uint32_t loginAt = 0, statusAt = 0, commandAt = 0, due = 0;
   // The last status: battery mV, uptime s, packets, airtime s, queue, noise floor and last RSSI dBm, SNR x4, room posts.
   uint16_t battery = 0, queue = 0, posted = 0;
@@ -59,6 +64,19 @@ bool command(uint64_t id, const String& line); // admin only
 bool traceTo(uint64_t id);
 bool traceable(uint64_t id); // a route through repeaters, or a repeater itself
 bool saved(uint64_t id);     // a password that logged in is kept
+bool readOnly(uint64_t id);  // logged in to a room that lets us read but not post
+constexpr uint32_t HeardRecentlyMs = 30 * 60000UL;
+// Why a login got no answer, a guess: Password (none tried, the server was heard lately), WrongPassword (one tried,
+// heard lately), Unreachable (not heard lately: distance as likely as a password); Answered when it did answer.
+enum NoAnswer : uint8_t { Answered,
+                          Password,
+                          WrongPassword,
+                          Unreachable };
+NoAnswer noAnswer(const Session& s);
+// A room login came back read only, or a login got no answer from a server heard lately: the screen asks for the
+// password when it shows that server.
+extern uint64_t passwordFor;
+extern uint32_t passwordAsks;
 void tick();                 // answers that do not come
 String json();               // "remote" over USB and the web page
 String usbCommand(const String& line); // "remote ..." USB commands

@@ -291,7 +291,8 @@ void drawChat() {
     caretBar(14 + measure(rows[row].substring(0, bytes)), boxY + 4 + int(row - firstRow) * 13, composerCaret.at(composer) == composer.length());
   } else {
     d.fillRect(14, boxY + 5, 2, 12, accent);
-    text(20, boxY + 15, t("Message..."), textSubtle);
+    bool readOnly = remote::readOnly(recipient); // a room that lets us read only ignores our posts
+    text(20, boxY + 15, readOnly ? fit(t("Read only: MNU > Room password to post"), 230) : String(t("Message...")), readOnly ? warn : textSubtle);
   }
   unsigned used = composer.length(), limit = meshRadio.messageLimit(recipient);
   String counter = String(used) + "/" + String(limit);

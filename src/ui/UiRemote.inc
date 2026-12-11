@@ -38,7 +38,21 @@ String remoteState(remote::State s, const String& done) {
 String loginText(const Peer& p) {
   remote::Session* s = remote::find(p.id);
   if(!s || s->login == remote::Idle) return remote::saved(p.id) ? t("not logged in · password saved") : t("not logged in");
-  return remoteState(s->login, s->admin ? t("logged in as admin") : t("logged in"));
+  switch(remote::noAnswer(*s)) { // a guess: no answer is all a refused login gets
+  case remote::Password: return t("no answer: probably needs a password");
+  case remote::WrongPassword: return t("no answer: probably a wrong password");
+  case remote::Unreachable: return s->password[0] ? t("no answer: out of reach or a wrong password") : t("no answer: out of reach or a password needed");
+  default: break;
+  }
+  return remoteState(s->login, s->admin ? t("logged in as admin") : s->readOnly ? t("logged in · read only") : t("logged in"));
+}
+// The room password row of a room's chat menu (UiChannels.inc).
+String roomLoginText(uint64_t id) {
+  remote::Session* s = remote::find(id);
+  if(s && s->login == remote::Done) return s->admin ? t("admin") : s->readOnly ? t("read only") : t("logged in");
+  if(s && s->login == remote::Waiting) return t("waiting...");
+  if(s && s->login == remote::Silent) return remote::noAnswer(*s) == remote::Password ? t("probably needed") : remote::noAnswer(*s) == remote::WrongPassword ? t("probably wrong") : t("no answer");
+  return remote::saved(id) ? t("saved") : String();
 }
 void drawRemote() {
   Peer* p = focusedPeer();
@@ -107,6 +121,34 @@ void drawRemote() {
   }
   footer({{"<>", t("Action")}, {"OK", t("Run")}, {"BACK", t("Node")}});
 }
+// The Login editor, on the room's page or over its chat menu (roomPasswordPage).
+void openPasswordEdit() {
+  remoteEdit = EditPassword;
+  edit = "";
+  editing = true;
+}
+void openRoomPassword() { openPasswordEdit(); }
+bool remoteEditPage() { return page == Remote || roomPasswordPage(); }
+Peer* remoteEditPeer() { return page == Remote ? focusedPeer() : menuPeer(); }
+// A room let us in to read only, or a server heard lately did not answer the login: where it is shown, the notice says
+// why and the Login editor opens again for its password (BACK closes it). Elsewhere its page and chat menu say so.
+uint32_t passwordAsksSeen = 0;
+void remotePasswordTick() {
+  if(remote::passwordAsks == passwordAsksSeen) return;
+  passwordAsksSeen = remote::passwordAsks;
+  Peer* p = remoteEditPage() ? remoteEditPeer() : nullptr;
+  if(locked || !p || p->id != remote::passwordFor) return;
+  remote::Session* s = remote::find(p->id);
+  if(!s) return;
+  if(s->login == remote::Done && s->readOnly) notice(t("Read only: the room password lets you post"), warn);
+  else if(remote::noAnswer(*s) == remote::Password) notice(t("No answer: probably needs a password"), warn);
+  else if(remote::noAnswer(*s) == remote::WrongPassword) notice(t("No answer: probably a wrong password"), warn);
+  else return;
+  if(!editing) {
+    if(page == Remote) remoteAction = 0; // Login
+    openPasswordEdit();
+  }
+}
 void remoteRun() {
   Peer* p = focusedPeer();
   if(!p) return;
@@ -114,11 +156,7 @@ void remoteRun() {
   unsigned n = remoteActs(*p, acts);
   if(!n) return;
   switch(acts[constrain(remoteAction, 0, int(n) - 1)]) {
-  case RemLogin:
-    remoteEdit = EditPassword;
-    edit = "";
-    editing = true;
-    break;
+  case RemLogin: openPasswordEdit(); break;
   case RemCommand:
     remoteEdit = EditCommand;
     edit = "";
@@ -154,10 +192,10 @@ bool remoteKey(int key) {
   }
   return false;
 }
-String remoteEditTitle() { return remoteEdit == EditPassword ? t("Password (empty: saved or guest)") : t("Command to the server"); }
+String remoteEditTitle() { return page == ChatMenu ? t("Room password (empty: saved or guest)") : remoteEdit == EditPassword ? t("Password (empty: saved or guest)") : t("Command to the server"); }
 unsigned remoteEditLimit() { return remoteEdit == EditPassword ? 15 : 151; }
 void remoteSaveEdit() {
-  Peer* p = focusedPeer();
+  Peer* p = remoteEditPeer();
   if(!p) {
     editing = false;
     return;

@@ -2,6 +2,7 @@
 // after Companion.inc: logins, status, CLI and trace go out through MeshCoreBackend like a companion app's; the
 // answers are matched here first, the app gets the rest.
 #include "mesh/Remote.h"
+#include <helpers/ClientACL.h> // the PERM_ACL_ roles of a login reply
 // The private parts the sessions use.
 struct RemoteAccess {
   static MeshCoreBackend* core() { return meshRadio.core; }
@@ -13,6 +14,8 @@ namespace remote {
 Session sessions[MaxSessions];
 Trace trace;
 Ping ping;
+uint64_t passwordFor = 0;
+uint32_t passwordAsks = 0;
 namespace {
 // Passwords that logged in: the first 8 bytes of the server's key and the password.
 struct SavedLogin {
@@ -91,6 +94,15 @@ Session* find(uint64_t id) {
 bool saved(uint64_t id) {
   Peer* p = RemoteAccess::peer(id);
   return p && savedLogin(p->publicKey);
+}
+bool readOnly(uint64_t id) {
+  Session* s = find(id);
+  return s && s->login == Done && s->readOnly;
+}
+NoAnswer noAnswer(const Session& s) {
+  if(s.login != Silent) return Answered;
+  if(!s.nearby) return Unreachable;
+  return s.password[0] ? WrongPassword : Password;
 }
 bool login(uint64_t id, const String& password, bool useSaved) {
   ContactInfo* c = contactOf(id);
@@ -209,7 +221,15 @@ void tick() {
           continue;
         }
       }
-      if(s.login == Waiting) s.login = Silent;
+      if(s.login == Waiting) {
+        s.login = Silent;
+        Peer* p = RemoteAccess::peer(s.id);
+        s.nearby = p && p->heard && now - p->seen < HeardRecentlyMs;
+        if(s.nearby) {
+          passwordFor = s.id;
+          passwordAsks++;
+        }
+      }
       if(s.status == Waiting) s.status = Silent;
       if(s.command == Waiting) s.command = s.replies ? Done : Silent;
       meshRadio.dirty = true;
@@ -232,6 +252,8 @@ String json() {
     o["room"] = s.room;
     o["login"] = stateName(s.login);
     o["admin"] = s.admin;
+    if(s.room) o["read_only"] = s.login == Done && s.readOnly;
+    if(s.login == Silent) o["no_answer"] = noAnswer(s) == Password ? "password" : noAnswer(s) == WrongPassword ? "wrong_password" : "unreachable";
     o["saved"] = saved(s.id);
     o["status_state"] = stateName(s.status);
     o["command_state"] = stateName(s.command);
@@ -295,13 +317,21 @@ bool onResponse(const ContactInfo& c, const uint8_t* data, uint8_t len) {
     bool ok = !memcmp(data + 4, "OK", 2) || (len >= 7 && data[4] == RESP_SERVER_LOGIN_OK);
     s->login = ok ? Done : Refused;
     s->admin = ok && len >= 7 && data[4] == RESP_SERVER_LOGIN_OK && (data[6] & 1);
+    // A room's role in the last byte (stock and ours): guest or read-only may read the posts, not write. Byte 6 is 2
+    // for a guest on rooms that leave the role out.
+    uint8_t role = len >= 8 ? data[7] & PERM_ACL_ROLE_MASK : len >= 7 && data[6] == 2 ? PERM_ACL_GUEST : PERM_ACL_READ_WRITE;
+    s->readOnly = ok && s->room && !s->admin && data[4] == RESP_SERVER_LOGIN_OK && (role == PERM_ACL_GUEST || role == PERM_ACL_READ_ONLY);
     s->loginAt = millis();
+    if(s->readOnly) { // a wrong password reads too where the room allows it: only one that lets us post is kept
+      passwordFor = s->id;
+      passwordAsks++;
+    }
+    if(ok && !s->readOnly) keep(c.id.pub_key, s->password);
     if(ok) {
-      keep(c.id.pub_key, s->password);
       uint16_t keepAlive = len >= 6 && data[4] == RESP_SERVER_LOGIN_OK ? uint16_t(data[5]) * 16 : 0;
       if(keepAlive) RemoteAccess::keepAlive(c, keepAlive);
     }
-    meshRadio.event = ok ? String("Logged in: ") + c.name : String("Login refused: ") + c.name;
+    meshRadio.event = s->readOnly ? String("Read only: ") + c.name : ok ? String("Logged in: ") + c.name : String("Login refused: ") + c.name;
     meshRadio.dirty = true;
     return true;
   }

@@ -12,13 +12,18 @@ function renderNodes(){const q=($('nodeSearch')?.value||'').trim().toLowerCase()
  $('nodeList').innerHTML=list.length?list.map(p=>{const a=age(p),d=distance(p);let detail=typeText(p.type)+' · '+pathText(p);if(p.heard)detail+=` · ${Math.round(p.rssi)} dBm`;detail+=d?' · '+d:p.position?' · GPS':'';
   return `<button class="row" data-go="node/${p.id}">${avatar(p.id,p.name,p.type)}<span class="main"><b>${esc(p.name)}${favStar(p)}</b><small class="${p.type===1?'':typeClass(p.type)}">${esc(detail)}</small></span><span class="side"><span class="${p.heard&&a<1800?'ok':''}">${p.heard?ago(a):L('saved')}</span>${p.heard?bars(snrLevel(p.snr)):''}</span></button>`}).join(''):`<div class="empty">${L`${ic('mesh')}No nodes found yet`}<small>${L`“Advertise node” will send your advert`}</small></div>`}
 // Repeaters and rooms of the mesh: login, status, CLI and route trace ("remote" USB commands); answers are polled while awaited.
-let remoteInfo=null,remoteTimer=0;
-async function loadRemote(){try{const r=await command('remote');remoteInfo=typeof r==='object'&&r.sessions?r:null}catch(e){} // older firmware answers with its command listif(route!=='node')return;renderNode();clearTimeout(remoteTimer);
+// A login sent from the card (remoteAsk): a room that lets us in to read only, or a server heard lately that does not
+// answer (a wrong or missing password gets no answer; the board guesses: no_answer), asks for the password again.
+let remoteInfo=null,remoteTimer=0,remoteAsk='';
+async function loadRemote(){try{const r=await command('remote');remoteInfo=typeof r==='object'&&r.sessions?r:null}catch(e){} // older firmware answers with its command list
+ if(route==='chat'){renderChat();return}
+ if(route!=='node')return;renderNode();clearTimeout(remoteTimer);
+ const asked=remoteAsk&&remoteInfo?.sessions?.find(s=>s.id===remoteAsk);if(asked&&asked.login!=='waiting'){remoteAsk='';const why=asked.read_only?L('Read only: the room password lets you post'):{password:L('No answer: probably needs a password'),wrong_password:L('No answer: probably a wrong password')}[asked.no_answer];if(why&&asked.id===param){notify(why,'warn');$('remotePass')?.focus()}}
  const waiting=remoteInfo&&(remoteInfo.sessions.some(s=>[s.login,s.status_state,s.command_state].includes('waiting'))||remoteInfo.trace?.state==='waiting');if(waiting)remoteTimer=setTimeout(loadRemote,2000)}
 function remoteCard(p){const server=p.type===2||p.type===3,hops=p.path_length===255?0:p.path_length&63;if(!server&&!hops)return'';
  const s=remoteInfo?.sessions?.find(x=>x.id===p.id),tr=remoteInfo?.trace?.id===p.id?remoteInfo.trace:null,st={waiting:L('waiting for reply…'),refused:L('denied'),silent:L('no reply')};
  let h='<div class="card" style="margin-top:12px;padding:6px 12px 10px">';
- if(server){const login=!s||s.login==='idle'?L`login failed${s?.saved?L(' · password saved'):''}`:s.login==='done'?(s.admin?L('login: admin'):L('logged in')):st[s.login];
+ if(server){const login=!s||s.login==='idle'?L`login failed${s?.saved?L(' · password saved'):''}`:s.login==='done'?(s.admin?L('login: admin'):s.read_only?L('read only: enter the room password to post'):L('logged in')):s.login==='silent'?{password:L('no reply: probably needs a password'),wrong_password:L('no reply: probably a wrong password'),unreachable:L('no reply: out of reach, or a password is needed')}[s.no_answer]||st.silent:st[s.login];
   h+=`<div class="detail"><span>${p.type===3?L('Room'):L('Repeater')}</span><span>${login}</span></div><div class="inv"><input id="remotePass" type="password" maxlength="15" placeholder="${L('Password: empty — saved one or guest')}" autocomplete="off"><button class="btn" data-node="login">${L`Log in`}</button><button class="btn" data-node="status">${L`Status`}</button></div>`;
   const v=s?.status;if(v)h+=[[L('Battery'),L`${(v.battery_mv/1000).toFixed(2)} V`],[L('Uptime'),v.uptime<3600?L`${Math.round(v.uptime/60)} min`:L`${(v.uptime/3600).toFixed(1)} h`],[L('RX / TX'),v.received+' / '+v.sent],[L('Noise · RSSI · SNR'),`${v.noise} · ${v.rssi} dBm · ${v.snr.toFixed(1)}`],...(p.type===3?[[L('Posts'),v.posts]]:[])].map(([a,b])=>`<div class="detail"><span>${a}</span><span>${b}</span></div>`).join('');
   if(s&&st[s.status_state])h+=`<div class="small muted">${L`Status: ${st[s.status_state]}`}</div>`;
@@ -65,7 +70,7 @@ async function nodeAction(a){const p=peer(param);if(!p)return;if(a!=='forget')de
  if(a==='block'){await blockToggle(p.public_key,p.name);return}
  if(a==='fav'){await run(`favourite ${p.id} ${p.favourite?'off':'on'}`,p.favourite?L('No longer a favourite'):L('Favourite: listed first'));return}
  if(['login','status','cli','trace'].includes(a)){const arg=a==='login'?$('remotePass').value:a==='cli'?$('remoteCmd').value.trim():'';if(a==='cli'&&!arg){notify(L('Enter a command, e.g. ver'),'warn');return}
-  try{await command(`remote ${a} ${p.id}${arg?' '+arg:''}`);if(a==='login')$('remotePass').value='';if(a==='cli')$('remoteCmd').value='';notify({login:L('Login sent'),status:L('Status requested'),cli:L('Command sent'),trace:L('Trace sent')}[a])}catch(e){notify(e.message,'bad')}loadRemote();return}
+  try{await command(`remote ${a} ${p.id}${arg?' '+arg:''}`);if(a==='login'){$('remotePass').value='';remoteAsk=p.id}if(a==='cli')$('remoteCmd').value='';notify({login:L('Login sent'),status:L('Status requested'),cli:L('Command sent'),trace:L('Trace sent')}[a])}catch(e){notify(e.message,'bad')}loadRemote();return}
  if(deleteArmed!==p.id){deleteArmed=p.id;notify(L('Tap again to delete the contact'),'warn');renderNode();return}
  deleteArmed='';try{await command('forget '+p.id);notify(L('Contact deleted; a new advert will bring it back'),'ok');await refresh();go('nodes')}catch(e){notify(e.message.includes('busy')?L('Radio busy, try again'):L('Cannot delete while sending'),'bad')}}
 

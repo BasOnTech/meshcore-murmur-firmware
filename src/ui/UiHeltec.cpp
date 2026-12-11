@@ -257,9 +257,9 @@ String remoteLogin(const Peer& p) {
   if(!s || s->login == remote::Idle) return "";
   switch(s->login) {
   case remote::Waiting: return t("login: waiting");
-  case remote::Done: return s->admin ? t("logged in: admin") : t("logged in");
+  case remote::Done: return s->admin ? t("logged in: admin") : s->readOnly ? t("read only") : t("logged in");
   case remote::Refused: return t("login refused");
-  default: return t("login: no answer");
+  default: return remote::noAnswer(*s) == remote::Password ? t("needs password?") : remote::noAnswer(*s) == remote::WrongPassword ? t("wrong password?") : t("login: no answer");
   }
 }
 String remoteResult(const Peer& p) {

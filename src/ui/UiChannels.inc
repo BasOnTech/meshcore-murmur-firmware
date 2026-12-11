@@ -444,8 +444,9 @@ void channelRegionSave() {
 }
 // Chat settings (MNU in a chat). A channel: its scope (region), the beep of its new messages, its QR code, inviting a
 // chat contact and leaving it (not Public); a direct chat: blocking or unblocking the contact (mesh/Blocklist.h);
-// every chat: erasing its messages. The scope opens the same region list
-// as the card (UiPick.inc), whose "Type a region" row opens the card's region editor.
+// a room: its password, typed into the Login editor of the room's page (UiRemote.inc); every chat: erasing its
+// messages. The scope opens the same region list as the card (UiPick.inc), whose "Type a region" row opens the card's
+// region editor.
 enum ChatMenuRow { MenuPaste,
                    MenuScope,
                    MenuSound,
@@ -454,7 +455,8 @@ enum ChatMenuRow { MenuPaste,
                    MenuInvite,
                    MenuErase,
                    MenuLeave,
-                   MenuBlock };
+                   MenuBlock,
+                   MenuRoomPassword };
 bool menuQr = false; // the channel's QR code fills the menu; BACK or OK closes it
 // The ChatMenu page also holds the menu of a picked message (msgMenu, opened by OK or MNU on it); msgInfo fills it with
 // the message's details, BACK closes them.
@@ -462,7 +464,6 @@ bool msgMenu = false, msgInfo = false;
 void drawMessageMenu();
 void messageMenuKey(int key);
 void messageMenuStatus(JsonDocument& d);
-bool regionEditPage() { return page == ChannelInfo || page == ChatMenu; }
 const channels::Channel* menuChannel() { return channels::isChannel(recipient) ? meshRadio.channel(recipient) : nullptr; }
 // The direct chat's contact with its key (a room or repeater too), nullptr in a channel.
 Peer* menuPeer() {
@@ -473,11 +474,22 @@ Peer* menuPeer() {
     if(b) return p;
   return nullptr;
 }
+// The chat menu of a room: its editor is the room password's, not a channel's region.
+bool roomPasswordPage() {
+  if(page != ChatMenu || msgMenu) return false;
+  Peer* p = menuPeer();
+  return p && p->type == 3;
+}
+bool regionEditPage() { return page == ChannelInfo || (page == ChatMenu && !roomPasswordPage()); }
+void openRoomPassword(); // UiRemote.inc
+String roomLoginText(uint64_t id); // UiRemote.inc
 int chatMenuList(ChatMenuRow* out) {
   int n = 0;
   const channels::Channel* c = menuChannel();
   bool own = c && !channels::isPublic(c->secret);
   if(clipboard.length()) out[n++] = MenuPaste; // a copied message, first while there is one
+  if(Peer* p = menuPeer())
+    if(p->type == 3) out[n++] = MenuRoomPassword; // what one needs to post in a room
   if(c) {
     out[n++] = MenuScope;
     out[n++] = MenuSound;
@@ -543,7 +555,7 @@ void chatMenuStatus(JsonDocument& d) {
     messageMenuStatus(d);
     return;
   }
-  const char* rows[] = {"paste", "scope", "sound", "delivered", "qr", "invite", "erase", "leave", "block"}; // in ChatMenuRow order
+  const char* rows[] = {"paste", "scope", "sound", "delivered", "qr", "invite", "erase", "leave", "block", "room_password"}; // in ChatMenuRow order
   d["menu_row"] = rows[chatMenuRow(selected)];
   d["menu_qr"] = menuQr;
   if(auto* c = menuChannel()) {
@@ -553,6 +565,8 @@ void chatMenuStatus(JsonDocument& d) {
   } else if(recipient) {
     d["sound"] = chatSound::message(recipient);
     d["sound_delivered"] = chatSound::delivered(recipient);
+    if(Peer* p = menuPeer())
+      if(p->type == 3) d["read_only"] = remote::readOnly(recipient);
   }
   d["messages"] = chatMessages();
 }
@@ -612,6 +626,11 @@ void drawChatMenu() {
       pick = true;
       break;
     case MenuQr: name = t("Show channel QR"); break;
+    case MenuRoomPassword:
+      name = t("Room password");
+      value = roomLoginText(recipient);
+      if(!focus && remote::readOnly(recipient)) color = warn;
+      break;
     case MenuInvite:
       name = t("Invite a contact");
       value = people ? count(people, "contact", "contacts") : String(t("No chat contacts"));
@@ -641,12 +660,14 @@ void drawChatMenu() {
                                                                                         : row == MenuInvite ? t("Sends the channel link in a direct message")
                                                                                         : row == MenuLeave  ? t("History stays; joining again shows it")
                                                                                         : row == MenuBlock  ? t("Drops its messages and adverts on this device")
+                                                                                        : row == MenuRoomPassword ? t("Logs in with it: without it a room may let you read only")
                                                                                                             : t("This chat only, on this device");
   text(10, 207, fit(hint, 300, small), textSubtle, small);
   if(row == MenuPaste) footer({{"OK", t("Paste")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(row == MenuScope) footer({{"OK", t("Choose region")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(row == MenuErase || row == MenuLeave) footer({{"OK", deleteArmed ? (row == MenuErase ? t("Erase") : t("Leave")) : t("Confirm...")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(row == MenuQr) footer({{"OK", t("Show")}, {"^v", t("Select")}, {"BACK", t("Back")}});
+  else if(row == MenuRoomPassword) footer({{"OK", t("Enter")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(row == MenuInvite) footer({{"OK", t("Choose contact")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(row == MenuBlock) footer({{"OK", blocklist::keyBlocked(menuPeer()->publicKey) ? t("Unblock") : t("Block")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else footer({{"<>", t("Change")}, {"OK", t("Change")}, {"^v", t("Select")}, {"BACK", t("Back")}});
@@ -705,6 +726,9 @@ void chatMenuKey(int key) {
   }
   case MenuQr:
     if(!side) menuQr = true;
+    return;
+  case MenuRoomPassword:
+    if(!side) openRoomPassword();
     return;
   case MenuInvite:
     if(!side) openInvitePick();

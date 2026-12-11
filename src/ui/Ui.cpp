@@ -1573,7 +1573,7 @@ void drawEditing() {
                                                : page == ThreadsMenu  ? String(t("Chat name"))
                                                : page == DiceView     ? diceEditTitle()
                                                : page == ServerHome   ? serverEditTitle()
-                                               : page == Remote       ? remoteEditTitle()
+                                               : remoteEditPage()     ? remoteEditTitle()
                                                : freqEditing()        ? String(t("Frequency, MHz"))
                                                : page == Radio && selected != RowName ? String(t("Region"))
                                                : regionEditPage()     ? String(t("Region of the channel"))
@@ -1591,7 +1591,7 @@ void drawEditing() {
   textRight(294, 160, freqEditing() ? String(FreqMin, 0) + "-" + String(FreqMax, 0) + t(" MHz") : String(edit.length()) + "/" + String(key ? 64 : (page == Radio && selected != RowName) || regionEditPage() ? int(regions::NameBytes)
                                                                     : page == ChannelAdd                ? channelEditLimit()
                                                                     : page == ServerHome                ? serverEditLimit()
-                                                                    : page == Remote                    ? remoteEditLimit()
+                                                                    : remoteEditPage()                  ? remoteEditLimit()
                                                                     : pass                              ? 63
                                                                     : page == ChessTourNew              ? 32
                                                                     : page == PetView                   ? 15
@@ -1604,7 +1604,7 @@ void drawEditing() {
     text(26, 160, diceEditHint(), textSubtle, small);
   } else if(page == ChannelAdd) {
     text(26, 160, fit(channelEditHint(), 230, small), textSubtle, small);
-  } else if(page == Remote) {
+  } else if(remoteEditPage()) {
     text(26, 160, remoteEdit == EditPassword ? t("Saved after a successful login") : t("As in the MeshCore app: ver, get name, neighbors..."), textSubtle, small);
   } else if(page == ServerHome) {
     text(26, 160, serverEditHint(), textSubtle, small);
@@ -1616,7 +1616,7 @@ void drawEditing() {
     text(26, 160, t("On this board only; empty: the original"), textSubtle, small);
   } else if(pass) text(26, 160, t("8-63 characters"), textSubtle, small);
   text(26, 175, page == DiceView ? diceEditOk() : page == ChannelAdd ? channelEditOk()
-                                                : page == Remote     ? (remoteEdit == EditPassword ? t("OK: log in   BACK: cancel") : t("OK: send   BACK: cancel"))
+                                                : remoteEditPage()   ? (remoteEdit == EditPassword ? t("OK: log in   BACK: cancel") : t("OK: send   BACK: cancel"))
                                                 : serverPostEdit()   ? t("OK: post   BACK: cancel")
                                                                      : t("OK: save   BACK: cancel"),
        textMuted, small);
@@ -1980,7 +1980,7 @@ void uiKey(int key) {
         serverSaveEdit();
         return;
       }
-      if(page == Remote) {
+      if(remoteEditPage()) {
         remoteSaveEdit();
         return;
       }
@@ -2033,7 +2033,7 @@ void uiKey(int key) {
       if(edit.length() + ch.length() <= (freqEditing() ? FreqChars : page == Network ? 64u : (page == Radio && selected != RowName) || regionEditPage() ? regions::NameBytes
                                                                : page == NetList                   ? 63u
                                                                : page == ServerHome                ? serverEditLimit()
-                                                               : page == Remote                    ? remoteEditLimit()
+                                                               : remoteEditPage()                  ? remoteEditLimit()
                                                                : page == ChannelAdd                ? channelEditLimit()
                                                                : page == ChessTourNew              ? 32u
                                                                : page == PetView                   ? 15u
@@ -2464,6 +2464,7 @@ void uiTick() {
                                                                                                                                                      : accent);
     }
   }
+  remotePasswordTick(); // a room login that came back read only asks for the room password
   if(toast.length() && now - toastAt >= 3500) {
     toast = "";
     dirty = true;

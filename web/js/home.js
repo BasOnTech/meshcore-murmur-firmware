@@ -12,7 +12,7 @@ function show(){
  if(next==='chat'&&prev==='node')cameFrom.chat='node/'+param;else if(next==='chat'&&prev!=='chat')delete cameFrom.chat;
  leave(prev,next);route=next;param=arg;
  for(const s of document.querySelectorAll('.page'))s.hidden=s.id!=='p-'+route;document.body.dataset.route=route;
- enter(route,prev);render();if(route==='node')loadRemote();if(prev!==next&&route!=='chat')window.scrollTo(0,0)} // a chat places itself (placeChat)
+ enter(route,prev);render();if(route==='node'||route==='chat'&&peer(recipient)?.type===3)loadRemote();if(prev!==next&&route!=='chat')window.scrollTo(0,0)} // a chat places itself (placeChat)
 function parent(){const up=cameFrom[route]||(route==='chinfo'?'chat/'+param:route==='duel'?duelGame(param)?.kind||'games':PAGES[route][1])||'home';return up==='games'&&serverRole()?'home':up} // a repeater or room shows its pet on the home page
 function leave(prev,next){
  if(prev==='chat'){drafts.set(recipient,$('text').value);setReply(null);saveChatPos();chatNewKey='';$('toBottom').hidden=true}
