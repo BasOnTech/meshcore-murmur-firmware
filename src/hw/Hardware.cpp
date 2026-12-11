@@ -12,7 +12,52 @@
 #include <driver/rtc_io.h>
 #include <esp_heap_caps.h>
 #include <sys/time.h>
+#include <driver/spi_master.h>
+#include <esp_rom_gpio.h>
+#include <soc/gpio_sig_map.h>
 Hardware hardware;
+// The flush's pixel data on SPI3 with DMA (Hardware.h, strip). The bus has no pins of its own: pixelsBegin routes
+// the screen's clock and data pins to it through the GPIO matrix, pixelsEnd back to SPI2 (FSPI) as Arduino's
+// spiAttachSCK/spiAttachMOSI do. Both clocks idle low in mode 0, so the hand-over clocks no bit into the panel;
+// its CS and D/C are plain GPIOs that Adafruit's driver keeps (CS low, D/C data) between the two.
+static spi_device_handle_t pixelDevice = nullptr;
+static bool pixelPending = false;
+static void pixelsSetup() {
+  spi_bus_config_t bus = {};
+  bus.mosi_io_num = bus.miso_io_num = bus.sclk_io_num = bus.quadwp_io_num = bus.quadhd_io_num = -1;
+  bus.max_transfer_sz = Hardware::StripPixels * 2;
+  spi_device_interface_config_t dev = {};
+  dev.mode = 0;
+  dev.clock_speed_hz = 80000000; // as display.setSPISpeed: APB/1
+  dev.spics_io_num = -1;
+  dev.queue_size = 1;
+  dev.flags = SPI_DEVICE_HALFDUPLEX | SPI_DEVICE_NO_DUMMY; // transmit only
+  if(spi_bus_initialize(SPI3_HOST, &bus, SPI_DMA_CH_AUTO) != ESP_OK) return;
+  if(spi_bus_add_device(SPI3_HOST, &dev, &pixelDevice) != ESP_OK) {
+    pixelDevice = nullptr;
+    spi_bus_free(SPI3_HOST);
+  }
+}
+bool Hardware::pixelsBegin() {
+  if(!pixelDevice) return false;
+  esp_rom_gpio_connect_out_signal(pins::spiClock, SPI3_CLK_OUT_IDX, false, false);
+  esp_rom_gpio_connect_out_signal(pins::spiMosi, SPI3_D_OUT_IDX, false, false);
+  return true;
+}
+void Hardware::pixelsSend(const uint16_t* pixels, size_t count) {
+  if(pixelPending) spi_device_polling_end(pixelDevice, portMAX_DELAY);
+  static spi_transaction_t trans;
+  trans = {};
+  trans.length = count * 16;
+  trans.tx_buffer = pixels;
+  pixelPending = spi_device_polling_start(pixelDevice, &trans, portMAX_DELAY) == ESP_OK;
+}
+void Hardware::pixelsEnd() {
+  if(pixelPending) spi_device_polling_end(pixelDevice, portMAX_DELAY);
+  pixelPending = false;
+  esp_rom_gpio_connect_out_signal(pins::spiClock, FSPICLK_OUT_IDX, false, false);
+  esp_rom_gpio_connect_out_signal(pins::spiMosi, FSPID_OUT_IDX, false, false);
+}
 // The keyboard controller: 0x6c on the M9 V1.0, 0x6d on a later board (the stock firmware names V1.0 and V1.1).
 // The first address that answers is kept and names the revision (boardName).
 static uint8_t keyboardAt = pins::keyboardAddress;
@@ -194,6 +239,14 @@ void Hardware::begin() {
     Serial.println("FATAL framebuffer allocation");
     while(true) delay(1000);
   }
+  for(auto& s : strip) {
+    s = static_cast<uint16_t*>(heap_caps_malloc(StripPixels * 2, MALLOC_CAP_DMA | MALLOC_CAP_INTERNAL));
+    if(!s) {
+      Serial.println("FATAL strip allocation");
+      while(true) delay(1000);
+    }
+  }
+  pixelsSetup();
   font.begin(*canvas);
   font.setFont(u8g2_font_6x13_t_cyrillic);
   font.setFontMode(1);

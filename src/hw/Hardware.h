@@ -31,6 +31,15 @@ class Hardware {
   uint64_t shownHash[HashRows] = {}; // a hash of each row last sent to the panel: flush() sends only the rows that differ
   bool shownValid = false;           // false: the next flush sends the whole frame
   uint32_t flushRows = 0;    // rows sent by the last flush
+  // The flush's pixel data by DMA (Hardware.cpp): two strips of columns, one filled while the other goes out.
+  // The screen shares its SPI pins with the radio and the SD on Arduino's SPI bus (SPI2), whose driver sends 64 bytes
+  // at a time and waits for each: a whole frame took 36 ms instead of 15. Within a flush, with that bus's lock held
+  // (startWrite), the clock and data pins are handed to SPI3, otherwise unused, and given back after the last strip.
+  static constexpr int StripColumns = 16, StripPixels = StripColumns * 240;
+  uint16_t* strip[2] = {}; // internal DMA-capable RAM; nullptr until begin()
+  bool pixelsBegin();      // false: no DMA, the strips go through display.writePixels (byte order swapped there)
+  void pixelsSend(const uint16_t* pixels, size_t count); // big-endian; waits for the strip before it first
+  void pixelsEnd();        // waits for the last strip and gives the pins back to SPI2
 #endif
   U8G2_FOR_ADAFRUIT_GFX font;
   TinyGPSPlus gps;
@@ -208,8 +217,7 @@ inline void flushChangedRows(Hardware& h) {
   // canvas column x is memory row 319 - x, CASET y): the scan overtakes the write at most once, along a straight
   // line. Restored to rotation 1's MY|MV after the frame.
   static constexpr uint8_t Native = 0x80, Landscape = 0xA0; // ST77XX_MADCTL_MY; MY | MV
-  static constexpr int Strip = 16;                           // columns gathered at a time: one PSRAM cache line a row
-  static uint16_t line[Strip * 240];
+  static constexpr int Strip = Hardware::StripColumns; // columns gathered at a time: one PSRAM cache line a row
   int first = -1, last = -1;
   for(int y = 0; y < H; y++)
     if(changed(y)) {
@@ -222,14 +230,22 @@ inline void flushChangedRows(Hardware& h) {
     h.display.sendCommand(ST77XX_MADCTL, &Native, 1);
     h.display.startWrite();
     h.display.setAddrWindow(first, 0, rows, W); // CASET first..last, RASET every column
-    for(int x0 = 0; x0 < W; x0 += Strip) {
+    const bool dma = h.pixelsBegin();
+    int k = 0;
+    for(int x0 = 0; x0 < W; x0 += Strip, k ^= 1) {
       const int n = min(Strip, W - x0);
+      uint16_t* line = h.strip[k]; // the other strip may still be going out
       for(int r = 0; r < rows; r++) {
         const uint16_t* src = buf + (first + r) * W + x0;
-        for(int i = 0; i < n; i++) line[i * rows + r] = src[i];
+        if(dma)
+          for(int i = 0; i < n; i++) line[i * rows + r] = __builtin_bswap16(src[i]); // the panel takes big-endian
+        else
+          for(int i = 0; i < n; i++) line[i * rows + r] = src[i];
       }
-      h.display.writePixels(line, uint32_t(n) * rows);
+      if(dma) h.pixelsSend(line, size_t(n) * rows);
+      else h.display.writePixels(line, uint32_t(n) * rows);
     }
+    if(dma) h.pixelsEnd();
     h.display.endWrite();
     h.display.sendCommand(ST77XX_MADCTL, &Landscape, 1);
     h.flushRows = rows;
