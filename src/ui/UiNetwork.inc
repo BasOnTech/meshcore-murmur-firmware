@@ -79,7 +79,7 @@ void drawNetwork() {
     return;
   }
   auto& d = g();
-  bool wifi = portalActive(), ble = bleActive(), web = internet.enabled;
+  bool wifi = portalActive(), ble = bleActive();
   int y = 25;
   auto cardAt = [&](int i, int h, Icon ic, const String& name, const String& state, bool on) {bool focus=selected==i;target(8,y,304,h,i);panel(8,y,304,h,focus?surfaceFocus:surfaceCard,radiusCard);if(focus)ring(8,y,304,h,radiusCard);d.fillRoundRect(16,y+7,24,24,radiusWell,surfaceWell);icon(ic,28,y+19,7,on?info:iconSubtle,surfaceWell);text(48,y+17,name,textPrimary,bold);text(48,y+30,fit(state,220,small),textMuted,small); };
   int wh = wifi ? 56 : 38;
@@ -96,7 +96,7 @@ void drawNetwork() {
   y += wh + 6;
   int ih = internet.online() ? 56 : 38;
   cardAt(1, ih, IcWifi, t("Internet over Wi-Fi"), internet.stateText(), internet.online());
-  toggle(274, y + 11, web);
+  tri(298, y + 19, 1, 4, selected == 1 ? accent : iconSubtle); // OK opens its page: an arrow, not a switch
   if(internet.online()) {
     text(48, y + 48, "http://" + internet.address(), accent, bold);
     int pw = measure(groupedPassword(), bold);
