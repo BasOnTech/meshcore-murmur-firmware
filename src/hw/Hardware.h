@@ -169,7 +169,7 @@ class Hardware {
 };
 extern Hardware hardware;
 #if !defined(MM_HELTEC_V4) && !defined(MM_COMPACT) && !defined(MM_UI_PREVIEW)
-// The 320x240 ST7789 screen (M9): the canvas goes out in bands of changed rows. A moved cursor,
+// The 320x240 ST7789 screen (M9): the canvas goes out from its first changed row to its last. A moved cursor,
 // the status bar clock or a toast sends a few rows instead of all 240 (150 KB, over 15 ms at 80 MHz).
 // A row is compared by a 64-bit hash kept in internal RAM rather than against a copy of the last frame:
 // the canvas is in PSRAM, and comparing with a copy read both frames (300 KB) and wrote the changed rows again.
@@ -201,21 +201,39 @@ inline void flushChangedRows(Hardware& h) {
     h.shownHash[y] = v;
     return differs;
   };
-  h.flushRows = 0;
-  h.display.startWrite();
-  for(int y = 0; y < H;) {
-    if(!changed(y)) {
-      y++;
-      continue;
+  // The panel is portrait: it refreshes along our columns. Rows written in landscape (MADCTL MV) met its scan line on
+  // a diagonal, so a moving highlight showed a triangle of the old frame; and two bands written one after the other
+  // (the old and the new highlight) could be split by a refresh, both rows lit or neither for a frame. So the rows
+  // from the first changed to the last go out in one window, column by column in the panel's own order (MY only:
+  // canvas column x is memory row 319 - x, CASET y): the scan overtakes the write at most once, along a straight
+  // line. Restored to rotation 1's MY|MV after the frame.
+  static constexpr uint8_t Native = 0x80, Landscape = 0xA0; // ST77XX_MADCTL_MY; MY | MV
+  static constexpr int Strip = 16;                           // columns gathered at a time: one PSRAM cache line a row
+  static uint16_t line[Strip * 240];
+  int first = -1, last = -1;
+  for(int y = 0; y < H; y++)
+    if(changed(y)) {
+      if(first < 0) first = y;
+      last = y;
     }
-    int end = y + 1;
-    while(end < H && changed(end)) end++;
-    h.display.setAddrWindow(0, y, W, end - y);
-    h.display.writePixels(buf + y * W, uint32_t(end - y) * W);
-    h.flushRows += end - y;
-    y = end + 1; // row end was hashed above and is unchanged
+  h.flushRows = 0;
+  if(first >= 0) {
+    const int rows = last - first + 1;
+    h.display.sendCommand(ST77XX_MADCTL, &Native, 1);
+    h.display.startWrite();
+    h.display.setAddrWindow(first, 0, rows, W); // CASET first..last, RASET every column
+    for(int x0 = 0; x0 < W; x0 += Strip) {
+      const int n = min(Strip, W - x0);
+      for(int r = 0; r < rows; r++) {
+        const uint16_t* src = buf + (first + r) * W + x0;
+        for(int i = 0; i < n; i++) line[i * rows + r] = src[i];
+      }
+      h.display.writePixels(line, uint32_t(n) * rows);
+    }
+    h.display.endWrite();
+    h.display.sendCommand(ST77XX_MADCTL, &Landscape, 1);
+    h.flushRows = rows;
   }
-  h.display.endWrite();
   h.shownValid = true;
 }
 #endif
