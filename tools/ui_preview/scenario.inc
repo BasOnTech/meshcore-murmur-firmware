@@ -73,7 +73,9 @@ static void scenario(){
  key(13);if(uiStatus().indexOf("\"map_path\"")<0||uiStatus().indexOf("\"hops_located\":1")<0){fprintf(stderr,"Show path on map did not open the path: %s\n",uiStatus().c_str());exit(1);}shot("map-path");
  key(0x86);if(uiStatus().indexOf("\"page\":\"chat_menu\"")<0||uiStatus().indexOf("\"menu_row\":\"map\"")<0){fprintf(stderr,"BACK on the path did not return to the message menu: %s\n",uiStatus().c_str());exit(1);}for(int i=0;i<6&&uiStatus().indexOf("\"menu_row\":\"info\"")<0;i++)key(0xb5);key(13); // the details again, as the line below expects
  key(0x86);key(0x86);if(uiStatus().indexOf("\"page\":\"chat\"")<0||uiStatus().indexOf("\"chat_pick\"")<0){fprintf(stderr,"BACK from the message menu lost the pick: %s\n",uiStatus().c_str());exit(1);}
- key(0x86);if(uiStatus().indexOf("\"page\":\"chat\"")<0||uiStatus().indexOf("\"chat_pick\"")>=0){fprintf(stderr,"BACK did not let go of the pick: %s\n",uiStatus().c_str());exit(1);}
+ // BACK with a message picked leaves the chat at once, letting go of the pick; OK opens the chat again.
+ key(0x86);if(uiStatus().indexOf("\"page\":\"threads\"")<0){fprintf(stderr,"BACK with a picked message did not leave the chat: %s\n",uiStatus().c_str());exit(1);}
+ key(13);if(uiStatus().indexOf("\"page\":\"chat\"")<0||uiStatus().indexOf("\"chat_pick\"")>=0){fprintf(stderr,"The chat opened again with a picked message: %s\n",uiStatus().c_str());exit(1);}
  // Reply writes the mention into the composer (after the chat's draft is restored); DEL empties it again.
  key(0xb5);key(0xb5);key(0x83);key(13);if(uiStatus().indexOf("\"page\":\"chat\"")<0||uiStatus().indexOf("\"composer\":\"@[")<0){fprintf(stderr,"Reply did not put the mention into the composer: %s\n",uiStatus().c_str());exit(1);}shot("chat-reply");
  for(int i=0;i<40&&uiStatus().indexOf("\"composer\":\"\"")<0;i++)key(8);
@@ -121,7 +123,7 @@ static void scenario(){
   must(uiStatus().indexOf("\"menu_row\":\"resend\"")>=0,"Send again first for a message not confirmed");shot("message-menu-failed");
   for(int i=0;i<4&&uiStatus().indexOf("\"menu_row\":\"info\"")<0;i++)key(0xb6);
   key(13);must(uiStatus().indexOf("\"message_info\":true")>=0,"Details open");shot("message-info-alone");
-  for(int i=0;i<4&&(uiStatus().indexOf("\"page\":\"chat\"")<0||uiStatus().indexOf("\"chat_pick\"")>=0);i++)key(0x86);
+  for(int i=0;i<4&&uiStatus().indexOf("\"page\":\"chat\"")<0;i++)key(0x86); // not further: BACK there leaves the chat
   must(uiStatus().indexOf("\"page\":\"chat\"")>=0,"back in the chat");
   meshRadio.eraseHistory([](const ChatMessage& m,uint64_t){return m.id==910;},0);
   ChatMessage c=base;c.outgoing=true;c.source=meshRadio.nodeId;c.destination=wire::Broadcast;c.status=ChatMessage::Sent;c.heard=0;c.timestamp=time(nullptr)-60;c.uptime=0;
