@@ -144,6 +144,25 @@ ChatMessage* pickedMessage() {
   return j < 0 ? nullptr : &meshRadio.history[list[j]];
 }
 void openMessageMenu(); // UiChannels.inc
+// The lines of a message's text at a width, remembered by a hash of the text as shown and the width: placing the
+// chat wrapped all its messages (up to 64) on every frame, not only those in view. A text that changes (an
+// invitation once joined, another screen language) hashes differently, so nothing needs clearing.
+unsigned bubbleRows(const ChatMessage& m, int px) {
+  static struct {
+    uint32_t key;
+    uint8_t rows;
+  } seen[128] = {};
+  const String s = bubbleText(m);
+  uint32_t h = 2166136261u ^ uint32_t(px);
+  for(unsigned i = 0; i < s.length(); i++) h = (h ^ uint8_t(s[i])) * 16777619u;
+  h |= 1; // 0 marks an empty slot
+  auto& e = seen[(h ^ h >> 16) & 127];
+  if(e.key == h) return e.rows;
+  String lines[7];
+  e.rows = wrap(s, lines, 7, px);
+  e.key = h;
+  return e.rows;
+}
 void drawChat() {
   auto& d = g();
   Peer* p = peerOf(recipient);
@@ -179,8 +198,7 @@ void drawChat() {
     long day = dayNumber(meshRadio.history[indices[j]].timestamp);
     newDay[j] = day >= 0 && (!j || dayNumber(meshRadio.history[indices[j - 1]].timestamp) != day);
     cont[j] = !newDay[j] && config.mergeMessages && j && sameSender(meshRadio.history[indices[j]], meshRadio.history[indices[j - 1]]);
-    String lines[7];
-    heights[j] = (newDay[j] ? dayH : 0) + (cont[j] ? 0 : 11) + wrap(bubbleText(meshRadio.history[indices[j]]), lines, 7, textWidth(j)) * pitch;
+    heights[j] = (newDay[j] ? dayH : 0) + (cont[j] ? 0 : 11) + bubbleRows(meshRadio.history[indices[j]], textWidth(j)) * pitch;
     content += heights[j] + (j ? (cont[j] ? mergedGap : gap) : 0);
   }
   int floor = boxY - 5, view = floor - top - 8, range = max(0, content - view); // 4 px clear of the bars at either end

@@ -3,6 +3,16 @@
 What was checked on the boards for each Murmur release, newest first. Building or packaging an image is not a
 hardware check, and a result belongs to the image it was taken on, not to every image with the same version.
 
+> **After 1.10.1, M9 (11 December 2026): screen frames sent by DMA, chat line counts remembered.** Uncommitted
+> images on 8756c6e installed on the user's M9 (v1.1) with `pio run -e m9 -t upload`; the Heltec V4 was only built.
+> The full pass was not run. `uiperf` over the same key sequence (Home, Chats, a chat, the map): temporary timing
+> images spent 6.3 ms a frame hashing rows, 2.5 ms gathering columns and ~18 ms in Arduino's SPI writes
+> (SPI clock register at 80 MHz, so the time was its 64-byte chunks); the longest flush (a whole frame) 46 → 24 ms
+> with DMA on SPI3 (boot 398), averages Home 25.6 → 16.1, Chats 37.8 → 20.9 ms. Chat drawing 24.7 → 21.2 ms on a
+> chat with a few messages (boot 399). After the flushes the radio kept receiving (15 packets in 193 s) and map
+> tiles loaded from the SD; no restart. The simulator's 308 M9 screens match the previous code except message
+> times. Not checked: the picture on the panel by eye, sending over LoRa during screen updates, the physical keys.
+
 > **After 1.10.1, M9 (11 December 2026): map tiles read ahead and a scaled placeholder.** Uncommitted images on
 > fa692c9 installed on the user's M9 (v1.1) with `pio run -e m9 -t upload`; the Heltec V4 and V4-R8 were only built.
 > The full pass was not run. The ROM's CRC-32 and a 1 ms pause between read passes (boot 392): a 155 KB tile
