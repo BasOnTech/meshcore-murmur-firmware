@@ -42,6 +42,9 @@ bool bleEver=false;bool bleActive(){return bleOn;}void bleToggle(){bleOn=!bleOn;
 // Repeater and room sessions (src/mesh/Remote.inc): fake answers, set up with the nodes below.
 namespace remote{Session sessions[MaxSessions];Trace trace;
 Session* find(uint64_t id){for(auto& x:sessions)if(x.id&&x.id==id)return &x;return nullptr;}
+uint64_t passwordFor=0;uint32_t passwordAsks=0;
+bool readOnly(uint64_t id){Session* s=find(id);return s&&s->login==Done&&s->readOnly;}
+NoAnswer noAnswer(const Session& s){return s.login!=Silent?Answered:!s.nearby?Unreachable:s.password[0]?WrongPassword:Password;}
 bool login(uint64_t,const String&,bool){return true;}bool status(uint64_t){return true;}bool command(uint64_t,const String&){return true;}bool traceTo(uint64_t){return true;}
 bool traceable(uint64_t id){Peer* p=nullptr;for(unsigned i=0;i<meshRadio.peerCount;i++)if(meshRadio.peers[i].id==id)p=&meshRadio.peers[i];return p&&(p->type==2||(p->pathLength!=255&&(p->pathLength&63)));}
 bool saved(uint64_t){return true;}void tick(){}String json(){return "{}";}String usbCommand(const String&){return "OK";}}
