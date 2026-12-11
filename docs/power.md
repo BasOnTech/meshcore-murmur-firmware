@@ -7,6 +7,13 @@ it without waiting for the timeout. Buttons, GPS and USB are serviced between wa
 commands or buttons retain the fast loop for 1 s, so a client that polls every few seconds still
 leaves idle time. Transmission and queued sends retain the fast loop.
 
+With the screen on, the same wait lasts up to 10 ms, except while work runs in slices of the loop (a map view
+reading its tiles from the SD, a spectrum sweep, the Wi-Fi internet client or the access point), which keeps
+the 2 ms pause. On the owner's idle M9 screen (11 December 2026) the loop ran ~320 times a second with the 2 ms
+pause, 29 % of the time busy at 160 MHz; with the 10 ms wait ~110 times and 15 %, and 12 % with the keyboard's
+I2C bus at 400 kHz (a key read 800 → 334 µs; 100 kHz is kept if the controller does not answer at 400). The
+current this saves was not measured.
+
 This blocks a FreeRTOS task, rather than forcibly powering down the CPU. Other tasks and BLE/Wi-Fi
 continue running. Actual CPU sleep depends on the core, drivers, USB and peripherals. ESP32 keeps
 its existing 80 MHz and repeater/room light sleep under their original conditions. Clock changes
@@ -47,8 +54,8 @@ light sleep. The meter includes the charger; the current from the cell on batter
 
 `status` fields `idle_waits`, `idle_wait_ms` and `idle_radio_events` count task waits, their elapsed
 time and LoRa notifications received while waiting. They do not measure current or CPU sleep.
-`sleeps`, `sleep_ms` and `slow_ms` remain separate ESP32 counters. A lit screen and active use
-retain the fast loop.
+`sleeps`, `sleep_ms` and `slow_ms` remain separate ESP32 counters (the waits with the screen on count
+too). Active use (the first second after input, sliced work) retains the fast loop.
 
 Run `python tools/hw/power_check.py --port PORT --peer PEER_PORT`. It temporarily changes only the
 screen timeout, checks real advert reception during idle, USB and simulated UI wake-up, then

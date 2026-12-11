@@ -339,7 +339,10 @@ production UI, but not the physical buttons. Node JavaScript checks do not repla
 ## Power saving
 
 The shared code waits up to 20 ms for the LoRa IRQ notification with the screen off and no active send, radar/CSI or
-probes, in all roles. After a USB/BLE command or a button press the fast loop is held for 1 s. `idle_waits`,
+probes, in all roles; with the screen on up to 10 ms, unless sliced work runs (map tiles from the SD, a spectrum
+sweep, Wi-Fi internet or the access point: `slicedWork` in `src/core/Power.cpp`; add new such work there). After a
+USB/BLE command or a button press the fast loop is held for 1 s. The M9 keyboard bus runs at 400 kHz (100 kHz
+fallback). `idle_waits`,
 `idle_wait_ms`, `idle_radio_events` measure the task's waiting, not CPU sleep or current. Check —
 `tools/hw/power_check.py --port PORT --peer PORT`; when checking a direct message, do not poll the receiver's USB until
 the ACK. After a message the screen may turn off again on its timer — a late read of `screen_off` does not prove there

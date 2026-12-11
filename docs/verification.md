@@ -3,6 +3,14 @@
 What was checked on the boards for each Murmur release, newest first. Building or packaging an image is not a
 hardware check, and a result belongs to the image it was taken on, not to every image with the same version.
 
+> **After 1.10.1, M9 (11 December 2026): a resting loop with the screen on, the keyboard bus at 400 kHz.**
+> Uncommitted images on d8857a7 installed on the user's M9 (v1.1) with `pio run -e m9 -t upload`; the Heltec V4 and
+> V4-R8 were only built. The full pass was not run. A temporary profile with switches in one image (boot 389), 10 s
+> windows on an idle lit screen: the 2 ms pause ran the loop ~320 times a second, 29 % busy; the 10 ms wait ~110
+> times, 15 %; with the keyboard bus at 400 kHz 12 % (a key read 800 → 334 µs). A map view read its tiles as fast
+> as before (148 ms for 139 KB). The final image (boot 390) found the keyboard. Not checked: the physical keys at
+> 400 kHz and the latency of a first key, the current saved, the Heltec on hardware.
+
 > **After 1.10.1, M9 (11 December 2026): faster map reading from the SD.** Uncommitted images on 353a797 installed on
 > the user's M9 (v1.1) with `pio run -e m9 -t upload`; the Heltec V4 and V4-R8 were only built. The full pass was not
 > run. Offline at zoom 11, `map reload` then `map info`: the old loader with timing only (boot 378) took 6.4 s for

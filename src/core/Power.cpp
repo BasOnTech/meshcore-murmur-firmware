@@ -14,6 +14,11 @@
 #include "games/chess/ChessTour.h"
 #include "games/pet/Pet.h"
 #include "games/dice/Dice.h"
+#if !defined(MM_COMPACT)
+#include "apps/Maps.h"
+#include "apps/Spectrum.h"
+#include "net/Internet.h"
+#endif
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
 #include <esp_sleep.h>
@@ -23,6 +28,17 @@ namespace {
 TaskHandle_t volatile idleTask = nullptr;
 uint32_t inputAt = 0, idleWaits = 0, idleMs = 0, radioEvents = 0;
 constexpr uint32_t IdlePollMs = 20; // below the 30 ms button debounce; also drains GPS/USB regularly
+// With the screen on: still under a 30 fps frame and close to the M9's 15 ms keyboard poll (the first second after
+// a key keeps the 2 ms pause). The 2 ms pause alone ran the loop ~320 times a second on an idle M9 screen, 29 % of
+// the CPU at 160 MHz; this wait, ~110 times and 15 %.
+constexpr uint32_t ScreenPollMs = 10;
+// Work done in slices of the loop that a longer wait would slow down.
+bool slicedWork() {
+#if !defined(MM_COMPACT)
+  if(maps.reading() || spectrum::sweeping() || internet.state != Internet::Off) return true;
+#endif
+  return portalActive();
+}
 }
 void IRAM_ATTR powerRadioIrq() {
   // Called only from the RadioLib GPIO ISR. A pending notification also closes the race
@@ -36,8 +52,9 @@ void IRAM_ATTR powerRadioIrq() {
 namespace {
 void waitForRadio(bool usbIdle) {
   if(!idleTask) idleTask = xTaskGetCurrentTaskHandle();
-  if(!usbIdle || !uiScreenOff() || radar.active || radar.csi != Radar::CsiOff || wifiProbeActive() || bleProbeActive() || !meshRadio.ready || meshRadio.busy() ||
-     millis() - inputAt < 1000 || digitalRead(pins::radioIrq) == HIGH) {
+  bool screenOn = !uiScreenOff();
+  if(!usbIdle || radar.active || radar.csi != Radar::CsiOff || wifiProbeActive() || bleProbeActive() || !meshRadio.ready || meshRadio.busy() ||
+     millis() - inputAt < 1000 || digitalRead(pins::radioIrq) == HIGH || (screenOn && slicedWork())) {
     ulTaskNotifyTake(pdTRUE, 0);
     delay(2);
     return;
@@ -45,7 +62,7 @@ void waitForRadio(bool usbIdle) {
   // Block the task, rather than putting the CPU to sleep from application context.
   // BLE and USB tasks remain runnable; RX/TX IRQs release this wait immediately.
   uint32_t start = millis();
-  if(ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(IdlePollMs))) radioEvents++;
+  if(ulTaskNotifyTake(pdTRUE, pdMS_TO_TICKS(screenOn ? ScreenPollMs : IdlePollMs))) radioEvents++;
   idleWaits++;
   idleMs += millis() - start;
 }

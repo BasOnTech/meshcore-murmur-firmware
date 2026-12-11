@@ -201,9 +201,15 @@ void Hardware::begin() {
   flush();
   Wire.begin(pins::sda, pins::scl, 100000);
   Wire.setTimeOut(20);
-  Wire1.begin(pins::keyboardSda, pins::keyboardScl, 100000);
+  // The keyboard is alone on its bus: at 400 kHz a key read takes a third of the time at 100 kHz (read 66 times a
+  // second). A controller that does not answer at that gets 100 kHz.
+  Wire1.begin(pins::keyboardSda, pins::keyboardScl, 400000);
   Wire1.setTimeOut(20);
   keyboardOk = probeKeyboard();
+  if(!keyboardOk) {
+    Wire1.setClock(100000);
+    keyboardOk = probeKeyboard();
+  }
   if(keyboardOk) read(Wire1, keyboardAt, 0xfe, &keyboardFw, 1, true);
   setGps(config.gps); // after the keyboard: its address tells the board revision
   rtcOk = rtc.begin(&Wire);
