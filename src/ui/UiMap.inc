@@ -298,7 +298,9 @@ void drawMap() {
       d.drawFastVLine(160, 112, 17, graphicPrimary);
       d.drawCircle(160, 120, 5, surfaceBar);
     }
-    if(!maps.visibleTiles) {
+    // A view read from the SD usually takes about a second: the notice shows only when it takes longer than 2 s.
+    bool notice = maps.fetching || !maps.waiting || maps.waitedMs() >= 2000;
+    if(!maps.visibleTiles && notice) {
       panel(30, 96, 260, 44, surfaceCard, radiusCard);
       textCenter(160, 114, maps.fetching ? t("Downloading map...") : maps.waiting ? t("Reading map from SD...")
                                                                    : online       ? t("Tiles unavailable")

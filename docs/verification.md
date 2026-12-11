@@ -3,6 +3,21 @@
 What was checked on the boards for each Murmur release, newest first. Building or packaging an image is not a
 hardware check, and a result belongs to the image it was taken on, not to every image with the same version.
 
+> **After 1.10.1, M9 (11 December 2026): faster map reading from the SD.** Uncommitted images on 353a797 installed on
+> the user's M9 (v1.1) with `pio run -e m9 -t upload`; the Heltec V4 and V4-R8 were only built. The full pass was not
+> run. Offline at zoom 11, `map reload` then `map info`: the old loader with timing only (boot 378) took 6.4 s for
+> the view's four tiles (~1.5 s for a 154 KB tile); 20 MHz, 4 KB reads for 8 ms per pass, the next tile at once and
+> one open per tile (boot 379) 1.12 s; 20 ms per pass (boot 380) 0.96–0.98 s (~215 ms a tile). Panning and zooming
+> loaded every tile the card has (the two missing ones are not on it, `map tile` confirmed); no restart, no damaged
+> tile. The notice "Reading map from SD..." shows only after 2 s of waiting (boot 381): the view after
+> `map reload` was complete in 0.98 s; a USB screenshot is too slow to catch the notice's absence during a load, so
+> that part is untested. A loop profile (temporary, boots 384–385) showed ~350 ms of each ~1 s view spent
+> redrawing partial frames; with redraws held while a view reads (boot 387, the final image): zoom 9 (197 KB tiles)
+> 0.89 → 0.74 s, zoom 11 0.96 → 0.83 s; 16 KB reads instead of 4 KB changed nothing (142 ms per 197 KB tile).
+> Panning and zooming after it showed complete views (screenshot); no restart, RX 10 / TX 1 during the checks.
+> Not checked: other SD cards at 20 MHz (the fallback to 4 MHz has not run), LoRa reception while a view loads,
+> the physical keys.
+
 > **After 1.9.0, M9 (9 December 2026): radio area.** Uncommitted images on e079901 installed on the user's M9 (v1.1)
 > with `pio run -e m9 -t upload`; the Heltec V4 and V4-R8 were only built and rendered in the preview. The full pass
 > was not run. First image (four areas, boot 350): the update kept the settings (869.618 MHz, Netherlands, region

@@ -9,11 +9,19 @@
 #include <miniz.h>
 #include "core/Wire.h"
 Maps maps;
+// CRC-32 (zlib's), a byte at a time from a table built on first use.
 uint32_t mapCrc(uint32_t crc, const uint8_t* bytes, size_t size) {
-  while(size--) {
-    crc ^= *bytes++;
-    for(int b = 0; b < 8; b++) crc = (crc >> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+  static uint32_t table[256];
+  static bool built = false;
+  if(!built) {
+    for(uint32_t i = 0; i < 256; i++) {
+      uint32_t c = i;
+      for(int b = 0; b < 8; b++) c = (c >> 1) ^ ((c & 1) ? 0xedb88320 : 0);
+      table[i] = c;
+    }
+    built = true;
   }
+  while(size--) crc = (crc >> 8) ^ table[(crc ^ *bytes++) & 0xff];
   return crc;
 }
 namespace {
@@ -165,6 +173,7 @@ bool Maps::recentlyFailed(int z, int x, int y) {
 void Maps::invalidate() {
   if(input) input.close();
   loading = -1;
+  wantCount = 0;
   for(auto& t : tiles) {
     t.z = -1;
     t.ready = t.missing = t.fetch = false;
@@ -202,10 +211,13 @@ Maps::Tile* Maps::request(int z, int x, int y) {
     return &t;
   }
   uint8_t h[24];
+  tileStart = millis();
   if(available) {
+    // Every open searches the zoom's folder, which can hold thousands of tiles: open first, look for the copy an
+    // interrupted replacement left only when the tile is not there.
     String target = path(z, x, y);
-    if(!SD.exists(target) && SD.exists(target + ".old")) SD.rename(target + ".old", target);
     input = SD.open(target);
+    if(!input && SD.exists(target + ".old") && SD.rename(target + ".old", target)) input = SD.open(target);
   }
   if(!input || input.read(h, 24) != 24 || memcmp(h, "MMT1", 4) || h[4] != z || u32(h + 8) != uint32_t(x) || u32(h + 12) != uint32_t(y) || !u32(h + 16) || u32(h + 16) > Pixels * 4 || u32(h + 16) % 4 || input.size() != 24 + u32(h + 16)) {
     if(input) input.close();
@@ -219,6 +231,8 @@ Maps::Tile* Maps::request(int z, int x, int y) {
   expectedCrc = u32(h + 20);
   readSize = loadedPixels = 0;
   readCrc = 0xffffffff;
+  openUs = (millis() - tileStart) * 1000;
+  readUs = cpuUs = passes = 0;
   loading = chosen;
   return &t;
 }
@@ -235,16 +249,33 @@ void Maps::tick() {
   if(viewChanged && millis() - viewChangedAt > 10000) saveView();
   cacheTick();
   netTick();
-  if(!available || loading < 0) return;
-  // Bound every storage read and expansion; radio gets a turn between batches.
-  uint8_t data[512];
-  unsigned size = min(uint32_t(sizeof(data)), fileSize - readSize);
-  if(!size) return;
-  int got = input.read(data, size);
-  bool bad = got != int(size);
-  if(!bad) {
+  if(!available) return;
+  // The next tile the last frame asked for starts at once, not on the next frame (up to 150 ms later).
+  for(unsigned i = 0; loading < 0 && !output && i < wantCount; i++) {
+    Tile* t = request(want[i].z, want[i].x, want[i].y);
+    if(t && (t->ready || t->missing || t->fetch)) dirty = true;
+  }
+  if(loading < 0) {
+    wantCount = 0;
+    return;
+  }
+  // Storage reads and expansion are bounded in time: the radio gets a turn between batches.
+  // Larger reads gain nothing: at 20 MHz the card gives ~1.4 MB/s with 4 KB or 16 KB reads alike.
+  const unsigned Chunk = 4096;
+  static uint8_t data[Chunk];
+  bool bad = false;
+  uint32_t began = millis();
+  passes++;
+  while(!bad && readSize < fileSize && millis() - began < 20) {
+    unsigned size = min(uint32_t(Chunk), fileSize - readSize);
+    uint32_t at = micros();
+    bad = input.read(data, size) != int(size);
+    readUs += micros() - at;
+    if(bad) break;
+    at = micros();
     readCrc = mapCrc(readCrc, data, size);
     readSize += size;
+    uint16_t* pixels = tiles[loading].pixels;
     for(unsigned i = 0; i < size; i += 4) {
       unsigned n = data[i] | unsigned(data[i + 1]) << 8;
       uint16_t color = data[i + 2] | uint16_t(data[i + 3]) << 8;
@@ -252,14 +283,24 @@ void Maps::tick() {
         bad = true;
         break;
       }
-      for(unsigned j = 0; j < n; j++) tiles[loading].pixels[loadedPixels++] = color;
+      uint16_t* p = pixels + loadedPixels;
+      loadedPixels += n;
+      while(n--) *p++ = color;
     }
+    cpuUs += micros() - at;
   }
   if(bad || readSize == fileSize) {
+    split[0] = openUs / 1000;
+    split[1] = readUs / 1000;
+    split[2] = cpuUs / 1000;
+    split[3] = passes;
     Tile& t = tiles[loading];
     t.ready = !bad && loadedPixels == Pixels && (readCrc ^ 0xffffffff) == expectedCrc;
     t.missing = !t.ready;
     if(!t.ready) error = "Damaged map tile";
+    tileMs = millis() - tileStart;
+    tileBytes = fileSize;
+    tilesRead++;
     input.close();
     loading = -1;
     dirty = true;
@@ -268,11 +309,13 @@ void Maps::tick() {
 void Maps::draw(int x, int y, int w, int h) {
   visibleTiles = builtinTiles = fetching = 0;
   waiting = false;
+  wantCount = 0;
   if(!haveCenter) return;
   int left = floor(px(longitude, zoom) - w / 2), top = floor(py(latitude, zoom) - h / 2);
   for(int ty = int(floor(double(top) / 256)); ty <= int(floor(double(top + h - 1) / 256)); ty++)
     for(int tx = int(floor(double(left) / 256)); tx <= int(floor(double(left + w - 1) / 256)); tx++) {
       Tile* t = request(zoom, tx, ty);
+      if(!t && wantCount < 6) want[wantCount++] = {zoom, tx, ty}; // another tile is loading: tick() starts this one next
       int sx = max(left, tx * 256), sy = max(top, ty * 256), ex = min(left + w, (tx + 1) * 256), ey = min(top + h, (ty + 1) * 256);
       if(t && t->ready) {
         visibleTiles++;
@@ -285,6 +328,11 @@ void Maps::draw(int x, int y, int w, int h) {
       if(!t || (!t->ready && !t->missing)) waiting = true;
       if(t && t->fetch) fetching++;
     }
+  if(waiting && !viewStart) viewStart = millis() | 1;
+  if(!waiting && viewStart) {
+    viewMs = millis() - viewStart;
+    viewStart = 0;
+  }
 }
 String Maps::info() {
   JsonDocument d;
@@ -310,6 +358,12 @@ String Maps::info() {
   for(auto& t : tiles)
     if(t.ready) ready++;
   d["cached"] = ready;
+  d["tile_ms"] = tileMs;
+  d["tile_bytes"] = tileBytes;
+  d["view_ms"] = viewMs;
+  d["tiles_read"] = tilesRead;
+  JsonArray parts = d["tile_split"].to<JsonArray>(); // open ms, read ms, unpack ms, loop passes
+  for(auto v : split) parts.add(v);
   if(available) {
     d["sd_total"] = double(SD.totalBytes());
     d["sd_used"] = double(SD.usedBytes());
@@ -604,6 +658,13 @@ bool Maps::selectArea(const String& id) {
 String Maps::command(const String& line) {
   if(line == "map info") return info();
   if(line == "map areas") return areas();
+  // Drops the tiles in memory: the view reads them again (timing checks).
+  if(line == "map reload") {
+    if(output) return "ERR map upload active";
+    invalidate();
+    viewStart = 0;
+    return "OK map tiles dropped";
+  }
   // Forget the view: GPS or, online, the IP location centres the map again.
   if(line == "map locate") {
     guess();

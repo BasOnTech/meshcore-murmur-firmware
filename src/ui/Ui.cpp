@@ -2478,6 +2478,9 @@ void uiTick() {
   // A key or touch draws on the next pass; the radar sweep runs at up to 30 fps (a frame costs ~32 ms on M9), other animations at 20 fps; radio, map and network updates at most every 150 ms.
   uint32_t gap = keyed && dirty ? 0 : animate ? (uiRadarPage() ? 33 : 50)
                                               : 150;
+  // While a map view reads its tiles from the SD (about a second), only a key redraws: every frame copies the canvas
+  // to the display in between. The view is drawn once complete, or with the notice after 2 s.
+  if(page == Map && !keyed && maps.reading() && maps.waitedMs() < 2000) update = false;
   if(update && !wakeOnly && !chargeShown && now - lastDraw >= gap) {
     draw();
     lastDraw = now;

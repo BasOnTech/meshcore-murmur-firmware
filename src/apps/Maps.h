@@ -11,6 +11,10 @@ class Maps {
   uint32_t tileCount = 0;
   unsigned visibleTiles = 0, builtinTiles = 0, fetching = 0;
   bool waiting = false, located = false;
+  // Timing of the last tile read from the SD and of the last view that waited for tiles (map info).
+  uint32_t tileMs = 0, tileBytes = 0, viewMs = 0, tilesRead = 0;
+  uint32_t waitedMs() const { return viewStart ? millis() - viewStart : 0; } // how long the current view has waited
+  bool reading() const { return loading >= 0 || wantCount; } // tiles of the last frame are still being read
   static const int MinZoom = 3, MaxZoom = 18;
   void begin();
   void tick();
@@ -44,6 +48,11 @@ class Maps {
     uint32_t at = 0;
   } failed[16];
   unsigned failedNext = 0;
+  // Visible tiles the last frame could not start (one loads at a time), in drawing order.
+  struct Want {
+    int z, x, y;
+  } want[6];
+  unsigned wantCount = 0;
   File cacheOut;
   String cacheTarget;
   uint8_t* cacheBuffer = nullptr;
@@ -55,7 +64,8 @@ class Maps {
   void guess();
   void readBounds(JsonVariantConst d);
   bool wasOnline = false, viewChanged = false;
-  uint32_t viewChangedAt = 0, locateAt = 0;
+  uint32_t viewChangedAt = 0, locateAt = 0, tileStart = 0, viewStart = 0;
+  uint32_t openUs = 0, readUs = 0, cpuUs = 0, passes = 0, split[4] = {}; // the last tile: open, read, unpack ms; loop passes
   void netTick();
   void cacheTick();
   void cacheBegin(int z, int x, int y, const uint16_t* pixels);

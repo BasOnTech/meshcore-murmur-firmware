@@ -215,7 +215,13 @@ void Hardware::begin() {
   }
   // Never auto-format an existing filesystem. Create ours only on an erased partition.
   fsOk = LittleFS.begin(false, "/littlefs", 10, "littlefs");
-  sdOk = SD.begin(pins::sdCs, SPI, 4000000);
+  // 20 MHz (APB/4) reads map tiles about five times faster than the former 4 MHz; a card that will not start
+  // at it gets the slow clock.
+  sdOk = SD.begin(pins::sdCs, SPI, 20000000);
+  if(!sdOk) {
+    SD.end();
+    sdOk = SD.begin(pins::sdCs, SPI, 4000000);
+  }
   uint8_t id = 0;
   if(read(Wire, 0x7c, 0, &id, 1) && id == 0x90) {
     compassOk = write(0x7c, 0x0b, 0x80) && write(0x7c, 0x0b, 0);
