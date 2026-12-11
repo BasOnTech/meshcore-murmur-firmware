@@ -12,9 +12,10 @@ class Maps {
   unsigned visibleTiles = 0, builtinTiles = 0, fetching = 0;
   bool waiting = false, located = false;
   // Timing of the last tile read from the SD and of the last view that waited for tiles (map info).
-  uint32_t tileMs = 0, tileBytes = 0, viewMs = 0, tilesRead = 0;
+  uint32_t tileMs = 0, tileBytes = 0, viewMs = 0, tilesRead = 0, tilesAhead = 0; // tilesAhead: read by prefetch
   uint32_t waitedMs() const { return viewStart ? millis() - viewStart : 0; } // how long the current view has waited
-  bool reading() const { return loading >= 0 || wantCount; } // tiles of the last frame are still being read
+  bool reading() const { return (loading >= 0 && !prefetching) || wantCount; } // tiles of the last frame are still being read
+  bool busy() const { return loading >= 0 || wantCount; }                          // reading, a prefetch included
   static const int MinZoom = 3, MaxZoom = 18;
   void begin();
   void tick();
@@ -36,13 +37,28 @@ class Maps {
   bool saveManifest(const String& value);
 
  private:
-  // fetch: absent on SD, waiting for the internet worker.
+  // fetch: absent on SD, waiting for the internet worker. 24 tiles of 128 KB in PSRAM, allocated as the map uses
+  // them: a view (up to 6) with the ring around it and the view one zoom out, which prefetch() reads ahead.
+  static const int CacheTiles = 24;
   struct Tile {
     int z = -1, x = -1, y = -1;
     uint16_t* pixels = nullptr;
     uint32_t stamp = 0;
     bool ready = false, missing = false, fetch = false, builtin = false; // builtin: from the base map in flash
-  } tiles[6];
+  } tiles[CacheTiles];
+  // The tiles of the last frame (zoom, columns, rows) and since when; prefetch reads around them.
+  int viewZ = -1, viewX0 = 0, viewX1 = -1, viewY0 = 0, viewY1 = -1;
+  uint32_t viewSetAt = 0, drawnAt = 0;
+  bool prefetching = false; // the tile loading was asked for by prefetch(), not by a frame
+  // Tiles prefetch found absent on the SD: not opened again until a tile is written or the cache is dropped.
+  struct Absent {
+    int z = -1, x = -1, y = -1;
+  } absent[32];
+  unsigned absentNext = 0;
+  bool isAbsent(int z, int x, int y) const;
+  void forgetAbsent(int z, int x, int y);
+  void prefetch();
+  const Tile* cachedReady(int z, int x, int y);
   struct Failed {
     int z = -1, x = -1, y = -1;
     uint32_t at = 0;
@@ -65,7 +81,7 @@ class Maps {
   void readBounds(JsonVariantConst d);
   bool wasOnline = false, viewChanged = false;
   uint32_t viewChangedAt = 0, locateAt = 0, tileStart = 0, viewStart = 0;
-  uint32_t openUs = 0, readUs = 0, cpuUs = 0, passes = 0, split[4] = {}; // the last tile: open, read, unpack ms; loop passes
+  uint32_t openUs = 0, readUs = 0, cpuUs = 0, crcUs = 0, passes = 0, split[5] = {}; // the last tile: open, read, CRC, unpack ms; loop passes
   void netTick();
   void cacheTick();
   void cacheBegin(int z, int x, int y, const uint16_t* pixels);
@@ -81,7 +97,7 @@ class Maps {
   uint8_t* uploadBuffer = nullptr;
   uint32_t uploadSize = 0;
   bool compressed = false;
-  Tile* request(int z, int x, int y);
+  Tile* request(int z, int x, int y, bool ahead = false);
   void invalidate();
 };
 extern Maps maps;

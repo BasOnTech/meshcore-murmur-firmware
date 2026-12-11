@@ -4,26 +4,15 @@
 #include <Preferences.h>
 #include <SD.h>
 #include <esp_heap_caps.h>
+#include <esp_rom_crc.h>
 #include <mbedtls/base64.h>
 #include <math.h>
 #include <miniz.h>
 #include "core/Wire.h"
 Maps maps;
-// CRC-32 (zlib's), a byte at a time from a table built on first use.
-uint32_t mapCrc(uint32_t crc, const uint8_t* bytes, size_t size) {
-  static uint32_t table[256];
-  static bool built = false;
-  if(!built) {
-    for(uint32_t i = 0; i < 256; i++) {
-      uint32_t c = i;
-      for(int b = 0; b < 8; b++) c = (c >> 1) ^ ((c & 1) ? 0xedb88320 : 0);
-      table[i] = c;
-    }
-    built = true;
-  }
-  while(size--) crc = (crc >> 8) ^ table[(crc ^ *bytes++) & 0xff];
-  return crc;
-}
+// CRC-32 (zlib's) with the running value not inverted (start 0xffffffff, invert the end), by the ROM's routine,
+// which inverts at both ends itself.
+uint32_t mapCrc(uint32_t crc, const uint8_t* bytes, size_t size) { return ~esp_rom_crc32_le(~crc, bytes, size); }
 namespace {
 const uint32_t Pixels = 256 * 256;
 uint32_t u32(const uint8_t* p) { return uint32_t(p[0]) | uint32_t(p[1]) << 8 | uint32_t(p[2]) << 16 | uint32_t(p[3]) << 24; }
@@ -173,31 +162,64 @@ bool Maps::recentlyFailed(int z, int x, int y) {
 void Maps::invalidate() {
   if(input) input.close();
   loading = -1;
+  prefetching = false;
   wantCount = 0;
   for(auto& t : tiles) {
     t.z = -1;
     t.ready = t.missing = t.fetch = false;
   }
+  for(auto& a : absent) a.z = -1;
   dirty = true;
 }
-Maps::Tile* Maps::request(int z, int x, int y) {
+bool Maps::isAbsent(int z, int x, int y) const {
+  for(auto& a : absent)
+    if(a.z == z && a.x == x && a.y == y) return true;
+  return false;
+}
+void Maps::forgetAbsent(int z, int x, int y) {
+  for(auto& a : absent)
+    if(a.z == z && a.x == x && a.y == y) a.z = -1;
+}
+// A tile in memory, read completely (the placeholder's source); keeps it from being the next to go.
+const Maps::Tile* Maps::cachedReady(int z, int x, int y) {
+  for(auto& t : tiles)
+    if(t.z == z && t.x == x && t.y == y && t.ready) {
+      t.stamp = millis();
+      return &t;
+    }
+  return nullptr;
+}
+// ahead: asked for by prefetch(). It keeps the tiles of the view, starts no download and leaves nothing in memory
+// for a tile the SD does not have (a frame then still gets the base map or the download).
+Maps::Tile* Maps::request(int z, int x, int y, bool ahead) {
   int count = 1 << z;
   if(x < 0 || y < 0 || x >= count || y >= count) return nullptr;
   for(auto& t : tiles)
     if(t.z == z && t.x == x && t.y == y) {
       t.stamp = millis();
+      if(!ahead && loading >= 0 && &tiles[loading] == &t) prefetching = false; // the frame needs it now
       return &t;
     }
+  if(!ahead && loading >= 0 && prefetching) { // a frame's tile goes first: the prefetch starts again later
+    input.close();
+    tiles[loading].z = -1;
+    loading = -1;
+    prefetching = false;
+  }
   if(loading >= 0 || output) return nullptr;
   int chosen = -1;
-  for(int i = 0; i < 6; i++)
+  for(int i = 0; i < CacheTiles; i++)
     if(tiles[i].z < 0) {
       chosen = i;
       break;
     }
   if(chosen < 0)
-    for(int i = 0; i < 6; i++)
-      if(chosen < 0 || int32_t(tiles[i].stamp - tiles[chosen].stamp) < 0) chosen = i;
+    for(int i = 0; i < CacheTiles; i++) {
+      const Tile& c = tiles[i];
+      if(ahead && c.z == viewZ && c.x >= viewX0 && c.x <= viewX1 && c.y >= viewY0 && c.y <= viewY1) continue;
+      if(chosen < 0 || int32_t(c.stamp - tiles[chosen].stamp) < 0) chosen = i;
+    }
+  if(chosen < 0) return nullptr;
   Tile& t = tiles[chosen];
   t.z = z;
   t.x = x;
@@ -221,6 +243,12 @@ Maps::Tile* Maps::request(int z, int x, int y) {
   }
   if(!input || input.read(h, 24) != 24 || memcmp(h, "MMT1", 4) || h[4] != z || u32(h + 8) != uint32_t(x) || u32(h + 12) != uint32_t(y) || !u32(h + 16) || u32(h + 16) > Pixels * 4 || u32(h + 16) % 4 || input.size() != 24 + u32(h + 16)) {
     if(input) input.close();
+    if(ahead) {
+      t.z = -1;
+      absent[absentNext] = {z, x, y};
+      absentNext = (absentNext + 1) % 32;
+      return nullptr;
+    }
     // The base map shows at once; online, the OpenStreetMap tile still replaces it (and is cached on the SD).
     t.ready = t.builtin = baseTile(z, x, y, t.pixels);
     if(internet.online() && !recentlyFailed(z, x, y)) t.fetch = true;
@@ -232,9 +260,33 @@ Maps::Tile* Maps::request(int z, int x, int y) {
   readSize = loadedPixels = 0;
   readCrc = 0xffffffff;
   openUs = (millis() - tileStart) * 1000;
-  readUs = cpuUs = passes = 0;
+  readUs = cpuUs = crcUs = passes = 0;
   loading = chosen;
+  prefetching = ahead;
   return &t;
+}
+// While the map is shown and its view is complete, reads one tile ahead at a time: first the ring around the view
+// (a pan of a step), then the view one zoom out (zooming out). Only tiles on the SD, never a download.
+void Maps::prefetch() {
+  if(loading >= 0 || output || wantCount || viewZ < 0 || millis() - drawnAt > 1500 || millis() - viewSetAt < 300) return;
+  int count = 1 << viewZ;
+  auto tryTile = [&](int z, int x, int y) {
+    int n = 1 << z;
+    if(x < 0 || y < 0 || x >= n || y >= n || isAbsent(z, x, y)) return false;
+    for(auto& t : tiles)
+      if(t.z == z && t.x == x && t.y == y) return false;
+    request(z, x, y, true);
+    return true; // one attempt per pass: a tile the SD lacks costs an open too
+  };
+  for(int y = viewY0 - 1; y <= viewY1 + 1; y++)
+    for(int x = viewX0 - 1; x <= viewX1 + 1; x++) {
+      bool inside = x >= viewX0 && x <= viewX1 && y >= viewY0 && y <= viewY1;
+      if(!inside && x < count && tryTile(viewZ, x, y)) return;
+    }
+  if(viewZ > MinZoom)
+    for(int y = viewY0 >> 1; y <= viewY1 >> 1; y++)
+      for(int x = viewX0 >> 1; x <= viewX1 >> 1; x++)
+        if(tryTile(viewZ - 1, x, y)) return;
 }
 void Maps::tick() {
   if(output && millis() - writeAt > 30000) {
@@ -257,7 +309,8 @@ void Maps::tick() {
   }
   if(loading < 0) {
     wantCount = 0;
-    return;
+    prefetch();
+    if(loading < 0) return;
   }
   // Storage reads and expansion are bounded in time: the radio gets a turn between batches.
   // Larger reads gain nothing: at 20 MHz the card gives ~1.4 MB/s with 4 KB or 16 KB reads alike.
@@ -274,6 +327,7 @@ void Maps::tick() {
     if(bad) break;
     at = micros();
     readCrc = mapCrc(readCrc, data, size);
+    crcUs += micros() - at;
     readSize += size;
     uint16_t* pixels = tiles[loading].pixels;
     for(unsigned i = 0; i < size; i += 4) {
@@ -292,8 +346,9 @@ void Maps::tick() {
   if(bad || readSize == fileSize) {
     split[0] = openUs / 1000;
     split[1] = readUs / 1000;
-    split[2] = cpuUs / 1000;
-    split[3] = passes;
+    split[2] = crcUs / 1000;
+    split[3] = (cpuUs - crcUs) / 1000;
+    split[4] = passes;
     Tile& t = tiles[loading];
     t.ready = !bad && loadedPixels == Pixels && (readCrc ^ 0xffffffff) == expectedCrc;
     t.missing = !t.ready;
@@ -301,9 +356,11 @@ void Maps::tick() {
     tileMs = millis() - tileStart;
     tileBytes = fileSize;
     tilesRead++;
+    if(prefetching) tilesAhead++;
+    else dirty = true; // a prefetched tile is not on the screen
     input.close();
     loading = -1;
-    dirty = true;
+    prefetching = false;
   }
 }
 void Maps::draw(int x, int y, int w, int h) {
@@ -312,20 +369,41 @@ void Maps::draw(int x, int y, int w, int h) {
   wantCount = 0;
   if(!haveCenter) return;
   int left = floor(px(longitude, zoom) - w / 2), top = floor(py(latitude, zoom) - h / 2);
-  for(int ty = int(floor(double(top) / 256)); ty <= int(floor(double(top + h - 1) / 256)); ty++)
-    for(int tx = int(floor(double(left) / 256)); tx <= int(floor(double(left + w - 1) / 256)); tx++) {
+  int x0 = int(floor(double(left) / 256)), x1 = int(floor(double(left + w - 1) / 256));
+  int y0 = int(floor(double(top) / 256)), y1 = int(floor(double(top + h - 1) / 256));
+  if(zoom != viewZ || x0 != viewX0 || x1 != viewX1 || y0 != viewY0 || y1 != viewY1) viewSetAt = millis();
+  viewZ = zoom, viewX0 = x0, viewX1 = x1, viewY0 = y0, viewY1 = y1;
+  drawnAt = millis();
+  uint16_t* canvas = hardware.canvas->getBuffer();
+  int stride = hardware.canvas->width();
+  for(int ty = y0; ty <= y1; ty++)
+    for(int tx = x0; tx <= x1; tx++) {
       Tile* t = request(zoom, tx, ty);
       if(!t && wantCount < 6) want[wantCount++] = {zoom, tx, ty}; // another tile is loading: tick() starts this one next
       int sx = max(left, tx * 256), sy = max(top, ty * 256), ex = min(left + w, (tx + 1) * 256), ey = min(top + h, (ty + 1) * 256);
+      bool loadingTile = !t || (!t->ready && !t->missing);
+      // While a tile loads, the same place from up to three zooms out, if in memory, scaled up (2x, 4x, 8x).
+      const Tile* up = nullptr;
+      int k = 1;
+      for(; loadingTile && !up && k <= 3 && zoom - k >= MinZoom; k++) up = cachedReady(zoom - k, tx >> k, ty >> k);
+      k--;
       if(t && t->ready) {
         visibleTiles++;
         if(t->builtin) builtinTiles++;
-        for(int row = sy; row < ey; row++) memcpy(hardware.canvas->getBuffer() + (y + row - top) * hardware.canvas->width() + x + sx - left, t->pixels + (row - ty * 256) * 256 + sx - tx * 256, (ex - sx) * 2);
+        for(int row = sy; row < ey; row++) memcpy(canvas + (y + row - top) * stride + x + sx - left, t->pixels + (row - ty * 256) * 256 + sx - tx * 256, (ex - sx) * 2);
+      } else if(up) {
+        // Tile pixel (u, v) lies at ((tx mod 2^k) * 256 + u) >> k in the ancestor, and the same for rows.
+        int ox = (tx & ((1 << k) - 1)) * 256 - tx * 256, oy = (ty & ((1 << k) - 1)) * 256 - ty * 256;
+        for(int row = sy; row < ey; row++) {
+          uint16_t* out = canvas + (y + row - top) * stride + x + sx - left;
+          const uint16_t* in = up->pixels + ((oy + row) >> k) * 256;
+          for(int col = sx; col < ex; col++) *out++ = in[(ox + col) >> k];
+        }
       } else {
         hardware.canvas->fillRect(x + sx - left, y + sy - top, ex - sx, ey - sy, 0xe73c);
         hardware.canvas->drawRect(x + sx - left, y + sy - top, ex - sx, ey - sy, 0xc618);
       }
-      if(!t || (!t->ready && !t->missing)) waiting = true;
+      if(loadingTile) waiting = true;
       if(t && t->fetch) fetching++;
     }
   if(waiting && !viewStart) viewStart = millis() | 1;
@@ -362,7 +440,8 @@ String Maps::info() {
   d["tile_bytes"] = tileBytes;
   d["view_ms"] = viewMs;
   d["tiles_read"] = tilesRead;
-  JsonArray parts = d["tile_split"].to<JsonArray>(); // open ms, read ms, unpack ms, loop passes
+  d["tiles_ahead"] = tilesAhead;
+  JsonArray parts = d["tile_split"].to<JsonArray>(); // open, read, CRC, unpack ms; loop passes
   for(auto v : split) parts.add(v);
   if(available) {
     d["sd_total"] = double(SD.totalBytes());
@@ -395,6 +474,7 @@ bool Maps::uploadBegin(unsigned z, uint32_t x, uint32_t y, uint32_t size, uint32
     invalidate();
   }
   SD.mkdir("/meshmesh/maps/" + String(z));
+  forgetAbsent(z, x, y);
   destination = path(z, x, y);
   SD.remove(destination + ".part");
   output = SD.open(destination + ".part", FILE_WRITE);
@@ -874,6 +954,7 @@ void Maps::cacheBegin(int z, int x, int y, const uint16_t* pixels) {
     return;
   }
   SD.mkdir("/meshmesh/maps/" + String(z));
+  forgetAbsent(z, x, y);
   cacheTarget = path(z, x, y);
   SD.remove(cacheTarget + ".part");
   cacheOut = SD.open(cacheTarget + ".part", FILE_WRITE);

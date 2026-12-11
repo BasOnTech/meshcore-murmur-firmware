@@ -56,6 +56,12 @@ void waitForRadio(bool usbIdle) {
   if(!usbIdle || radar.active || radar.csi != Radar::CsiOff || wifiProbeActive() || bleProbeActive() || !meshRadio.ready || meshRadio.busy() ||
      millis() - inputAt < 1000 || digitalRead(pins::radioIrq) == HIGH || (screenOn && slicedWork())) {
     ulTaskNotifyTake(pdTRUE, 0);
+#if !defined(MM_COMPACT)
+    if(maps.reading()) { // between the read passes of a map tile: one tick, still a turn for the other tasks
+      delay(1);
+      return;
+    }
+#endif
     delay(2);
     return;
   }

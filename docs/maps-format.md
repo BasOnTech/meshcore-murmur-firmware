@@ -71,9 +71,14 @@ Reading from the SD (M9): the card runs at 20 MHz (4 MHz if it will not start at
 and expands a tile in 4 KB reads for up to 20 ms per pass, one tile at a time, and starts the next visible
 tile as soon as one is done. While a view reads its tiles, the screen is redrawn only on a key: the view
 appears once complete, or after 2 s with the notice "Reading map from SD..." (shown only from then on).
-`map info` gives `tile_ms`/`tile_bytes` (the last tile read), `tile_split` (its open, read and unpack ms and
-loop passes), `view_ms` (the last view that waited for tiles) and `tiles_read`; USB `map reload` drops the
-tiles in memory to time it again. On the owner's M9 a view of four 150–200 KB tiles took 6.4 s at 4 MHz
+Up to 24 tiles stay in memory (128 KB each in PSRAM, allocated as the map uses them). While the map is shown
+and its view is complete, the tiles around the view and the view one zoom out are read ahead, one at a time,
+from the SD only (prefetch never downloads; a tile the SD lacks is remembered and not opened again until a
+tile is written): a pan of a step and zooming out show at once. While a tile loads, the same place from up to
+three zooms out, if in memory, is drawn scaled up in its place (zooming in shows the previous view enlarged
+at once, then sharp). `map info` gives `tile_ms`/`tile_bytes` (the last tile read), `tile_split` (its open,
+read, CRC and unpack ms and loop passes), `view_ms` (the last view that waited for tiles), `tiles_read` and
+`tiles_ahead` (read by prefetch); USB `map reload` drops the tiles in memory to time it again. On the owner's M9 a view of four 150–200 KB tiles took 6.4 s at 4 MHz
 with 512-byte reads and 0.74–0.83 s now. The card gives ~1.4 MB/s at 20 MHz with 4 KB or 16 KB reads alike, so
 most of a tile's time is the read itself (142 ms of 207 ms for 197 KB, 30 ms unpacking); smaller tile
 files would be the next step.

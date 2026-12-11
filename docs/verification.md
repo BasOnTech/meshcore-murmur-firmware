@@ -3,6 +3,16 @@
 What was checked on the boards for each Murmur release, newest first. Building or packaging an image is not a
 hardware check, and a result belongs to the image it was taken on, not to every image with the same version.
 
+> **After 1.10.1, M9 (11 December 2026): map tiles read ahead and a scaled placeholder.** Uncommitted images on
+> fa692c9 installed on the user's M9 (v1.1) with `pio run -e m9 -t upload`; the Heltec V4 and V4-R8 were only built.
+> The full pass was not run. The ROM's CRC-32 and a 1 ms pause between read passes (boot 392): a 155 KB tile
+> 159 → 156 ms (CRC 14 → 9 ms), every tile still passed its CRC. Prefetch (boot 393), offline at zoom 10: after
+> `map reload` the view (0.79 s) and then the ring and the view one zoom out on the SD were read within 2 s; pans
+> in four directions, a zoom out and back in read no tile and did not wait. A zoom in to an uncached zoom 11 showed
+> the zoom 10 view scaled 2x at once (screenshot), then the sharp tiles in the same places. 21 tiles in memory:
+> PSRAM free 6.4 → 4.0 MB. No restart, no damaged tile. Not checked: an area with internet tiles (prefetch must not
+> download), the physical keys.
+
 > **After 1.10.1, M9 (11 December 2026): a resting loop with the screen on, the keyboard bus at 400 kHz.**
 > Uncommitted images on d8857a7 installed on the user's M9 (v1.1) with `pio run -e m9 -t upload`; the Heltec V4 and
 > V4-R8 were only built. The full pass was not run. A temporary profile with switches in one image (boot 389), 10 s
