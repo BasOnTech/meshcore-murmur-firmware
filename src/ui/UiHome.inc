@@ -118,15 +118,17 @@ void strip(Icon ic, uint16_t hue, const String& name, int nameW) {
   text(33, 39, fit(name, nameW, bold), textPrimary, bold);
 }
 void drawHome() {
-  strip(IcRadio, meshRadio.ready ? accent : bad, config.name, 110);
-  int x = 33 + min(measure(config.name, bold), 110) + 8, r = 306;
-  auto counter = [&](unsigned n, int dir, uint16_t c) {String v(n);textRight(r,39,v,textPrimary,small);r-=measure(v,small)+7;tri(r,36,dir,3,c);r-=10; };
-  counter(meshRadio.rxCount, 2, ok);
-  counter(meshRadio.txCount, 0, accent); // sent, then received, on the right
-  char radio[64]; // one snprintf instead of six growing concatenations on the most drawn page
-  if(meshRadio.ready) snprintf(radio, sizeof radio, "%.3f%s%d · BW %.1f · CR 4/%d", config.frequency, tr(" MHz · SF"), int(config.sf), config.bandwidth, int(config.cr));
-  else snprintf(radio, sizeof radio, "%s%d", tr("Radio error "), int(meshRadio.radioError));
-  text(x, 39, fit(radio, r - x, small), meshRadio.ready ? textMuted : bad, small);
+  // The name takes the whole strip up to the sent/received counters; the radio profile is in Settings → Radio.
+  String rx(meshRadio.rxCount), tx(meshRadio.txCount), error;
+  if(!meshRadio.ready) error = tr("Radio error ") + String(int(meshRadio.radioError));
+  int counters = measure(rx, small) + measure(tx, small) + 2 * 17, nameW = 306 - counters - 8 - 33;
+  if(error.length()) nameW = min(nameW, 110);
+  strip(IcRadio, meshRadio.ready ? accent : bad, config.name, nameW);
+  int x = 33 + min(measure(config.name, bold), nameW) + 8, r = 306;
+  auto counter = [&](const String& v, int dir, uint16_t c) {textRight(r,39,v,textPrimary,small);r-=measure(v,small)+7;tri(r,36,dir,3,c);r-=10; };
+  counter(rx, 2, ok);
+  counter(tx, 0, accent); // sent, then received, on the right
+  if(error.length()) text(x, 39, fit(error, r - x, small), bad, small);
   AppTile tiles[sizeof uiApps / sizeof *uiApps];
   appTiles(tiles);
   uint8_t order[AppEntriesMax];
