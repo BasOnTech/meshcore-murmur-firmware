@@ -3,6 +3,16 @@
 What was checked on the boards for each Murmur release, newest first. Building or packaging an image is not a
 hardware check, and a result belongs to the image it was taken on, not to every image with the same version.
 
+> **After 1.10.1, M9 (11 December 2026): the chat history read at start without a heap allocation per key.** An
+> uncommitted image on 6f24f5a installed on the user's M9 (v1.1) with `pio run -e m9 -t upload` (boot 430); the
+> Heltec V4 was only built. The full pass was not run. Boot-trace images (`-D MM_BOOT_TRACE`) with temporary timing:
+> `meshRadio.begin()` took 2.0 s of a 4 s start, 1.3 s of it reading a 240 KB `history.jsonl` (684 rows); parsing
+> took 594 ms, ~40 µs a key, because ArduinoJson 7 allocates every key and string and the heap here takes
+> ~1700 cycles an allocation and ~920 a free (counted with interrupts off; a counting loop ran at full speed).
+> With the arena: parsing 282 ms, the radio step 1.99 → 1.50 s, USB ready 5.51 → 4.83 s after the reset; 241
+> messages restored as before. An internal-RAM arena or document was no faster than PSRAM. The rest of the time is
+> code fetched from flash (16 KB instruction cache, DIO): reading the fields 249 ms, the SD 230 ms.
+
 > **After 1.10.1, M9 (11 December 2026): changed rows hashed while they are sent.** An uncommitted image on a8bc833
 > installed on the user's M9 (v1.1) with `pio run -e m9 -t upload` (boot 401); the full pass was not run. `uiperf`
 > over the same key sequence as below: the longest flush (a whole frame) 24.1 → 16.7 ms (the bus alone needs 15.4),

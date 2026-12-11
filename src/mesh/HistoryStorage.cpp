@@ -1,5 +1,6 @@
 #include "mesh/MeshRadio.h"
 #include "hw/Hardware.h"
+#include "core/JsonArena.h"
 #include <LittleFS.h>
 #include <ArduinoJson.h>
 #include <memory>
@@ -24,6 +25,8 @@ unsigned logRows = 0;
 bool logBloated(unsigned messages) { return logRows > 2 * messages + 256; }
 // The log read through a buffer: File::readStringUntil reads a byte at a time, which took 19 s for a 1 MB log on
 // the M9's SD card at every start.
+// A row's document: a line of up to 2 KB, its keys and strings, and ArduinoJson's 1 KB pool of slots.
+constexpr size_t RowArena = 8 * 1024;
 class RowReader {
 public:
   explicit RowReader(File& f) : f(f) {}
@@ -112,8 +115,11 @@ bool completedHistory(HistoryFs* fs) {
   bool valid = false;
   std::unique_ptr<RowReader> reader(new(std::nothrow) RowReader(f));
   size_t length;
+  JsonArena arena(RowArena);
+  JsonDocument d(&arena);
   while(const char* row = reader ? reader->next(length) : nullptr) {
-    JsonDocument d;
+    d.clear();
+    arena.reset();
     if(deserializeJson(d, row, length)) break;
     if(!d["mm_commit"].isUnbound()) {
       valid = reader->done() && d["mm_commit"].as<unsigned>() == n && d["crc"].as<uint32_t>() == crc;
@@ -233,8 +239,11 @@ void MeshRadio::restoreHistory() {
     if(!f) continue;
     std::unique_ptr<RowReader> reader(new(std::nothrow) RowReader(f));
     size_t length;
+    JsonArena arena(RowArena);
+    JsonDocument d(&arena);
     while(const char* row = reader ? reader->next(length) : nullptr) {
-      JsonDocument d;
+      d.clear(); // frees what went to the heap; the arena's blocks go with reset()
+      arena.reset();
       if(deserializeJson(d, row, length) || d["source"].isUnbound()) continue;
       logRows++;
       ChatMessage m;
