@@ -125,7 +125,6 @@ void drawPackets() {
     drawPacketInfo();
     return;
   }
-  auto& d = g();
   packetsShown = packetlog::total();
   unsigned n = packetRows();
   uint32_t now = packetSnap ? packetSnapAt : millis();
@@ -142,7 +141,7 @@ void drawPackets() {
     const packetlog::Entry& e = packetRow(first + r);
     int y = top + r * rowH;
     bool focus = selected == first + r;
-    if(focus) d.fillRect(4, y, 312, rowH, surfaceFocus);
+    if(focus) selectRow(4, y, 312, rowH, radiusRowCompact);
     textRight(34, y + 11, packetAge(now - e.at), textSubtle, small);
     text(40, y + 11, e.tx ? "TX" : "RX", e.tx ? warn : ok, bold);
     text(62, y + 11, packetlog::typeName(e.type), packetColor(e.type));

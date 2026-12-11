@@ -218,10 +218,7 @@ void drawChat() {
   bool group = channels::isChannel(recipient) || isRoom(recipient); // a channel or room post names its author
   // The picked message is highlighted as a list's selected row (surfaceSelect, its text turned dark by onRow); the
   // mapping ends with that message, so nothing drawn later over its area (the bars) turns dark.
-  auto pickRow = [&](int y, int h) {
-    panel(2, y - 3, 316, h + 5, surfaceSelect, radiusRowCompact);
-    selRow = {2, int16_t(y - 3), 318, int16_t(y + h + 2), true, false};
-  };
+  auto pickRow = [&](int y, int h) { selectRow(2, y - 3, 316, h + 5, radiusRowCompact); };
   for(int j = total - 1; j >= 0 && bottom > 21; j--) {
     selRow.on = false;
     int h = heights[j], y = bottom - h, hy = y + 8;

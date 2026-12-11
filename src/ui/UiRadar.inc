@@ -119,7 +119,7 @@ void drawScope() {
     const RadarTarget& r = radar.targets[i];
     int y = 40 + (i - first) * 22;
     bool focus = i == sel;
-    if(focus) panel(190, y, 124, 20, surfaceFocus, radiusRowCompact);
+    if(focus) selectRow(190, y, 124, 20, radiusRowCompact);
     d.fillCircle(199, y + 10, 3, rgb(targetHue(r)));
     text(206, y + 14, fit(targetName(r), 76), focus ? textPrimary : textMuted);
     textRight(310, y + 14, String(int(r.rssi)), focus ? textPrimary : textMuted, bold);

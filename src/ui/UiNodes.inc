@@ -149,8 +149,8 @@ void drawPlayMenu(const Peer& p) {
     int y = 76 + i * 36;
     bool focus = playSel == i;
     target(48, y, 224, 32, i);
-    panel(48, y, 224, 32, focus ? surfaceCard : surfaceFocus, radiusRow);
-    if(focus) ring(48, y, 224, 32, radiusRow);
+    selRow.on = false;
+    if(focus) selectRow(48, y, 224, 32, radiusRow);
     g().fillRoundRect(54, y + 5, 22, 22, radiusWell, surfaceWell);
     icon(icons[i], 65, y + 16, 6, focus ? accent : iconMuted, surfaceWell);
     text(84, y + 14, names[i], textPrimary, bold);

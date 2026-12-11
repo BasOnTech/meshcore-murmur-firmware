@@ -635,7 +635,8 @@ void drawDiceBlock() {
     int y = 74 + (k - first) * 19;
     bool focus = k == blockField;
     uint8_t f = fs[k];
-    panel(14, y, 292, 17, focus ? surfaceCard : surfaceFocus, 5);
+    selRow.on = false;
+    if(focus) selectRow(14, y, 292, 17, 5);
     String label = fieldLabel(f, b.kind);
     text(22, y + 12, fit(label, 128, small), focus ? textPrimary : textMuted, small);
     int vx = 154;
@@ -783,7 +784,8 @@ void drawDiceSaved() {
     int y = 72 + (i - first) * 24;
     bool focus = i == diceSel;
     const dice::Block& r = dicer.sheet.block[dicer.savedBlock(i)];
-    panel(14, y, 292, 22, focus ? surfaceCard : surfaceFocus, 6);
+    selRow.on = false;
+    if(focus) selectRow(14, y, 292, 22, 6);
     d.fillCircle(28, y + 11, 5, diceColor(r.color));
     String f = dice::readable(dicer.rollFormula(dicer.savedBlock(i)).c_str());
     if(!f.length()) f = "?";
@@ -814,8 +816,10 @@ void drawDiceHeroes() {
     int y = y0 + i * 22;
     bool focus = int(i) == diceSel;
     const dice::Character& c = s.list[i];
-    panel(14, y, 292, 20, focus ? surfaceCard : surfaceFocus, 6);
+    selRow.on = false;
+    if(focus) selectRow(14, y, 292, 20, 6);
     if(i) {
+      SelectHold hold; // the initial on its own disc
       d.fillCircle(28, y + 10, 7, avatarHues[i % 8]);
       textCenter(28, y + 14, initial(c.name), textPrimary, small);
     } else {
@@ -840,8 +844,8 @@ void drawDiceTemplates() {
   for(int i = 0; i < dice::TemplateCount; i++) {
     int y = 74 + i * 34;
     bool focus = i == diceSel;
-    panel(14, y, 292, 30, focus ? surfaceCard : surfaceFocus, 6);
-    if(focus) ring(14, y, 292, 30, 6, accent);
+    selRow.on = false;
+    if(focus) selectRow(14, y, 292, 30, 6);
     text(24, y + 14, diceTemplateName(i), focus ? textPrimary : textMuted, focus ? bold : body);
     String detail = i == dice::DndTemplate ? t("6 stats, AC, hit points, 18 skills, slots") : i == dice::RetTemplate ? t("Stat tree, dice by level, health, sanity, luck")
                                                                                                                      : t("One counter; blocks from the web page");
@@ -873,7 +877,8 @@ void drawDiceSend() {
     int y = 72 + (i - first) * 24;
     bool focus = i == diceSel;
     const Peer* p = meshRadio.findContact(ids[i]);
-    panel(14, y, 292, 22, focus ? surfaceCard : surfaceFocus, 6);
+    selRow.on = false;
+    if(focus) selectRow(14, y, 292, 22, 6);
     text(24, y + 15, fit(p ? p->name : "", 200, focus ? bold : body), focus ? textPrimary : textMuted, focus ? bold : body);
     if(p && p->heard) textRight(300, y + 15, p->hops ? String(p->hops) + t(" hops") : t("direct"), textSubtle, small);
     diceSpot(14, y, 292, 22, TapPick, i);

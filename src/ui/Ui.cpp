@@ -1481,10 +1481,12 @@ void scrollbar(int first, int visible, int total, int y, int h) {
 // The highlight alone marks the selection, as on home: surfaceSelect, light so that it shows in sunlight; what the row
 // draws on it turns dark (onRow). An unselected row is not painted: it would only write bg over the cleared bg, and on
 // the M9 every filled pixel is a PSRAM write (half of a home frame was fills).
+void selectRow(int x, int y, int w, int h, int r) {
+  panel(x, y, w, h, surfaceSelect, r);
+  selRow = {int16_t(x), int16_t(y), int16_t(x + w), int16_t(y + h), true, false};
+}
 void listRow(int y, int h, bool focus) {
-  if(!focus) return;
-  panel(8, y, 304, h, surfaceSelect, radiusRow);
-  selRow = {8, int16_t(y), 312, int16_t(y + h), true, false};
+  if(focus) selectRow(8, y, 304, h, radiusRow);
 }
 // The first row of a game list (chess, checkers, sea battle): a plus in a disc centred at cy, "New game" and a hint.
 void newGameRow(int cy, int r, int hintY, const String& hint, int hintW) {
