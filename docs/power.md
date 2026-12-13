@@ -119,6 +119,19 @@ and stays at or below it for 5 minutes: after a charge the cell's voltage stays 
 charger read 72, 71, 70 ... after unplugging). `status` gives the measured voltage as
 `battery_measured_mv` while it differs. The Heltec has no sense pin and shows the measured voltage.
 
+The percentage comes from the voltage through one curve (`batteryPercent` in `src/hw/Hardware.h` and
+`web/js/core.js`), fitted to a full discharge of the owner's M9 (13 December 2026: 51 hours from the charger at a
+steady, mostly idle load, screen mostly off). Time on battery stands in for charge, as the load was steady:
+
+| Voltage | 4.20 | 4.10 | 4.00 | 3.90 | 3.85 | 3.80 | 3.75 | 3.70 | 3.65 | 3.50 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Shown | 100 % | 85 % | 70 % | 55 % | 46 % | 33 % | 15 % | 7 % | 3 % | 0 % |
+
+The cell falls quickly below 3.70 V (3.70 to 3.53 V in two hours). The earlier, generic curve showed 35 % at
+3.70 V and 15 % at 3.60 V, so the shown charge dropped from about 45 % to 7 % over the last eight hours. One
+discharge of one cell at a light load: under a heavier load (screen, Wi-Fi) the voltage sits lower and the charge
+shows lower; the Heltec, with whatever cell it has, uses the same curve unchecked.
+
 ## Battery log
 
 `src/apps/BatteryLog.cpp` keeps the battery voltage every 5 minutes for 48 hours (576 points) and, for each

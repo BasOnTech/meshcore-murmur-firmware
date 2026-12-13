@@ -266,12 +266,16 @@ inline void flushChangedRows(Hardware& h) {
 }
 #endif
 // Charge of a Li-ion cell from its voltage, rounded: the same curve as batteryPercent() of web/index.html,
-// so the screen, the page and the app agree.
+// so the screen, the page and the app agree. Fitted to a full discharge of the M9's cell at a steady, mostly idle load
+// (docs/power.md): the cell spends most of its charge between 3.95 and 3.75 V and is nearly empty at 3.70 V. The
+// earlier curve (35 % at 3.70 V, 15 % at 3.60 V) showed 60 % with a third left and dropped from 35 % to 7 % in
+// the last two hours.
 inline unsigned batteryPercent(uint16_t v) {
-  static const uint16_t mv[] = {3300, 3500, 3600, 3700, 3800, 3900, 4000, 4100, 4200};
-  static const uint8_t pc[] = {0, 5, 15, 35, 55, 70, 82, 93, 100};
+  static const uint16_t mv[] = {3500, 3650, 3700, 3750, 3800, 3850, 3900, 4000, 4100, 4200};
+  static const uint8_t pc[] = {0, 3, 7, 15, 33, 46, 55, 70, 85, 100};
+  constexpr int n = sizeof(mv) / sizeof(mv[0]);
   if(v <= mv[0]) return 0;
-  for(int i = 1; i < 9; i++)
+  for(int i = 1; i < n; i++)
     if(v <= mv[i]) {
       unsigned span = mv[i] - mv[i - 1];
       return pc[i - 1] + (2u * (pc[i] - pc[i - 1]) * (v - mv[i - 1]) + span) / (2 * span);
