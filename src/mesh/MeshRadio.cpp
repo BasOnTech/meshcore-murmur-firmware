@@ -1897,6 +1897,16 @@ bool MeshRadio::sendInvite(uint64_t contact, uint64_t id) {
   }
   return sendMessage(link, contact);
 }
+// Names a channel heard on air and moves it up behind the other named ones: every list shows those first.
+void MeshRadio::nameHeard(unsigned i, const char* name) {
+  strlcpy(heard[i].name, name, sizeof(heard[i].name));
+  unsigned to = 0;
+  while(to < i && heard[to].name[0]) to++;
+  if(to == i) return;
+  HeardChannel h = heard[i];
+  memmove(heard + to + 1, heard + to, sizeof(HeardChannel) * (i - to));
+  heard[to] = h;
+}
 // Group packets nobody here can open: counted per hash byte (once per packet, not per relay), the last six
 // kept for hashtags typed later, and tried against the common hashtags.
 void MeshRadio::noteChannel(const uint8_t* payload, size_t length, uint32_t packetHash) {
@@ -1910,10 +1920,12 @@ void MeshRadio::noteChannel(const uint8_t* payload, size_t length, uint32_t pack
     if(heard[i].hash == hash) h = &heard[i];
   if(!h) {
     if(heardCount < 8) h = &heard[heardCount++];
-    else {
-      h = &heard[0];
+    else { // the one not heard for longest makes room; a new one has no name yet and goes last
+      unsigned oldest = 0;
       for(unsigned i = 1; i < heardCount; i++)
-        if(heard[i].at < h->at) h = &heard[i];
+        if(heard[i].at < heard[oldest].at) oldest = i;
+      memmove(heard + oldest, heard + oldest + 1, sizeof(HeardChannel) * (heardCount - oldest - 1));
+      h = &heard[heardCount - 1];
     }
     *h = {};
     h->hash = hash;
@@ -1941,7 +1953,7 @@ void MeshRadio::noteChannel(const uint8_t* payload, size_t length, uint32_t pack
       uint8_t key[16];
       channels::hashtagSecret(channels::commonTags[i], key);
       if(opens(key, payload, length)) {
-        strlcpy(h->name, channels::commonTags[i], sizeof(h->name));
+        nameHeard(h - heard, channels::commonTags[i]);
         break;
       }
     }
@@ -1958,7 +1970,7 @@ int MeshRadio::probeHashtag(const String& raw) {
     if(samples[i].length && samples[i].data[0] == hash && opens(key, samples[i].data, samples[i].length)) opened++;
   if(opened)
     for(unsigned i = 0; i < heardCount; i++)
-      if(heard[i].hash == hash) strlcpy(heard[i].name, tag.c_str(), sizeof(heard[i].name));
+      if(heard[i].hash == hash) nameHeard(i, tag.c_str());
   return opened;
 }
 static_assert(MAX_GROUP_CHANNELS >= channels::Max, "MAX_GROUP_CHANNELS in platformio.ini holds channels::Max");

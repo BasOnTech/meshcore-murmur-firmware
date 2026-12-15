@@ -134,7 +134,7 @@ class MeshRadio {
   // Group channels: [0] is Public; the others are kept in NVS. Removing one keeps its history, joining it again shows it.
   channels::Channel channelList[channels::Max];
   unsigned channelCount = 0;
-  HeardChannel heard[8];
+  HeardChannel heard[8]; // the named ones first
   unsigned heardCount = 0, heardSamples = 0;
   bool contactsSaved = true; // the last save of the contact list reached storage
   enum ChannelResult : uint8_t { ChannelAdded,
@@ -305,6 +305,7 @@ class MeshRadio {
   void loadChannels();
   bool saveChannels();
   void noteChannel(const uint8_t* payload, size_t length, uint32_t packetHash);
+  void nameHeard(unsigned i, const char* name);
 };
 extern MeshRadio meshRadio;
 void radioIrqPending(); // light sleep: the IRQ line rose while interrupts were held

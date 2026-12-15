@@ -104,6 +104,16 @@ void startEdit(AddStep step, const String& initial) {
 void drawChannelAdd() {
   int total = addRows();
   selected = constrain(selected, 0, total - 1);
+  // A channel that gets its name moves up, and the oldest one drops out: the selection stays on its channel.
+  static int shownRow = -1;
+  static uint8_t shownHash = 0;
+  if(selected >= addFixed) {
+    if(selected == shownRow && meshRadio.heard[selected - addFixed].hash != shownHash)
+      for(unsigned i = 0; i < meshRadio.heardCount; i++)
+        if(meshRadio.heard[i].hash == shownHash) selected = addFixed + i;
+    shownHash = meshRadio.heard[selected - addFixed].hash;
+  }
+  shownRow = selected;
   int first = max(0, selected - 3);
   bool full = meshRadio.channelCount >= channels::Max;
   for(int i = first; i < total && i < first + 4; i++) {
