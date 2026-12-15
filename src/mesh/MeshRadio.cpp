@@ -4,6 +4,7 @@
 #include "mesh/PacketLog.h"
 #include "mesh/Position.h"
 #include "mesh/MeshRadio.h"
+#include "mesh/OnAir.h"
 #include "ui/Notifications.h"
 #include "mesh/ChannelPolicy.h"
 #include "core/Config.h"
@@ -252,6 +253,13 @@ bool writeStored(const char* path, const char* temp, const void* data, size_t si
     return false;
   }
   return LittleFS.rename(temp, path);
+}
+size_t storedSize(const char* path) {
+  if(!hardware.fsOk || !LittleFS.exists(path)) return 0;
+  File f = LittleFS.open(path, FILE_READ);
+  size_t size = f ? f.size() : 0;
+  f.close();
+  return size;
 }
 // ContactInfo.flags: bit 0 protects a contact from being overwritten when the table is full (MeshCore's favourite bit:
 // set here for the favourites and the contacts keep() names), bits 1-3 the telemetry permissions, bit 7 the owner's
@@ -731,6 +739,15 @@ class MeshCoreBackend : public BaseChatMesh {
     }
     return n;
   }
+  // Whether a joined channel opens this group packet: another channel may share its hash byte.
+  bool joinedOpens(const mesh::Packet* pkt) {
+    mesh::GroupChannel found[::channels::Max];
+    int n = searchChannelsByHash(pkt->payload, found, ::channels::Max);
+    uint8_t plain[MAX_PACKET_PAYLOAD];
+    for(int i = 0; i < n; i++)
+      if(mesh::Utils::MACThenDecrypt(found[i].secret, plain, pkt->payload + 1, pkt->payload_len - 1) > 0) return true;
+    return false;
+  }
   mesh::DispatcherAction onRecvPacket(mesh::Packet* pkt) override {
     uint8_t type = pkt->getPayloadType();
 #if MM_WARDRIVE
@@ -743,13 +760,13 @@ class MeshCoreBackend : public BaseChatMesh {
     }
 #endif
     if((type == PAYLOAD_TYPE_GRP_TXT || type == PAYLOAD_TYPE_GRP_DATA) && pkt->payload_len > 3) {
-      mesh::GroupChannel found[1];
-      if(!searchChannelsByHash(pkt->payload, found, 1)) {
-        uint8_t hash[8];
-        pkt->calculatePacketHash(hash);
-        uint32_t id;
-        memcpy(&id, hash, 4);
-        owner.noteChannel(pkt->payload, pkt->payload_len, id, type == PAYLOAD_TYPE_GRP_DATA);
+      uint8_t hash[MAX_HASH_SIZE];
+      pkt->calculatePacketHash(hash);
+      uint32_t id;
+      memcpy(&id, hash, 4);
+      if(onair::fresh(id) && !joinedOpens(pkt)) {
+        onair::note(pkt->payload, pkt->payload_len, type == PAYLOAD_TYPE_GRP_DATA, owner.lastRssi, owner.lastSnr);
+        owner.dirty = true;
       }
     }
     return BaseChatMesh::onRecvPacket(pkt);
@@ -1173,6 +1190,8 @@ void MeshRadio::begin() {
   aliases::begin();
   chatSound::begin();
   loadChannels();
+  onair::load();
+  for(unsigned i = 0; i < channelCount; i++) onair::joined(channelList[i].secret);
   if(!applyConfig()) {
     restoreHistory();
     return;
@@ -1206,6 +1225,7 @@ void MeshRadio::begin() {
 bool MeshRadio::busy() const { return transmitting || corePool.getOutboundTotal() > 0; }
 void MeshRadio::flush() {
   if(core) core->flush();
+  onair::flush();
   meshServer.flush();
   if(echoDue) {
     echoDue = millis();
@@ -1578,6 +1598,7 @@ void MeshRadio::tick() {
   if(unstamped && clockSet()) stampLate();
   tickEchoes();
   compactHistoryTick();
+  onair::tick();
   uint32_t now = millis();
   if(recalFailed) {
     if(now - recalAt >= 5000) recalibrate();
@@ -1679,13 +1700,6 @@ struct SavedRegion {
   char region[31];
 };
 constexpr size_t RegionBytes = sizeof(channels::Channel::region);
-bool opens(const uint8_t key[16], const uint8_t* payload, size_t length, bool datagram) {
-  if(length < 4) return false;
-  uint8_t secret[32] = {}, plain[MAX_PACKET_PAYLOAD];
-  memcpy(secret, key, 16);
-  int n = mesh::Utils::MACThenDecrypt(secret, plain, payload + 1, length - 1);
-  return n > 0 && channels::plausible(datagram, plain, n);
-}
 }
 // A stored region: "*" or a valid name; anything else reads as "" (the default).
 static void storedRegion(char* dest, const char* raw) {
@@ -1830,13 +1844,7 @@ MeshRadio::ChannelResult MeshRadio::addChannel(const String& name, const uint8_t
     return ChannelStorage;
   }
   core->syncChannels();
-  // Its packets now open: it is no longer an unknown channel heard on air.
-  uint8_t hash = channels::hashOf(secret);
-  for(unsigned i = 0; i < heardCount;)
-    if(heard[i].hash == hash) {
-      memmove(heard + i, heard + i + 1, sizeof(HeardChannel) * (heardCount - i - 1));
-      heardCount--;
-    } else i++;
+  onair::joined(secret);
   event = "Channel added: " + name;
   dirty = true;
   return ChannelAdded;
@@ -1897,99 +1905,6 @@ bool MeshRadio::sendInvite(uint64_t contact, uint64_t id) {
     return false;
   }
   return sendMessage(link, contact);
-}
-// Names a channel heard on air and moves it up behind the other named ones: every list shows those first.
-void MeshRadio::nameHeard(unsigned i, const char* name) {
-  strlcpy(heard[i].name, name, sizeof(heard[i].name));
-  unsigned to = 0;
-  while(to < i && heard[to].name[0]) to++;
-  if(to == i) return;
-  HeardChannel h = heard[i];
-  memmove(heard + to + 1, heard + to, sizeof(HeardChannel) * (i - to));
-  heard[to] = h;
-}
-// Group packets nobody here can open: counted per hash byte (once per packet, not per relay), the last ones of
-// each kept for hashtags learned or typed later, and tried against the common hashtags and the learned ones.
-void MeshRadio::noteChannel(const uint8_t* payload, size_t length, uint32_t packetHash, bool datagram) {
-  for(uint32_t seen : seenGroup)
-    if(seen == packetHash) return;
-  seenGroup[nextSeenGroup] = packetHash;
-  nextSeenGroup = (nextSeenGroup + 1) % 16;
-  uint8_t hash = payload[0];
-  HeardChannel* h = nullptr;
-  for(unsigned i = 0; i < heardCount; i++)
-    if(heard[i].hash == hash) h = &heard[i];
-  if(!h) {
-    if(heardCount < HeardMax) h = &heard[heardCount++];
-    else { // the one not heard for longest makes room; a new one has no name yet and goes last
-      unsigned oldest = 0;
-      for(unsigned i = 1; i < heardCount; i++)
-        if(heard[i].at < heard[oldest].at) oldest = i;
-      memmove(heard + oldest, heard + oldest + 1, sizeof(HeardChannel) * (heardCount - oldest - 1));
-      h = &heard[heardCount - 1];
-    }
-    *h = {};
-    h->hash = hash;
-  }
-  if(h->packets < 65535) h->packets++;
-  h->at = millis();
-  memmove(h->samples + 1, h->samples, sizeof(HeardChannel::Sample) * (HeardChannel::Samples - 1));
-  auto& s = h->samples[0];
-  s.length = min(length, sizeof(s.data));
-  s.datagram = datagram;
-  memcpy(s.data, payload, s.length);
-  if(heardSamples < 65535) heardSamples++;
-  if(!h->name[0]) {
-    auto fits = [&](const String& tag) {
-      uint8_t key[16];
-      channels::hashtagSecret(tag, key);
-      if(!opens(key, payload, length, datagram)) return false;
-      nameHeard(h - heard, tag.c_str());
-      return true;
-    };
-    bool found = false;
-    String tag;
-    for(unsigned n = 0; !found && channels::commonName(hash, n, tag); n++) found = fits(tag);
-    for(unsigned i = 0; !found && i < LearnedMax; i++)
-      if(learned[i].name[0] && learned[i].hash == hash) found = fits(learned[i].name);
-  }
-  dirty = true;
-}
-// Remembers the "#names" a message mentions and tries a new one on the channels already heard.
-void MeshRadio::learnNames(const char* text) {
-  String tag;
-  for(unsigned at = 0, names = 0; names < 8 && channels::nextHashtag(text, at, tag); names++) {
-    bool known = false;
-    for(unsigned i = 0; i < LearnedMax && !known; i++) known = tag == learned[i].name;
-    if(known) continue;
-    uint8_t key[16];
-    channels::hashtagSecret(tag, key);
-    uint8_t hash = channels::hashOf(key);
-    String common;
-    for(unsigned n = 0; !known && channels::commonName(hash, n, common); n++) known = tag == common;
-    if(known) continue;
-    LearnedName& l = learned[nextLearned];
-    nextLearned = (nextLearned + 1) % LearnedMax;
-    l.hash = hash;
-    strlcpy(l.name, tag.c_str(), sizeof(l.name));
-    if(heardCount) probeHashtag(tag);
-  }
-}
-int MeshRadio::probeHashtag(const String& raw) {
-  String tag = channels::hashtag(raw);
-  if(!tag.length()) return -1;
-  uint8_t key[16];
-  channels::hashtagSecret(tag, key);
-  uint8_t hash = channels::hashOf(key);
-  int opened = 0;
-  for(unsigned i = 0; i < heardCount; i++) {
-    if(heard[i].hash != hash) continue;
-    for(const auto& s : heard[i].samples)
-      if(s.length && opens(key, s.data, s.length, s.datagram)) opened++;
-    if(opened) nameHeard(i, tag.c_str());
-    break; // a hash has one entry
-  }
-  return opened;
 }
 static_assert(MAX_GROUP_CHANNELS >= channels::Max, "MAX_GROUP_CHANNELS in platformio.ini holds channels::Max");
 

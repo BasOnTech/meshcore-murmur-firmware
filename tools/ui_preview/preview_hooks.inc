@@ -118,7 +118,7 @@ int MeshRadio::channelIndex(uint64_t id) const{for(unsigned i=0;i<channelCount;i
 MeshRadio::ChannelResult MeshRadio::addChannel(const String& name,const uint8_t secret[16],uint64_t* id){
  uint64_t key=channels::idOf(secret);if(id)*id=key;if(channel(key))return ChannelExists;if(!channels::validName(name))return ChannelBadName;if(channelCount>=channels::Max)return ChannelFull;
  auto& c=channelList[channelCount++];c={};strncpy(c.name,name.c_str(),channels::NameBytes);memcpy(c.secret,secret,16);c.id=key;
- uint8_t hash=channels::hashOf(secret);for(unsigned i=0;i<heardCount;)if(heard[i].hash==hash){memmove(heard+i,heard+i+1,sizeof(HeardChannel)*(heardCount-i-1));heardCount--;}else i++;return ChannelAdded;
+ onair::joined(secret);return ChannelAdded;
 }
 MeshRadio::ChannelResult MeshRadio::joinHashtag(const String& raw,uint64_t* id){String tag=channels::hashtag(raw);if(!tag.length())return ChannelBadName;uint8_t k[16];channels::hashtagSecret(tag,k);return addChannel(tag,k,id);}
 MeshRadio::ChannelResult MeshRadio::joinLink(const String& text,uint64_t* id){String name;uint8_t k[16];if(!channels::parseLink(text,name,k))return ChannelBadLink;return addChannel(name,k,id);}
@@ -133,9 +133,8 @@ bool find(){static Found list[MaxFound];search=Search();search.found=list;search
 void tick(){}
 String json(){return "{}";}
 }
-void MeshRadio::learnNames(const char*){}
-int MeshRadio::probeHashtag(const String& raw){String tag=channels::hashtag(raw);if(!tag.length())return -1;for(unsigned i=0;i<heardCount;i++)if(tag==heard[i].name)return heard[i].packets;return tag=="#test"?2:0;}
 // Murmur storage files: none in the preview (read marks fall back to the Preferences shim).
 bool readStored(const char*,const char*,void*,size_t){return false;}
 bool writeStored(const char*,const char*,const void*,size_t){return false;}
+size_t storedSize(const char*){return 0;}
 bool MeshRadio::clockSet(){return time(nullptr)>=1735689600;}

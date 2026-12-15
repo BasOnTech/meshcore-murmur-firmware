@@ -12,6 +12,7 @@
 #include "hw/Hardware.h"
 #include "hw/FastCanvas.h"
 #include "mesh/MeshRadio.h"
+#include "mesh/OnAir.h"
 #include "apps/Wardrive.h"
 #include "apps/BatteryLog.h"
 #include "mesh/Blocklist.h"
@@ -179,8 +180,8 @@ int main(int argc,char** argv){
  {uint64_t tag,priv;meshRadio.joinHashtag("amsterdam",&tag);uint8_t k[16];for(int i=0;i<16;i++)k[i]=uint8_t(200-i*9);meshRadio.addChannel("Friends",k,&priv);
   add(peerId(3),tag,"John T-Deck","Who is going to the Vondelpark on Saturday?",false,ChatMessage::Received,2400);via(2,ChatMessage::RouteFlood);
   add(peerId(5),priv,"Linda","Meeting at 19:00 🔥🎉 🇳🇱🦖",false,ChatMessage::Received,900);via(1,ChatMessage::RouteFlood);
-  meshRadio.heard[0].hash=0x5A;meshRadio.heard[0].packets=3;meshRadio.heard[0].at=fakeMillis-120000;strcpy(meshRadio.heard[0].name,"#nl");
-  meshRadio.heard[1].hash=0x07;meshRadio.heard[1].packets=1;meshRadio.heard[1].at=fakeMillis-600000;meshRadio.heardCount=2;meshRadio.heardSamples=4;
+  auto air=[](unsigned i,uint8_t hash,const char* name,unsigned packets,int rssi,uint32_t seconds){auto& c=onair::list[i];c=onair::Channel();c.hash=hash;strcpy(c.name,name);c.packets=packets;c.rssi=rssi;c.live=seconds!=0;c.at=fakeMillis-seconds*1000;onair::count=i+1;};
+  air(0,0x5A,"#nl",3,-97,120);air(1,0xD9,"#test",41,-84,600);air(2,0x07,"",1,-113,600);air(3,0x1F,"",6,-108,0);
   channels::Channel invite{};strcpy(invite.name,"Hiking");for(int i=0;i<16;i++)invite.secret[i]=uint8_t(i*13+5);
   add(peerId(5),meshRadio.nodeId,"Linda",channels::link(invite).c_str(),false,ChatMessage::Received,200);}
  maps.available=true;maps.tileCount=1240;maps.title="Amsterdam";maps.zoom=15;maps.center(52.3731,4.8926);

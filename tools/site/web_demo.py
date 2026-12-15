@@ -114,7 +114,8 @@ CHANNELS = {'max': 8, 'channels': [
      'policy': {'led': 3, 'wake': 3, 'popup': 3, 'priority': 1, 'device_limit': 0}},
     {'id': 'FF1A2B3C4D5E6F70', 'name': '#hiking', 'kind': 'hashtag', 'hash': '7A', 'link': '', 'region': '',
      'policy': {'led': 3, 'wake': 3, 'popup': 3, 'priority': 1, 'device_limit': 0}}],
-    'heard': [], 'samples': 0, 'region': '', 'regions': {'state': 'idle', 'repeaters': 0, 'answered': 0, 'found': []}}
+    'heard': [{'hash': 'D9', 'packets': 12, 'age': 95, 'rssi': -98, 'snr': 4.5, 'name': '#test'},
+              {'hash': '1F', 'packets': 3, 'age': 5400, 'rssi': -112, 'snr': -3.25}], 'samples': 2, 'region': '', 'regions': {'state': 'idle', 'repeaters': 0, 'answered': 0, 'found': []}}
 FEN = 'r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4'
 GAME = {'id': '3F2A', 'peer': 'B0B5A11E7C42D9E3', 'name': 'Bob V4', 'color': 'white', 'plies': 6, 'state': 'playing',
         'my_turn': True, 'check': False, 'result': '', 'reason': '', 'draw_offer': '', 'out_status': 3, 'retry_in': -1,

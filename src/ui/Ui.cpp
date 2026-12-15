@@ -3,6 +3,7 @@
 #include "hw/Hardware.h"
 #include "ui/UiIcons.h"
 #include "mesh/MeshRadio.h"
+#include "mesh/OnAir.h"
 #include "mesh/Remote.h"
 #include "apps/Maps.h"
 #include "ui/Navigation.h"
@@ -186,6 +187,7 @@ uint8_t nodeKind = 0; // the list opened from the Nodes menu: NodeKind
 // Typing on the Nodes menu opens the search instead: a list of every kind, the nodes whose name holds what was typed.
 bool nodeSearch = false;
 String nodeQuery;
+bool airList = false; // the add-channel page shows only the channels heard on air, opened from Nodes
 bool nodeBar = false; // a node list's search bar is selected (Up from its first node), not a node
 
 // Palette: the active theme (ui/Theme.h, ui/themes/) as RGB565 and its corner radii; theme keeps its 0xRRGGBB values for mix().
@@ -1051,6 +1053,9 @@ bool nameHas(const char* name, const String& q) {
   }
   return false;
 }
+// The rows of the Nodes menu: 0 the search bar, Users, the channels heard on air, then the other kinds.
+const int nodeAirRow = 2, nodeRows = NodeKinds + 2;
+int nodeKindRow(int kind) { return kind == KindUsers ? 1 : kind + 2; }
 // A node list (nodeKind, or the search's every kind), its names holding nodeQuery: favourites first, then most recently heard; focus follows the node, not its row.
 void sortNodes() {
   nodeTotal = 0;
@@ -1143,10 +1148,12 @@ void change(Page next, bool back = false) {
   if(radarPage || !webRadarActive()) radar.setCsi(next != Motion ? Radar::CsiOff : csiBeaconRole ? Radar::CsiBeacon
                                                                                                  : Radar::CsiSensor);
   if(next == Scope) radar.untrack();
+  bool fromAir = page == ChannelAdd && airList;
+  if(page == ChannelAdd && next != ChannelAdd) airList = false;
   page = next;
   selected = back && next == Home ? homeSelected : back && next == Folder   ? folderSelected
                                                  : back && next == Settings ? settingsSelected
-                                                 : next == Nodes            ? (back && nodeSearch ? 0 : back ? nodeKind + 1 : 1) // 0: the search bar
+                                                 : next == Nodes            ? (fromAir ? nodeAirRow : back && nodeSearch ? 0 : back ? nodeKindRow(nodeKind) : 1) // 0: the search bar
                                                                             : 0;
   chatOffset = 0;
   action = 0;
@@ -1334,7 +1341,7 @@ String title() {
   case Remote: return t("Server and route");
   case RolePick: return t("Device mode");
   case AreaPick: return t("Radio area");
-  case ChannelAdd: return t("Add a channel");
+  case ChannelAdd: return airList ? t("Channels on air") : t("Add a channel");
   case ChannelInfo: return nameOf(focusChannel);
   case ChatMenu: return nameOf(recipient);
   case NodesMenu: return t("Nodes");
@@ -1880,7 +1887,10 @@ String uiStatus() {
   if(page == NodesMenu) nodesMenuStatus(d);
   if(page == ThreadsMenu) threadsMenuStatus(d);
   if(page == Threads && selected >= 0 && selected < int(conversationCount)) d["thread"] = conversations[selected] ? meshRadio.idText(conversations[selected]) : String("add"); // the highlighted row
-  if(page == ChannelAdd) d["add_step"] = int(addStep);
+  if(page == ChannelAdd) {
+    d["add_step"] = int(addStep);
+    d["air_list"] = airList;
+  }
   d["channels"] = meshRadio.channelCount;
   if(page == Scope || page == Homing || page == Motion) {
     d["csi_role"] = radar.csi;
@@ -2116,7 +2126,7 @@ void uiKey(int key) {
   }
   if(key == KeyBack) discardArmed = 0;
   if(key == KeyBack) {
-    change(page == ChannelAdd ? Threads : page == ChannelInfo ? infoReturn
+    change(page == ChannelAdd ? (airList ? Nodes : Threads) : page == ChannelInfo ? infoReturn
                                         : page == ChatMenu    ? Chat
                                         : page == NodesMenu   ? nodesMenuFrom
                                         : page == NetList     ? Network
@@ -2183,7 +2193,7 @@ void uiKey(int key) {
     if(page == Threads) threads();
     if(page == NodeList) sortNodes();
     int total = page == Threads ? conversationCount : page == ChannelAdd               ? addRows()
-                                                    : page == Nodes                    ? NodeKinds + 1
+                                                    : page == Nodes                    ? nodeRows
                                                     : page == NodeList                 ? nodeTotal
                                                     : page == Settings                 ? settingsCount
                                                     : editorPage()                     ? settingRows()

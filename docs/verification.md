@@ -3,6 +3,12 @@
 What was checked on the boards for each Murmur release, newest first. Building or packaging an image is not a
 hardware check, and a result belongs to the image it was taken on, not to every image with the same version.
 
+> **After 1.11.0, M9 (15 December 2026): channels heard on air kept over a restart.** An uncommitted image on 94ce5ac
+> installed on the user's M9 (v1.1) with `pio run -e m9 -t upload` (boot 446); the Heltec V4 targets were only built and
+> the full pass was not run. Three channels heard on air (`#pi4fld`, `#amersfoort` and the unknown A8) were listed after
+> a USB `restart` (boot 447) with the same packet counts and RSSI and the right ages. Channels that share a hash byte, a
+> full list and a damaged file are checked on the computer only (`tests/channels/onair_check.cpp`).
+
 > **After 1.11.0, M9 (15 December 2026): names for the channels heard on air.** Uncommitted images on b7ca538 installed
 > on the user's M9 (v1.1) with `pio run -e m9 -t upload`; the Heltec V4 targets were only built and the full pass was
 > not run. With 2989 built-in names (boot 444) the three unjoined channels heard in about 7 minutes of real traffic were

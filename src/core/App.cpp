@@ -7,6 +7,7 @@
 #include "mesh/Companion.h"
 #include "mesh/Remote.h"
 #include "mesh/MeshRadio.h"
+#include "mesh/OnAir.h"
 #include "hw/Hardware.h"
 #include "apps/Maps.h"
 #include "ui/Navigation.h"
@@ -279,17 +280,20 @@ String channelsJson(bool secrets) {
     policy["sound"] = c.policy.sound;
   }
   a = d["heard"].to<JsonArray>();
-  for(unsigned i = 0; i < meshRadio.heardCount; i++) {
-    const auto& h = meshRadio.heard[i];
+  for(unsigned i = 0; i < onair::count; i++) {
+    const auto& h = onair::list[i];
     JsonObject j = a.add<JsonObject>();
     char hash[3];
     snprintf(hash, 3, "%02X", h.hash);
     j["hash"] = hash;
     j["packets"] = h.packets;
-    j["age"] = (millis() - h.at) / 1000;
+    uint32_t age = onair::age(h);
+    if(age != UINT32_MAX) j["age"] = age; // left out: before the restart, the clock not set
+    j["rssi"] = h.rssi;
+    j["snr"] = h.snr4 / 4.0f;
     if(h.name[0]) j["name"] = h.name;
   }
-  d["samples"] = meshRadio.heardSamples;
+  d["samples"] = onair::count;
   d["region"] = config.region;
   {
     JsonDocument r;
@@ -350,7 +354,7 @@ String channelCommand(JsonObjectConst v) {
   if(action == "probe") {
     String tag = channels::hashtag(v["hashtag"] | "");
     if(!tag.length()) return "ERR name: 1-31 bytes of UTF-8";
-    int n = meshRadio.probeHashtag(tag);
+    int n = onair::probe(tag);
     uint8_t key[16];
     channels::hashtagSecret(tag, key);
     JsonDocument d;
@@ -359,7 +363,7 @@ String channelCommand(JsonObjectConst v) {
     snprintf(hash, 3, "%02X", channels::hashOf(key));
     d["hash"] = hash;
     d["opened"] = n;
-    d["samples"] = meshRadio.heardSamples;
+    d["samples"] = onair::count;
     d["joined"] = meshRadio.channel(channels::idOf(key)) != nullptr;
     String s;
     serializeJson(d, s);

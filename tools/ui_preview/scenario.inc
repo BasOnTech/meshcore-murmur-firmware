@@ -162,9 +162,9 @@ static void scenario(){
 key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
  tile("nodes");key(13);shot("nodes-menu");key(13);shot("nodes");key(13);shot("node");for(int i=0;i<4;i++)key(0xb7);key(13);shot("node-forget");key(0x86);key(0x86);
  // Track on a repeater's card (a node heard through others): homing on it, asked every few seconds; BACK returns to the card.
- tile("nodes");key(13);key(0xb6);key(13);key(13);key(0xb7);shot("node-repeater-track");key(13);shot("homing-repeater");key(0x86);shot("homing-repeater-back");
+ tile("nodes");key(13);key(0xb6);key(0xb6);key(13);key(13);key(0xb7);shot("node-repeater-track");key(13);shot("homing-repeater");key(0x86);shot("homing-repeater-back");
  // A repeater's card and its server page: login, status, CLI replies and the trace (fake answers of the preview).
- tile("nodes");key(13);key(0xb6);key(13);
+ tile("nodes");key(13);key(0xb6);key(0xb6);key(13);
  {String want=String("\"selected_node\":\"")+meshRadio.idText(peerId(1))+"\"";for(int i=0;i<8&&uiStatus().indexOf(want)<0;i++)key(0xb6);
   if(uiStatus().indexOf(want)<0){printf("FAIL repeater not in the node list: %s\n",uiStatus().c_str());exit(1);}}
  key(13);shot("node-repeater");key(13);if(uiStatus().indexOf("\"page\":\"remote\"")<0){printf("FAIL server page: %s\n",uiStatus().c_str());exit(1);}shot("remote");key(0x86);key(0x86);key(0x86);
@@ -218,6 +218,9 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
   key(0xb5);key(0xb6);if(!has("\"node_bar\":false")||!has(john))fail("Down from the bar did not go to John");key(8);
   key('j');key(0x83);key(0xb6);key(0xb6);key(0xb6);if(!has("\"menu_row\":\"map\""))fail("no map row for a node with a position");shot("nodes-menu-map");
   key(13);if(!has("\"page\":\"map\""))fail("Show on map did not open the map");key(0x86);}
+ // Nodes: the row under Users opens the channels heard on air; BACK returns to that row, OK on an unknown one asks for its name.
+ tile("nodes");key(13);key(0xb6);shot("nodes-air-row");key(13);if(uiStatus().indexOf("\"air_list\":true")<0){fprintf(stderr,"Channels on air did not open: %s\n",uiStatus().c_str());exit(1);}shot("nodes-air");
+ key(0xb6);key(0xb6);key(13);shot("nodes-air-name");key(0x86);key(0x86);if(uiStatus().indexOf("\"page\":\"nodes\"")<0||uiStatus().indexOf("\"selected\":2")<0){fprintf(stderr,"BACK from the channels on air did not return to their row: %s\n",uiStatus().c_str());exit(1);}key(0x86);
  // The Nodes menu (MNU): my contact as the MeshCore app's QR code, and erasing every node after a second OK.
  tile("nodes");key(13);key(0x83);if(uiStatus().indexOf("\"page\":\"nodes_menu\"")<0){fprintf(stderr,"MNU did not open the Nodes menu: %s\n",uiStatus().c_str());exit(1);}shot("nodes-tools");
  key(13);if(uiStatus().indexOf("\"menu_qr\":true")<0){fprintf(stderr,"OK did not show the contact QR: %s\n",uiStatus().c_str());exit(1);}shot("nodes-my-qr");

@@ -93,27 +93,36 @@ String bubbleText(const ChatMessage& m) {
   return t("Channel invitation: ") + name + "\n" + (in ? t("you are in it") : t("<- join"));
 }
 
-// Add channel: three ways, then the channels heard on air that this node has not joined.
-const int addFixed = 3;
-int addRows() { return addFixed + meshRadio.heardCount; }
+// Add channel: three ways, then the channels heard on air that this node has not joined; opened from Nodes
+// (airList) only those.
+int addFixed() { return airList ? 0 : 3; }
+int addRows() { return addFixed() + onair::count; }
 void startEdit(AddStep step, const String& initial) {
   addStep = step;
   edit = initial;
   editing = true;
 }
 void drawChannelAdd() {
-  int total = addRows();
-  selected = constrain(selected, 0, total - 1);
+  const int total = addRows(), fixed = addFixed();
+  selected = constrain(selected, 0, max(0, total - 1));
   // A channel that gets its name moves up, and the oldest one drops out: the selection stays on its channel.
   static int shownRow = -1;
   static uint8_t shownHash = 0;
-  if(selected >= addFixed) {
-    if(selected == shownRow && meshRadio.heard[selected - addFixed].hash != shownHash)
-      for(unsigned i = 0; i < meshRadio.heardCount; i++)
-        if(meshRadio.heard[i].hash == shownHash) selected = addFixed + i;
-    shownHash = meshRadio.heard[selected - addFixed].hash;
-  }
-  shownRow = selected;
+  static char shownName[channels::NameBytes + 1];
+  if(selected >= fixed && total > fixed) {
+    auto is = [](const onair::Channel& c, const char* name) { return c.hash == shownHash && !strcmp(c.name, name); };
+    if(selected - fixed == shownRow && !is(onair::list[selected - fixed], shownName)) {
+      int same = -1, hash = -1;
+      for(unsigned i = 0; i < onair::count; i++) {
+        if(is(onair::list[i], shownName)) same = i;
+        if(hash < 0 && onair::list[i].hash == shownHash) hash = i;
+      }
+      if(same >= 0 || hash >= 0) selected = fixed + (same >= 0 ? same : hash);
+    }
+    shownRow = selected - fixed;
+    shownHash = onair::list[shownRow].hash;
+    strlcpy(shownName, onair::list[shownRow].name, sizeof shownName);
+  } else shownRow = -1;
   int first = max(0, selected - 3);
   bool full = meshRadio.channelCount >= channels::Max;
   for(int i = first; i < total && i < first + 4; i++) {
@@ -121,60 +130,61 @@ void drawChannelAdd() {
     bool focus = selected == i;
     listRow(y, 45, focus);
     target(8, y, 304, 45, i);
-    String name, detail;
+    String name, detail, when;
+    bool recent = false;
     Icon ic = IcHash;
     uint16_t hue = accent;
-    if(i == 0) {
+    if(i < fixed && i == 0) {
       name = t("Join by hashtag");
       detail = t("Open channel: its key comes from the #name");
-    } else if(i == 1) {
+    } else if(i < fixed && i == 1) {
       ic = IcKey;
       hue = warn;
       name = t("Name and key");
       detail = t("Key from another app: 32 hex or base64");
-    } else if(i == 2) {
+    } else if(i < fixed) {
       ic = IcLock;
       hue = secondary;
       name = t("Create a private channel");
       detail = t("Random key; its QR invites the others");
     } else {
-      const auto& h = meshRadio.heard[i - addFixed];
+      const auto& h = onair::list[i - fixed];
       ic = IcRadio;
       hue = h.name[0] ? ok : iconSubtle;
       char hash[3];
       snprintf(hash, 3, "%02X", h.hash);
-      String heard = count(h.packets, "packet", "packets") + " · " + ago(millis() - h.at);
-      if(h.name[0]) {
-        name = h.name;
-        detail = t("Heard on air: ") + heard + t(" · OK: join");
-      } else {
-        name = t("Unknown channel ") + hash;
-        detail = heard + t(" · OK: try a #name");
-      }
+      uint32_t age = onair::age(h);
+      if(age == UINT32_MAX) when = t("saved");
+      else when = age < 3600 ? ago(age * 1000) : age < 86400 ? String(age / 3600) + t(" h") : String(age / 86400) + t(" d");
+      recent = age < 1800;
+      name = h.name[0] ? String(h.name) : t("Unknown channel ") + hash;
+      detail = count(h.packets, "packet", "packets") + " · " + String(h.rssi) + " dBm" + (h.name[0] ? t(" · OK: join") : t(" · OK: try a #name"));
     }
     g().fillCircle(32, y + 22, 15, surfaceCard);
     icon(ic, 32, y + 22, 7, hue, surfaceCard);
-    text(56, y + 18, fit(name, 250, bold), textPrimary, bold);
-    text(56, y + 36, fit(i < addFixed && full ? t("Full: 8 channels, Public included") : detail, 250, small), i < addFixed && full ? warn : textMuted, small);
-    if(i == addFixed) { g().drawFastHLine(8, y - 2, 304, border); }
+    text(56, y + 18, fit(name, 250 - (when.length() ? measure(when, small) + 8 : 0), bold), textPrimary, bold);
+    if(when.length()) textRight(306, y + 18, when, recent ? ok : textMuted, small);
+    text(56, y + 36, fit(i < fixed && full ? t("Full: 8 channels, Public included") : detail, 250, small), i < fixed && full ? warn : textMuted, small);
+    if(fixed && i == fixed) { g().drawFastHLine(8, y - 2, 304, border); }
   }
-  if(total == addFixed) { textCenter(160, 24 + 3 * 48 + 20, meshRadio.heardSamples ? t("Other channels heard: none") : t("Channels heard on air will appear here"), textSubtle, small); }
+  if(total == fixed) textCenter(160, fixed ? 24 + 3 * 48 + 20 : 110, t("Channels heard on air will appear here"), textSubtle, small);
   scrollbar(first, 4, total, 24, 190);
-  footer({{"OK", t("Choose")}, {"^v", t("Select")}, {"BACK", t("Chats")}});
+  footer({{"OK", t("Choose")}, {"^v", t("Select")}, {"BACK", airList ? t("Nodes") : t("Chats")}});
 }
 void channelAddEnter() {
-  if(selected == 0) startEdit(AddTag, "#");
-  else if(selected == 1) {
-    addName = "";
-    startEdit(AddName, "");
-  } else if(selected == 2) startEdit(AddCreate, "");
-  else if(selected - addFixed < int(meshRadio.heardCount)) {
-    const auto& h = meshRadio.heard[selected - addFixed];
+  const int heard = selected - addFixed();
+  if(heard >= 0) {
+    if(heard >= int(onair::count)) return;
+    const auto& h = onair::list[heard];
     if(h.name[0]) {
       uint64_t id;
       joined(meshRadio.joinHashtag(h.name, &id), id);
     } else startEdit(AddTag, "#");
-  }
+  } else if(selected == 0) startEdit(AddTag, "#");
+  else if(selected == 1) {
+    addName = "";
+    startEdit(AddName, "");
+  } else startEdit(AddCreate, "");
 }
 // The editor dialog of Ui.cpp asks these for its title, limit, hints and OK.
 String channelEditTitle() {
@@ -189,9 +199,9 @@ unsigned channelEditLimit() { return addStep == AddKey ? 44 : channels::NameByte
 String channelEditHint() {
   if(addStep == AddKey) return t("32 hex digits or base64 (16 bytes)");
   if(addStep == AddTag) {
-    int n = meshRadio.heardSamples ? meshRadio.probeHashtag(edit) : 0;
+    int n = onair::probe(edit);
     if(n > 0) return t("Heard on air: ") + count(n, "message", "messages");
-    return t("Same #name, same channel as in MeshCore apps");
+    return t("Same channel as in MeshCore apps");
   }
   if(addStep == AddCreate) return t("The key is made on this device");
   return t("Then the key");

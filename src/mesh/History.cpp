@@ -1,4 +1,5 @@
 #include "mesh/MeshRadio.h"
+#include "mesh/OnAir.h"
 #include <time.h>
 #include <new>
 #include <utility>
@@ -124,7 +125,7 @@ void MeshRadio::trimHistory() {
 }
 void MeshRadio::addMessage(const ChatMessage& m, bool save) {
   if(save && !m.outgoing && !m.game) received++;
-  if(!m.game) learnNames(m.text);
+  if(!m.game) onair::learn(m.text);
   if(!historyReady()) return;
   uint64_t chat = conversationOf(m);
   // Its own conversation first: at its limit the oldest message that is not being sent makes room.

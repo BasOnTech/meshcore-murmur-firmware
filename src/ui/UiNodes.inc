@@ -7,9 +7,10 @@ uint16_t kindHue(uint8_t kind) {
 }
 // The icon of a kind in its colour; hole: the colour behind it.
 void kindIcon(int cx, int cy, int s, uint8_t kind, uint16_t hole) { icon(kindIcons[kind], cx, cy, s, kindHue(kind), hole); }
-// The menu: the search bar (row 0: OK or typing opens the search), then a row per kind (1..NodeKinds) with its nodes
-// and the ones heard in the last 30 minutes; under them the contacts kept. Users is selected on entry, one Up from the bar.
-const int nodeKindTop = 55;
+// The menu: the search bar (row 0: OK or typing opens the search), then a row per kind (nodeKindRow) with its nodes
+// and the ones heard in the last 30 minutes, the channels heard on air after Users; on the bar the contacts kept. Users is
+// selected on entry, one Up from the bar.
+const int nodeKindTop = 52;
 // The search bar, the same on the menu and over the search's list: a magnifier, what was typed (the placeholder when
 // nothing) and, focused, an accent outline and the cursor; right: a note such as the number of matches.
 void nodeSearchBar(bool focus, const String& typed, const String& note = String(), const String& hint = t("Search names")) {
@@ -29,7 +30,7 @@ void nodeSearchBar(bool focus, const String& typed, const String& note = String(
 }
 void drawNodes() {
   bool barFocus = selected == 0;
-  nodeSearchBar(barFocus, String());
+  nodeSearchBar(barFocus, String(), String(meshRadio.peerCount) + " / " + String(MAX_CONTACTS));
   target(8, 24, 304, 27, 0);
   unsigned total[NodeKinds] = {}, near[NodeKinds] = {};
   uint32_t now = millis();
@@ -40,9 +41,12 @@ void drawNodes() {
     if(p.heard && now - p.seen < 1800000) near[k]++;
   }
   for(int i = 0; i < NodeKinds; i++)
-    menuRow(nodeKindTop + i * tileRowH, i + 1, kindIcons[i], kindHue(i), nodeKindName(i),
+    menuRow(nodeKindTop + (nodeKindRow(i) - 1) * tileRowH, nodeKindRow(i), kindIcons[i], kindHue(i), nodeKindName(i),
             total[i] ? count(total[i], "node", "nodes") + " · " + String(near[i]) + t(" near") : t("None yet"));
-  textCenter(160, nodeKindTop + NodeKinds * tileRowH + 15, String(meshRadio.peerCount) + " / " + String(MAX_CONTACTS) + t(" contacts kept"), textMuted, small);
+  unsigned names = 0;
+  while(names < onair::count && onair::list[names].name[0]) names++;
+  menuRow(nodeKindTop + (nodeAirRow - 1) * tileRowH, nodeAirRow, IcRadio, accent, t("Channels on air"),
+          onair::count ? count(onair::count, "channel", "channels") + " · " + String(names) + t(" named") : t("None yet"));
   if(barFocus) footer({{"OK", t("Search")}, {"MNU", t("Menu")}, {tr("hold GPS"), t("Announce")}});
   else footer({{"A-Z", t("Search")}, {"MNU", t("Menu")}, {tr("hold GPS"), t("Announce")}});
 }
@@ -320,7 +324,12 @@ bool nodesKey(int key) {
       nodeBar = true;
       return true;
     }
-    nodeKind = constrain(selected - 1, 0, NodeKinds - 1);
+    if(selected == nodeAirRow) {
+      airList = true;
+      change(ChannelAdd);
+      return true;
+    }
+    nodeKind = selected < nodeAirRow ? KindUsers : min(selected - 2, NodeKinds - 1);
     nodeSearch = false;
     change(NodeList);
     return true;

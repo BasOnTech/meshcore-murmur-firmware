@@ -52,6 +52,7 @@ eval c++ -std=gnu++17 -O1 -Wall $DEF $INC -c "$ROOT/src/mesh/History.cpp" -o "$B
 eval c++ -std=gnu++17 -O1 -Wall $DEF $INC -c "$ROOT/src/mesh/HistoryStorage.cpp" -o "$B/history-storage.o"
 eval c++ -std=gnu++17 -O1 -Wall $DEF $INC -c "$ROOT/src/mesh/HistoryReply.cpp" -o "$B/history-reply.o"
 eval c++ -std=gnu++17 -O1 -Wall $DEF $INC -c "$ROOT/src/core/Clock.cpp" -o "$B/clock.o"
+for f in src/mesh/OnAir.cpp lib/MeshCore/src/Utils.cpp;do eval c++ -std=gnu++17 -O1 -w $DEF $INC -I$ROOT/lib/MeshCore/src -I$LIB/Crypto -c "$ROOT/$f" -o "$B/onair-$(basename $f .cpp).o";done
 for f in SHA256 Hash Crypto;do eval c++ -std=gnu++17 -O1 -w $DEF $INC -c "$LIB/Crypto/$f.cpp" -o "$B/crypto-$f.o";done
 c++ "$B"/*.o $LINK -o "$B/preview"
 # KEEP=PATH: keep the program (tools/ui_preview/preview.cpp "--dice" serves the dice to the web page checks).

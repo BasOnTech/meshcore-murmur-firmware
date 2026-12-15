@@ -2,6 +2,7 @@
 #include <new>
 #include "hw/Hardware.h"
 #include "mesh/MeshRadio.h"
+#include "mesh/OnAir.h"
 #include "mesh/Position.h"
 #include "mesh/Remote.h"
 #include "apps/BatteryLog.h"
@@ -936,11 +937,7 @@ constexpr unsigned MenuMax = 14;
 #include "games/dice/UiDiceCompact.inc"
 #endif
 // Channels are added on the web page or over USB; here: an invitation in a message and a hashtag heard on air.
-const HeardChannel* heardTag() {
-  for(unsigned i = 0; i < meshRadio.heardCount; i++)
-    if(meshRadio.heard[i].name[0]) return &meshRadio.heard[i];
-  return nullptr;
-}
+const onair::Channel* heardTag() { return onair::count && onair::list[0].name[0] ? &onair::list[0] : nullptr; } // the named ones are first
 String channelTag(uint64_t id) {
   const channels::Channel* c = meshRadio.channel(id);
   return channels::isPublic(c ? c->secret : channels::publicSecret) ? String(" #") : " " + String(c->name[0] == '#' ? "" : "#") + c->name;
@@ -1181,7 +1178,7 @@ String actName(Act a) {
     return t("Join ") + name;
   }
   case ActJoinHeard: {
-    const HeardChannel* h = heardTag();
+    const onair::Channel* h = heardTag();
     return t("Join heard ") + (h ? h->name : "");
   }
   case ActChess: return t("Chess: invite");
@@ -1368,7 +1365,7 @@ void run(Act a) {
     break;
   }
   case ActJoinHeard: {
-    const HeardChannel* h = heardTag();
+    const onair::Channel* h = heardTag();
     if(h) {
       String name = h->name;
       joinedNotice(meshRadio.joinHashtag(name), name);

@@ -10,7 +10,8 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
   `docs/channels.md`.
 - Channels heard on air (unjoined ones by hash byte, named by trying hashtags: the built-in list
   `tools/gen/channel_names.txt` plus the downloaded `channel_catalog.txt` → `tools/gen/channel_names.py` (`--update`) →
-  `src/mesh/ChannelNames.h`, and those mentioned in the chats) — `MeshRadio::noteChannel`/`learnNames`, `docs/channels.md`, check `tests/channels/names_check.sh`.
+  `src/mesh/ChannelNames.h`, and those mentioned in the chats) — `src/mesh/OnAir.cpp` (saved in `/meshmesh/onair.bin`),
+  M9 Nodes → Channels on air (`airList`), `docs/channels.md`, check `tests/channels/names_check.sh`.
 - Regions (default and per channel, search at neighbouring repeaters, companion commands 54/55/63/64) —
   `src/mesh/Regions.cpp`, `src/mesh/RegionSearch.inc`, `docs/regions.md`, check `tools/hw/region_check.py`.
 - Radio area (the country of every regional preset, Europe for other European countries, Other; `Config::area`,

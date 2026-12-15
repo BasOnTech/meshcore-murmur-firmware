@@ -39,8 +39,8 @@ and show its QR code or send an invitation. The key of a private channel is show
 HTTP) does not get the links of private channels, just as it does not get the node key.
 
 **Heard on air.** Packets of channels this node has not joined cannot be decrypted; only the channel's hash
-byte is visible, and the name is never sent. Murmur counts such packets per hash (relayed copies once), for up to 64
-channels (the one not heard for longest makes room; the list starts empty after a restart), and tries names on them:
+byte is visible, and the name is never sent. Murmur counts such packets (relayed copies once), for up to 64 channels
+(the one not heard for longest makes room), and tries names on them:
 
 - the built-in list, `tools/gen/channel_names.txt`: mesh and general topics, everyday words in many languages,
   countries, regions and cities worldwide, with and without accents and hyphens. Every board tries the whole list,
@@ -55,8 +55,16 @@ channels (the one not heard for longest makes room; the list starts empty after 
 When a name fits, the channel is shown as “#name — join”, above the unknown ones; its messages are not shown or
 kept before joining. A packet's checksum has only 2 bytes, so a name counts only when the decrypted packet also reads
 like a channel message. While a hashtag is being typed, the screen and the page show how many of the kept packets it
-opens. The key of a private channel cannot be found this way. Two channels with the same hash byte share an entry, and
-one that has the hash byte of a joined channel is not listed. All of this only listens: nothing is sent.
+opens. The key of a private channel cannot be found this way. All of this only listens: nothing is sent.
+
+A hash byte has 256 values, so channels share one now and then. Each named channel has its own entry, also when its hash
+is that of a joined channel; the channels without a name that share a hash cannot be told apart and have one entry.
+
+The list is on the M9 in Nodes → “Channels on air” and under “Add a channel”, on the web page in Nodes → “Channels on
+air”: packets, signal and when it was last heard (“saved”: before the restart, with the clock not set yet). It
+survives a restart (`/meshmesh/onair.bin`, `src/mesh/OnAir.cpp`): written five minutes after a new channel or name, at
+most hourly for packet counts alone, and before a restart from the menu, the page or USB. After a power cut the last
+minutes may be missing. For a channel without a name the file keeps its newest packet, still encrypted.
 
 **Invitation.** Channel card → “Invite” → a chat contact: a direct message with the channel link is sent
 (encrypted with the node keys, with a delivery acknowledgement). Murmur shows it as “Channel invitation …”
