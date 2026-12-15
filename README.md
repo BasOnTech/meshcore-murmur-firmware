@@ -52,7 +52,7 @@ MeshCore nodes.
 - **Radio area** — the country where the board is used (every country of the regional presets, Europe for the rest of Europe, or Other): it sends only on that country's frequencies, and only listens until one is chosen. [docs/radio-area.md](docs/radio-area.md)
 - **Time zones** — local time with summer time for Europe, North America, Brazil, Southeast Asia, Australia and New Zealand, or a fixed UTC offset; set with the country, from the site installer, or in Settings. [docs/time-zones.md](docs/time-zones.md)
 - **Units** — distances in metres and kilometres or in feet and miles (Settings; a board set up for the United States starts in feet and miles).
-- **Themes** — the M9's screen in Midnight (dark, the default), Daylight (light), Sunlight (light, high contrast), High contrast (dark), Night red or Night green (one colour on black, maps too, for use in the dark) or Retro DOS (the 16 DOS colours and bitmap fonts); Settings → Screen & device, shown as you choose.
+- **Themes** — the M9's screen in Midnight (dark, the default), Daylight (light), Sunlight (light, high contrast), High contrast (dark), Night red or Night green (one colour on black, maps too, for use in the dark) or Retro DOS (only the 16 DOS colours); Settings → Screen & device, shown as you choose.
 - **Time format** — 24-hour (21:05) or 12-hour (9:05 PM) times on the screens and the web page (Settings; a board set up for the United States starts with 12-hour).
 - **Packet log and airtime** — every packet heard and sent (type, route, hops, SNR, who) and our share of the hour against the EU duty cycle. [docs/packets.md](docs/packets.md)
 - **Blocking** — drop a node's messages and adverts, or a channel sender's posts, on this device. [docs/blocking.md](docs/blocking.md)

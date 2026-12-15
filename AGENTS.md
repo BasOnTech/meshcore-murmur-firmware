@@ -272,7 +272,7 @@ duplicate the implementation.
 - `light` (Red or Green, the night themes): `nightFrame()` turns the finished frame that colour before every `hardware.flush()` (a new place that
   flushes must call it) and `nightMap()` dims the map tiles under the nodes.
 - `dos` (Retro DOS): `nightFrame()` takes every pixel to the nearest of the 16 DOS colours (`dosRows`), `nightMap()`
-  dithers the map tiles to them, and text uses the bitmap fonts instead of the anti-aliased ones.
+  dithers the map tiles to them. A theme changes colours only: fonts and corners stay the same in all of them.
 - Screens in another theme: `THEME=night tools/ui_preview/build.sh m9 OUTDIR`. Look at new screens in Daylight and Night
   red as well as Midnight. RGB565 tints greys: check a new light surface on a rendered screen.
 - Check a colour refactor (or any refactor meant to leave the screens unchanged) on screenshots: render before and

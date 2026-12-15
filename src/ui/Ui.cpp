@@ -435,7 +435,7 @@ int glyph(int x, int y, uint32_t cp, const Face& f, uint16_t color, bool paint, 
     int e = emoji::find(cp);
     if(e >= 0 && (selector || !emoji::selectorOnly(e))) return emojiPicture(x, y, e, f, paint);
   }
-  if(const AaGlyph* a = theme->dos ? nullptr : aaFind(f.aa, cp)) return paint ? aaDraw(x, y, *a, f.aa, color) : a->advance;
+  if(const AaGlyph* a = aaFind(f.aa, cp)) return paint ? aaDraw(x, y, *a, f.aa, color) : a->advance;
   if(cp <= 0xffff) {
     useFont(f.main);
     if(u8g2_IsGlyph(&u.u8g2, cp)) use = f.main;

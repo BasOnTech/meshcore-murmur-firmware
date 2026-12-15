@@ -3,6 +3,12 @@
 What was checked on the boards for each Murmur release, newest first. Building or packaging an image is not a
 hardware check, and a result belongs to the image it was taken on, not to every image with the same version.
 
+> **1.12.0, M9 (15 December 2026): Retro DOS with the normal fonts and corners.** Build 542 (3154b8d with uncommitted
+> changes) installed on the user's M9 (boot 488); `config` unchanged. The theme survived a restart (boot 489), the home
+> screen was read back with the normal fonts, and the theme was set back to `midnight`. Home draws in 33 ms, the map in
+> 105 ms. In the preview the theme's screens hold only the 16 colours. The panel itself was not checked, the Heltecs
+> were not built and the full pass was not run.
+
 > **After 1.11.0, M9 (15 December 2026): OK in the settings goes to Save.** Build 540 (0c2f4bd with uncommitted changes)
 > installed on the user's M9 (boot 487). Over USB key events OK on Brightness did nothing while no value was changed and
 > selected Save changes after one was; the change was discarded and `config` is unchanged. Saving that way and the Radio and GPS pages' hints were checked only in the preview; the

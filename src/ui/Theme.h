@@ -9,7 +9,7 @@ struct Theme {
   const char* name;
   const char* code; // the "theme" setting (App.cpp)
   Light light;      // Red, Green: the whole frame, maps and game art too, in shades of that colour (nightFrame, Ui.cpp)
-  bool dos = false; // only the 16 DOS colours, maps and game art too (dosRows, Ui.cpp), and the bitmap fonts
+  bool dos = false; // only the 16 DOS colours, maps and game art too (dosRows, Ui.cpp)
   uint32_t surfacePage, surfaceBar, surfaceCard, surfaceFocus;    // surfaces: page, status and key bars, panels, focused panel
   uint32_t surfaceSelect;                                         // the selected row of a list or menu: must stand out from the page in sunlight
   uint32_t surfaceSubbar;                                     // a page's own bars around scrolling content: a chat's subtitle and composer

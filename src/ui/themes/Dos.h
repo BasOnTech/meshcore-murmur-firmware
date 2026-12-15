@@ -1,6 +1,6 @@
 #pragma once
-// Retro DOS: the 16 colours of a DOS text screen and nothing else, laid out like a file manager of the time: white and
-// cyan on blue, a cyan bar on the selected row, square corners and bitmap fonts.
+// Retro DOS: the 16 colours of a DOS text screen and nothing else, used like a file manager of the time: white and cyan
+// on blue, a cyan bar on the selected row. Fonts and corners are those of the other themes.
 namespace dos {
 constexpr uint32_t black = 0x000000, blue = 0x0000aa, green = 0x00aa00, cyan = 0x00aaaa;
 constexpr uint32_t red = 0xaa0000, magenta = 0xaa00aa, brown = 0xaa5500, grey = 0xaaaaaa;
@@ -55,17 +55,17 @@ constexpr Theme themeDos{
   .onBad = dos::black,
   .avatarHues = {dos::red, dos::magenta, dos::brown, dos::green, dos::darkGrey, dos::red, dos::magenta, dos::brown},
   .authorHues = {dos::brightGreen, dos::brightMagenta, dos::yellow, dos::brightRed, dos::grey, dos::cyan, dos::brightGreen, dos::yellow},
-  .radiusDialog = 0,
-  .radiusCard = 0,
-  .radiusRow = 0,
-  .radiusRowCompact = 0,
-  .radiusField = 0,
-  .radiusWell = 0,
-  .radiusToast = 0,
-  .radiusOverlay = 0,
-  .radiusKey = 0,
-  .radiusPill = 0,
-  .radiusSwitch = 0,
-  .radiusBar = 0,
-  .radiusStripe = 0,
+  .radiusDialog = 10,
+  .radiusCard = 8,
+  .radiusRow = 3,
+  .radiusRowCompact = 6,
+  .radiusField = 7,
+  .radiusWell = 6,
+  .radiusToast = 6,
+  .radiusOverlay = 4,
+  .radiusKey = 3,
+  .radiusPill = 2,
+  .radiusSwitch = 8,
+  .radiusBar = 3,
+  .radiusStripe = 1,
 };
