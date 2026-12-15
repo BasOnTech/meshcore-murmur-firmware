@@ -228,49 +228,27 @@ void drawChannelAdd() {
     if(airMenu) drawAirMenu();
     return;
   }
-  int first = max(0, selected - 3);
+  const int top = 24, shown = 7; // single-line rows, as in Settings
+  int first = menuFirst(total, shown);
   bool full = meshRadio.channelCount >= channels::Max;
-  for(int i = first; i < total && i < first + 4; i++) {
-    int y = 24 + (i - first) * 48;
-    bool focus = selected == i;
-    listRow(y, 45, focus);
-    target(8, y, 304, 45, i);
-    String name, detail, when;
-    bool recent = false;
-    Icon ic = IcHash;
-    uint16_t hue = accent;
-    if(i < fixed && i == 0) {
-      name = t("Join by hashtag");
-      detail = t("Open channel: its key comes from the #name");
-    } else if(i < fixed && i == 1) {
-      ic = IcKey;
-      hue = warn;
-      name = t("Name and key");
-      detail = t("Key from another app: 32 hex or base64");
-    } else if(i < fixed) {
-      ic = IcLock;
-      hue = secondary;
-      name = t("Create a private channel");
-      detail = t("Random key; its QR invites the others");
-    } else {
-      const auto& h = onair::list[i - fixed];
-      ic = IcRadio;
-      hue = h.name[0] ? ok : iconSubtle;
-      uint32_t age = onair::age(h);
-      when = airAge(age);
-      recent = age < 1800;
-      name = airTitle(h);
-      detail = count(h.packets, "packet", "packets") + " · " + String(h.rssi) + " dBm";
+  for(int i = first; i < total && i < first + shown; i++) {
+    int y = top + (i - first) * tileRowH;
+    if(i < fixed) {
+      const Icon icons[] = {IcHash, IcKey, IcLock};
+      const uint16_t hues[] = {accent, warn, secondary};
+      const String names[] = {t("Join by hashtag"), t("Name and key"), t("New private channel")};
+      const String details[] = {t("open to all"), t("from another app"), t("random key")};
+      menuRow(y, i, icons[i], hues[i], names[i], full ? t("8 channels at most") : details[i]);
+      continue;
     }
-    g().fillCircle(32, y + 22, 15, surfaceCard);
-    icon(ic, 32, y + 22, 7, hue, surfaceCard);
-    text(56, y + 18, fit(name, 250 - (when.length() ? measure(when, small) + 8 : 0), bold), textPrimary, bold);
-    if(when.length()) textRight(306, y + 18, when, recent ? ok : textMuted, small);
-    text(56, y + 36, fit(i < fixed && full ? t("Full: 8 channels, Public included") : detail, 250, small), i < fixed && full ? warn : textMuted, small);
-    if(fixed && i == fixed) { g().drawFastHLine(8, y - 2, 304, border); }
+    const auto& h = onair::list[i - fixed];
+    String name = airTitle(h), age = " · " + airAge(onair::age(h)), detail = count(h.packets, "packet", "packets") + age;
+    if(measure(name, card) + measure(detail) > 306 - 33 - 10) detail = String(h.packets) + "×" + age; // a long name
+    menuRow(y, i, IcRadio, h.name[0] ? ok : iconSubtle, name, detail);
+    if(fixed && i == fixed && i > first) g().drawFastHLine(8, y - 1, 304, border);
   }
-  if(total == fixed) textCenter(160, fixed ? 24 + 3 * 48 + 20 : 110, t("Channels heard on air will appear here"), textSubtle, small);
-  scrollbar(first, 4, total, 24, 190);
+  if(total == fixed) textCenter(160, fixed ? 150 : 110, t("Channels heard on air will appear here"), textSubtle, small);
+  scrollbar(first, shown, total, top, shown * tileRowH - 1);
   const String from = airList ? t("Nodes") : t("Chats");
   if(airSelected()) footer({{"OK", t("Details")}, {"MNU", t("Menu")}, {"BACK", from}});
   else if(airList) footer({{"BACK", from}});

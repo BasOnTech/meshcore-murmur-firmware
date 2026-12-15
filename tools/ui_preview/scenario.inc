@@ -227,6 +227,8 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
   key(0xb6);key(0xb6);must(has("\"selected\":2"),"Down on the details did not go to the next channel");shot("nodes-air-card-unknown");key(0x86);must(has("\"air_card\":false")&&has("\"page\":\"channel_add\""),"BACK did not return to the list");
   key(0x83);shot("nodes-air-menu-unknown");key(13);must(has("\"editing\":true"),"the menu did not ask for a name");shot("nodes-air-name");key(0x86);must(meshRadio.channelCount==joinedBefore,"cancelling joined");
   key(0xb5);key(0x83);{auto c=onair::list[0];onair::list[0]=onair::list[1];onair::list[1]=c;key(13);must(meshRadio.channelCount==joinedBefore,"OK joined a channel that had moved away");onair::list[1]=onair::list[0];onair::list[0]=c;}key(0x86);}
+ {unsigned listed=onair::count;const char* more[]={"#zaanstreek-waterland","#west-friesland","","","",""};for(int i=0;i<6;i++){auto& c=onair::list[onair::count++];c=onair::Channel();c.hash=0x80+i;strcpy(c.name,more[i]);c.packets=128-i;c.live=true;c.at=fakeMillis-i*4000000;}
+  for(int i=0;i<4;i++)key(0xb6);shot("nodes-air-many");onair::count=listed;key(0xb5);}
  key(0x86);if(uiStatus().indexOf("\"page\":\"nodes\"")<0||uiStatus().indexOf("\"selected\":2")<0){fprintf(stderr,"BACK from the channels on air did not return to their row: %s\n",uiStatus().c_str());exit(1);}key(0x86);
  // The Nodes menu (MNU): my contact as the MeshCore app's QR code, and erasing every node after a second OK.
  tile("nodes");key(13);key(0x83);if(uiStatus().indexOf("\"page\":\"nodes_menu\"")<0){fprintf(stderr,"MNU did not open the Nodes menu: %s\n",uiStatus().c_str());exit(1);}shot("nodes-tools");
