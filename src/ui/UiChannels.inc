@@ -162,33 +162,24 @@ void drawAirCard() {
   text(14, 192, c.name[0] ? t("name can read it. Join it from the menu.") : t("in the list. Try names from the menu."), textMuted, small);
   footer({{"MNU", t("Menu")}, {"^v", t("Select")}, {"BACK", t("List")}});
 }
-// The menu of a channel heard on air (MNU on its row or its details).
+// The menu of a channel heard on air (MNU on its row or its details), a page as the Chats and Nodes menus.
 void drawAirMenu() {
   const onair::Channel& c = onair::list[airRow()];
-  targetCount = hintCount = 0;
-  uint16_t* px = g().getBuffer();
-  for(int i = 0; i < 320 * 240; i++) px[i] = (px[i] >> 1) & 0x7bef; // dim what is under the menu
-  panel(40, 76, 240, 70, surfaceFocus, radiusDialog);
-  g().drawRoundRect(40, 76, 240, 70, radiusDialog, border);
-  text(54, 96, fit(airTitle(c), 212, bold), textPrimary, bold);
-  target(48, 106, 224, 32, -Enter);
-  selRow.on = false;
-  selectRow(48, 106, 224, 32, radiusRow);
-  {
-    SelectHold hold; // the icon has a fill of its own
-    g().fillRoundRect(54, 111, 22, 22, radiusWell, surfaceWell);
-    icon(IcHash, 65, 122, 6, accent, surfaceWell);
-  }
-  text(84, 120, c.name[0] ? t("Join channel") : t("Try a name"), textPrimary, bold);
-  text(84, 132, c.name[0] ? t("Opens its chat") : t("Joins when you enter its #name"), textMuted, small);
-  footer({{"OK", t("Choose")}, {"BACK", t("Back")}});
+  const int y = 25;
+  const String label = c.name[0] ? t("Join channel") : t("Try a name");
+  target(8, y, 304, 23, -Enter);
+  listRow(y, 23, true);
+  text(24, y + 16, label, textPrimary);
+  textRight(300, y + 16, fit(airTitle(c), 290 - 24 - measure(label), small), textSubtle, small);
+  text(10, 207, fit(c.name[0] ? t("Adds it to your chats and opens it") : t("Joins when you enter its #name"), 300, small), textSubtle, small);
+  footer({{"OK", c.name[0] ? t("Join") : t("Enter name")}, {"BACK", t("Back")}});
 }
 // The keys of a channel heard on air; false: not one, or a key for the page.
 bool airKey(int key) {
   if(!airCard && !airMenu && !airSelected()) return false;
   bool choose = key == Enter || key == KeyHold, back = key == KeyBack || key == Erase;
   if(airMenu) {
-    if(back || key == KeyAt) airMenu = false;
+    if(back) airMenu = false;
     else if(choose && airSame()) { // otherwise it changed since it was drawn: shown again first
       airMenu = false;
       if(airName.length()) {
@@ -223,9 +214,9 @@ void drawChannelAdd() {
   if((open || (airShown >= 0 && airShown == selected)) && !airFollow()) airCard = airMenu = false;
   selected = constrain(selected, 0, max(0, total - 1));
   airRemember();
-  if(airCard) {
-    drawAirCard();
+  if(airMenu || airCard) {
     if(airMenu) drawAirMenu();
+    else drawAirCard();
     return;
   }
   const int top = 24, shown = 7; // single-line rows, as in Settings
@@ -253,7 +244,6 @@ void drawChannelAdd() {
   if(airSelected()) footer({{"OK", t("Details")}, {"MNU", t("Menu")}, {"BACK", from}});
   else if(airList) footer({{"BACK", from}});
   else footer({{"OK", t("Choose")}, {"^v", t("Select")}, {"BACK", from}});
-  if(airMenu) drawAirMenu();
 }
 void channelAddEnter() { // a way to add a channel; a channel heard on air has its own keys (airKey)
   if(airRow() >= 0) return;
