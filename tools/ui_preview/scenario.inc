@@ -230,6 +230,18 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
  {unsigned listed=onair::count;const char* more[]={"#zaanstreek-waterland","#west-friesland","","","",""};for(int i=0;i<6;i++){auto& c=onair::list[onair::count++];c=onair::Channel();c.hash=0x80+i;strcpy(c.name,more[i]);c.packets=128-i;c.live=true;c.at=fakeMillis-i*4000000;}
   for(int i=0;i<4;i++)key(0xb6);shot("nodes-air-many");onair::count=listed;key(0xb5);}
  key(0x86);if(uiStatus().indexOf("\"page\":\"nodes\"")<0||uiStatus().indexOf("\"selected\":2")<0){fprintf(stderr,"BACK from the channels on air did not return to their row: %s\n",uiStatus().c_str());exit(1);}key(0x86);
+ // "Try a name" joins only the channel it was opened on: a name that does not open its packets is refused, also one of
+ // a channel in the list; the right one joins.
+ {auto must=[](bool ok,const char* what){if(!ok){fprintf(stderr,"trying a name: %s: %s\n",what,uiStatus().c_str());exit(1);}};auto has=[](const char* v){return uiStatus().indexOf(v)>=0;};
+  std::vector<onair::Channel> listed(onair::list,onair::list+onair::count);unsigned before=meshRadio.channelCount;
+  uint8_t k[32]={},plain[32]={1,2,3,4,0},packet[64];channels::hashtagSecret("#zqpreviewzq",k);memcpy(plain+5,"Ann: hello",10);packet[0]=channels::hashOf(k);int n=mesh::Utils::encryptThenMAC(k,packet+1,plain,15);
+  onair::note(packet,n+1,false,-90,5);int at=-1;for(unsigned i=0;i<onair::count;i++)if(onair::list[i].hash==packet[0]&&!onair::list[i].name[0])at=i;must(at>=0,"the packet is not listed");
+  auto type=[](const char* name){for(int i=0;i<20;i++)key(8);for(const char* c=name;*c;c++)key(*c);};
+  tile("nodes");key(13);key(0xb6);key(13);for(int i=0;i<at;i++)key(0xb6);key(0x83);key(13);must(has("\"editing\":true"),"no name asked");
+  type("wrong");key(13);must(has("\"editing\":true")&&meshRadio.channelCount==before,"a wrong name was not refused");shot("nodes-air-name-wrong");
+  type("test");key(13);must(has("\"editing\":true")&&meshRadio.channelCount==before,"another channel's name was not refused");
+  type("zqpreviewzq");shot("nodes-air-name-fits");key(13);must(has("\"page\":\"chat\"")&&meshRadio.channelCount==before+1,"the right name did not join");
+  meshRadio.channelCount=before;onair::count=listed.size();for(unsigned i=0;i<listed.size();i++)onair::list[i]=listed[i];}
  // The Nodes menu (MNU): my contact as the MeshCore app's QR code, and erasing every node after a second OK.
  tile("nodes");key(13);key(0x83);if(uiStatus().indexOf("\"page\":\"nodes_menu\"")<0){fprintf(stderr,"MNU did not open the Nodes menu: %s\n",uiStatus().c_str());exit(1);}shot("nodes-tools");
  key(13);if(uiStatus().indexOf("\"menu_qr\":true")<0){fprintf(stderr,"OK did not show the contact QR: %s\n",uiStatus().c_str());exit(1);}shot("nodes-my-qr");

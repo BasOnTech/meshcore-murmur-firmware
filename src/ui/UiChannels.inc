@@ -5,7 +5,8 @@ enum AddStep { AddNone,
                AddTag,
                AddName,
                AddKey,
-               AddCreate } addStep = AddNone;
+               AddCreate,
+               AddTry } addStep = AddNone; // AddTry: the name of an unknown channel heard on air
 String addName;
 bool invitePick = false; // the contact list of Invite is open on the card or the chat menu
 int invitePickReturn = 0;
@@ -106,6 +107,7 @@ void startEdit(AddStep step, const String& initial) {
 // the screen remembers which channel it showed.
 uint8_t airHash = 0;
 String airName;
+uint8_t tryHash = 0; // the channel whose name AddTry asks for
 int airRow() { return selected - addFixed(); } // its index in onair::list; negative: one of the ways to add
 bool airSelected() { return airRow() >= 0 && airRow() < int(onair::count); }
 bool airSame() { return airSelected() && onair::list[airRow()].hash == airHash && airName == onair::list[airRow()].name; }
@@ -185,7 +187,10 @@ bool airKey(int key) {
       if(airName.length()) {
         uint64_t id;
         joined(meshRadio.joinHashtag(airName, &id), id);
-      } else startEdit(AddTag, "#");
+      } else {
+        tryHash = airHash;
+        startEdit(AddTry, "#");
+      }
     }
     return choose || back || key == KeyAt || key == KeyUp || key == KeyDown || key == KeyLeft || key == KeyRight;
   }
@@ -253,12 +258,25 @@ void channelAddEnter() { // a way to add a channel; a channel heard on air has i
     startEdit(AddName, "");
   } else startEdit(AddCreate, "");
 }
+// The kept packets of the unknown channel that this name opens; 0: it is another channel's name, -1: not a name.
+int tryPackets(const String& raw) {
+  String tag = channels::hashtag(raw);
+  if(!tag.length()) return -1;
+  uint8_t key[16];
+  channels::hashtagSecret(tag, key);
+  return channels::hashOf(key) == tryHash ? onair::probe(tag) : 0;
+}
 // The editor dialog of Ui.cpp asks these for its title, limit, hints and OK.
 String channelEditTitle() {
   switch(addStep) {
   case AddTag: return t("Hashtag channel");
   case AddName: return t("Channel name");
   case AddKey: return fit(t("Key of ") + addName, 268, bold);
+  case AddTry: {
+    char hash[3];
+    snprintf(hash, 3, "%02X", tryHash);
+    return t("Name of unknown channel ") + hash;
+  }
   default: return t("New private channel");
   }
 }
@@ -270,6 +288,10 @@ String channelEditHint() {
     if(n > 0) return t("Heard on air: ") + count(n, "message", "messages");
     return t("Same channel as in MeshCore apps");
   }
+  if(addStep == AddTry) {
+    int n = tryPackets(edit);
+    return n > 0 ? t("It fits: ") + count(n, "message", "messages") : String(t("Checked against its packets"));
+  }
   if(addStep == AddCreate) return t("The key is made on this device");
   return t("Then the key");
 }
@@ -279,6 +301,12 @@ void channelEditSave() {
   uint64_t id = 0;
   switch(addStep) {
   case AddTag: joined(meshRadio.joinHashtag(edit, &id), id); break;
+  case AddTry: { // only the channel it was asked for: any other is joined from "Add a channel"
+    int n = tryPackets(edit);
+    if(n > 0) joined(meshRadio.joinHashtag(edit, &id), id);
+    else notice(n < 0 ? resultText(MeshRadio::ChannelBadName) : String(t("Not this channel's name")), bad);
+    break;
+  }
   case AddName:
     if(!channels::validName(edit)) {
       notice(resultText(MeshRadio::ChannelBadName), bad);

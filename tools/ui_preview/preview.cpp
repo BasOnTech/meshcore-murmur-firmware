@@ -13,6 +13,7 @@
 #include "hw/FastCanvas.h"
 #include "mesh/MeshRadio.h"
 #include "mesh/OnAir.h"
+#include <Utils.h>
 #include "apps/Wardrive.h"
 #include "apps/BatteryLog.h"
 #include "mesh/Blocklist.h"

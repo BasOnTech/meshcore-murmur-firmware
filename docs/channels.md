@@ -62,7 +62,8 @@ is that of a joined channel; a hashtag channel you leave returns to the list wit
 joined included. The channels without a name that share a hash cannot be told apart and have one entry.
 
 On the M9, OK on one of them shows its details and MNU has a menu that joins it, or asks for the name of an unknown
-one.
+one. A name that does not open the kept packets of that channel is refused there, and nothing is joined; “Add a channel”
+joins any hashtag.
 
 The list is on the M9 in Nodes → “Channels on air” and under “Add a channel”, on the web page in Nodes → “Channels on
 air”: packets, signal and when it was last heard (“saved”: before the restart, with the clock not set yet). Named
