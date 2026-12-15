@@ -58,7 +58,8 @@ like a channel message. While a hashtag is being typed, the screen and the page 
 opens. The key of a private channel cannot be found this way. All of this only listens: nothing is sent.
 
 A hash byte has 256 values, so channels share one now and then. Each named channel has its own entry, also when its hash
-is that of a joined channel; the channels without a name that share a hash cannot be told apart and have one entry.
+is that of a joined channel; a hashtag channel you leave returns to the list with all its packets, those heard while
+joined included. The channels without a name that share a hash cannot be told apart and have one entry.
 
 On the M9, OK on one of them shows its details and MNU has a menu that joins it, or asks for the name of an unknown
 one.

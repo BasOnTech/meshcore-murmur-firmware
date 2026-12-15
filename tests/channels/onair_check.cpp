@@ -130,13 +130,52 @@ int main() {
     check(onair::count == 0, "a cut file is refused");
   }
 
+  // Leaving a joined hashtag channel puts it back, with what was heard before and while joined, over a restart too.
+  auto channel = [](const char* tag) {
+    channels::Channel c;
+    strcpy(c.name, tag);
+    channels::hashtagSecret(tag, c.secret);
+    return c;
+  };
+  files["/meshmesh/onair.bin"] = good;
+  onair::count = 0;
+  onair::load();
+  channels::Channel in[2] = {channel("#weather"), channel("#nl")};
+  onair::joined(in[0].secret);
+  onair::sync(in, 2);
+  check(!entry("#weather") && !entry("#nl"), "joined channels are not listed");
+  onair::flush();
+  onair::load();
+  onair::sync(in, 2);
+  check(!entry("#weather"), "a joined channel is not listed after a restart");
+  onair::sync(in + 1, 1);
+  check(entry("#weather") && entry("#weather")->packets == 2 && namedFirst(), "a channel left returns as it was");
+  onair::noteJoined(in[1], -70, 8);
+  onair::noteJoined(in[1], -71, 8);
+  check(!entry("#nl"), "packets of a joined channel do not list it");
+  onair::flush();
+  onair::load();
+  onair::sync(nullptr, 0); // left, and the power cut before the list was saved
+  check(entry("#nl") && entry("#nl")->packets == 2 && entry("#nl")->rssi == -71, "a channel only heard while joined is listed after leaving");
+  unsigned listed = onair::count;
+  onair::sync(nullptr, 0);
+  check(onair::count == listed, "nothing returns twice");
+  channels::Channel own;
+  strcpy(own.name, "Friends");
+  memset(own.secret, 9, 16);
+  onair::noteJoined(own, -70, 8);
+  onair::sync(nullptr, 0);
+  check(onair::count == listed, "a private channel left does not show its name");
+
   // More channels than the list holds: the one not heard for longest goes.
+  unsigned tests = entry("#test") ? entry("#test")->packets : 0;
+  check(tests == 1, "the channel joined at first is back after leaving it");
   for(int i = 0; i < 100; i++) {
     for(int k = 0; k < 16; k++) key[k] = i * 31 + k * 17 + 3;
     hear(key, "x" + std::to_string(i));
     if(i % 10 == 0) hear("#test", "Bob: again");
   }
-  check(onair::count <= onair::Max && namedFirst() && entry("#test") && entry("#test")->packets == 10, "a full list keeps what is still heard");
+  check(onair::count <= onair::Max && namedFirst() && entry("#test") && entry("#test")->packets == tests + 10, "a full list keeps what is still heard");
   check(entry("", channels::hashOf(key)), "a full list takes the newest");
   onair::flush();
   count = onair::count;

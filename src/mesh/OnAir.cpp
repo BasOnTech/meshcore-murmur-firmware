@@ -10,6 +10,8 @@ namespace onair {
 Channel* const list = new Channel[Max]; // large: PSRAM
 unsigned count = 0;
 namespace {
+Channel* const aside = new Channel[channels::Max]; // the joined hashtag channels
+unsigned asideCount = 0;
 const char* const Path = "/meshmesh/onair.bin";
 const char* const Temp = "/meshmesh/onair.tmp";
 constexpr uint32_t SoonMs = 5 * 60000, LateMs = 60 * 60000; // saved after a new channel or name; after more packets
@@ -126,6 +128,33 @@ String nameOf(const uint8_t* payload, size_t length, bool datagram) {
     if(learned[i].name[0] && learned[i].hash == payload[0] && opens(String(learned[i].name), payload, length, datagram)) return learned[i].name;
   return "";
 }
+// One more packet of it, just now.
+void heard(Channel& c, float rssi, float snr) {
+  if(c.packets < 65535) c.packets++;
+  c.live = true;
+  c.at = millis();
+  c.time = clockSet() ? uint32_t(::time(nullptr)) : 0;
+  c.rssi = int16_t(rssi);
+  c.snr4 = int8_t(constrain(snr * 4, -128.0f, 127.0f));
+  touch(LateMs);
+}
+// Another entry's packets, when the two are of one channel: the later signal and time stay.
+void add(Channel& to, const Channel& from) {
+  if(!to.packets || age(from) < age(to)) to.live = from.live, to.at = from.at, to.time = from.time, to.rssi = from.rssi, to.snr4 = from.snr4;
+  to.packets = min(65535u, unsigned(to.packets) + from.packets);
+}
+// The kept-aside entry of a joined channel; nullptr: no room.
+Channel* asideOf(uint8_t hash, const char* name) {
+  for(unsigned i = 0; i < asideCount; i++)
+    if(aside[i].hash == hash && !strcmp(aside[i].name, name)) return &aside[i];
+  if(asideCount == channels::Max) return nullptr;
+  Channel& c = aside[asideCount++];
+  c = Channel();
+  c.hash = hash;
+  strlcpy(c.name, name, sizeof(c.name));
+  touch(SoonMs);
+  return &c;
+}
 // The file: a head, then for each channel a record, its name and (without a name) its newest packet; a checksum.
 struct Head {
   uint32_t magic = 0x3152414F; // "OAR1"
@@ -136,10 +165,10 @@ struct Record {
   uint16_t packets;
   int16_t rssi;
   int8_t snr4;
-  uint8_t hash, nameLength, sampleLength, datagram, unused[3];
+  uint8_t hash, nameLength, sampleLength, datagram, joined, unused[2];
 };
 static_assert(sizeof(Record) == 16, "onair.bin layout");
-constexpr size_t FileMax = sizeof(Head) + Max * (sizeof(Record) + sizeof(Channel::Sample::data)) + 4;
+constexpr size_t FileMax = sizeof(Head) + (Max + channels::Max) * (sizeof(Record) + sizeof(Channel::Sample::data)) + 4;
 static_assert(sizeof(Channel::Sample::data) >= channels::NameBytes, "a record has a name or a packet");
 uint32_t checksum(const uint8_t* p, size_t n) {
   uint32_t h = 2166136261u;
@@ -156,11 +185,12 @@ void save() {
     p += n;
   };
   Head head;
-  head.count = count;
+  head.count = count + asideCount;
   put(&head, sizeof(head));
-  for(unsigned i = 0; i < count; i++) {
-    const Channel& c = list[i];
+  for(unsigned i = 0; i < count + asideCount; i++) {
+    const Channel& c = i < count ? list[i] : aside[i - count];
     Record r = {};
+    r.joined = i >= count;
     uint32_t ago = age(c);
     r.time = clockSet() && ago != UINT32_MAX ? uint32_t(::time(nullptr)) - ago : c.time;
     r.packets = c.packets, r.rssi = c.rssi, r.snr4 = c.snr4, r.hash = c.hash;
@@ -207,13 +237,7 @@ void note(const uint8_t* payload, size_t length, bool datagram, float rssi, floa
       memcpy(s.data, payload, s.length);
     }
   }
-  if(c->packets < 65535) c->packets++;
-  c->live = true;
-  c->at = millis();
-  c->time = clockSet() ? uint32_t(::time(nullptr)) : 0;
-  c->rssi = int16_t(rssi);
-  c->snr4 = int8_t(constrain(snr * 4, -128.0f, 127.0f));
-  touch(LateMs);
+  heard(*c, rssi, snr);
 }
 int probe(const String& raw) {
   String tag = channels::hashtag(raw);
@@ -254,6 +278,7 @@ void joined(const uint8_t secret[16]) {
     if(list[i].hash == hash && list[i].name[0]) {
       channels::hashtagSecret(list[i].name, key);
       if(!memcmp(key, secret, 16)) {
+        if(Channel* a = asideOf(hash, list[i].name)) add(*a, list[i]);
         erase(i);
         touch(SoonMs);
         continue;
@@ -264,6 +289,26 @@ void joined(const uint8_t secret[16]) {
   int i = find(hash, "");
   if(i >= 0) take(i, secret);
 }
+void noteJoined(const channels::Channel& c, float rssi, float snr) {
+  if(!channels::isHashtag(c)) return; // one with a key of its own has no name on air
+  if(Channel* a = asideOf(channels::hashOf(c.secret), c.name)) heard(*a, rssi, snr);
+}
+void sync(const channels::Channel* joinedList, unsigned n) {
+  for(unsigned i = 0; i < n; i++) joined(joinedList[i].secret);
+  for(unsigned i = 0; i < asideCount;) {
+    bool in = false;
+    for(unsigned k = 0; k < n && !in; k++) in = !strcmp(joinedList[k].name, aside[i].name) && channels::isHashtag(joinedList[k]);
+    if(in) {
+      i++;
+      continue;
+    }
+    int at = find(aside[i].hash, aside[i].name);
+    add(at >= 0 ? list[at] : insert(aside[i].hash, aside[i].name), aside[i]);
+    for(unsigned k = i + 1; k < asideCount; k++) aside[k - 1] = aside[k];
+    asideCount--;
+    touch(SoonMs);
+  }
+}
 void load() {
   size_t size = storedSize(Path);
   if(size < sizeof(Head) + 4 || size > FileMax) return;
@@ -272,15 +317,16 @@ void load() {
   uint32_t check;
   Head head;
   if(readStored(Path, Temp, file, size) && (memcpy(&check, file + size - 4, 4), check == checksum(file, size - 4)) &&
-     (memcpy(&head, file, sizeof(head)), head.magic == Head().magic) && head.count <= Max) {
+     (memcpy(&head, file, sizeof(head)), head.magic == Head().magic) && head.count <= Max + channels::Max) {
     const uint8_t *p = file + sizeof(head), *end = file + size - 4;
-    count = 0;
+    count = asideCount = 0;
     for(unsigned i = 0; i < head.count; i++) {
       Record r;
       if(size_t(end - p) < sizeof(r)) break;
       memcpy(&r, p, sizeof(r));
       p += sizeof(r);
-      Channel& c = list[count];
+      if(r.joined ? asideCount == channels::Max : count == Max) break;
+      Channel& c = r.joined ? aside[asideCount] : list[count];
       if(r.nameLength > channels::NameBytes || r.sampleLength > sizeof(c.samples[0].data) || size_t(end - p) < size_t(r.nameLength) + r.sampleLength) break;
       c = Channel();
       c.hash = r.hash, c.packets = r.packets, c.time = r.time, c.rssi = r.rssi, c.snr4 = r.snr4;
@@ -289,7 +335,7 @@ void load() {
       memcpy(c.samples[0].data, p, r.sampleLength);
       c.samples[0].length = r.sampleLength, c.samples[0].datagram = r.datagram;
       p += r.sampleLength;
-      count++;
+      (r.joined ? asideCount : count)++;
     }
     // A newer firmware may know more names.
     for(int hash = 0; hash < 256; hash++) {

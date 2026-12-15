@@ -739,14 +739,14 @@ class MeshCoreBackend : public BaseChatMesh {
     }
     return n;
   }
-  // Whether a joined channel opens this group packet: another channel may share its hash byte.
-  bool joinedOpens(const mesh::Packet* pkt) {
+  // The joined channel that opens this group packet (another channel may share its hash byte); nullptr: none.
+  const ::channels::Channel* joinedOpens(const mesh::Packet* pkt) {
     mesh::GroupChannel found[::channels::Max];
     int n = searchChannelsByHash(pkt->payload, found, ::channels::Max);
     uint8_t plain[MAX_PACKET_PAYLOAD];
     for(int i = 0; i < n; i++)
-      if(mesh::Utils::MACThenDecrypt(found[i].secret, plain, pkt->payload + 1, pkt->payload_len - 1) > 0) return true;
-    return false;
+      if(mesh::Utils::MACThenDecrypt(found[i].secret, plain, pkt->payload + 1, pkt->payload_len - 1) > 0) return owner.channel(::channels::idOf(found[i].secret));
+    return nullptr;
   }
   mesh::DispatcherAction onRecvPacket(mesh::Packet* pkt) override {
     uint8_t type = pkt->getPayloadType();
@@ -764,8 +764,9 @@ class MeshCoreBackend : public BaseChatMesh {
       pkt->calculatePacketHash(hash);
       uint32_t id;
       memcpy(&id, hash, 4);
-      if(onair::fresh(id) && !joinedOpens(pkt)) {
-        onair::note(pkt->payload, pkt->payload_len, type == PAYLOAD_TYPE_GRP_DATA, owner.lastRssi, owner.lastSnr);
+      if(onair::fresh(id)) {
+        if(const ::channels::Channel* c = joinedOpens(pkt)) onair::noteJoined(*c, owner.lastRssi, owner.lastSnr);
+        else onair::note(pkt->payload, pkt->payload_len, type == PAYLOAD_TYPE_GRP_DATA, owner.lastRssi, owner.lastSnr);
         owner.dirty = true;
       }
     }
@@ -1191,7 +1192,7 @@ void MeshRadio::begin() {
   chatSound::begin();
   loadChannels();
   onair::load();
-  for(unsigned i = 0; i < channelCount; i++) onair::joined(channelList[i].secret);
+  onair::sync(channelList, channelCount);
   if(!applyConfig()) {
     restoreHistory();
     return;
@@ -1890,6 +1891,7 @@ bool MeshRadio::removeChannel(uint64_t id) {
     return false;
   }
   core->syncChannels();
+  onair::sync(channelList, channelCount);
   event = "Channel removed: " + String(old.name);
   dirty = true;
   return true;

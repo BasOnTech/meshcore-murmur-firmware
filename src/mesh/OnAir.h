@@ -29,7 +29,10 @@ bool fresh(uint32_t packetHash);
 void note(const uint8_t* payload, size_t length, bool datagram, float rssi, float snr);
 int probe(const String& raw);   // the packets this hashtag opens, naming their channel; -1: not a hashtag
 void learn(const char* text);   // the "#names" a chat message mentions
-void joined(const uint8_t secret[16]); // its packets are no longer unknown
+// Joined hashtag channels leave the list, but their entries are kept aside and counted on: left again, they return.
+void joined(const uint8_t secret[16]);                                  // its packets are no longer unknown
+void noteJoined(const channels::Channel& c, float rssi, float snr);     // a new packet of a joined channel
+void sync(const channels::Channel* channels, unsigned n); // the channels now joined: after leaving one and at the start
 uint32_t age(const Channel& c); // seconds since it was heard; UINT32_MAX: before the restart, without a clock
 void load();
 void tick();
