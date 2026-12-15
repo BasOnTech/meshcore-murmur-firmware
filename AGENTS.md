@@ -35,7 +35,7 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
   own `%d:%02d`. M9 Screen & device, Heltec Settings, web Screen settings. The big clock fonts have digits only: AM/PM
   is drawn beside them in another face. Dates, durations, UTC offsets, logs and exports do not change.
 - Screen theme, M9 only (`Config::theme`, NVS `theme`, an index of `themes[]` in `src/ui/Theme.h`: only append;
-  settings `theme` midnight|daylight|sunlight|contrast|night|green): Screen & device shows the one being chosen before Save
+  settings `theme` midnight|daylight|sunlight|contrast|night|green|dos): Screen & device shows the one being chosen before Save
   (`chooseTheme`), web Screen settings. Check `tests/ui/theme_check.sh` (contrast of every theme).
 - Radio settings test and previous profile — `radio try|keep|revert|previous`, `renderNet` in `web/js/settings.js`.
 - Regional radio presets with Custom first (M9 preset list types the frequency — `freqEdit*` in `src/ui/UiSettings.inc`;
@@ -244,7 +244,7 @@ duplicate the implementation.
 
 - The colour screen UI (`src/ui/Ui.cpp` and the `Ui*.inc` it includes) takes its colours from a theme:
   `src/ui/Theme.h` declares the `Theme` struct and `themes[]` (the first is the default), each theme is a file in
-  `src/ui/themes/`: Midnight, Daylight (light), Sunlight (light, high contrast), HighContrast (dark), NightRed, NightGreen. Surfaces
+  `src/ui/themes/`: Midnight, Daylight (light), Sunlight (light, high contrast), HighContrast (dark), NightRed, NightGreen, Dos. Surfaces
   may be light or dark, so never assume that `textPrimary` is light. `applyTheme()` in `Ui.cpp` converts the chosen theme to the
   RGB565 globals the UI draws with; `theme->…` keeps the `0xRRGGBB` values for `mix()`. The Heltec mono UI
   (`UiHeltec.cpp`, `*Compact.inc`) does not use themes.
@@ -271,6 +271,8 @@ duplicate the implementation.
   theme's drawn on its page or a card (a die's, a counter's, a pet's) goes through `legible()`.
 - `light` (Red or Green, the night themes): `nightFrame()` turns the finished frame that colour before every `hardware.flush()` (a new place that
   flushes must call it) and `nightMap()` dims the map tiles under the nodes.
+- `dos` (Retro DOS): `nightFrame()` takes every pixel to the nearest of the 16 DOS colours (`dosRows`), `nightMap()`
+  dithers the map tiles to them, and text uses the bitmap fonts instead of the anti-aliased ones.
 - Screens in another theme: `THEME=night tools/ui_preview/build.sh m9 OUTDIR`. Look at new screens in Daylight and Night
   red as well as Midnight. RGB565 tints greys: check a new light surface on a rendered screen.
 - Check a colour refactor (or any refactor meant to leave the screens unchanged) on screenshots: render before and

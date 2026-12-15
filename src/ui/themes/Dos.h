@@ -1,0 +1,71 @@
+#pragma once
+// Retro DOS: the 16 colours of a DOS text screen and nothing else, laid out like a file manager of the time: white and
+// cyan on blue, a cyan bar on the selected row, square corners and bitmap fonts.
+namespace dos {
+constexpr uint32_t black = 0x000000, blue = 0x0000aa, green = 0x00aa00, cyan = 0x00aaaa;
+constexpr uint32_t red = 0xaa0000, magenta = 0xaa00aa, brown = 0xaa5500, grey = 0xaaaaaa;
+constexpr uint32_t darkGrey = 0x555555, brightBlue = 0x5555ff, brightGreen = 0x55ff55, brightCyan = 0x55ffff;
+constexpr uint32_t brightRed = 0xff5555, brightMagenta = 0xff55ff, yellow = 0xffff55, white = 0xffffff;
+// In the order of their DOS numbers; dosRows (Ui.cpp) takes every other colour to the nearest of these.
+constexpr uint32_t palette[16] = {black, blue, green, cyan, red, magenta, brown, grey, darkGrey, brightBlue, brightGreen, brightCyan, brightRed, brightMagenta, yellow, white};
+} // namespace dos
+constexpr Theme themeDos{
+  .name = "Retro DOS",
+  .code = "dos",
+  .light = Light::Full,
+  .dos = true,
+  .surfacePage = dos::blue,
+  .surfaceBar = dos::black,
+  .surfaceCard = dos::black,
+  .surfaceFocus = dos::blue,
+  .surfaceSelect = dos::cyan,
+  .surfaceSubbar = dos::black,
+  .surfaceWell = dos::black,
+  .border = dos::darkGrey,
+  .gridLine = dos::darkGrey,
+  .textPrimary = dos::white,
+  .textMuted = dos::grey,
+  .textSubtle = dos::cyan,
+  .iconPrimary = dos::white,
+  .iconMuted = dos::grey,
+  .iconSubtle = dos::cyan,
+  .graphicPrimary = dos::white,
+  .graphicMuted = dos::grey,
+  .graphicSubtle = dos::cyan,
+  .onFill = dos::black,
+  .onSelect = dos::black,
+  .onSelectMuted = dos::blue,
+  .badgeOnSelect = dos::blue,
+  .accent = dos::brightCyan,
+  .accentDeep = dos::black,
+  .secondary = dos::brightMagenta,
+  .secondaryDeep = dos::black,
+  .tertiary = dos::brightMagenta,
+  .favourite = dos::yellow,
+  .mapRoute = dos::brightMagenta,
+  .info = dos::cyan,
+  .infoDeep = dos::blue,
+  .ok = dos::brightGreen,
+  .okDeep = dos::darkGrey,
+  .warn = dos::yellow,
+  .warnDeep = dos::brown,
+  .alert = dos::brightRed,
+  .bad = dos::brightRed,
+  .badDeep = dos::red,
+  .onBad = dos::black,
+  .avatarHues = {dos::red, dos::magenta, dos::brown, dos::green, dos::darkGrey, dos::red, dos::magenta, dos::brown},
+  .authorHues = {dos::brightGreen, dos::brightMagenta, dos::yellow, dos::brightRed, dos::grey, dos::cyan, dos::brightGreen, dos::yellow},
+  .radiusDialog = 0,
+  .radiusCard = 0,
+  .radiusRow = 0,
+  .radiusRowCompact = 0,
+  .radiusField = 0,
+  .radiusWell = 0,
+  .radiusToast = 0,
+  .radiusOverlay = 0,
+  .radiusKey = 0,
+  .radiusPill = 0,
+  .radiusSwitch = 0,
+  .radiusBar = 0,
+  .radiusStripe = 0,
+};

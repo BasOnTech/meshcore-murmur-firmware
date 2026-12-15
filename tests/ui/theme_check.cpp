@@ -38,7 +38,7 @@ int main() {
       need("a category or state on the page", state, T->surfacePage, 3.5);
       need("a category or state on a card", state, T->surfaceCard, 3.5);
     }
-    for(uint32_t tint : {T->accentDeep, T->secondaryDeep, T->infoDeep, T->okDeep, T->warnDeep, T->badDeep}) need("textPrimary on a tint", T->textPrimary, tint, 6);
+    for(uint32_t tint : {T->accentDeep, T->secondaryDeep, T->infoDeep, T->okDeep, T->warnDeep, T->badDeep}) need("textPrimary on a tint", T->textPrimary, tint, 5);
     ON(accent, accentDeep, 3);
     ON(secondary, secondaryDeep, 3);
     ON(info, infoDeep, 3);

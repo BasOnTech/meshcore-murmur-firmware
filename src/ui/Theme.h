@@ -9,6 +9,7 @@ struct Theme {
   const char* name;
   const char* code; // the "theme" setting (App.cpp)
   Light light;      // Red, Green: the whole frame, maps and game art too, in shades of that colour (nightFrame, Ui.cpp)
+  bool dos = false; // only the 16 DOS colours, maps and game art too (dosRows, Ui.cpp), and the bitmap fonts
   uint32_t surfacePage, surfaceBar, surfaceCard, surfaceFocus;    // surfaces: page, status and key bars, panels, focused panel
   uint32_t surfaceSelect;                                         // the selected row of a list or menu: must stand out from the page in sunlight
   uint32_t surfaceSubbar;                                     // a page's own bars around scrolling content: a chat's subtitle and composer
@@ -43,7 +44,8 @@ struct Theme {
 #include "ui/themes/HighContrast.h"
 #include "ui/themes/NightRed.h"
 #include "ui/themes/NightGreen.h"
+#include "ui/themes/Dos.h"
 // The themes to choose from; the first is the default. The index is stored in NVS (Config::theme): only append.
-constexpr const Theme* themes[] = {&themeMidnight, &themeDaylight, &themeSunlight, &themeHighContrast, &themeNightRed, &themeNightGreen};
+constexpr const Theme* themes[] = {&themeMidnight, &themeDaylight, &themeSunlight, &themeHighContrast, &themeNightRed, &themeNightGreen, &themeDos};
 constexpr unsigned themeCount = sizeof(themes) / sizeof(themes[0]);
 inline const Theme& themeAt(unsigned i) { return *themes[i < themeCount ? i : 0]; } // an index of a newer firmware: the default

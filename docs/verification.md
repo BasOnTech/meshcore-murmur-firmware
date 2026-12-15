@@ -3,6 +3,14 @@
 What was checked on the boards for each Murmur release, newest first. Building or packaging an image is not a
 hardware check, and a result belongs to the image it was taken on, not to every image with the same version.
 
+> **After 1.11.0, M9 (15 December 2026): Retro DOS theme.** Build 539 (2855a3b with uncommitted changes) installed on
+> the user's M9 with `pio run -e m9 -t upload` (boot 484); `config` unchanged. Over USB `set {"theme":"dos"}` survived a
+> restart (boot 485); the home screen and the map were read back, and the theme was set back to `midnight`. `uiperf`:
+> home draws in 35 ms and the map in 91 ms (Midnight earlier that day: 17 and 44 ms), for the pass over the frame and
+> the dithered map. In the preview all screens but the one that shows the next theme hold only the 16 colours; 28 of
+> them were looked at. The panel itself, choosing the theme with the physical keys and the web page's row were not
+> checked. The Heltec V4 and V4-R8 were only built; the full pass was not run.
+
 > **After 1.11.0, M9 (15 December 2026): Night green theme.** An uncommitted image on a5931b3 installed on the user's M9
 > with `pio run -e m9 -t upload` (boot 482); `config` unchanged. Over USB `set {"theme":"green"}` survived a restart
 > (boot 483), one frame was read back in green, and the theme was set back to `midnight`. The other screens were looked

@@ -226,7 +226,7 @@ function fields(page){const h=heltec();return page==='radio'?[
  {k:'name',n:L('Name'),h:L('1–24 bytes of UTF-8'),t:'text'},
  {k:'lang',n:L('Screen language'),h:status.langs?L('Device menu language; other languages — firmware with that language from the website'):L('Device menu language'),t:'sel',o:status.langs?SCREEN_LANGS.filter(x=>status.langs.split(' ').includes(x[0])):SCREEN_LANGS},
  {k:'brightness',n:h?L('Contrast'):L('Brightness'),h:'10–255',t:'range',min:10,max:255,step:1},
- ...config.theme===undefined?[]:[{k:'theme',n:L('Screen theme'),h:L('Colours of the board screen'),t:'sel',o:[['midnight',L('Midnight: dark')],['daylight',L('Daylight: light')],['sunlight',L('Sunlight: light, high contrast')],['contrast',L('High contrast: dark')],['night',L('Night red: red on black')],['green',L('Night green: green on black')]]}],
+ ...config.theme===undefined?[]:[{k:'theme',n:L('Screen theme'),h:L('Colours of the board screen'),t:'sel',o:[['midnight',L('Midnight: dark')],['daylight',L('Daylight: light')],['sunlight',L('Sunlight: light, high contrast')],['contrast',L('High contrast: dark')],['night',L('Night red: red on black')],['green',L('Night green: green on black')],['dos',L('Retro DOS: 16 colours')]]}],
  ...config.key_light===undefined?[]:[{k:'key_light',n:L('Keyboard light, %'),h:L('Keys light when pressed, for 10 s; 0 = off'),t:'range',min:0,max:100,step:10}],
  ...h?[]:[{k:'sound',n:L('Sounds'),h:L('Sound for messages and confirmations'),t:'sw'},
  ...config.quiet===undefined?[]:[{k:'quiet',n:L('Quiet hours'),h:L('No sounds in these hours, even with sounds on'),t:'sw'},

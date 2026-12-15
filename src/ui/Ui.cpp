@@ -253,8 +253,44 @@ int nightLevel(uint16_t p) {
   int r = p >> 11, gr = p >> 6 & 31, b = p & 31, v = (r * 77 + gr * 150 + b * 29) >> 8;
   return max(v, theme->light == Light::Red ? r - max(gr, b) : gr - max(r, b));
 }
+// The DOS theme: the nearest of the 16 colours, from a table over 4 bits of each channel made at the first use.
+uint16_t dosColor(int r, int gr, int b) { // 0..15 each
+  static uint8_t nearest[4096];
+  static bool made = false;
+  if(!made) {
+    made = true;
+    for(int i = 0; i < 4096; i++) {
+      int best = INT32_MAX;
+      for(int k = 0; k < 16; k++) {
+        uint32_t c = dos::palette[k];
+        int dr = (i >> 8) * 17 - int(c >> 16 & 255), dg = (i >> 4 & 15) * 17 - int(c >> 8 & 255), db = (i & 15) * 17 - int(c & 255);
+        int far = 3 * dr * dr + 6 * dg * dg + db * db; // the eye weighs green most, blue least
+        if(far < best) best = far, nearest[i] = k;
+      }
+    }
+  }
+  return rgb(dos::palette[nearest[r << 8 | gr << 4 | b]]);
+}
+// h rows from y in the 16 colours. Dithered (map tiles), a colour between two of them becomes a pattern of both.
+void dosRows(int y, int h, bool dither) {
+  static const int8_t bayer[16] = {-4, 0, -3, 1, 2, -2, 3, -1, -3, 1, -4, 0, 3, -1, 2, -2}; // of 15
+  uint16_t* px = hardware.canvas->getBuffer() + y * 320;
+  uint16_t from = 0, to = 0; // a run of one colour is looked up once
+  for(int i = 0; i < 320 * h; i++) {
+    uint16_t p = px[i];
+    int r = p >> 12, gr = p >> 7 & 15, b = p >> 1 & 15;
+    if(dither) {
+      int o = bayer[(i / 320 & 3) << 2 | (i & 3)];
+      px[i] = dosColor(constrain(r + o, 0, 15), constrain(gr + o, 0, 15), constrain(b + o, 0, 15));
+      continue;
+    }
+    if(p != from) from = p, to = dosColor(r, gr, b);
+    if(p != to) px[i] = to;
+  }
+}
 // Called on the finished frame, before every flush.
 void nightFrame() {
+  if(theme->dos) dosRows(0, 240, false);
   if(theme->light == Light::Full) return;
   const uint16_t others = theme->light == Light::Red ? 0x07ff : 0xf81f;
   uint16_t* px = hardware.canvas->getBuffer();
@@ -264,6 +300,7 @@ void nightFrame() {
 // Map tiles are near white: on a one-colour theme they are drawn at a third, so that they do not light up the dark and
 // the nodes and labels over them stand out.
 void nightMap(int y, int h) {
+  if(theme->dos) dosRows(y, h, true);
   if(theme->light == Light::Full) return;
   uint16_t* px = hardware.canvas->getBuffer() + y * 320;
   for(int i = 0; i < 320 * h; i++) px[i] = nightColor(nightLevel(px[i]) / 3);
@@ -398,7 +435,7 @@ int glyph(int x, int y, uint32_t cp, const Face& f, uint16_t color, bool paint, 
     int e = emoji::find(cp);
     if(e >= 0 && (selector || !emoji::selectorOnly(e))) return emojiPicture(x, y, e, f, paint);
   }
-  if(const AaGlyph* a = aaFind(f.aa, cp)) return paint ? aaDraw(x, y, *a, f.aa, color) : a->advance;
+  if(const AaGlyph* a = theme->dos ? nullptr : aaFind(f.aa, cp)) return paint ? aaDraw(x, y, *a, f.aa, color) : a->advance;
   if(cp <= 0xffff) {
     useFont(f.main);
     if(u8g2_IsGlyph(&u.u8g2, cp)) use = f.main;
