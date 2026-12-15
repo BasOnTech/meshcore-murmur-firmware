@@ -106,6 +106,7 @@ void Config::load() {
   posAdvert = p.getBool("pos_adv", false);
   mergeMessages = p.getBool("msg_merge", false);
   imperial = p.getBool("imperial", false);
+  hour12 = p.getBool("hour12", false);
   posPrecision = p.getUChar("pos_prec", 0);
   if(posPrecision > 3) posPrecision = 0;
   notifyLed = p.getUChar("n_led", notifyLed);
@@ -290,6 +291,7 @@ bool Config::save() {
   p.putBool("pos_adv", posAdvert);
   p.putBool("msg_merge", mergeMessages);
   p.putBool("imperial", imperial);
+  p.putBool("hour12", hour12);
   p.putUChar("pos_prec", posPrecision);
   p.putShort("utc_offset", utcOffset);
   p.putBool("quiet", quiet);

@@ -124,7 +124,13 @@ void drawLocked() {
   int game = lockGame();
   bool chess = game != 0;
   int top = chess ? (n ? -30 : -20) : 0; // a game card moves the clock up
-  textCenter(160, 106 + top, clockText(), textPrimary, digits);
+  tm now;
+  if(config.hour12 && localTime(time(nullptr), now)) { // the big face has digits only: AM or PM beside them, centred together
+    String clock = timetext::digits(now.tm_hour, now.tm_min), half = timetext::half(now.tm_hour);
+    int w = measure(clock, digits), x = 160 - (w + 6 + measure(half, big)) / 2;
+    text(x, 106 + top, clock, textPrimary, digits);
+    text(x + w + 6, 106 + top, half, textMuted, big);
+  } else textCenter(160, 106 + top, clockText(), textPrimary, digits);
   textCenter(160, 130 + top, dateText(), textMuted);
   int y = 144 + top;
   if(chess) {

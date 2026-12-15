@@ -108,7 +108,7 @@ function qrSvg(text){if(qrSvgs[text])return qrSvgs[text];const q=qrCode(text);if
 // The path of a message (/api/messages: path, snr, rssi, heard, echoes): the repeaters by their key hashes,
 // named from the device's contacts; a hash fits several nodes or none (a repeater it has not heard).
 const msgKey=m=>`${m.source}.${m.session}.${m.id}`;
-function fullStamp(at){const d=local(at);return d?`${two(d.getUTCDate())}.${two(d.getUTCMonth()+1)}.${d.getUTCFullYear()} ${two(d.getUTCHours())}:${two(d.getUTCMinutes())}:${two(d.getUTCSeconds())}`:L('clock was not set')}
+function fullStamp(at){const d=local(at);return d?`${two(d.getUTCDate())}.${two(d.getUTCMonth()+1)}.${d.getUTCFullYear()} ${hourText(d.getUTCHours(),d.getUTCMinutes(),d.getUTCSeconds())}`:L('clock was not set')}
 // Only repeaters and rooms pass packets on: a chat node with the same hash is not one of them.
 const hashMatch=(hash,f)=>peers.filter(p=>(p.public_key||'').toUpperCase().startsWith(hash.toUpperCase())&&f(p.type));
 const hashNodes=hash=>hashMatch(hash,t=>t===2||t===3);

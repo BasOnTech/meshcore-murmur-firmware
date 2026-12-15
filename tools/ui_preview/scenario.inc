@@ -34,7 +34,7 @@ static void scenario(){
  auto go=[&](const char* n){char savedApps[sizeof config.apps];strlcpy(savedApps,config.apps,sizeof savedApps);strlcpy(config.apps,"-dice -quick -people",sizeof config.apps);std::string want=std::string("\"page\":\"")+n+"\"";for(int i=0;i<11&&uiStatus().indexOf("\"menu\":true")>=0;i++)tick();
   for(int i=0;i<60&&uiStatus().indexOf(want.c_str())<0;i++){if(uiStatus().indexOf("\"page\":\"quick\"")>=0||uiStatus().indexOf("\"page\":\"dice\"")>=0||uiStatus().indexOf("\"page\":\"people\"")>=0)key(0x86);else key(13);}expect(n,want.c_str());strlcpy(config.apps,savedApps,sizeof config.apps);};
  for(const char* n:{"home","messages","nodes","chess","radar","gps","wifi","ble","settings","modules","about"}){
-  go(n);shot((std::string("heltec-")+n).c_str());if(!strcmp(n,"radar")){key(0xa3);shot("heltec-radar-menu");key(13);key(13);key(0xa3);for(int i=0;i<4;i++)tick();shot("heltec-homing");key(0xa3);key(0xa3);}if(!strcmp(n,"messages")){key(0xa3);shot("heltec-messages-menu");key(13);key(13);key(0xa3);shot("heltec-messages-older");key(13);key(13);key(0xa3);}if(!strcmp(n,"wifi")){key(0xa3);shot("heltec-wifi-on");}
+  go(n);shot((std::string("heltec-")+n).c_str());if(!strcmp(n,"home")||!strcmp(n,"messages")||!strcmp(n,"gps")){config.hour12=true;tick();shot((std::string("heltec-")+n+"-12h").c_str());config.hour12=false;tick();}if(!strcmp(n,"radar")){key(0xa3);shot("heltec-radar-menu");key(13);key(13);key(0xa3);for(int i=0;i<4;i++)tick();shot("heltec-homing");key(0xa3);key(0xa3);}if(!strcmp(n,"messages")){key(0xa3);shot("heltec-messages-menu");key(13);key(13);key(0xa3);shot("heltec-messages-older");key(13);key(13);key(0xa3);}if(!strcmp(n,"wifi")){key(0xa3);shot("heltec-wifi-on");}
   if(!strcmp(n,"ble")){for(int i=0;i<2&&!bleActive();i++)key(0xa3);if(!bleActive()){printf("FAIL BLE on\n");exit(1);}if(uiStatus().indexOf("\"menu\":true")>=0)key(0x86);shot("heltec-ble-on");for(int i=0;i<2&&bleActive();i++)key(0xa3);if(uiStatus().indexOf("\"menu\":true")>=0)key(0x86);} // the MeshCore- name and the PIN
   key(13);}
  {ChatMessage m;m.source=0xA1B2C3D40000ULL;m.destination=meshRadio.nodeId;strcpy(m.name,"Heltec V4");strcpy(m.text,"How do you copy? 😀 Waiting at the spot in 5 minutes 👍❤️🔥");m.timestamp=time(nullptr);m.id=77;if(ChatMessage* s=meshRadio.historyPush())*s=m;notifications::incoming(m);}shot("heltec-popup");
@@ -300,13 +300,18 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
  // offset, typed only with Fixed; a zone shows its offset now.
  {key(0x90);key(0xb6);key(13);for(int i=0;i<6;i++)key(0xb6);if(uiStatus().indexOf("\"selected\":6,")<0){fprintf(stderr,"Time zone is not row 6: %s\n",uiStatus().c_str());exit(1);}
   key(13);if(uiStatus().indexOf("\"pick\":\"zone\"")<0){fprintf(stderr,"OK on Time zone did not open the list: %s\n",uiStatus().c_str());exit(1);}
-  for(int i=0;i<16;i++)key(0xb6);shot("display-timezone-list");key(13);if(uiStatus().indexOf("\"pick\"")>=0||uiStatus().indexOf("\"selected\":6,")<0){fprintf(stderr,"choosing a zone did not return to row 6: %s\n",uiStatus().c_str());exit(1);}shot("display-timezone");key(0xb6);int16_t was=config.utcOffset;key(0xb7);shot("display-timezone-offset");key(0xb6);if(uiStatus().indexOf("\"selected\":8,")<0){fprintf(stderr,"Units is not row 8: %s\n",uiStatus().c_str());exit(1);}key(0xb7);shot("display-units");
+  for(int i=0;i<16;i++)key(0xb6);shot("display-timezone-list");key(13);if(uiStatus().indexOf("\"pick\"")>=0||uiStatus().indexOf("\"selected\":6,")<0){fprintf(stderr,"choosing a zone did not return to row 6: %s\n",uiStatus().c_str());exit(1);}shot("display-timezone");key(0xb6);int16_t was=config.utcOffset;key(0xb7);shot("display-timezone-offset");key(0xb6);key(0xb7);shot("display-time-format");for(int i=0;i<7;i++)key(0xb6);shot("display-quiet-12h");for(int i=0;i<6;i++)key(0xb5);if(uiStatus().indexOf("\"selected\":9,")<0){fprintf(stderr,"Units is not row 9: %s\n",uiStatus().c_str());exit(1);}key(0xb7);shot("display-units");
   for(int i=0;i<9;i++)key(0xb6);
-  if(uiStatus().indexOf("\"selected\":17,")<0){fprintf(stderr,"Save is not row 17: %s\n",uiStatus().c_str());exit(1);}key(13);if(!config.imperial){fprintf(stderr,"Imperial was not saved\n");exit(1);}
+  if(uiStatus().indexOf("\"selected\":18,")<0){fprintf(stderr,"Save is not row 18: %s\n",uiStatus().c_str());exit(1);}key(13);if(!config.imperial){fprintf(stderr,"Imperial was not saved\n");exit(1);}
+  if(!config.hour12){fprintf(stderr,"The 12-hour format was not saved\n");exit(1);}
   if(config.zone!=zones::CentralEurope||config.utcOffset!=was){fprintf(stderr,"Central Europe was not saved (zone %d, offset %d): %s\n",config.zone,config.utcOffset,uiStatus().c_str());exit(1);}
   config.zone=zones::Fixed;key(0x82);
   // In feet and miles: a node's distance on its card and the map scale bar (both from ui/Units.h).
   key(0x85);shot("map-imperial");key(0x82);config.imperial=false;}
+ // The 12-hour format (ui/TimeText.h): midnight, noon and an evening time, the status bar, the lists and a chat.
+ {auto same=[](const String& got,const char* want){if(got!=want){fprintf(stderr,"12-hour text: %s, not %s\n",got.c_str(),want);exit(1);}};
+  same(timetext::time(0,5),"12:05 AM");same(timetext::time(12,0),"12:00 PM");same(timetext::time(21,5,7),"9:05:07 PM");same(timetext::time(11,59),"11:59 AM");same(timetext::time(21,5,-1,false),"21:05");same(timetext::time(0,5,-1,false),"0:05");
+  key(0x81);shot("threads-12h");key(13);shot("chat-12h");key(0x82);config.hour12=false;}
  // The device name: the first row of Radio (OK types it; a typed region still goes to the region, above).
  key(0x90);key(13);if(uiStatus().indexOf("\"page\":\"radio\"")<0||uiStatus().indexOf("\"selected\":0,")<0){fprintf(stderr,"Radio does not open on the name: %s\n",uiStatus().c_str());exit(1);}
  key(13);if(uiStatus().indexOf("\"editing\":true")<0){fprintf(stderr,"OK on the name did not open the editor: %s\n",uiStatus().c_str());exit(1);}
@@ -328,7 +333,7 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
  // Connections with Bluetooth on: the MeshCore- name the phone apps see, then off again.
  key(0x90);for(int i=0;i<3;i++)key(0xb6);key(13);key(0xb6);key(0xb6);key(13);
  if(!bleActive()||uiStatus().indexOf("\"page\":\"network\"")<0){printf("FAIL Bluetooth on: %s\n",uiStatus().c_str());exit(1);}shot("network-ble");key(13);if(uiStatus().indexOf("Restart to save battery")<0){fprintf(stderr,"No restart notice after Bluetooth off: %s\n",uiStatus().c_str());exit(1);}shot("network-ble-off");key(0x86);key(0x86);
- key(0x88);shot("locked");
+ config.hour12=true;key(0x88);shot("locked-12h");config.hour12=false;tick();shot("locked");
  // Two OK presses within a second unlock as the hold does; one OK, or two far apart, do not.
  key(13);if(uiStatus().indexOf("\"locked\":true")<0){printf("FAIL one OK unlocked\n");exit(1);} // key() ticks 1 s
  key(13);if(uiStatus().indexOf("\"locked\":true")<0){printf("FAIL slow OK presses unlocked\n");exit(1);}fakeMillis+=1500;

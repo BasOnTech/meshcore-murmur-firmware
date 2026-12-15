@@ -423,6 +423,7 @@ String configJson() {
   d["pos_advert"] = config.posAdvert;
   d["merge_messages"] = config.mergeMessages;
   d["units"] = config.imperial ? "imperial" : "metric";
+  d["time_format"] = config.hour12 ? "12h" : "24h";
   d["pos_precision"] = position::Codes[config.posPrecision < 4 ? config.posPrecision : 0];
   d["notify_led"] = config.notifyLed;
   d["notify_wake"] = config.notifyWake;
@@ -509,6 +510,10 @@ String applySettings(JsonObjectConst v) {
       String u = value.is<const char*>() ? value.as<String>() : String();
       if(u != "metric" && u != "imperial") return "ERR units: metric or imperial";
       next.imperial = u == "imperial";
+    } else if(name == "time_format") { // ui/TimeText.h: how hours read on the screens and the page
+      String f = value.is<const char*>() ? value.as<String>() : String();
+      if(f != "24h" && f != "12h") return "ERR time_format: 24h or 12h";
+      next.hour12 = f == "12h";
     } else if(name == "time_zone") { // core/TimeZone.h: an IANA name of the list ("timezone list"), "" - the fixed offset
       int z = value.is<const char*>() ? zones::fromCode(value.as<const char*>()) : -1;
       if(z < 0) return "ERR time_zone: a code of \"timezone list\", \"\" for the fixed UTC offset";
@@ -594,8 +599,11 @@ String applySettings(JsonObjectConst v) {
   // The first area chosen also sets the time zone when the country has one (zones::ofArea) and none was chosen.
   if(config.area == radioarea::Unset && next.area != radioarea::Unset && next.zone == zones::Fixed && v["time_zone"].isUnbound())
     next.zone = zones::ofArea(next.area);
-  // ... and the United States, the first area chosen, brings feet and miles.
-  if(config.area == radioarea::Unset && next.area == radioarea::UnitedStates && v["units"].isUnbound()) next.imperial = true;
+  // ... and the United States, the first area chosen, brings feet and miles and the 12-hour clock.
+  if(config.area == radioarea::Unset && next.area == radioarea::UnitedStates) {
+    if(v["units"].isUnbound()) next.imperial = true;
+    if(v["time_format"].isUnbound()) next.hour12 = true;
+  }
   if(!next.valid()) return "ERR invalid settings; frequency 150..960 MHz";
   if(!next.allowed()) return "ERR frequency outside the radio area (" + String(radioarea::list[next.area].name) + ": " + radioarea::bandsText(next.area) + ")";
   if(!next.sameRadio(config.radio())) {

@@ -53,10 +53,13 @@ function zoneOffset(unix,zone){try{const f=zoneFormats[zone]||(zoneFormats[zone]
  const p=Object.fromEntries(f.formatToParts(new Date(unix*1000)).map(x=>[x.type,x.value]));return Math.round((Date.UTC(+p.year,p.month-1,+p.day,+p.hour,+p.minute,+p.second)/1000-Math.floor(unix))/60)}catch{return null}}
 function local(unix){if(!unix||unix<1700000000)return null;const z=config.time_zone?zoneOffset(unix,config.time_zone):null;return new Date((unix+(z??config.utc_offset??0)*60)*1000)}
 const two=n=>String(n).padStart(2,'0');
-function clockText(){const d=local(deviceNow());return d?two(d.getUTCHours())+':'+two(d.getUTCMinutes()):'--:--'}
-function timeText(at){const d=local(at),now=local(deviceNow());if(!d)return'';return now&&d.toISOString().slice(0,10)!==now.toISOString().slice(0,10)?two(d.getUTCDate())+'-'+two(d.getUTCMonth()+1):two(d.getUTCHours())+':'+two(d.getUTCMinutes())}
+// An hour and minute in the board's format (config.time_format, ui/TimeText.h): "21:05" or "9:05 PM"; s - the seconds too.
+function hourText(h,m,s){const tail=':'+two(m)+(s===undefined?'':':'+two(s));return config.time_format==='12h'?(h+11)%12+1+tail+' '+(h<12?L('AM'):L('PM')):two(h)+tail}
+const utcHour=d=>hourText(d.getUTCHours(),d.getUTCMinutes());
+function clockText(){const d=local(deviceNow());return d?utcHour(d):'--:--'}
+function timeText(at){const d=local(at),now=local(deviceNow());if(!d)return'';return now&&d.toISOString().slice(0,10)!==now.toISOString().slice(0,10)?two(d.getUTCDate())+'-'+two(d.getUTCMonth()+1):utcHour(d)}
 // In a bubble: the time of reception (of sending for our own), with the date when it is not today.
-function stampText(at){const d=local(at),now=local(deviceNow());if(!d)return'';const hm=two(d.getUTCHours())+':'+two(d.getUTCMinutes()),day=d.toISOString().slice(0,10);return !now||day===now.toISOString().slice(0,10)?hm:two(d.getUTCDate())+'-'+two(d.getUTCMonth()+1)+(day.slice(0,4)===now.toISOString().slice(0,4)?'':'-'+day.slice(2,4))+' '+hm}
+function stampText(at){const d=local(at),now=local(deviceNow());if(!d)return'';const hm=utcHour(d),day=d.toISOString().slice(0,10);return !now||day===now.toISOString().slice(0,10)?hm:two(d.getUTCDate())+'-'+two(d.getUTCMonth()+1)+(day.slice(0,4)===now.toISOString().slice(0,4)?'':'-'+day.slice(2,4))+' '+hm}
 function ago(s){s=Math.max(0,s|0);return s<60?L('now'):s<3600?L`${s/60|0} min`:s<86400?L`${s/3600|0} h`:L`${s/86400|0} d`}
 const age=p=>p.age_seconds+(Date.now()-fetchedAt)/1000;
 

@@ -3,6 +3,12 @@
 What was checked on the boards for each Murmur release, newest first. Building or packaging an image is not a
 hardware check, and a result belongs to the image it was taken on, not to every image with the same version.
 
+> **After 1.11.0, M9 (15 December 2026): time format.** Build 537 (74e3140 with uncommitted changes) installed with
+> `pio run -e m9 -t upload` (last boot 478); every other setting in `config` and 131 messages kept. Over USB
+> `set {"time_format":"12h"}` saved, survived a restart (boot 479) and was set back to `24h`; `25h` refused. The
+> 12-hour screens of the M9 and the Heltec were looked at only in the preview, the web page only in the demo in
+> Chrome. The Heltec V4 and V4-R8 were only built; the full pass was not run.
+
 > **After 1.11.0, M9 (15 December 2026): a channel left returns to the ones heard on air.** An uncommitted image on
 > e14f1ae installed on the user's M9 (v1.1) with `pio run -e m9 -t upload` (boot 450); the Heltec V4 targets were only
 > built and the full pass was not run. Over USB `#pi4fld`, heard on air, was joined (gone from the list), left (listed

@@ -54,6 +54,14 @@ switch, 2024–2040.
 - **Defaults:** the first radio area chosen sets the zone when the country has a single one (the Netherlands:
   Central Europe; the United States, Canada and Australia have several and keep Fixed until chosen).
 
+## 12-hour and 24-hour times
+
+**Time format** (below the UTC offset on the M9; in Settings on the Heltec; Settings → Screen on the web page) shows
+times as 21:05 or 9:05 PM: `set {"time_format":"12h"}` or `"24h"`, NVS `hour12`, `src/ui/TimeText.h`. The default is
+24-hour; the United States chosen as the first radio area sets 12-hour. On the Heltec a message's time is shortened to
+`9:05p`. The browser draws the start and end of the page's own quiet hours (Notifications) in the format of the phone
+or computer.
+
 ## Updating from a version with only the UTC offset
 
 A board updated in Europe moves once from the offset of winter or summer time to its zone: +60 or +120 to Central

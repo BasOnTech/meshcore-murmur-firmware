@@ -15,6 +15,7 @@
 #include "core/Power.h"
 #include "mesh/Regions.h"
 #include "mesh/RadioPresets.h"
+#include "ui/TimeText.h"
 #include "ui/Units.h"
 #include "ui/Notifications.h"
 #include "mesh/QuickSend.h"
@@ -224,13 +225,21 @@ String linkText(uint8_t link, bool stopped) {
   }
   return "";
 }
-String clockText(time_t at) {
-  if(at < 1700000000) return "--:--";
+bool localTime(time_t at, tm& out) {
+  if(at < 1700000000) return false;
   at += config.offsetAt(at) * 60;
-  tm* v = gmtime(&at);
-  char b[6];
-  snprintf(b, sizeof b, "%d:%02d", v->tm_hour, v->tm_min);
-  return b;
+  out = *gmtime(&at);
+  return true;
+}
+String clockText(time_t at) {
+  tm v;
+  return localTime(at, v) ? timetext::time(v.tm_hour, v.tm_min) : String("--:--");
+}
+// Beside a sender's name, where every column counts: "21:05" or "9:05p".
+String clockShort(time_t at) {
+  tm v;
+  if(!localTime(at, v)) return "--:--";
+  return timetext::digits(v.tm_hour, v.tm_min) + (!config.hour12 ? "" : v.tm_hour < 12 ? "a" : "p");
 }
 String ago(uint32_t ms) {
   uint32_t s = ms / 1000;
@@ -931,6 +940,7 @@ enum Act { ActFormat,
            ActWardriveNets,
            ActDoubleBack,
            ActUnits,
+           ActTimeFormat,
            ActClose };
 constexpr unsigned MenuMax = 14;
 #if MM_DICE
@@ -1077,6 +1087,7 @@ unsigned actions(Act* out) {
     out[n++] = ActContrast;
     out[n++] = ActDoubleBack;
     out[n++] = ActUnits;
+    out[n++] = ActTimeFormat;
     out[n++] = ActRole;
     out[n++] = ActPowerOff;
     out[n++] = ActNotify;
@@ -1217,6 +1228,7 @@ String actName(Act a) {
   case ActLanguage: return t("Language: ") + langNames[config.lang < LangCount ? config.lang : 0];
   case ActBattery: return config.batteryVolts ? t("Battery: volts") : t("Battery: percent");
   case ActDoubleBack: return config.doubleBack ? t("Double click: back") : t("Double click: off");
+  case ActTimeFormat: return config.hour12 ? t("Time: 12-hour") : t("Time: 24-hour");
   case ActUnits: return config.imperial ? t("Units: feet, miles") : t("Units: metres, km");
   case ActScreen: return t("Screen off: ") + (config.dimAfter ? String(config.dimAfter) + t(" s") : t("never"));
   case ActContrast: return t("Contrast: ") + String(config.brightness);
@@ -1478,6 +1490,7 @@ void run(Act a) {
   case ActLanguage: applyOne("lang", langCodes[langStep(config.lang, 1)]); break;
   case ActBattery: applyOne("battery_volts", !config.batteryVolts); break;
   case ActDoubleBack: applyOne("double_back", !config.doubleBack); break;
+  case ActTimeFormat: applyOne("time_format", config.hour12 ? "24h" : "12h"); break;
   case ActUnits: applyOne("units", config.imperial ? "metric" : "imperial"); break;
   case ActScreen: {
     const uint16_t steps[] = {0, 15, 30, 60, 120, 300};
@@ -2060,7 +2073,12 @@ void draw() {
       drawServerHome();
       break;
     }
-    say(0, 31, clockText(time(nullptr)), u8g2_font_10x20_t_cyrillic);
+    tm now;
+    if(config.hour12 && localTime(time(nullptr), now)) { // AM or PM in the small font: the radio profile is to the right
+      String clock = timetext::digits(now.tm_hour, now.tm_min);
+      say(0, 31, clock, u8g2_font_10x20_t_cyrillic);
+      say(width(clock, u8g2_font_10x20_t_cyrillic) + 2, 31, timetext::half(now.tm_hour), small);
+    } else say(0, 31, clockText(time(nullptr)), u8g2_font_10x20_t_cyrillic);
     if(meshRadio.ready) {
       sayRight(128, 20, String(config.frequency, 3) + t(" MHz"));
       sayRight(128, 30, "SF" + String(config.sf) + " BW" + String(config.bandwidth, 1));
@@ -2082,7 +2100,7 @@ void draw() {
       const char* states[] = {"", tr("queued"), tr("sent"), tr("delivered"), tr("no ACK")};
       // Not passed on by any repeater (a channel post, or every attempt of a direct message): out of range?
       bool alone = MeshRadio::notRepeated(*m) || (m->outgoing && m->status == ChatMessage::Failed && !m->heard && !channels::isChannel(m->destination));
-      String route = meshRadio.routeText(*m, true), st = m->outgoing ? String(alone ? tr("no repeat") : states[m->status]) + (route.length() ? " " + route : String()) : (route.length() ? route + " " : String()) + clockText(m->timestamp);
+      String route = meshRadio.routeText(*m, true), st = m->outgoing ? String(alone ? tr("no repeat") : states[m->status]) + (route.length() ? " " + route : String()) : (route.length() ? route + " " : String()) + clockShort(m->timestamp);
       say(0, 23, clipped(who, 20 - chars(st)), bold);
       sayRight(128, 22, st);
       textLines(messageText(*m), 36, 2);

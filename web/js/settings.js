@@ -189,7 +189,7 @@ async function backupRestore(todo){
  }finally{backupBusy=false;const a=$('bkApply'),x=$('bkCancel');if(a)a.disabled=true;if(x)x.disabled=false}
  if(!restart){try{config=await request('/api/config')}catch{}refresh()}}
 function utcOptions(){const o=[];for(let m=-720;m<=840;m+=15){const a=Math.abs(m);o.push([m,(m<0?'−':'+')+two(a/60|0)+':'+two(a%60)])}return o}
-function dayOptions(){const o=[];for(let m=0;m<1440;m+=30)o.push([m,two(m/60|0)+':'+two(m%60)]);return o}
+function dayOptions(){const o=[];for(let m=0;m<1440;m+=30)o.push([m,hourText(m/60|0,m%60)]);return o}
 // Regional presets (radio presets, src/mesh/RadioPresets.h): Custom first, then those this board's radio takes. A
 // preset fills in the radio values; changing one so that it no longer fits turns the choice into Custom ('').
 let radioPresets=null,radioPresetsAsked=false;
@@ -244,6 +244,7 @@ function fields(page){const h=heltec();return page==='radio'?[
  ...config.pos_advert===undefined?[]:[{k:'pos_advert',n:L('Position in adverts'),h:L('Off: only Send position tells others where you are'),t:'sw'},
  {k:'pos_precision',n:L('Position precision'),h:L('Grid for every position sent: adverts, quick send, wardrive pings'),t:'sel',o:[['exact',L('Exact')],['100m',config.units==='imperial'?L('About 330 ft'):L('About 100 m')],['1km',config.units==='imperial'?L('About 0.6 mi'):L('About 1 km')],['5km',config.units==='imperial'?L('About 3 mi'):L('About 5 km')]]}],
  ...config.time_zone===undefined||!timeZoneList?.length?[]:[{k:'time_zone',n:L('Time zone'),h:L('The clock follows the zone\'s summer time; Fixed keeps the UTC offset below all year'),t:'sel',o:timeZoneList.map(z=>[z.code,z.code?`${z.name} (UTC${offsetText(z.now)})`:L('Fixed UTC offset')])}],
+ ...config.time_format===undefined?[]:[{k:'time_format',n:L('Time format'),h:L('21:05 or 9:05 PM, on the board and this page'),t:'sel',o:[['24h',L('24-hour')],['12h',L('12-hour')]]}],
  ...config.units===undefined?[]:[{k:'units',n:L('Units'),h:L('How distances read on the board and this page'),t:'sel',o:[['metric',L('Metres, km')],['imperial',L('Feet, miles')]]}],
  {k:'utc_offset',n:L('UTC offset'),h:config.time_zone===undefined?L('Local time, 15-minute steps'):L('Used with Fixed UTC offset; 15-minute steps'),t:'sel',o:utcOptions()},
  {k:'battery_volts',n:L('Battery in status bar'),h:L('Node battery level: on the board screen and in this page\'s status bar'),t:'sel',o:[[false,L('Percent')],[true,L('Volts')]]}]}

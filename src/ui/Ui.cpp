@@ -31,6 +31,7 @@
 #include "mesh/Regions.h"
 #include "mesh/RadioPresets.h"
 #include "core/TimeZone.h"
+#include "ui/TimeText.h"
 #include "ui/Units.h"
 #include "ui/Notifications.h"
 #include "mesh/ChannelPolicy.h"
@@ -1205,25 +1206,21 @@ bool localTime(time_t at, tm& out) {
 String clockText() {
   tm v;
   if(!localTime(time(nullptr), v)) return "--:--";
-  char b[6];
-  snprintf(b, sizeof b, "%d:%02d", v.tm_hour, v.tm_min);
-  return b;
+  return timetext::time(v.tm_hour, v.tm_min);
 }
 String timeText(uint32_t at) {
   tm v, today;
   if(!localTime(at, v)) return "";
+  if(!localTime(time(nullptr), today) || (v.tm_yday == today.tm_yday && v.tm_year == today.tm_year)) return timetext::time(v.tm_hour, v.tm_min);
   char b[24];
-  if(localTime(time(nullptr), today) && (v.tm_yday != today.tm_yday || v.tm_year != today.tm_year)) snprintf(b, sizeof b, "%02d-%02d", v.tm_mday, v.tm_mon + 1);
-  else snprintf(b, sizeof b, "%d:%02d", v.tm_hour, v.tm_min);
+  snprintf(b, sizeof b, "%02d-%02d", v.tm_mday, v.tm_mon + 1);
   return b;
 }
-// A local time's hour and minute, "9:05"; empty without a clock time.
+// A local time's hour and minute, "9:05" or "9:05 AM"; empty without a clock time.
 String hourText(uint32_t at) {
   tm v;
   if(!localTime(at, v)) return "";
-  char b[8];
-  snprintf(b, sizeof b, "%d:%02d", v.tm_hour, v.tm_min);
-  return b;
+  return timetext::time(v.tm_hour, v.tm_min);
 }
 // The local day of a time, counted from 1970; -1 without a clock time.
 long dayNumber(uint32_t at) {

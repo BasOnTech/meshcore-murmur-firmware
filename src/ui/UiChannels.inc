@@ -928,9 +928,9 @@ void mapPathBack() {
 String fullTime(uint32_t at) {
   tm v;
   if(!at || !localTime(at, v)) return t("Clock not set");
-  char b[72];  // GCC sizes the worst case of every tm field; the real text is 19 bytes
-  snprintf(b, sizeof b, "%02d-%02d-%04d %d:%02d:%02d", v.tm_mday, v.tm_mon + 1, v.tm_year + 1900, v.tm_hour, v.tm_min, v.tm_sec);
-  return b;
+  char b[40]; // GCC sizes the worst case of every tm field; the real text is 11 bytes
+  snprintf(b, sizeof b, "%02d-%02d-%04d ", v.tm_mday, v.tm_mon + 1, v.tm_year + 1900);
+  return String(b) + timetext::time(v.tm_hour, v.tm_min, v.tm_sec);
 }
 String deliveryText(const ChatMessage& m) {
   switch(m.status) {
