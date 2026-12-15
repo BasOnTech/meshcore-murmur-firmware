@@ -301,7 +301,8 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
   auto open=[]{key(0x90);key(0xb6);key(13);key(0xb6);key(0xb6);};
   open();key(0xb7);shot("display-theme");if(corner()==page){fprintf(stderr,"The chosen theme is not shown before Save\n");exit(1);}
   key(0x86);key(0x86);if(config.theme!=was||corner()!=page){fprintf(stderr,"BACK twice did not return the theme: %s\n",uiStatus().c_str());exit(1);}
-  open();key(0xb7);for(int i=0;i<3;i++)key(0xb5);key(13);if(config.theme!=(was+1)%themeCount||corner()==page){fprintf(stderr,"Save did not keep the theme (%d): %s\n",config.theme,uiStatus().c_str());exit(1);}
+  open();key(13);if(uiStatus().indexOf("\"selected\":2,")<0){fprintf(stderr,"OK with nothing changed left the row: %s\n",uiStatus().c_str());exit(1);}
+  key(0xb7);key(13);if(uiStatus().indexOf("\"selected\":19,")<0||config.theme!=was){fprintf(stderr,"OK on a value did not go to Save: %s\n",uiStatus().c_str());exit(1);}shot("display-ok-save");key(13);if(config.theme!=(was+1)%themeCount||corner()==page){fprintf(stderr,"Save did not keep the theme (%d): %s\n",config.theme,uiStatus().c_str());exit(1);}
   config.theme=was;key(0x82);}
  // Time zone (core/TimeZone.h): row 7 steps through the zones (Fixed first, then west to east), row 8 is the UTC
  // offset, typed only with Fixed; a zone shows its offset now.

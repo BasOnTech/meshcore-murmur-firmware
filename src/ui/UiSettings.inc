@@ -218,7 +218,11 @@ void drawEditor() {
   else if(page == Radio && selected == RowAir) footer({{"^v", t("Select")}, {"BACK", t("Cancel")}});
   else if(page == Radio && selected == RowFreq) footer({{"<>", t("Change")}, {"OK", t("Type")}, {"BACK", t("Cancel")}});
   else if(page == Radio && (selected == RowRegion || selected == RowPreset || selected == RowArea)) footer({{"OK", t("Choose")}, {"^v", t("Select")}, {"BACK", t("Cancel")}});
-  else footer({{"<>", t("Change")}, {"OK", selected == rows - 1 ? t("Save") : t("Next value")}, {"BACK", t("Cancel")}});
+  else if(selected == rows - 1 && changed) footer({{"OK", t("Save")}, {"^v", t("Select")}, {"BACK", t("Cancel")}});
+  else if(selected == rows - 1) footer({{"^v", t("Select")}, {"BACK", t("Back")}});
+  else if(page == Display && field(selected) == 6) footer({{"<>", t("Change")}, {"OK", t("Choose")}, {"BACK", t("Cancel")}});
+  else if(changed) footer({{"<>", t("Change")}, {"OK", t("Go to Save")}, {"BACK", t("Cancel")}});
+  else footer({{"<>", t("Change")}, {"^v", t("Select")}, {"BACK", t("Back")}}); // OK does nothing until a value is changed
 }
 // Typing the frequency (Radio row 2, or Custom in the preset list): MHz with up to 3 decimals, a comma taken as the
 // point. Enter keeps it within FreqMin..FreqMax and goes on to the bandwidth.
@@ -370,7 +374,8 @@ void settingsEnter() {
   else change(pages[selected]);
 }
 // OK in the Radio or Screen & device editor: save, type the name, choose the preset or region, return to the previous profile,
-// search the regions, or step the value.
+// search the regions, or on a value that the arrows step: go to Save, once
+// something is changed.
 void editorEnter() {
   if(selected == settingRows() - 1) {
     if(draftChanged()) saveDraft();
@@ -400,7 +405,12 @@ void editorEnter() {
   } else if(page == Radio && selected == RowFind) {
     if(config.role != RoleNormal) notice(t("Not in this mode"), warn);
     else if(!regions::find()) notice(t("Radio offline"), bad);
-  } else alter(1);
+  } else if(draftChanged()) selected = settingRows() - 1;
+}
+// A row whose value the arrows step and OK leaves for Save (a tap on it steps the value, see uiTouch).
+bool stepRow(int i) {
+  if(page == Radio) return i >= RowBw && i <= RowHash;
+  return i < settingRows() - 1 && field(i) != 6;
 }
 // Radio area (mesh/RadioArea.h): the list offered after the device mode at every boot while none is chosen (the
 // board only listens until then); Settings -> Radio -> Radio area changes it later. Rows in radioarea::order, the

@@ -2410,7 +2410,7 @@ void uiTouch(char gesture, int x, int y) {
     }
     selected = v.index;
     if(page == NodeList && nodeTotal) focusNode = meshRadio.peers[nodeOrder[selected]].id;
-    uiKey(Enter);
+    uiKey(editorPage() && stepRow(selected) ? KeyRight : Enter); // a setting's value: OK would go to Save
     return;
   }
 }

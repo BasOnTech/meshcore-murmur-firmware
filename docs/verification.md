@@ -3,6 +3,11 @@
 What was checked on the boards for each Murmur release, newest first. Building or packaging an image is not a
 hardware check, and a result belongs to the image it was taken on, not to every image with the same version.
 
+> **After 1.11.0, M9 (15 December 2026): OK in the settings goes to Save.** Build 540 (0c2f4bd with uncommitted changes)
+> installed on the user's M9 (boot 487). Over USB key events OK on Brightness did nothing while no value was changed and
+> selected Save changes after one was; the change was discarded and `config` is unchanged. Saving that way and the Radio and GPS pages' hints were checked only in the preview; the
+> physical keys and taps were not checked. The Heltecs were not built; the full pass was not run.
+
 > **After 1.11.0, M9 (15 December 2026): Retro DOS theme.** Build 539 (2855a3b with uncommitted changes) installed on
 > the user's M9 with `pio run -e m9 -t upload` (boot 484); `config` unchanged. Over USB `set {"theme":"dos"}` survived a
 > restart (boot 485); the home screen and the map were read back, and the theme was set back to `midnight`. `uiperf`:
