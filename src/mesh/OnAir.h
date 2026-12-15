@@ -21,7 +21,7 @@ struct Channel {
   } samples[Samples]; // the last packets of one without a name, the newest first, for names learned or typed later
 };
 constexpr unsigned Max = 64;
-extern Channel* const list; // the named ones first
+extern Channel* const list; // the named ones first, then by packets, then the last heard
 extern unsigned count;
 // Whether this packet (the start of its MeshCore hash) is new: its relayed copies are not counted.
 bool fresh(uint32_t packetHash);

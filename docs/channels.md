@@ -65,7 +65,8 @@ On the M9, OK on one of them shows its details and MNU has a menu that joins it,
 one.
 
 The list is on the M9 in Nodes → “Channels on air” and under “Add a channel”, on the web page in Nodes → “Channels on
-air”: packets, signal and when it was last heard (“saved”: before the restart, with the clock not set yet). It
+air”: packets, signal and when it was last heard (“saved”: before the restart, with the clock not set yet). Named
+channels come first; in both groups the one with the most packets is on top, with equal counts the last heard. The list
 survives a restart (`/meshmesh/onair.bin`, `src/mesh/OnAir.cpp`): written 30 seconds after a new channel or name, at
 most every 15 minutes for packet counts alone, and before a restart from the menu, the page or USB. A power cut or a
 firmware installed over USB loses what was not written yet. For a channel without a name the file keeps its newest packet, still encrypted.

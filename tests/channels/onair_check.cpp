@@ -51,6 +51,13 @@ static const onair::Channel* entry(const std::string& name, uint8_t hash) {
   return nullptr;
 }
 static const onair::Channel* entry(const std::string& tag) { return entry(tag, hashOf(tag)); }
+static bool inOrder() { // the named first, then the busiest, then the last heard
+  for(unsigned i = 1; i < onair::count; i++) {
+    const auto &a = onair::list[i - 1], &b = onair::list[i];
+    if(!a.name[0] != !b.name[0] ? !a.name[0] : a.packets != b.packets ? a.packets < b.packets : onair::age(a) > onair::age(b)) return false;
+  }
+  return true;
+}
 static bool namedFirst() {
   bool unknown = false;
   for(unsigned i = 0; i < onair::count; i++) {
@@ -80,6 +87,7 @@ int main() {
   check(entry(a) && entry(a)->packets == 1 && entry("", h) && entry("", h)->packets == 1, "a learned name takes only its packets");
   hear(a, "Bob: three");
   check(entry(a)->packets == 2 && entry("", h)->packets == 1, "later packets go to the named one");
+  check(inOrder() && a == onair::list[0].name, "the busier named channel is first");
   check(onair::probe(b.c_str()) == 1 && entry(b) && !entry("", h), "a typed name takes the last unnamed packet");
   check(onair::probe(c.c_str()) == 0 && !entry(c), "a name without packets is not listed");
   check(onair::probe("#test") == 1 && onair::probe("") == -1, "probing a known name and nothing");
@@ -178,13 +186,14 @@ int main() {
     hear(key, "x" + std::to_string(i));
     if(i % 10 == 0) hear("#test", "Bob: again");
   }
+  check(inOrder() && !strcmp(onair::list[0].name, "#test"), "a full list is in order");
   check(onair::count <= onair::Max && namedFirst() && entry("#test") && entry("#test")->packets == tests + 10, "a full list keeps what is still heard");
   check(entry("", channels::hashOf(key)), "a full list takes the newest");
   onair::flush();
   count = onair::count;
   onair::count = 0;
   onair::load();
-  check(onair::count == count, "a full list after a restart");
+  check(onair::count == count && inOrder(), "a full list after a restart");
   check(onair::fresh(77) && !onair::fresh(77) && onair::fresh(78), "a relayed copy is not new");
   printf("%u channels, file %zu bytes\n", count, files["/meshmesh/onair.bin"].size());
   puts(bad ? "FAIL channels on air" : "PASS channels on air");

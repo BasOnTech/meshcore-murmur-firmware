@@ -49,12 +49,27 @@ void erase(unsigned i) {
   memmove(list + i, list + i + 1, sizeof(Channel) * (count - i - 1));
   count--;
 }
+bool before(const Channel& a, const Channel& b) {
+  if(!a.name[0] != !b.name[0]) return a.name[0];
+  return a.packets != b.packets ? a.packets > b.packets : age(a) < age(b);
+}
+// Puts the list in order; mostly one entry is out of place, so it moves only that one.
+void sort() {
+  for(unsigned i = 1; i < count; i++) {
+    unsigned to = i;
+    while(to && before(list[i], list[to - 1])) to--;
+    if(to == i) continue;
+    Channel c = list[i];
+    memmove(list + to + 1, list + to, sizeof(Channel) * (i - to));
+    list[to] = c;
+  }
+}
 int find(uint8_t hash, const char* name) {
   for(unsigned i = 0; i < count; i++)
     if(list[i].hash == hash && !strcmp(list[i].name, name)) return i;
   return -1;
 }
-// A new entry: behind the other named ones, or last. With the list full the one not heard for longest makes room.
+// A new entry, last until sort(). With the list full the one not heard for longest makes room.
 Channel& insert(uint8_t hash, const char* name) {
   if(count == Max) {
     unsigned oldest = 0;
@@ -62,12 +77,7 @@ Channel& insert(uint8_t hash, const char* name) {
       if(age(list[i]) >= age(list[oldest])) oldest = i;
     erase(oldest);
   }
-  unsigned to = count;
-  if(name[0])
-    for(to = 0; to < count && list[to].name[0]; to++) {}
-  memmove(list + to + 1, list + to, sizeof(Channel) * (count - to));
-  count++;
-  Channel& c = list[to];
+  Channel& c = list[count++];
   c = Channel();
   c.hash = hash;
   strlcpy(c.name, name, sizeof(c.name));
@@ -238,6 +248,7 @@ void note(const uint8_t* payload, size_t length, bool datagram, float rssi, floa
     }
   }
   heard(*c, rssi, snr);
+  sort();
 }
 int probe(const String& raw) {
   String tag = channels::hashtag(raw);
@@ -249,7 +260,11 @@ int probe(const String& raw) {
   if(i >= 0) return list[i].packets;
   if((i = find(hash, "")) < 0) return 0;
   for(const auto& s : list[i].samples)
-    if(s.length && opens(key, s.data, s.length, s.datagram)) return named(hash, tag).packets;
+    if(s.length && opens(key, s.data, s.length, s.datagram)) {
+      int packets = named(hash, tag).packets;
+      sort();
+      return packets;
+    }
   return 0;
 }
 void learn(const char* text) {
@@ -288,6 +303,7 @@ void joined(const uint8_t secret[16]) {
   }
   int i = find(hash, "");
   if(i >= 0) take(i, secret);
+  sort();
 }
 void noteJoined(const channels::Channel& c, float rssi, float snr) {
   if(!channels::isHashtag(c)) return; // one with a key of its own has no name on air
@@ -308,6 +324,7 @@ void sync(const channels::Channel* joinedList, unsigned n) {
     asideCount--;
     touch(SoonMs);
   }
+  sort();
 }
 void load() {
   size_t size = storedSize(Path);
@@ -345,6 +362,7 @@ void load() {
       String tag = nameOf(s.data, s.length, s.datagram);
       if(tag.length()) named(hash, tag);
     }
+    sort();
   }
   delete[] file;
 }

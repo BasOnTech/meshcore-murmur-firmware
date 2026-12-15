@@ -181,7 +181,7 @@ int main(int argc,char** argv){
   add(peerId(3),tag,"John T-Deck","Who is going to the Vondelpark on Saturday?",false,ChatMessage::Received,2400);via(2,ChatMessage::RouteFlood);
   add(peerId(5),priv,"Linda","Meeting at 19:00 🔥🎉 🇳🇱🦖",false,ChatMessage::Received,900);via(1,ChatMessage::RouteFlood);
   auto air=[](unsigned i,uint8_t hash,const char* name,unsigned packets,int rssi,uint32_t seconds){auto& c=onair::list[i];c=onair::Channel();c.hash=hash;strcpy(c.name,name);c.packets=packets;c.rssi=rssi;c.live=seconds!=0;c.at=fakeMillis-seconds*1000;onair::count=i+1;};
-  air(0,0x5A,"#nl",3,-97,120);air(1,0xD9,"#test",41,-84,600);air(2,0x07,"",1,-113,600);air(3,0x1F,"",6,-108,0);
+  air(0,0xD9,"#test",41,-84,600);air(1,0x5A,"#nl",3,-97,120);air(2,0x1F,"",6,-108,0);air(3,0x07,"",1,-113,600);
   channels::Channel invite{};strcpy(invite.name,"Hiking");for(int i=0;i<16;i++)invite.secret[i]=uint8_t(i*13+5);
   add(peerId(5),meshRadio.nodeId,"Linda",channels::link(invite).c_str(),false,ChatMessage::Received,200);}
  maps.available=true;maps.tileCount=1240;maps.title="Amsterdam";maps.zoom=15;maps.center(52.3731,4.8926);
