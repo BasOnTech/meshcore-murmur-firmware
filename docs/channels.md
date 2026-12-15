@@ -66,9 +66,9 @@ one.
 
 The list is on the M9 in Nodes → “Channels on air” and under “Add a channel”, on the web page in Nodes → “Channels on
 air”: packets, signal and when it was last heard (“saved”: before the restart, with the clock not set yet). It
-survives a restart (`/meshmesh/onair.bin`, `src/mesh/OnAir.cpp`): written five minutes after a new channel or name, at
-most hourly for packet counts alone, and before a restart from the menu, the page or USB. After a power cut the last
-minutes may be missing. For a channel without a name the file keeps its newest packet, still encrypted.
+survives a restart (`/meshmesh/onair.bin`, `src/mesh/OnAir.cpp`): written 30 seconds after a new channel or name, at
+most every 15 minutes for packet counts alone, and before a restart from the menu, the page or USB. A power cut or a
+firmware installed over USB loses what was not written yet. For a channel without a name the file keeps its newest packet, still encrypted.
 
 **Invitation.** Channel card → “Invite” → a chat contact: a direct message with the channel link is sent
 (encrypted with the node keys, with a delivery acknowledgement). Murmur shows it as “Channel invitation …”

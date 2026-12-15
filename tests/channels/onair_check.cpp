@@ -105,13 +105,16 @@ int main() {
   int before = writes;
   onair::tick();
   check(writes == before, "not saved at once");
-  fake += 5 * 60000;
+  fake += 30000;
   onair::tick();
-  check(writes == before + 1, "saved five minutes after a new channel");
+  check(writes == before + 1, "saved 30 seconds after a new channel");
   fake += 2 * 3600000;
   onair::tick();
   check(writes == before + 1, "not saved again without a change");
   hear("#weather", "Bob: rain");
+  fake += 60000;
+  onair::tick();
+  check(writes == before + 1, "another packet alone can wait");
   onair::flush();
   onair::flush();
   check(writes == before + 2, "saved before a restart, once");
@@ -119,7 +122,7 @@ int main() {
   fake = 500;
   onair::load();
   check(onair::count == count && entry("#weather") && entry("#weather")->packets == 2 && entry(a) && namedFirst(), "the list after a restart");
-  check(onair::age(*entry("#weather")) < 60, "the age after a restart");
+  check(onair::age(*entry("#weather")) >= 60 && onair::age(*entry("#weather")) < 120, "the age after a restart");
   check(onair::age(*entry(a)) > 7200 && onair::age(*entry(a)) < 8000, "an older age after a restart");
   check(onair::probe(d.c_str()) == 1 && entry(d), "a packet kept over the restart is named later");
   auto good = files["/meshmesh/onair.bin"];

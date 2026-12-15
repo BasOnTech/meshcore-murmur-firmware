@@ -14,7 +14,7 @@ Channel* const aside = new Channel[channels::Max]; // the joined hashtag channel
 unsigned asideCount = 0;
 const char* const Path = "/meshmesh/onair.bin";
 const char* const Temp = "/meshmesh/onair.tmp";
-constexpr uint32_t SoonMs = 5 * 60000, LateMs = 60 * 60000; // saved after a new channel or name; after more packets
+constexpr uint32_t SoonMs = 30000, LateMs = 15 * 60000; // saved after a new channel or name; after more packets
 struct Learned {
   uint8_t hash = 0;
   char name[channels::NameBytes + 1] = {};
