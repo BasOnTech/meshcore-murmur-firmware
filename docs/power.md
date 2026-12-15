@@ -123,11 +123,13 @@ The percentage comes from the voltage through one curve (`batteryPercent` in `sr
 `web/js/core.js`), fitted to a full discharge of the owner's M9 (13 December 2026: 51 hours from the charger at a
 steady, mostly idle load, screen mostly off). Time on battery stands in for charge, as the load was steady:
 
-| Voltage | 4.20 | 4.10 | 4.00 | 3.90 | 3.85 | 3.80 | 3.75 | 3.70 | 3.65 | 3.50 |
-|---|---|---|---|---|---|---|---|---|---|---|
-| Shown | 100 % | 85 % | 70 % | 55 % | 46 % | 33 % | 15 % | 7 % | 3 % | 0 % |
+| Voltage | 4.30 | 4.20 | 4.10 | 4.00 | 3.90 | 3.85 | 3.80 | 3.75 | 3.70 | 3.65 | 3.50 |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| Shown | 100 % | 88 % | 78 % | 67 % | 55 % | 46 % | 33 % | 15 % | 7 % | 3 % | 0 % |
 
-The cell falls quickly below 3.70 V (3.70 to 3.53 V in two hours). The earlier, generic curve showed 35 % at
+The M9 reads its cell at about 4.30 V right after a full charge (14 December 2026: 4.31 V on unplugging, 4.22 V
+four hours later), and the cell spends about an eighth of its charge above 4.20 V: a curve that ended at 4.20 V
+showed 100 % for the first hours off the charger. The cell falls quickly below 3.70 V (3.70 to 3.53 V in two hours). The earlier, generic curve showed 35 % at
 3.70 V and 15 % at 3.60 V, so the shown charge dropped from about 45 % to 7 % over the last eight hours. One
 discharge of one cell at a light load: under a heavier load (screen, Wi-Fi) the voltage sits lower and the charge
 shows lower; the Heltec, with whatever cell it has, uses the same curve unchecked.

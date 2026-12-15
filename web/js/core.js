@@ -160,7 +160,7 @@ function pathText(p){if(p.path_length===255)return L('path unknown');const n=p.p
 function lengthText(m){if(config.units==='imperial'){const ft=m*3.28084;if(ft<1000)return L`${Math.floor(ft/10)*10} ft`;const mi=m/1609.344;return L`${mi.toFixed(mi<10?1:0)} mi`}
  return m<1000?L`${Math.floor(m/10)*10} m`:L`${(m/1000).toFixed(m<10000?1:0)} km`}
 function distance(p){if(!p.position||!status.gps_fix)return null;const r=Math.PI/180,la1=status.latitude*r,la2=p.latitude*r,dl=(p.longitude-status.longitude)*r,a=Math.sin((la2-la1)/2)**2+Math.cos(la1)*Math.cos(la2)*Math.sin(dl/2)**2,m=12742000*Math.atan2(Math.sqrt(a),Math.sqrt(1-a)),b=(Math.atan2(Math.sin(dl)*Math.cos(la2),Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dl))/r+360)%360;return lengthText(m)+' '+[L('N'),L('NE'),L('E'),L('SE'),L('S'),L('SW'),L('W'),L('NW')][Math.floor((b+22.5)/45)%8]}
-function batteryPercent(v){const mv=[3500,3650,3700,3750,3800,3850,3900,4000,4100,4200],pc=[0,3,7,15,33,46,55,70,85,100];if(v<=mv[0])return 0;for(let i=1;i<mv.length;i++)if(v<=mv[i])return Math.round(pc[i-1]+(pc[i]-pc[i-1])*(v-mv[i-1])/(mv[i]-mv[i-1]));return 100}
+function batteryPercent(v){const mv=[3500,3650,3700,3750,3800,3850,3900,4000,4100,4200,4300],pc=[0,3,7,15,33,46,55,67,78,88,100];if(v<=mv[0])return 0;for(let i=1;i<mv.length;i++)if(v<=mv[i])return Math.round(pc[i-1]+(pc[i]-pc[i-1])*(v-mv[i-1])/(mv[i]-mv[i-1]));return 100}
 function moduleStates(){return [status.radio,status.keyboard,status.sd,status.storage,status.rtc_valid,status.gps_sentences>0,status.compass_sample,status.imu_sample]}
 const absent=i=>(status.absent||(heltec()?[1,2,4,6,7]:[])).includes(i);
 function faults(){return moduleStates().filter((s,i)=>!s&&!absent(i)&&!(extGps()&&i===5)).length}
