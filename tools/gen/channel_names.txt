@@ -1,0 +1,230 @@
+# Names people may give open MeshCore channels, tried on packets of channels this node has not joined
+# (docs/channels.md, "Heard on air"). tools/gen/channel_names.py turns this into src/mesh/ChannelNames.h.
+# Without '#', in lower case, separated by spaces. Write a name of several words with '-' and with its accents: the
+# generator adds "newyork" to "new-york", and "munchen" and "muenchen" to "münchen".
+
+# Mesh and radio
+test testing tests test1 test2 testchannel ping pong pingpong bot bots robot mesh meshcore meshcore-dev meshtastic lora
+lorawan radio radios hamradio ham hams amateur-radio cb cbradio pmr gmrs sdr antenna antennas repeater repeaters node nodes
+network net coverage range signal traceroute trace path paths hops relay gateway mqtt observer observers analyzer map maps
+wardrive wardriving wardrivers firmware dev devs developers development beta admin admins ops status bridge telemetry
+sensor sensors solar battery hardware heltec rak t-deck tdeck techo lilygo seeed wio murmur elecrow homeassistant
+home-assistant aprs pota sota dx qso qrp winlink ares races skywarn offgrid off-grid
+# General talk
+chat chats general public local open all main lobby hello hi welcome random offtopic off-topic talk social community
+group family friends neighbors neighbours neighborhood neighbourhood meet meetup meetups events event party club team
+work office school student students campus university college dorm library intro introductions questions ask help
+helpdesk support info information news alert alerts announcements announce weather wx storm storms tornado hurricane flood
+fire wildfire wildfires earthquake earthquakes quake lightning tsunami emergency emergencies emcomm sos 911 112 999 rescue
+medic medical safety security police scanner preppers prepper prepping survival shtf traffic roads road transit trains
+train bus metro airport aviation planes flights adsb boats marine sailing ships harbor harbour
+# Hobbies and topics
+hiking hike hikers trail trails camping camp outdoors outdoor climbing mountains mountain skiing ski snow snowboard
+cycling bike bikes biking mtb bicycle running run motorcycle motorcycles moto cars car offroad 4x4 jeep overland overlanding
+vanlife rv fishing hunting birds birding nature garden gardening plants farm farming dogs cats pets astronomy space
+stars drones drone fpv rockets geocaching geocache music concert concerts festival festivals burningman burning-man defcon
+hackers hacker hacking hack hackerspace makerspace makers maker infosec cyber cybersecurity crypto bitcoin btc linux
+opensource foss tech technology computers coding code programming python rust electronics arduino raspberrypi raspberry-pi
+esp32 3dprinting 3d-printing iot ai science math games gaming game gamers chess dnd trivia quiz poker minecraft retro books
+movies film tv anime art photo photos photography food cooking recipes bbq beer coffee wine pizza lunch dinner bar pub
+jokes joke memes meme fun funny quotes poetry philosophy religion politics sports sport football soccer basketball baseball
+hockey tennis golf f1 racing market marketplace forsale for-sale trade buy sell jobs free lost-and-found lost found secret private
+lounge cafe nerds nerd geek geeks furry lgbt lgbtq queer women men kids dads night nightowls morning goodmorning
+alpha bravo charlie delta zulu
+# Languages
+english deutsch french francais français español espanol italiano português nederlands polski dansk svenska norsk suomi
+čeština magyar română türkçe русский українська ελληνικά 日本語 中文 한국어
+# Channels known to be in use: Netherlands, Belgium and Germany (meshwiki.nl, Publieke kanalen, 2026-12-15)
+024-bot 420 afrithonbot amradio amstelland analyser angrynerds bemesh buch burgernet capelle-aan-den-ijssel chatgpt dares
+darkroom de-kroeg devnull dinteloord drechtsteden dtis dtv even-vroeg-opstaan ezhe fosdem gmr gmrbot goedemorgen
+groene-hart grunn haagse-courant hackerspace-nijmegen hamradio-nederland hellevoetsluis het-weer-in-je-gemeente hsnl
+ijsselstein kanalen katwijk maassluis maastricht-hl mc-radar mierlo mnot nl-alert nl-gtb-bs nl-prio noodkanaal pi4hm
+pi4utr pingbot pixels put-your-spam-here radio-zend-amateurs rijnmond schaken sensemakers tweakers tweakers-meshcore
+uitdagingen vallei-rug veenendaal vleesboek voorburg voorne-putten walcheren west-friesland zaanstreek-waterland
+# The same ideas elsewhere
+testbot test-bot chatbot weatherbot weather-bot mesh-bot spam channels good-morning good-night guten-morgen moin bonne-nuit
+buenos-dias buongiorno bom-dia god-morgen dzien-dobry schach échecs ajedrez scacchi kneipe katwarn nina
+# Everyday words in other languages
+# German
+wetter notfall allgemein hallo nachrichten hilfe funk amateurfunk afu warnung stammtisch plausch quatsch feuerwehr katastrophenschutz
+wandern fahrrad verkehr nachbarn familie freunde bahn witze
+# Dutch
+weer nood noodgeval algemeen nieuws hulp hallo kletsen praat gezellig buurt buren verkeer wandelen fietsen familie vrienden
+zendamateurs storing brandweer koffie borrel moppen
+# French
+météo urgence urgences général bonjour salut actualités aide discussion voisins famille amis randonnée vélo trafic
+radioamateur blabla entraide
+# Spanish
+clima tiempo emergencia emergencias hola noticias ayuda charla vecinos familia amigos senderismo ciclismo
+tráfico radioaficionados prueba pruebas sismo sismos
+# Italian
+meteo emergenza emergenze generale ciao notizie aiuto chiacchiere vicini famiglia amici montagna escursioni traffico
+radioamatori prova protezione-civile terremoto
+# Portuguese
+tempo emergência geral olá notícias ajuda conversa vizinhos família trânsito radioamador teste testes
+# Polish
+pogoda awaria alarm ogólny czesc cześć wiadomości pomoc rozmowy sąsiedzi rodzina góry rower krótkofalowcy
+# Danish, Norwegian, Swedish
+vejr vejret været vær väder vädret nødsituation nød nöd nyheder nyheter hjælp hjelp hjälp snak prat allmänt allmänn
+generelt naboer grannar tur fjell radioamatør radioamatör prøve prov beredskab
+# Finnish, Estonian
+sää hätä yleinen uutiset apua juttelu testi ilm uudised abi üldine
+# Czech, Slovak, Slovenian, Croatian, Serbian
+počasí počasie vreme nouze pomoc obecné zprávy správy pokec ahoj novice vijesti vesti pomoć hitno opšte splošno
+# Hungarian, Romanian, Turkish, Greek
+időjárás vészhelyzet általános hírek segítség szia vremea urgență urgențe știri ajutor salut hava-durumu acil
+haberler yardım sohbet merhaba genel καιρός βοήθεια νέα γενικά δοκιμή
+# Russian, Ukrainian, Bulgarian
+тест погода чат общий новости помощь привет сос экстренный загальний новини допомога привіт времето помощ
+# Japanese, Chinese, Korean, Indonesian, Vietnamese, Thai
+テスト 天気 雑談 緊急 测试 測試 天气 天氣 聊天 紧急 테스트 날씨 채팅 cuaca darurat umum berita bantuan obrolan
+thời-tiết khẩn-cấp ทดสอบ
+
+# Countries: codes, English names, own names
+eu europe europa world worldwide international global asia africa america americas oceania scandinavia nordic nordics
+benelux balkan balkans baltic baltics alps caribbean latam
+nl netherlands nederland holland be belgium belgië belgique belgien vlaanderen flanders wallonie lu luxembourg luxemburg
+de germany deutschland at austria österreich ch switzerland schweiz suisse svizzera li liechtenstein
+fr france uk gb united-kingdom great-britain britain england scotland wales northern-ireland ie ireland éire
+es spain españa pt portugal it italy italia mt malta ad andorra monaco
+dk denmark danmark no norway norge se sweden sverige fi finland is iceland ísland ee estonia eesti lv latvia latvija
+lt lithuania lietuva pl poland polska cz czech czechia česko sk slovakia slovensko hu hungary magyarország
+ro romania românia bg bulgaria българия si slovenia slovenija hr croatia hrvatska rs serbia srbija србија
+ba bosnia me montenegro mk macedonia al albania shqipëri xk kosovo gr greece ελλάδα hellas cy cyprus
+ua ukraine україна by belarus md moldova ru russia россия tr turkey türkiye ge georgia am armenia az azerbaijan
+us usa united-states ca canada mx mexico méxico gt guatemala hn honduras sv el-salvador ni nicaragua cr costa-rica
+pa panama cu cuba do dominican-republic pr puerto-rico jm jamaica br brazil brasil ar argentina cl chile co colombia
+pe peru perú ec ecuador bo bolivia py paraguay uy uruguay ve venezuela
+au australia nz new-zealand aotearoa fj fiji jp japan 日本 cn china 中国 hk hong-kong 香港 tw taiwan 台灣 台湾 kr korea
+한국 in india bharat pk pakistan bd bangladesh lk sri-lanka np nepal th thailand vn vietnam việt-nam my malaysia
+sg singapore id indonesia ph philippines pilipinas kh cambodia mn mongolia kz kazakhstan
+il israel ae uae sa saudi-arabia qa qatar kw kuwait om oman jo jordan lb lebanon eg egypt ma morocco maroc tn tunisia
+dz algeria ng nigeria ke kenya gh ghana tz tanzania ug uganda et ethiopia za south-africa na namibia zw zimbabwe
+
+# Regions within countries
+# Netherlands and Belgium
+drenthe flevoland friesland fryslân gelderland groningen limburg brabant noord-brabant noord-holland zuid-holland overijssel
+utrecht zeeland randstad twente veluwe achterhoek betuwe antwerpen oost-vlaanderen west-vlaanderen vlaams-brabant
+# Germany, Austria, Switzerland
+baden-württemberg bw bayern bavaria brandenburg hessen mecklenburg-vorpommern mv niedersachsen nds nrw nordrhein-westfalen
+rheinland-pfalz rlp saarland sachsen saxony sachsen-anhalt schleswig-holstein thüringen ruhrgebiet ruhrpott rhein-main
+rhein-neckar franken allgäu schwarzwald bodensee harz eifel kärnten niederösterreich oberösterreich steiermark tirol
+südtirol vorarlberg burgenland ticino wallis graubünden aargau romandie
+# France, Spain, Portugal, Italy
+bretagne normandie alsace provence occitanie aquitaine nouvelle-aquitaine auvergne rhône-alpes bourgogne savoie corse
+ile-de-france hauts-de-france grand-est paca pays-de-la-loire cataluña catalunya andalucía galicia euskadi asturias
+cantabria aragón castilla extremadura murcia navarra la-rioja canarias baleares mallorca ibiza tenerife gran-canaria algarve
+alentejo açores azores madeira lombardia piemonte veneto toscana tuscany lazio sicilia sicily sardegna sardinia puglia
+campania calabria liguria emilia-romagna friuli trentino umbria marche abruzzo
+# Britain and Ireland
+yorkshire lancashire cornwall devon dorset somerset kent essex sussex surrey hampshire norfolk suffolk cumbria
+northumberland midlands east-midlands west-midlands peak-district lake-district highlands cotswolds wiltshire
+derbyshire cheshire shropshire lincolnshire oxfordshire cambridgeshire ulster munster leinster connacht
+# Nordic countries and Poland
+jylland sjælland fyn bornholm skåne småland gotland dalarna norrland västergötland lappland lapland vestland rogaland
+nordland troms trøndelag innlandet viken uusimaa pirkanmaa śląsk małopolska mazowsze pomorze wielkopolska podkarpacie
+# United States: states and their parts
+alabama alaska arizona arkansas california colorado connecticut delaware florida hawaii idaho illinois indiana iowa
+kansas kentucky louisiana maine maryland massachusetts michigan minnesota mississippi missouri montana nebraska nevada
+new-hampshire new-jersey new-mexico new-york north-carolina north-dakota ohio oklahoma oregon pennsylvania rhode-island
+south-carolina south-dakota tennessee texas utah vermont virginia washington west-virginia wisconsin wyoming
+ak az wa ny nyc nj tx fl nc sc va mi mn wi oh or ut nv nm ct ri vt nh dc dmv norcal socal cal calif
+bay-area sfbay sf east-bay south-bay north-bay peninsula silicon-valley la oc
+orange-county inland-empire central-valley sierra tahoe lake-tahoe yosemite pnw pacific-northwest cascadia puget-sound
+cascades new-england cape-cod long-island hudson-valley upstate upstate-ny midwest
+appalachia ozarks rockies front-range dfw gulf-coast great-lakes tri-state southwest southeast northeast
+northwest east-coast west-coast chicagoland twin-cities triangle hampton-roads nova
+# Canada, Australia, New Zealand
+alberta british-columbia bc manitoba new-brunswick newfoundland nova-scotia ontario québec saskatchewan yukon gta
+vancouver-island lower-mainland okanagan maritimes nsw new-south-wales queensland qld victoria vic tasmania tas south-australia
+western-australia act gippsland gold-coast sunshine-coast blue-mountains north-island south-island waikato otago
+
+# Cities
+# Netherlands and Belgium
+amsterdam rotterdam den-haag the-hague eindhoven tilburg almere breda nijmegen apeldoorn haarlem arnhem enschede amersfoort
+zaandam zaanstad den-bosch s-hertogenbosch zwolle leiden zoetermeer leeuwarden maastricht dordrecht ede alphen delft alkmaar
+deventer emmen venlo helmond hilversum heerlen roosendaal purmerend hoorn gouda assen lelystad middelburg vlissingen texel
+brussel brussels bruxelles gent ghent brugge bruges leuven mechelen hasselt genk kortrijk oostende aalst liège namur
+charleroi mons antwerp
+# Germany, Austria, Switzerland
+berlin hamburg münchen munich köln cologne frankfurt stuttgart düsseldorf leipzig dortmund essen bremen dresden hannover
+hanover nürnberg nuremberg duisburg bochum wuppertal bielefeld bonn münster karlsruhe mannheim augsburg wiesbaden mainz
+gelsenkirchen mönchengladbach braunschweig kiel chemnitz aachen halle magdeburg freiburg krefeld lübeck erfurt rostock
+kassel hagen saarbrücken potsdam oldenburg osnabrück leverkusen heidelberg darmstadt regensburg ingolstadt würzburg
+wolfsburg göttingen ulm heilbronn pforzheim reutlingen tübingen konstanz koblenz trier siegen jena cottbus bamberg bayreuth
+erlangen fürth passau rosenheim kempten paderborn wien vienna graz linz salzburg innsbruck klagenfurt villach
+zürich zurich genève geneva genf basel bern lausanne winterthur luzern lucerne st-gallen lugano biel thun chur
+# Britain and Ireland
+london birmingham manchester liverpool leeds sheffield bristol newcastle nottingham leicester coventry bradford hull stoke
+wolverhampton plymouth derby southampton portsmouth brighton reading norwich oxford cambridge york bath exeter
+gloucester cheltenham swindon milton-keynes northampton peterborough ipswich luton bournemouth lincoln preston blackpool
+lancaster carlisle edinburgh glasgow aberdeen dundee inverness stirling perth cardiff swansea newport wrexham belfast derry
+dublin cork galway limerick waterford
+# France, Spain, Portugal, Italy
+paris lyon marseille toulouse nice nantes strasbourg montpellier bordeaux lille rennes reims toulon grenoble dijon angers
+nîmes brest le-mans clermont-ferrand tours limoges amiens annecy metz nancy besançon orléans rouen mulhouse caen perpignan
+avignon chambéry valence pau bayonne la-rochelle
+madrid barcelona valencia sevilla seville zaragoza málaga palma bilbao alicante córdoba valladolid vigo gijón granada
+vitoria coruña oviedo pamplona santander san-sebastian donostia burgos salamanca almería cádiz cartagena tarragona girona
+lleida león logroño toledo lisboa lisbon porto braga coimbra aveiro faro setúbal leiria évora viseu funchal
+roma rome milano milan napoli naples torino turin palermo genova genoa bologna firenze florence bari catania venezia
+venice verona messina padova trieste brescia parma modena reggio-emilia perugia livorno ravenna cagliari rimini bergamo
+bolzano trento udine pisa siena ancona pescara como
+# Nordic and Baltic countries
+københavn copenhagen aarhus århus odense aalborg esbjerg randers kolding horsens vejle roskilde oslo bergen trondheim
+stavanger drammen kristiansand tromsø bodø ålesund fredrikstad sandnes lillehammer stockholm göteborg gothenburg
+malmö uppsala västerås örebro linköping helsingborg jönköping norrköping lund umeå gävle borås karlstad sundsvall luleå
+kiruna östersund halmstad växjö helsinki espoo tampere vantaa oulu turku jyväskylä lahti kuopio rovaniemi vaasa reykjavík
+akureyri tallinn tartu pärnu riga rīga vilnius kaunas klaipėda
+# Central and Eastern Europe
+warszawa warsaw kraków krakow łódź wrocław poznań gdańsk gdynia sopot trójmiasto szczecin bydgoszcz lublin białystok katowice
+częstochowa radom toruń kielce rzeszów gliwice olsztyn bielsko-biała zakopane opole praha prague brno ostrava plzeň
+liberec olomouc pardubice zlín jihlava české-budějovice hradec-králové bratislava košice žilina nitra prešov
+budapest debrecen szeged miskolc pécs győr bucurești bucharest cluj cluj-napoca timișoara iași constanța craiova brașov
+sibiu oradea sofia софия plovdiv varna burgas ljubljana maribor kranj celje koper zagreb split rijeka osijek zadar
+dubrovnik beograd belgrade београд novi-sad niš sarajevo mostar podgorica skopje tirana pristina athens athina αθήνα
+thessaloniki θεσσαλονίκη patras heraklion crete nicosia limassol istanbul ankara izmir antalya bursa adana eskişehir
+kyiv kiev київ kharkiv харків odesa odessa одеса dnipro дніпро lviv львів zaporizhzhia minsk минск chisinau
+moscow moskva москва spb saint-petersburg петербург novosibirsk новосибирск ekaterinburg екатеринбург kazan казань
+samara самара krasnodar краснодар sochi сочи tbilisi yerevan baku
+# United States
+los-angeles chicago houston phoenix philadelphia philly san-antonio san-diego dallas austin san-jose jacksonville
+fort-worth columbus charlotte san-francisco indianapolis seattle denver boston el-paso nashville detroit oklahoma-city okc
+portland pdx las-vegas vegas memphis louisville baltimore milwaukee albuquerque abq tucson fresno sacramento mesa
+kansas-city atlanta atl omaha colorado-springs raleigh miami virginia-beach oakland minneapolis tulsa wichita
+new-orleans nola arlington cleveland bakersfield tampa tampa-bay honolulu anaheim st-louis stl saint-louis
+pittsburgh pgh anchorage cincinnati cincy saint-paul st-paul greensboro newark orlando irvine durham fort-wayne
+st-petersburg laredo chandler scottsdale reno buffalo boise richmond rva spokane tacoma olympia bellingham everett
+bellevue redmond kirkland vancouver salem eugene bend corvallis medford ashland santa-cruz santa-barbara san-luis-obispo slo
+santa-rosa sonoma napa marin berkeley fremont hayward palo-alto mountain-view sunnyvale san-mateo redwood-city pasadena
+long-beach santa-monica riverside san-bernardino ventura oxnard palm-springs monterey salinas modesto stockton redding chico
+eureka salt-lake-city slc provo ogden park-city moab st-george logan boulder fort-collins foco golden aurora longmont
+loveland greeley durango aspen santa-fe las-cruces flagstaff tempe prescott missoula bozeman billings helena kalispell
+cheyenne laramie jackson fargo bismarck sioux-falls rapid-city des-moines iowa-city cedar-rapids madison green-bay
+appleton duluth rochester ann-arbor grand-rapids lansing kalamazoo flint akron dayton bloomington evansville champaign peoria
+springfield rockford knoxville chattanooga lexington asheville wilmington charleston greenville columbia savannah augusta
+macon huntsville mobile montgomery pensacola tallahassee gainesville sarasota fort-myers key-west
+fort-lauderdale west-palm-beach baton-rouge lafayette shreveport little-rock fayetteville bentonville lubbock amarillo
+corpus-christi mcallen waco galveston roanoke charlottesville blacksburg annapolis frederick harrisburg allentown
+lehigh-valley scranton state-college erie albany syracuse ithaca binghamton poughkeepsie brooklyn queens bronx manhattan
+staten-island jersey-city hoboken princeton trenton atlantic-city new-haven hartford stamford providence worcester
+somerville lowell nantucket concord nashua burlington montpelier bangor
+# Canada and Latin America
+toronto montréal calgary yyc ottawa edmonton yeg winnipeg hamilton kitchener waterloo halifax yvr yyz
+kelowna kamloops nanaimo whistler squamish burnaby abbotsford saskatoon regina sudbury kingston guelph windsor
+thunder-bay sherbrooke gatineau québec-city moncton fredericton st-johns charlottetown whitehorse yellowknife banff
+cdmx ciudad-de-mexico mexico-city guadalajara monterrey puebla tijuana cancún mérida querétaro oaxaca san-juan
+são-paulo sp rio rio-de-janeiro rj brasília belo-horizonte curitiba porto-alegre salvador fortaleza recife florianópolis
+campinas buenos-aires rosario mendoza la-plata bariloche santiago valparaíso concepción bogotá medellín cali
+lima cusco arequipa quito guayaquil cuenca montevideo asunción la-paz caracas san-salvador managua
+# Asia, Africa and Oceania
+sydney melbourne brisbane adelaide canberra hobart darwin cairns townsville wollongong geelong ballarat bendigo
+toowoomba launceston auckland wellington christchurch tauranga dunedin queenstown nelson rotorua napier whangarei
+tokyo 東京 osaka 大阪 kyoto 京都 nagoya yokohama sapporo fukuoka kobe sendai hiroshima seoul 서울 busan 부산 incheon daegu
+taipei 台北 taichung kaohsiung tainan hsinchu beijing 北京 shanghai 上海 shenzhen 深圳 guangzhou 广州 chengdu 成都 hangzhou
+wuhan nanjing xian kowloon bangkok chiang-mai phuket pattaya hanoi hà-nội saigon sài-gòn da-nang đà-nẵng hcmc
+kuala-lumpur kl penang johor singapura jakarta bandung surabaya bali yogyakarta jogja manila cebu davao quezon-city
+phnom-penh delhi new-delhi mumbai bangalore bengaluru chennai hyderabad kolkata pune goa kerala karachi lahore islamabad
+dhaka colombo kathmandu tel-aviv jerusalem haifa dubai abu-dhabi doha riyadh beirut amman
+cairo casablanca marrakech rabat tunis algiers lagos abuja nairobi accra kampala addis-ababa
+cape-town johannesburg joburg pretoria durban stellenbosch port-elizabeth windhoek harare

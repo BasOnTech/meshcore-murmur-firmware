@@ -1,4 +1,5 @@
 #include "mesh/Channels.h"
+#include "mesh/ChannelNames.h"
 #include <SHA256.h>
 #include "core/Wire.h"
 #include <ctype.h>
@@ -6,11 +7,6 @@
 #include <strings.h>
 namespace channels {
 const uint8_t publicSecret[16] = {0x8b, 0x33, 0x87, 0xe9, 0xc5, 0xcd, 0xea, 0x6a, 0xc9, 0xe5, 0xed, 0xba, 0xa1, 0x15, 0xcd, 0x72};
-// Names people tend to give open channels; each costs two hashes per heard packet with a matching byte.
-const char* const commonTags[] = {"#test", "#testing", "#ping", "#bot", "#chat", "#general", "#local", "#mesh", "#meshcore", "#news", "#weather",
-                                  "#emergency", "#sos", "#help", "#random", "#offtopic", "#repeaters", "#wardrive", "#wardriving", "#nl", "#netherlands", "#nederland",
-                                  "#amsterdam", "#rotterdam", "#denhaag", "#utrecht", "#eindhoven", "#groningen", "#be", "#belgium", "#de", "#germany", "#uk", "#eu", "#europe"};
-const unsigned commonTagCount = sizeof(commonTags) / sizeof(commonTags[0]);
 static void sha(uint8_t* out, size_t n, const void* data, size_t len) {
   SHA256 h;
   h.update(data, len);
@@ -52,6 +48,69 @@ bool isHashtag(const Channel& c) {
   uint8_t k[16];
   hashtagSecret(c.name, k);
   return !memcmp(k, c.secret, 16);
+}
+bool commonName(uint8_t hash, unsigned n, String& tag) {
+  const char* p = namesByHash[hash];
+  for(; n && p; n--) {
+    p = strchr(p, ' ');
+    if(p) p++;
+  }
+  if(!p || !*p) return false;
+  tag = "#";
+  while(*p && *p != ' ') tag += *p++;
+  return true;
+}
+// How many bytes of a name start at p: letters, digits, '-', '_' and anything beyond ASCII that is not
+// punctuation, a space or an emoji; 0: the name ends here.
+static unsigned nameBytes(const char* p) {
+  uint8_t a = p[0], b = a ? p[1] : 0;
+  if(a < 0x80) return isalnum(a) || a == '-' || a == '_';
+  if(a < 0xC3 || a >= 0xF0) return 0;                      // Latin-1 signs (« ° ·), emoji
+  if(a == 0xE2 || (a == 0xE3 && b == 0x80) || a == 0xEF) return 0; // general and CJK punctuation, symbols, full-width forms
+  unsigned n = a < 0xE0 ? 2 : 3;
+  for(unsigned i = 1; i < n; i++)
+    if((uint8_t(p[i]) & 0xC0) != 0x80) return 0;
+  return n;
+}
+bool nextHashtag(const char* text, unsigned& at, String& tag) {
+  while(const char* p = strchr(text + at, '#')) {
+    unsigned start = p - text + 1, end = start;
+    while(unsigned n = nameBytes(text + end)) end += n;
+    at = end;
+    // "#name" of a web address or inside a word is not a channel.
+    uint8_t before = start > 1 ? text[start - 2] : ' ';
+    if(isalnum(before) || before == '/' || before == '#' || before == '&' || before == '=' || before == '?') continue;
+    while(end > start && (text[end - 1] == '-' || text[end - 1] == '_')) end--;
+    bool digits = true;
+    for(unsigned i = start; i < end; i++)
+      if(!isdigit(uint8_t(text[i]))) digits = false;
+    if(digits || end - start < 2 || end - start > NameBytes - 1) continue; // "#1" is a number
+    String raw;
+    for(unsigned i = start; i < end; i++) raw += text[i];
+    tag = hashtag(raw);
+    if(tag.length()) return true;
+  }
+  return false;
+}
+bool plausible(bool data, const uint8_t* plain, size_t length) {
+  if(data) { // type (2 bytes), length, the data, then zeros up to the cipher's 16-byte block
+    if(length < 3 || !plain[2] || plain[2] > length - 3 || length - 3 - plain[2] >= 16) return false;
+    for(size_t i = 3 + plain[2]; i < length; i++)
+      if(plain[i]) return false;
+    return true;
+  }
+  if(length < 6 || plain[4] >> 2) return false; // time (4 bytes), text type 0 and the attempt, the text
+  const uint8_t* text = plain + 5;
+  size_t n = strnlen((const char*)text, length - 5);
+  for(size_t i = 0; i < n; i++)
+    if((text[i] < 32 && text[i] != '\n' && text[i] != '\r' && text[i] != '\t') || text[i] == 127) return false;
+  // A sender may cut a long text inside a letter: up to three bytes of it may be left at the end.
+  for(unsigned cut = 0; cut < 4 && cut < n; cut++) {
+    String s;
+    for(size_t i = 0; i < n - cut; i++) s += text[i] == '\r' ? ' ' : char(text[i]);
+    if(wire::validUtf8((const uint8_t*)s.c_str(), s.length())) return true;
+  }
+  return false;
 }
 bool validName(const String& name) {
   if(!name.length() || name.length() > NameBytes || !wire::validUtf8((const uint8_t*)name.c_str(), name.length())) return false;

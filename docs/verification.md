@@ -3,6 +3,14 @@
 What was checked on the boards for each Murmur release, newest first. Building or packaging an image is not a
 hardware check, and a result belongs to the image it was taken on, not to every image with the same version.
 
+> **After 1.11.0, M9 (15 December 2026): names for the channels heard on air.** Uncommitted images on b7ca538 installed
+> on the user's M9 (v1.1) with `pio run -e m9 -t upload`; the Heltec V4 targets were only built and the full pass was
+> not run. With 2989 built-in names (boot 444) the three unjoined channels heard in about 7 minutes of real traffic were
+> all named, `#hsnl`, `#amersfoort` and `#test`. The image with the community catalogue added, 5402 names, starts (boot
+> 445) with its 131 messages and 6 channels; internal heap as before, 47 KB more PSRAM for 64 heard channels. That the
+> listed names open real keys: the 104 keys published on meshwiki.nl equal the ones derived from the names. Not checked:
+> a name learned from a chat naming a channel, the full list of 64, and the time the attempts take.
+
 > **After 1.10.1, M9 (11 December 2026): the chat history read at start without a heap allocation per key.** An
 > uncommitted image on 6f24f5a installed on the user's M9 (v1.1) with `pio run -e m9 -t upload` (boot 430); the
 > Heltec V4 was only built. The full pass was not run. Boot-trace images (`-D MM_BOOT_TRACE`) with temporary timing:

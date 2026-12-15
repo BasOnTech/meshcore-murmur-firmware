@@ -43,9 +43,14 @@ bool parseLink(const String& text, String& name, uint8_t secret[16], String* reg
 // (docs.meshcore.io/qr_codes): scanning it in the MeshCore app adds the node as a contact.
 String contactLink(const char* name, const String& publicKeyHex, uint8_t type = 1);
 bool hasLink(const String& text);
-// Hashtags tried against heard packets of channels this node has not joined.
-extern const char* const commonTags[];
-extern const unsigned commonTagCount;
+// Names for the channels heard on air that this node has not joined. commonName: the n-th hashtag of the built-in
+// list (tools/gen/channel_names.txt) whose packets carry this hash byte. nextHashtag: the next "#name" mentioned in
+// a message from position at on (start with 0), as hashtag() writes it.
+bool commonName(uint8_t hash, unsigned n, String& tag);
+bool nextHashtag(const char* text, unsigned& at, String& tag);
+// Whether a decrypted group packet (data: a datagram, else a text) reads like one. The packet's checksum has only
+// 2 bytes, so with thousands of names tried a wrong key fits now and then.
+bool plausible(bool data, const uint8_t* plain, size_t length);
 // QR code of a short text (byte mode, error correction M, or L when low, versions 1-10): side 21..57, 0 when too
 // long. Modules row by row, a bit each (1 = dark); out holds at least 57*57/8+1 bytes. L suits a screen, which
 // does not get scratched: a smaller code, larger modules.

@@ -39,12 +39,24 @@ and show its QR code or send an invitation. The key of a private channel is show
 HTTP) does not get the links of private channels, just as it does not get the node key.
 
 **Heard on air.** Packets of channels this node has not joined cannot be decrypted; only the channel's hash
-byte is visible. Murmur counts such packets per hash (relayed copies once), keeps the last six and tries
-common hashtags on them (`#test`, `#ping`, `#mesh`, `#nl`, `#amsterdam`, `#utrecht` and others, the list is
-`channels::commonTags`). When a name fits, the channel is shown as “#name — join”, above the
-unknown ones. While a hashtag is being
-typed, the screen and the page show how many stored packets it opens. The key of a private channel cannot
-be found this way.
+byte is visible, and the name is never sent. Murmur counts such packets per hash (relayed copies once), for up to 64
+channels (the one not heard for longest makes room; the list starts empty after a restart), and tries names on them:
+
+- the built-in list, `tools/gen/channel_names.txt`: mesh and general topics, everyday words in many languages,
+  countries, regions and cities worldwide, with and without accents and hyphens. Every board tries the whole list,
+  whatever its radio area. With it come the hashtags of the community catalogue
+  [meshcore-channels](https://github.com/marcelverdult/meshcore-channels) (CC0; `tools/gen/channel_catalog.txt`), odd
+  ones included: a name is only shown when a packet really opens with it. `tools/gen/channel_names.py` (`--update`
+  downloads the catalogue again) writes both to `src/mesh/ChannelNames.h` sorted by hash byte, so a packet costs
+  about twenty attempts;
+- the hashtags mentioned in this board's chats ("join #foo"): the last 128 that are not in the list, collected
+  again from the saved chats at the start. A new one is tried at once on the last three packets kept of each channel.
+
+When a name fits, the channel is shown as “#name — join”, above the unknown ones; its messages are not shown or
+kept before joining. A packet's checksum has only 2 bytes, so a name counts only when the decrypted packet also reads
+like a channel message. While a hashtag is being typed, the screen and the page show how many of the kept packets it
+opens. The key of a private channel cannot be found this way. Two channels with the same hash byte share an entry, and
+one that has the hash byte of a joined channel is not listed. All of this only listens: nothing is sent.
 
 **Invitation.** Channel card → “Invite” → a chat contact: a direct message with the channel link is sent
 (encrypted with the node keys, with a delivery acknowledgement). Murmur shows it as “Channel invitation …”

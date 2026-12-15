@@ -133,6 +133,7 @@ bool find(){static Found list[MaxFound];search=Search();search.found=list;search
 void tick(){}
 String json(){return "{}";}
 }
+void MeshRadio::learnNames(const char*){}
 int MeshRadio::probeHashtag(const String& raw){String tag=channels::hashtag(raw);if(!tag.length())return -1;for(unsigned i=0;i<heardCount;i++)if(tag==heard[i].name)return heard[i].packets;return tag=="#test"?2:0;}
 // Murmur storage files: none in the preview (read marks fall back to the Preferences shim).
 bool readStored(const char*,const char*,void*,size_t){return false;}

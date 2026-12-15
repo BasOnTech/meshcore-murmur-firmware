@@ -78,10 +78,15 @@ struct ChatMessage {
 // A channel heard on air that this node has not joined: its hash byte and, when a common or probed
 // hashtag opened one of its packets, that name.
 struct HeardChannel {
+  static constexpr unsigned Samples = 3;
   uint8_t hash = 0;
   uint16_t packets = 0;
   uint32_t at = 0;
   char name[channels::NameBytes + 1] = {};
+  struct Sample {
+    uint8_t length = 0, data[184] = {};
+    bool datagram = false;
+  } samples[Samples]; // its last packets, for names learned or typed later
 };
 struct Peer {
   uint64_t id = 0;
@@ -134,8 +139,9 @@ class MeshRadio {
   // Group channels: [0] is Public; the others are kept in NVS. Removing one keeps its history, joining it again shows it.
   channels::Channel channelList[channels::Max];
   unsigned channelCount = 0;
-  HeardChannel heard[8]; // the named ones first
-  unsigned heardCount = 0, heardSamples = 0;
+  static constexpr unsigned HeardMax = 64;
+  HeardChannel* const heard = new HeardChannel[HeardMax]; // the named ones first; in PSRAM, as peers
+  unsigned heardCount = 0, heardSamples = 0;              // heardSamples: packets of unjoined channels since the start
   bool contactsSaved = true; // the last save of the contact list reached storage
   enum ChannelResult : uint8_t { ChannelAdded,
                                  ChannelExists,
@@ -296,15 +302,20 @@ class MeshRadio {
   void compactHistoryTick();
   uint32_t historyGeneration = 0;
   bool compactRequested = false;
-  struct Sample {
-    uint8_t length = 0, data[184] = {};
-  } samples[6];
-  unsigned nextSample = 0; // packets of unjoined channels
+  // Hashtags mentioned in the chats, tried on the channels heard on air; filled again from the history at the start.
+  struct LearnedName {
+    uint8_t hash = 0;
+    char name[channels::NameBytes + 1] = {};
+  };
+  static constexpr unsigned LearnedMax = 128;
+  LearnedName* const learned = new LearnedName[LearnedMax];
+  unsigned nextLearned = 0;
+  void learnNames(const char* text);
   uint32_t seenGroup[16] = {};
   unsigned nextSeenGroup = 0;
   void loadChannels();
   bool saveChannels();
-  void noteChannel(const uint8_t* payload, size_t length, uint32_t packetHash);
+  void noteChannel(const uint8_t* payload, size_t length, uint32_t packetHash, bool datagram);
   void nameHeard(unsigned i, const char* name);
 };
 extern MeshRadio meshRadio;
