@@ -633,15 +633,15 @@ void drawGame() {
   }
   // Hint, held cards and cursor.
   if(gameHintAt) {
-    mark(gameHint.from, gameHint.count, info);
-    if(gameHint.from != sol::Stock) mark(gameHint.to, 1, ok);
+    mark(gameHint.from, gameHint.count, artInfo);
+    if(gameHint.from != sol::Stock) mark(gameHint.to, 1, artOk);
   }
-  if(gameHeld >= 0) mark(gameHeld, gameHeldCount, warn);
-  if(!gameFinishing) mark(gameCursor, gameHeld >= 0 ? 1 : max<int>(1, gamePick()), accent);
+  if(gameHeld >= 0) mark(gameHeld, gameHeldCount, artWarn);
+  if(!gameFinishing) mark(gameCursor, gameHeld >= 0 ? 1 : max<int>(1, gamePick()), artCursor);
   if(gameHeld >= 0) {
     int x, y, w, h;
     pileRect(gameCursor, game.pile[gameCursor].n - 1, x, y, w, h);
-    tri(x + w / 2, max(24, y - 5), 2, 5, warn);
+    tri(x + w / 2, max(24, y - 5), 2, 5, artWarn);
   }
   String stats = count(game.moves, "move", "moves") + " · " + playTime(game.seconds);
   if(gameHeld >= 0) footer({{"OK", t("Put")}, {"SPC", t("Auto")}, {"BACK", t("Cancel")}});

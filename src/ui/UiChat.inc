@@ -254,7 +254,7 @@ void drawChat() {
     if(j != total - 1 && !cont[j + 1] && !newDay[j + 1]) d.drawFastHLine(4, y + h + 3, right - 4, gridLine); // a day line parts them itself
     if(m.outgoing) d.fillRoundRect(4, y, 2, h, radiusStripe, onRow(accent, 4, y));
     String name = m.outgoing ? String(t("You")) : group && m.name[0] ? String(m.name) : nameOf(recipient);
-    text(textX, hy, fit(name, right - textX - metaW - 8, small), m.outgoing ? accent : avatarHues[(m.source ^ m.source >> 17 ^ m.source >> 41) % 8] | 0x4208, small);
+    text(textX, hy, fit(name, right - textX - metaW - 8, small), m.outgoing ? accent : authorHues[(m.source ^ m.source >> 17 ^ m.source >> 41) % 8], small);
     int mx = right;
     textRight(mx, hy, when, textMuted, small);
     mx -= measure(when, small) + 4;

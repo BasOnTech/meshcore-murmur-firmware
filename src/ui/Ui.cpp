@@ -200,8 +200,8 @@ constexpr uint16_t rgb(uint32_t v) { return ((v >> 8) & 0xf800) | ((v >> 5) & 0x
 const Theme* theme = themes[0];
 uint16_t surfacePage, surfaceBar, surfaceCard, surfaceFocus, surfaceSelect, surfaceSubbar, surfaceWell, border, gridLine, accent, accentDeep;
 uint16_t textPrimary, textMuted, textSubtle, iconPrimary, iconMuted, iconSubtle, graphicPrimary, graphicMuted, graphicSubtle, onFill, onSelect, onSelectMuted, badgeOnSelect;
-uint16_t secondary, secondaryDeep, tertiary, favourite, mapRoute, info, ok, okDeep, warn, warnDeep, alert, bad, badDeep;
-uint16_t avatarHues[8];
+uint16_t secondary, secondaryDeep, tertiary, favourite, mapRoute, info, infoDeep, ok, okDeep, warn, warnDeep, alert, bad, badDeep, onBad;
+uint16_t avatarHues[8], authorHues[8];
 uint8_t radiusDialog, radiusCard, radiusRow, radiusRowCompact, radiusField, radiusWell, radiusToast, radiusOverlay, radiusKey, radiusPill, radiusSwitch, radiusBar, radiusStripe;
 const int buttonGap = 8; // the space above a menu's closing button (Save, Erase...): set apart from the rows above it
 void applyTheme(const Theme& t) {
@@ -212,14 +212,66 @@ void applyTheme(const Theme& t) {
   graphicPrimary = rgb(t.graphicPrimary), graphicMuted = rgb(t.graphicMuted), graphicSubtle = rgb(t.graphicSubtle);
   onFill = rgb(t.onFill), onSelect = rgb(t.onSelect), onSelectMuted = rgb(t.onSelectMuted), badgeOnSelect = rgb(t.badgeOnSelect);
   accent = rgb(t.accent), accentDeep = rgb(t.accentDeep);
-  secondary = rgb(t.secondary), secondaryDeep = rgb(t.secondaryDeep), tertiary = rgb(t.tertiary), favourite = rgb(t.favourite), mapRoute = rgb(t.mapRoute), info = rgb(t.info);
-  ok = rgb(t.ok), okDeep = rgb(t.okDeep), warn = rgb(t.warn), warnDeep = rgb(t.warnDeep), alert = rgb(t.alert), bad = rgb(t.bad), badDeep = rgb(t.badDeep);
-  for(unsigned i = 0; i < 8; i++) avatarHues[i] = rgb(t.avatarHues[i]);
+  secondary = rgb(t.secondary), secondaryDeep = rgb(t.secondaryDeep), tertiary = rgb(t.tertiary), favourite = rgb(t.favourite), mapRoute = rgb(t.mapRoute), info = rgb(t.info), infoDeep = rgb(t.infoDeep);
+  ok = rgb(t.ok), okDeep = rgb(t.okDeep), warn = rgb(t.warn), warnDeep = rgb(t.warnDeep), alert = rgb(t.alert), bad = rgb(t.bad), badDeep = rgb(t.badDeep), onBad = rgb(t.onBad);
+  for(unsigned i = 0; i < 8; i++) avatarHues[i] = rgb(t.avatarHues[i]), authorHues[i] = rgb(t.authorHues[i]);
   radiusDialog = t.radiusDialog, radiusCard = t.radiusCard, radiusRow = t.radiusRow, radiusRowCompact = t.radiusRowCompact;
   radiusField = t.radiusField, radiusWell = t.radiusWell, radiusToast = t.radiusToast, radiusOverlay = t.radiusOverlay, radiusKey = t.radiusKey;
   radiusPill = t.radiusPill, radiusSwitch = t.radiusSwitch, radiusBar = t.radiusBar, radiusStripe = t.radiusStripe;
 }
 const bool themeApplied = (applyTheme(*themes[0]), true); // before any drawing, also in the host preview
+// The theme of the next frame: the chosen one, or on Screen & device the one being chosen, shown before it is saved.
+void chooseTheme() {
+  const Theme& t = themeAt(page == Display && !locked ? draft.theme : config.theme);
+  if(&t != theme) applyTheme(t);
+}
+uint32_t blend(uint32_t a, uint32_t b, float f) {
+  auto ch = [&](int s) { return uint32_t(((a >> s) & 255) * (1 - f) + ((b >> s) & 255) * f); };
+  return ch(16) << 16 | ch(8) << 8 | ch(0);
+}
+uint16_t mix(uint32_t a, uint32_t b, float f) { return rgb(blend(a, b, f)); }
+// A colour that is not the theme's (a die's, a counter's) drawn on its page or a card: taken towards the text colour
+// until it stands out 3:1, so the pale ones stay visible on a light theme. On a dark theme they pass as they are.
+float luminance(uint32_t c) { // a square for the sRGB curve: close enough here
+  auto ch = [&](int s) { float v = ((c >> s) & 255) / 255.f; return v * v; };
+  return .2126f * ch(16) + .7152f * ch(8) + .0722f * ch(0);
+}
+uint16_t legible(uint32_t hue) {
+  float back = luminance(theme->surfaceCard) + .05f;
+  for(float f = 0; f < 1; f += .15f) {
+    uint32_t c = blend(hue, theme->textPrimary, f);
+    float l = luminance(c) + .05f;
+    if(max(l, back) / min(l, back) >= 3) return rgb(c);
+  }
+  return textPrimary;
+}
+// A one-colour theme (Theme::light Red or Green): what its own colours did not draw (map tiles, emoji, game art, QR
+// codes) takes that colour by its brightness, so no other light leaves the screen. Text blended into a coloured fill
+// keeps the larger of its brightness and its own colour, or its edges would go dark.
+uint16_t nightColor(int v) { return theme->light == Light::Red ? v << 11 : v << 6 | (v >> 4) << 5; } // v: 0..31
+int nightLevel(uint16_t p) {
+  int r = p >> 11, gr = p >> 6 & 31, b = p & 31, v = (r * 77 + gr * 150 + b * 29) >> 8;
+  return max(v, theme->light == Light::Red ? r - max(gr, b) : gr - max(r, b));
+}
+// Called on the finished frame, before every flush.
+void nightFrame() {
+  if(theme->light == Light::Full) return;
+  const uint16_t others = theme->light == Light::Red ? 0x07ff : 0xf81f;
+  uint16_t* px = hardware.canvas->getBuffer();
+  for(int i = 0; i < 320 * 240; i++)
+    if(px[i] & others) px[i] = nightColor(nightLevel(px[i])); // the theme's own colours are right already
+}
+// Map tiles are near white: on a one-colour theme they are drawn at a third, so that they do not light up the dark and
+// the nodes and labels over them stand out.
+void nightMap(int y, int h) {
+  if(theme->light == Light::Full) return;
+  uint16_t* px = hardware.canvas->getBuffer() + y * 320;
+  for(int i = 0; i < 320 * h; i++) px[i] = nightColor(nightLevel(px[i]) / 3);
+}
+// Marks drawn over game art (the boards, the sea, the felt), which looks the same in every theme.
+const uint16_t artCursor = rgb(0x1fc2ae), artInfo = rgb(0x4f9df7), artOk = rgb(0x4cc26b), artWarn = rgb(0xe9b13b), artBad = rgb(0xe5564d), artLight = rgb(0xe4e9ee), artMuted = rgb(0x8d99a6);
+// The cursor on a wooden board: in one colour the teal is as bright as the wood, so it is black there.
+uint16_t boardCursor(bool allowed) { return theme->light != Light::Full ? (allowed ? 0 : nightColor(10)) : allowed ? artCursor : artWarn; }
 // The selected row of a list (listRow) is a light fill, so what a row draws on it in the page's light colours turns
 // dark there: text(), icon() and bars() take their colour through onRow(), which maps any colour drawn inside that
 // row to onSelect, or onSelectMuted for the muted and subtle levels. The rows need not know: the colours they pass are
@@ -1685,6 +1737,7 @@ uint32_t chargeAt = 0;
 void draw() {
   if(splashHold) return;
   uint32_t started = micros();
+  chooseTheme();
   auto& c = g();
   c.fillScreen(surfacePage);
   selRow = {};
@@ -1692,6 +1745,7 @@ void draw() {
   unreadOnPage = false;
   if(powerOffPending()) {
     drawOff();
+    nightFrame();
     hardware.flush();
     return;
   }
@@ -1753,6 +1807,7 @@ void draw() {
   statusBar();
   if(editing && !locked) drawEditing();
   drawToast();
+  nightFrame();
   uint32_t drawn = micros();
   hardware.flush();
   uint32_t sent = micros();
@@ -1822,12 +1877,14 @@ void drawFlock(int cx, int cy) {
 }
 void uiSplash() {
   splashAt = millis();
+  chooseTheme();
   auto& d = g();
   d.fillScreen(surfacePage);
   drawFlock(150, 64);
   textCenter(160, 152, "Murmur", accent, nameFace);
   textCenter(160, 178, t("MeshCore firmware"), textMuted, big);
   textCenter(160, 198, "v" MESHMM_VERSION + String(t(" · build ")) + MESHMM_BUILD_TEXT, textSubtle, small);
+  nightFrame();
   hardware.flush();
 }
 void uiBegin() {
@@ -2348,6 +2405,7 @@ void drawCharging() {
   int inner = bh - 4 * line, fill = mv ? max(line, int(inner * pct / 100)) : 0;
   if(fill) d.fillRect(bx + 2 * line, by + bh - 2 * line - fill, bw - 4 * line, fill, ok);
   textCenter(160, top + 10 * s + 40, String(t("Charging")) + (mv ? " " + String(pct) + "%" : ""), textPrimary, big);
+  nightFrame();
   hardware.flush();
 }
 void uiTick() {

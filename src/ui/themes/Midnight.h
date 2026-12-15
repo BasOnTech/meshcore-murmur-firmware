@@ -9,6 +9,8 @@ constexpr uint32_t lime = 0x1fc2ae, moss = 0x3d4f2a, bark = 0x52423a; // lime: t
 } // namespace midnight
 constexpr Theme themeMidnight{
   .name = "Midnight",
+  .code = "midnight",
+  .light = Light::Full,
   .surfacePage = midnight::night,
   .surfaceBar = 0x000000,
   .surfaceCard = 0x131a22,
@@ -39,6 +41,7 @@ constexpr Theme themeMidnight{
   .favourite = midnight::amber,
   .mapRoute = midnight::hotPink, // no tile colour (greens, greys, water blue) comes near it
   .info = midnight::blue,
+  .infoDeep = 0x1d3557,
   .ok = midnight::green,
   .okDeep = midnight::greenDeep,
   .warn = midnight::amber,
@@ -46,7 +49,9 @@ constexpr Theme themeMidnight{
   .alert = midnight::orange,
   .bad = midnight::red,
   .badDeep = midnight::redDeep,
+  .onBad = midnight::light,
   .avatarHues = {0x2f7d6f, 0x3f6fb5, 0x8a5cc2, 0xb5693f, 0x4f8a3a, 0xa8466a, 0x3a8aa0, 0x8f7a2e},
+  .authorHues = {0x6f7d6f, 0x7f6ff5, 0xca5cc2, 0xf5697f, 0x4fca7a, 0xe8466a, 0x7acae0, 0xcf7a6e}, // the avatar hues, lightened
   .radiusDialog = 10,
   .radiusCard = 8,
   .radiusRow = 3,

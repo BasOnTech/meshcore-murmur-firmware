@@ -61,7 +61,7 @@ Missing compared with WadaMesh:
   search and starring on the Heltec's own screen.
 - Room servers and repeaters: telemetry with charts, range test.
 - Radio: the airtime factor in normal mode (repeater and room modes have it in the CLI).
-- Device: first-run wizard, a day or high-contrast theme (Midnight is the only one), interface size, control
+- Device: first-run wizard, interface size, control
   centre, more languages (we have English). Updates over Wi-Fi: yes, M9 ([update.md](update.md)).
 - Other: Lua apps and a store, terminal, file manager, web browser, remote control/VNC, MQTT, console mode.
 

@@ -25,10 +25,6 @@ int scopeSelected() {
   return 0;
 }
 float signalLevel(int rssi) { return constrain((rssi + 100) / 65.f, 0.f, 1.f); } // -100 .. -35 dBm
-uint16_t mix(uint32_t a, uint32_t b, float f) {
-  auto ch = [&](int s) { return int(((a >> s) & 255) * (1 - f) + ((b >> s) & 255) * f); };
-  return rgb(ch(16) << 16 | ch(8) << 8 | ch(0));
-}
 uint32_t targetHue(const RadarTarget& r) { return r.kind == RadarTarget::Lora ? theme->secondary : r.kind == RadarTarget::Ble ? (r.device ? theme->tertiary : theme->graphicMuted)
                                                                                                  : r.open                     ? theme->warn
                                                                                                                               : theme->info; }

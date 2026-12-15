@@ -283,7 +283,7 @@ void drawCheckers() {
     } // the stops of a capture chain
   if(m.state == Duel::Playing) {
     int x = ckX(ckCursor & 7), y = ckY(ckCursor >> 3);
-    uint16_t c = duelHeld >= 0 && cs != duelHeld && !chosen && !ckCanTake(cs) ? warn : accent;
+    uint16_t c = boardCursor(duelHeld < 0 || cs == duelHeld || chosen || ckCanTake(cs));
     d.drawRect(x, y, Cell, Cell, c);
     d.drawRect(x + 1, y + 1, Cell - 2, Cell - 2, c);
   }
@@ -359,22 +359,22 @@ void drawSeaTarget() {
                                                      : shown || lie       ? seaShown
                                                      : m.target.around(c) ? seaKnown
                                                                           : seaWater);
-    if(mark == sea::Miss) d.fillCircle(cx, cy, 2, lie ? bad : graphicMuted);
-    if(lie) d.drawRect(x, y, s, s, bad);
+    if(mark == sea::Miss) d.fillCircle(cx, cy, 2, lie ? artBad : artMuted);
+    if(lie) d.drawRect(x, y, s, s, artBad);
     else if(mark == sea::Hit || mark == sea::Sunk) {
-      thickLine(x + 3, y + 3, x + s - 5, y + s - 4, graphicPrimary);
-      thickLine(x + s - 5, y + 3, x + 3, y + s - 4, graphicPrimary);
+      thickLine(x + 3, y + 3, x + s - 5, y + s - 4, artLight);
+      thickLine(x + s - 5, y + 3, x + 3, y + s - 4, artLight);
     } else if(c == m.aim) {
-      d.drawCircle(cx, cy, 5, warn);
-      d.drawCircle(cx, cy, 4, warn);
-      d.drawFastHLine(cx - 7, cy, 15, warn);
-      d.drawFastVLine(cx, cy - 7, 15, warn);
+      d.drawCircle(cx, cy, 5, artWarn);
+      d.drawCircle(cx, cy, 4, artWarn);
+      d.drawFastHLine(cx - 7, cy, 15, artWarn);
+      d.drawFastVLine(cx, cy - 7, 15, artWarn);
     } // my shot waits for the answer
-    if(c == m.lastOut && c != m.aim) d.drawRect(x - 1, y - 1, s + 2, s + 2, graphicPrimary);
+    if(c == m.lastOut && c != m.aim) d.drawRect(x - 1, y - 1, s + 2, s + 2, artLight);
   }
   if(aiming) {
     int x = SeaX + (seaCursor % sea::Size) * SeaCell, y = SeaY + (seaCursor / sea::Size) * SeaCell;
-    uint16_t col = m.myTurn() && !m.target.open(seaCursor) ? warn : accent;
+    uint16_t col = m.myTurn() && !m.target.open(seaCursor) ? artWarn : artCursor;
     d.drawRect(x - 1, y - 1, SeaCell + 3, SeaCell + 3, col);
     d.drawRect(x, y, SeaCell + 1, SeaCell + 1, col);
   }
@@ -389,8 +389,8 @@ void drawSeaHome() {
     d.fillRect(x, y, s, s, ship < 0 ? seaWater : !shot             ? seaShip
                                                : m.home.sunk(ship) ? seaSunk
                                                                    : seaHit);
-    if(shot && ship < 0) d.fillRect(x + s / 2 - 1, y + s / 2 - 1, 2, 2, graphicMuted);
-    if(c == m.lastIn) d.drawRect(x - 1, y - 1, s + 2, s + 2, warn);
+    if(shot && ship < 0) d.fillRect(x + s / 2 - 1, y + s / 2 - 1, 2, 2, artMuted);
+    if(c == m.lastIn) d.drawRect(x - 1, y - 1, s + 2, s + 2, artWarn);
   }
 }
 void drawSeaSide() {

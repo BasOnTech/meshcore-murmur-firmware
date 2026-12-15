@@ -8,7 +8,7 @@ The page reads and writes the copy with the board's ordinary commands, so the sa
 ## What it holds
 
 - **Settings** (`config`): name, radio area, preset and radio profile, power, relaying, path hash, region, screen
-  language and brightness, the M9's keyboard light, lock, notifications, time zone, time format, units, app order. The previous and test radio
+  language and brightness, the M9's theme and keyboard light, lock, notifications, time zone, time format, units, app order. The previous and test radio
   profiles (`radio_prev`, `radio_trial`) are not carried over.
 - **Node key** (optional, ticked by default): the MeshCore private key in MeshCore's export format — 64 bytes as
   hexadecimal digits. With it a restored or new board stays the same node for your contacts.

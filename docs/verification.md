@@ -3,6 +3,21 @@
 What was checked on the boards for each Murmur release, newest first. Building or packaging an image is not a
 hardware check, and a result belongs to the image it was taken on, not to every image with the same version.
 
+> **After 1.11.0, M9 (15 December 2026): Night green theme.** An uncommitted image on a5931b3 installed on the user's M9
+> with `pio run -e m9 -t upload` (boot 482); `config` unchanged. Over USB `set {"theme":"green"}` survived a restart
+> (boot 483), one frame was read back in green, and the theme was set back to `midnight`. The other screens were looked
+> at only in the preview; the panel in the dark was not. The Heltec V4 and V4-R8 were only built; the full pass was not
+> run.
+
+> **After 1.11.0, M9 (15 December 2026): screen themes.** Build 538 (a5931b3 with uncommitted changes) installed with
+> `pio run -e m9 -t upload` (boot 480); every other setting in `config` kept. Over USB `set {"theme":"daylight"}` saved
+> and survived a restart (boot 481), an unknown code was refused, and the theme was set back to `midnight`. Frames read
+> back from the board: the lock screen in Daylight, the map in Night red. `uiperf`: the lock screen draws in 12 ms in
+> Midnight and Daylight and 18 ms in Night red (its pass over the finished frame); the map 44 ms in Midnight and 74 ms
+> on average in Night red, its first frame included. All other screens in the five themes were looked at only in the
+> preview; legibility on the panel, in sunlight and in the dark, and choosing a theme with the physical keys were not
+> checked, nor the web page's row. The Heltec V4 and V4-R8 were only built; the full pass was not run.
+
 > **After 1.11.0, M9 (15 December 2026): time format.** Build 537 (74e3140 with uncommitted changes) installed with
 > `pio run -e m9 -t upload` (last boot 478); every other setting in `config` and 131 messages kept. Over USB
 > `set {"time_format":"12h"}` saved, survived a restart (boot 479) and was set back to `24h`; `25h` refused. The

@@ -443,7 +443,7 @@ void drawBoard() {
   }
   if(chessPromo < 0) {
     int x = squareX(chessCursor), y = squareY(chessCursor);
-    uint16_t c = chessHeld >= 0 && chessCursor != chessHeld && !heldTarget(chessCursor) ? warn : accent;
+    uint16_t c = boardCursor(chessHeld < 0 || chessCursor == chessHeld || heldTarget(chessCursor));
     d.drawRect(x, y, Cell, Cell, c);
     d.drawRect(x + 1, y + 1, Cell - 2, Cell - 2, c);
   }
@@ -524,8 +524,8 @@ void drawPromotion() {
     int bx = x + 6 + i * (Cell + 2), by = y + 22;
     d.fillRect(bx, by, Cell, Cell + 4, i == chessPromo ? heldLight : boardLight);
     if(i == chessPromo) {
-      d.drawRect(bx, by, Cell, Cell + 4, accent);
-      d.drawRect(bx + 1, by + 1, Cell - 2, Cell + 2, accent);
+      d.drawRect(bx, by, Cell, Cell + 4, boardCursor(true));
+      d.drawRect(bx + 1, by + 1, Cell - 2, Cell + 2, boardCursor(true));
     }
     drawPiece(kinds[i] * sign, bx + 2, by + 6);
   }

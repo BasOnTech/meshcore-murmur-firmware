@@ -192,6 +192,7 @@ void mapStatus(JsonDocument& d) {
 void drawMap() {
   auto& d = g();
   maps.draw(0, 21, 320, 199);
+  nightMap(21, 199);
   bool online = internet.online();
   if(!maps.haveCenter || (!maps.available && !online && !maps.visibleTiles)) {
     panel(30, 70, 260, 86, surfaceCard, radiusDialog);

@@ -4,7 +4,7 @@
 // B and W count the BLE and Wi-Fi devices nearby, shown on the card.
 uint32_t tallyArmed = 0;
 int tallyArmKey = 0;
-uint16_t tallyHue(unsigned i) { return rgb(dice::colors[people::tally.list[i].color % dice::Colors]); }
+uint16_t tallyHue(unsigned i) { return legible(dice::colors[people::tally.list[i].color % dice::Colors]); }
 bool tallyAdding() { return tallyNew && people::tally.count < people::Counters; }
 String tallyTileDetail() { return people::name(people::tally.current) + ": " + String(people::value()); }
 void drawTally() {

@@ -50,7 +50,7 @@ unsigned diceSpotCount = 0;
 void diceSpot(int x, int y, int w, int h, uint8_t act, int arg) {
   if(diceSpotCount < 96) diceSpots[diceSpotCount++] = {int16_t(x), int16_t(y), int16_t(w), int16_t(h), act, int16_t(arg)};
 }
-uint16_t diceColor(unsigned i) { return rgb(dice::colors[i % dice::Colors]); }
+uint16_t diceColor(unsigned i) { return legible(dice::colors[i % dice::Colors]); }
 bool diceSpinning() { return millis() - diceRollAt < DiceSpin; }
 String diceModeName(uint8_t m) { return m == dice::Rpg ? String("RPG") : m == dice::Grid ? String("Warhammer")
                                                                                          : t("Sheet"); }
@@ -72,7 +72,7 @@ void drawDie(int cx, int cy, uint8_t shape, unsigned value, const String& label,
                                                  : high                                          ? theme->ok
                                                  : one                                           ? theme->bad
                                                                                                  : theme->graphicPrimary;
-  uint16_t face = one ? graphicPrimary : onFill;
+  uint16_t face = one ? onBad : onFill;
   drawDieShape(g(), shape, cx, cy, s, rgb(fill), mix(fill, 0x000000, .25f), face, shape == dice::D6 && s >= 10 ? value : 0);
   if(shape == dice::D6 && value >= 1 && value <= 6 && s >= 10) return;
   bool tiny = label.length() > 2 || s < 10;
@@ -148,7 +148,7 @@ void drawDiceRpg() {
         }
         int cy = 88 + row * 31;
         if(num) {
-          panel(x, cy - 9, w, 19, rgb(0x1d3557), 5);
+          panel(x, cy - 9, w, 19, infoDeep, 5);
           textCenter(x + w / 2, cy + 5, label, info, bold);
         } else {
           int jx = 0, jy = 0;
@@ -227,7 +227,7 @@ void drawDiceGrid() {
                              : surfaceCard;
     d.fillRoundRect(x, y, 27, 24, 5, fill);
     if(int(i) == int(s.gridChosen) - 1) ring(x - 1, y - 1, 29, 26, 6, graphicPrimary);
-    if(chosen) textCenter(x + 13, y + 16, dice::valueText(s.gridType, v), textPrimary, rolled ? bold : body);
+    if(chosen) textCenter(x + 13, y + 16, dice::valueText(s.gridType, v), spin && rolled ? textPrimary : artLight, rolled ? bold : body);
     diceSpot(x, y, 27, 24, TapCell, i);
   }
   if(s.gridSize < dice::GridMax) {
@@ -310,7 +310,7 @@ void drawSheetBlock(unsigned i, int x, int y, int w, int h, bool focus) {
   auto& d = g();
   const dice::Block& b = dicer.sheet.block[i];
   uint32_t hue = dice::colors[b.color % dice::Colors];
-  uint16_t c = rgb(hue);
+  uint16_t c = legible(hue);
   if(b.kind == dice::Header) {
     text(x + 2, y + 13, fit(b.name, w - 4, bold), focus ? textPrimary : textMuted, bold);
     d.drawFastHLine(x, y + 16, w, focus ? accent : border);

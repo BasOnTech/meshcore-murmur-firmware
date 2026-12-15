@@ -6,6 +6,7 @@
 #include "core/TimeZone.h"
 #include "mesh/HistoryReply.h"
 #include "ui/TimeText.h"
+#include "ui/Theme.h"
 #include "ui/Notifications.h"
 #include "mesh/QuickSend.h"
 #include "apps/People.h"
@@ -62,6 +63,7 @@ String applySettings(JsonObjectConst v){if(v.containsKey("double_back"))config.d
  if(v.containsKey("battery_volts"))config.batteryVolts=v["battery_volts"];if(v.containsKey("lock_details"))config.lockDetails=v["lock_details"];
  if(v.containsKey("notify_wake"))config.notifyWake=v["notify_wake"];if(v.containsKey("notify_popup"))config.notifyPopup=v["notify_popup"];
  if(v.containsKey("key_light"))config.keyLight=v["key_light"];
+ if(v.containsKey("theme"))for(unsigned i=0;i<themeCount;i++)if(String(v["theme"]|"")==themes[i]->code)config.theme=i;
  if(v.containsKey("area")){int a=radioarea::fromCode(v["area"]|"");if(a<0)return "ERR area";uint8_t from=config.area;config.area=a;radiopresets::areaChanged(config,from);}
  if(v.containsKey("frequency"))config.frequency=v["frequency"];if(v.containsKey("bandwidth"))config.bandwidth=v["bandwidth"];
  if(v.containsKey("sf"))config.sf=v["sf"];if(v.containsKey("cr"))config.cr=v["cr"];if(v.containsKey("path_hash"))config.pathHash=v["path_hash"];
@@ -147,6 +149,7 @@ static void scenario();
 int main(int argc,char** argv){
  outDir=argc>1?argv[1]:".";
  config.lang=argc>2?max(0,langFromCode(argv[2])):LangEn; // a language code, English by default
+ if(const char* t=getenv("THEME")){unsigned i=0;while(i<themeCount&&strcmp(t,themes[i]->code))i++;if(i==themeCount){fprintf(stderr,"No theme %s\n",t);return 1;}config.theme=i;} // THEME=daylight: a code of src/ui/themes/
  config.area=radioarea::Europe; // a board in use: the area picker has its own shot
 #if   defined(MM_HELTEC_V4)
  hardware.canvas=new FastCanvas16(128,64);strcpy(config.name,"Heltec V4");

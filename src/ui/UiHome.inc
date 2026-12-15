@@ -41,7 +41,7 @@ void appTiles(AppTile* out) {
     {IcTower, wardrive::running() ? ok : iconMuted, t("Wardrive"), wardrive::running() ? count(wardrive::points(), "point", "points") : t("Off"), 0},
     {IcTally, tallyHue(people::tally.current), t("Quick counter"), tallyTileDetail(), 0},
     {IcChess, iconPrimary, t("Chess"), chessTileDetail(), chessNet.waiting()},
-    {IcCheckers, rgb(0xf0d9b5), t("Checkers"), duelTileDetail(Duel::Checkers), duels.waiting(Duel::Checkers)},
+    {IcCheckers, legible(0xf0d9b5), t("Checkers"), duelTileDetail(Duel::Checkers), duels.waiting(Duel::Checkers)},
     {IcShip, info, t("Sea battle"), duelTileDetail(Duel::Sea), duels.waiting(Duel::Sea)},
     {IcPaw, creature.needsCare() ? warn : creature.has() ? tertiary
                                                          : iconMuted,
@@ -85,8 +85,8 @@ void menuRow(int y, int i, Icon ic, uint16_t hue, const String& name, const Stri
     String b = badge > 99 ? "99+" : String(badge);
     int w = max(20, measure(b, bold) + 10);
     d.fillRoundRect(right - w, y + (h - 19) / 2, w, 19, radiusPill, focus ? badgeOnSelect : bad); // odd, so the 9 px digits sit 5 px from both edges
-    SelectHold hold; // light text on the pill
-    textCenter(right - w / 2, y + (h - 19) / 2 + 14, b, textPrimary, bold);
+    SelectHold hold; // on the pill, not the row
+    textCenter(right - w / 2, y + (h - 19) / 2 + 14, b, focus ? textPrimary : onBad, bold);
     right -= w + 6;
   }
   int nameW = min(measure(name, card), right - 33 - 40);

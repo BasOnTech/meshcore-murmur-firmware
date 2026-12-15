@@ -24,6 +24,7 @@
 #include "mesh/RadioPresets.h"
 #include "core/TimeZone.h"
 #include "ui/Notifications.h"
+#include "ui/Theme.h"
 #include "mesh/ChannelPolicy.h"
 #include "mesh/QuickSend.h"
 #include "mesh/Position.h"
@@ -416,6 +417,7 @@ String configJson() {
   d["brightness"] = config.brightness;
 #if !defined(MM_COMPACT)
   d["key_light"] = config.keyLight; // the page shows it only where the board has a keyboard light
+  d["theme"] = themeAt(config.theme).code;
 #endif
   d["auto_lock"] = config.autoLock;
   d["dim_after"] = config.dimAfter;
@@ -510,6 +512,14 @@ String applySettings(JsonObjectConst v) {
       String u = value.is<const char*>() ? value.as<String>() : String();
       if(u != "metric" && u != "imperial") return "ERR units: metric or imperial";
       next.imperial = u == "imperial";
+#if !defined(MM_COMPACT)
+    } else if(name == "theme") { // ui/Theme.h: the colours of the M9's screen
+      String code = value.is<const char*>() ? value.as<String>() : String(), codes;
+      unsigned i = 0;
+      while(i < themeCount && code != themes[i]->code) codes += String(i ? ", " : "") + themes[i]->code, i++;
+      if(i == themeCount) return "ERR theme: " + codes;
+      next.theme = i;
+#endif
     } else if(name == "time_format") { // ui/TimeText.h: how hours read on the screens and the page
       String f = value.is<const char*>() ? value.as<String>() : String();
       if(f != "24h" && f != "12h") return "ERR time_format: 24h or 12h";

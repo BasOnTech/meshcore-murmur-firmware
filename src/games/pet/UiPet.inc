@@ -58,7 +58,7 @@ void petEffects(int x, int y, int scale, uint32_t now) {
   case pet::Sparkle:
     for(int i = 0; i < 4; i++) {
       int a = (now / 120 + i * 2) % 4;
-      sparkle(x + (2 + i * 4) * scale, top - 12 + (i % 2) * 14, 2 + a % 2, rgb(0xf6f669));
+      sparkle(x + (2 + i * 4) * scale, top - 12 + (i % 2) * 14, 2 + a % 2, legible(0xf6f669));
     }
     break;
   case pet::Food: {
@@ -106,7 +106,7 @@ void drawPetEmpty() {
     for(unsigned i = 0; i < s.graveCount && i < 2; i++) {
       const auto& gr = s.graves[i];
       int y = 186 + i * 13;
-      g().fillCircle(x + 4, y - 3, 3, rgb(pet::bodies[gr.species % pet::Species]));
+      g().fillCircle(x + 4, y - 3, 3, legible(pet::bodies[gr.species % pet::Species]));
       text(x + 12, y, fit(String(gr.name) + " · " + t("Lv ") + String(gr.level), w - 12, small), textMuted, small);
     }
   }
@@ -124,7 +124,7 @@ void drawPet() {
   bool dead = !creature.alive(), egg = s.stage == pet::Egg;
   panel(8, 26, 156, 188, surfaceCard, 10);
   target(8, 26, 156, 188, -Enter);
-  d.fillRoundRect(28, 192, 116, 8, 4, rgb(0x0b1016)); // its shadow on the floor
+  d.fillRoundRect(28, 192, 116, 8, 4, surfaceWell); // its shadow on the floor
   petSprite(22, 66, 8, now);
   petEffects(22, 66, 8, now);
   if(creature.talking(now)) {
@@ -158,7 +158,7 @@ void drawPet() {
     for(unsigned i = 0; i < s.graveCount && i < 3; i++) {
       const auto& gr = s.graves[i];
       int y = 140 + i * 22;
-      d.fillCircle(x + 5, y - 4, 4, rgb(pet::bodies[gr.species % pet::Species]));
+      d.fillCircle(x + 5, y - 4, 4, legible(pet::bodies[gr.species % pet::Species]));
       text(x + 14, y, fit(String(gr.name) + " · " + t("Lv ") + String(gr.level), w - 14, small), textPrimary, small);
       text(x + 14, y + 10, fit(creature.ageText(gr.age), w - 14, small), textSubtle, small);
     }

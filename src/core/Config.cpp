@@ -8,6 +8,7 @@
 #include "mesh/RadioArea.h"
 #include "mesh/RadioPresets.h"
 #include "core/TimeZone.h"
+#include "ui/Theme.h"
 #if !defined(MM_UI_PREVIEW)
 #include <esp_flash.h>
 #endif
@@ -99,6 +100,8 @@ void Config::load() {
   batteryVolts = p.getBool("bat_v", false);
   brightness = p.getUChar("light", MM_BRIGHTNESS_DEFAULT);
   keyLight = p.getUChar("kb_light", keyLight);
+  theme = p.getUChar("theme", 0);
+  if(theme >= themeCount) theme = 0;
   if(keyLight > 100) keyLight = 50;
   autoLock = p.getUShort("lock", 90);
   dimAfter = p.getUShort("dim", 30);
@@ -284,6 +287,7 @@ bool Config::save() {
   p.putUChar("light", brightness);
 #if !defined(MM_COMPACT)
   p.putUChar("kb_light", keyLight); // M9 only: the Heltec has no keyboard (NVS is small)
+  p.putUChar("theme", theme);       // M9 only too: a colour screen
 #endif
   p.putUShort("lock", autoLock);
   p.putUShort("dim", dimAfter);
