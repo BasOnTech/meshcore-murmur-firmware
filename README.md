@@ -19,6 +19,7 @@ Differences from MeshMesh:
 - Packet viewer
 - Optimized power consumption for better battery life
 - Track repeater while walking around to pinpoint their position
+- Lists possible channels to join based on heard packages
 
 ---
 
