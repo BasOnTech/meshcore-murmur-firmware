@@ -102,27 +102,132 @@ void startEdit(AddStep step, const String& initial) {
   edit = initial;
   editing = true;
 }
+// The highlighted channel heard on air: its row can move (a name found puts it higher, the oldest one drops out), so
+// the screen remembers which channel it showed.
+uint8_t airHash = 0;
+String airName;
+int airRow() { return selected - addFixed(); } // its index in onair::list; negative: one of the ways to add
+bool airSelected() { return airRow() >= 0 && airRow() < int(onair::count); }
+bool airSame() { return airSelected() && onair::list[airRow()].hash == airHash && airName == onair::list[airRow()].name; }
+// Puts the selection back on the channel shown before: the same one, or one without a name that got it since. False:
+// it is no longer listed.
+bool airFollow() {
+  if(airSame()) return true;
+  for(unsigned pass = 0; pass < 2; pass++)
+    for(unsigned i = 0; i < onair::count; i++)
+      if(onair::list[i].hash == airHash && (pass ? !airName.length() : airName == onair::list[i].name)) {
+        selected = addFixed() + i;
+        airName = onair::list[i].name;
+        return true;
+      }
+  return false;
+}
+void airRemember() {
+  airShown = airSelected() ? selected : -1;
+  if(!airSelected()) return;
+  airHash = onair::list[airRow()].hash;
+  airName = onair::list[airRow()].name;
+}
+String airTitle(const onair::Channel& c) {
+  char hash[3];
+  snprintf(hash, 3, "%02X", c.hash);
+  return c.name[0] ? String(c.name) : t("Unknown channel ") + hash;
+}
+String airAge(uint32_t age) {
+  return age == UINT32_MAX ? t("saved") : age < 3600 ? ago(age * 1000)
+                                      : age < 86400  ? String(age / 3600) + t(" h")
+                                                     : String(age / 86400) + t(" d");
+}
+// The details of a channel heard on air (OK on its row); joining is in its menu (MNU), not on OK.
+void drawAirCard() {
+  const onair::Channel& c = onair::list[airRow()];
+  icon(IcRadio, 36, 50, 13, c.name[0] ? ok : iconSubtle, surfacePage);
+  text(66, 48, fit(airTitle(c), 240, big), textPrimary, big);
+  text(66, 64, c.name[0] ? t("Hashtag channel") : t("Name and key unknown"), c.name[0] ? ok : textMuted, small);
+  char hash[3];
+  snprintf(hash, 3, "%02X", c.hash);
+  uint32_t age = onair::age(c);
+  const String rows[][2] = {
+    {t("Last heard"), age == UINT32_MAX ? t("before the restart") : age < 60 ? ago(0) : airAge(age) + t(" ago")},
+    {t("Packets heard"), String(c.packets)},
+    {t("Signal"), String(c.rssi) + " dBm · SNR " + String(c.snr4 / 4.0f, 1)},
+    {t("Hash in packets"), hash}};
+  for(int i = 0; i < 4; i++) {
+    int y = 90 + i * 18;
+    text(14, y, rows[i][0], textMuted);
+    textRight(306, y, rows[i][1], textPrimary);
+    g().drawFastHLine(14, y + 5, 292, surfaceCard);
+  }
+  text(14, 178, c.name[0] ? t("An open channel: anyone who knows the") : t("A private channel, or a hashtag that is not"), textMuted, small);
+  text(14, 192, c.name[0] ? t("name can read it. Join it from the menu.") : t("in the list. Try names from the menu."), textMuted, small);
+  footer({{"MNU", t("Menu")}, {"^v", t("Select")}, {"BACK", t("List")}});
+}
+// The menu of a channel heard on air (MNU on its row or its details).
+void drawAirMenu() {
+  const onair::Channel& c = onair::list[airRow()];
+  targetCount = hintCount = 0;
+  uint16_t* px = g().getBuffer();
+  for(int i = 0; i < 320 * 240; i++) px[i] = (px[i] >> 1) & 0x7bef; // dim what is under the menu
+  panel(40, 76, 240, 70, surfaceFocus, radiusDialog);
+  g().drawRoundRect(40, 76, 240, 70, radiusDialog, border);
+  text(54, 96, fit(airTitle(c), 212, bold), textPrimary, bold);
+  target(48, 106, 224, 32, -Enter);
+  selRow.on = false;
+  selectRow(48, 106, 224, 32, radiusRow);
+  {
+    SelectHold hold; // the icon has a fill of its own
+    g().fillRoundRect(54, 111, 22, 22, radiusWell, surfaceWell);
+    icon(IcHash, 65, 122, 6, accent, surfaceWell);
+  }
+  text(84, 120, c.name[0] ? t("Join channel") : t("Try a name"), textPrimary, bold);
+  text(84, 132, c.name[0] ? t("Opens its chat") : t("Joins when you enter its #name"), textMuted, small);
+  footer({{"OK", t("Choose")}, {"BACK", t("Back")}});
+}
+// The keys of a channel heard on air; false: not one, or a key for the page.
+bool airKey(int key) {
+  if(!airCard && !airMenu && !airSelected()) return false;
+  bool choose = key == Enter || key == KeyHold, back = key == KeyBack || key == Erase;
+  if(airMenu) {
+    if(back || key == KeyAt) airMenu = false;
+    else if(choose && airSame()) { // otherwise it changed since it was drawn: shown again first
+      airMenu = false;
+      if(airName.length()) {
+        uint64_t id;
+        joined(meshRadio.joinHashtag(airName, &id), id);
+      } else startEdit(AddTag, "#");
+    }
+    return choose || back || key == KeyAt || key == KeyUp || key == KeyDown || key == KeyLeft || key == KeyRight;
+  }
+  if(key == KeyAt) {
+    airMenu = airSame();
+    return true;
+  }
+  if(airCard && back) {
+    airCard = false;
+    return true;
+  }
+  if(airCard && (key == KeyUp || key == KeyDown)) {
+    selected = addFixed() + listMove(airRow(), onair::count, key);
+    airRemember();
+    return true;
+  }
+  if(choose) {
+    if(airSame()) airCard = true;
+    return true;
+  }
+  return false;
+}
 void drawChannelAdd() {
   const int total = addRows(), fixed = addFixed();
+  bool open = airCard || airMenu;
+  if((open || (airShown >= 0 && airShown == selected)) && !airFollow()) airCard = airMenu = false;
   selected = constrain(selected, 0, max(0, total - 1));
-  // A channel that gets its name moves up, and the oldest one drops out: the selection stays on its channel.
-  static int shownRow = -1;
-  static uint8_t shownHash = 0;
-  static char shownName[channels::NameBytes + 1];
-  if(selected >= fixed && total > fixed) {
-    auto is = [](const onair::Channel& c, const char* name) { return c.hash == shownHash && !strcmp(c.name, name); };
-    if(selected - fixed == shownRow && !is(onair::list[selected - fixed], shownName)) {
-      int same = -1, hash = -1;
-      for(unsigned i = 0; i < onair::count; i++) {
-        if(is(onair::list[i], shownName)) same = i;
-        if(hash < 0 && onair::list[i].hash == shownHash) hash = i;
-      }
-      if(same >= 0 || hash >= 0) selected = fixed + (same >= 0 ? same : hash);
-    }
-    shownRow = selected - fixed;
-    shownHash = onair::list[shownRow].hash;
-    strlcpy(shownName, onair::list[shownRow].name, sizeof shownName);
-  } else shownRow = -1;
+  airRemember();
+  if(airCard) {
+    drawAirCard();
+    if(airMenu) drawAirMenu();
+    return;
+  }
   int first = max(0, selected - 3);
   bool full = meshRadio.channelCount >= channels::Max;
   for(int i = first; i < total && i < first + 4; i++) {
@@ -151,14 +256,11 @@ void drawChannelAdd() {
       const auto& h = onair::list[i - fixed];
       ic = IcRadio;
       hue = h.name[0] ? ok : iconSubtle;
-      char hash[3];
-      snprintf(hash, 3, "%02X", h.hash);
       uint32_t age = onair::age(h);
-      if(age == UINT32_MAX) when = t("saved");
-      else when = age < 3600 ? ago(age * 1000) : age < 86400 ? String(age / 3600) + t(" h") : String(age / 86400) + t(" d");
+      when = airAge(age);
       recent = age < 1800;
-      name = h.name[0] ? String(h.name) : t("Unknown channel ") + hash;
-      detail = count(h.packets, "packet", "packets") + " · " + String(h.rssi) + " dBm" + (h.name[0] ? t(" · OK: join") : t(" · OK: try a #name"));
+      name = airTitle(h);
+      detail = count(h.packets, "packet", "packets") + " · " + String(h.rssi) + " dBm";
     }
     g().fillCircle(32, y + 22, 15, surfaceCard);
     icon(ic, 32, y + 22, 7, hue, surfaceCard);
@@ -169,18 +271,15 @@ void drawChannelAdd() {
   }
   if(total == fixed) textCenter(160, fixed ? 24 + 3 * 48 + 20 : 110, t("Channels heard on air will appear here"), textSubtle, small);
   scrollbar(first, 4, total, 24, 190);
-  footer({{"OK", t("Choose")}, {"^v", t("Select")}, {"BACK", airList ? t("Nodes") : t("Chats")}});
+  const String from = airList ? t("Nodes") : t("Chats");
+  if(airSelected()) footer({{"OK", t("Details")}, {"MNU", t("Menu")}, {"BACK", from}});
+  else if(airList) footer({{"BACK", from}});
+  else footer({{"OK", t("Choose")}, {"^v", t("Select")}, {"BACK", from}});
+  if(airMenu) drawAirMenu();
 }
-void channelAddEnter() {
-  const int heard = selected - addFixed();
-  if(heard >= 0) {
-    if(heard >= int(onair::count)) return;
-    const auto& h = onair::list[heard];
-    if(h.name[0]) {
-      uint64_t id;
-      joined(meshRadio.joinHashtag(h.name, &id), id);
-    } else startEdit(AddTag, "#");
-  } else if(selected == 0) startEdit(AddTag, "#");
+void channelAddEnter() { // a way to add a channel; a channel heard on air has its own keys (airKey)
+  if(airRow() >= 0) return;
+  if(selected == 0) startEdit(AddTag, "#");
   else if(selected == 1) {
     addName = "";
     startEdit(AddName, "");

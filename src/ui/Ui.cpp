@@ -188,6 +188,8 @@ uint8_t nodeKind = 0; // the list opened from the Nodes menu: NodeKind
 bool nodeSearch = false;
 String nodeQuery;
 bool airList = false; // the add-channel page shows only the channels heard on air, opened from Nodes
+bool airCard = false, airMenu = false; // a channel heard on air: its details, its menu
+int airShown = -1; // its row when last drawn
 bool nodeBar = false; // a node list's search bar is selected (Up from its first node), not a node
 
 // Palette: the active theme (ui/Theme.h, ui/themes/) as RGB565 and its corner radii; theme keeps its 0xRRGGBB values for mix().
@@ -1128,7 +1130,8 @@ void change(Page next, bool back = false) {
     }
   }
   if(next == Home) appFolder = -1;
-  playMenu = false;
+  playMenu = airCard = airMenu = false;
+  airShown = -1;
   if(page == Folder) folderSelected = selected;
   if(next == PeopleView) tallyNew = false;
   if(sharedPage(next) && !sharedPage(page) && page != NetList) subReturn = page;
@@ -1890,6 +1893,8 @@ String uiStatus() {
   if(page == ChannelAdd) {
     d["add_step"] = int(addStep);
     d["air_list"] = airList;
+    d["air_card"] = airCard;
+    d["air_menu"] = airMenu;
   }
   d["channels"] = meshRadio.channelCount;
   if(page == Scope || page == Homing || page == Motion) {
@@ -2106,6 +2111,7 @@ void uiKey(int key) {
     return;
   }
   if(page == PacketView && packetsMenuKey(key)) return; // OK: the packet's details (BACK closes them); MNU: freeze
+  if(page == ChannelAdd && airKey(key)) return; // a channel heard on air: OK its details, MNU its menu
   if(page == ChannelInfo && key == KeyBack && closeInvitePick()) return; // BACK first closes the invitation list
   if(page == Network && networkKey(key)) return;
   if(page == PetView && petKey(key)) return;

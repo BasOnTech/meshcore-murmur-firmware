@@ -15,7 +15,7 @@ so channels and QR codes are interchangeable with them.
 | QR code | shows the QR of its channel | shows the QR | — |
 | Name and key (32 hex or base64) | yes | yes | via the page |
 | Create a private channel (random key) | yes, then the card with its QR | yes | via the page |
-| Hashtag heard on air | list in “Add a channel” | list | “Join: #name” in the Messages menu |
+| Hashtag heard on air | list in “Add a channel”: MNU | list | “Join: #name” in the Messages menu |
 | Invitation in a direct message | ← in the chat: “Join” | “Join” button | “Join” button | “Join: name” menu item |
 
 **Hashtag.** The key is the first 16 bytes of SHA-256 of the string `#name`; leading `#` and spaces are
@@ -59,6 +59,9 @@ opens. The key of a private channel cannot be found this way. All of this only l
 
 A hash byte has 256 values, so channels share one now and then. Each named channel has its own entry, also when its hash
 is that of a joined channel; the channels without a name that share a hash cannot be told apart and have one entry.
+
+On the M9, OK on one of them shows its details and MNU has a menu that joins it, or asks for the name of an unknown
+one.
 
 The list is on the M9 in Nodes → “Channels on air” and under “Add a channel”, on the web page in Nodes → “Channels on
 air”: packets, signal and when it was last heard (“saved”: before the restart, with the clock not set yet). It

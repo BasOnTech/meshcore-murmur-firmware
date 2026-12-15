@@ -220,7 +220,14 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
   key(13);if(!has("\"page\":\"map\""))fail("Show on map did not open the map");key(0x86);}
  // Nodes: the row under Users opens the channels heard on air; BACK returns to that row, OK on an unknown one asks for its name.
  tile("nodes");key(13);key(0xb6);shot("nodes-air-row");key(13);if(uiStatus().indexOf("\"air_list\":true")<0){fprintf(stderr,"Channels on air did not open: %s\n",uiStatus().c_str());exit(1);}shot("nodes-air");
- key(0xb6);key(0xb6);key(13);shot("nodes-air-name");key(0x86);key(0x86);if(uiStatus().indexOf("\"page\":\"nodes\"")<0||uiStatus().indexOf("\"selected\":2")<0){fprintf(stderr,"BACK from the channels on air did not return to their row: %s\n",uiStatus().c_str());exit(1);}key(0x86);
+ // OK shows the details and never joins, however often it is pressed; MNU has the join, or the name to try.
+ {auto has=[](const char* v){return uiStatus().indexOf(v)>=0;};auto must=[](bool ok,const char* what){if(!ok){fprintf(stderr,"channels on air: %s: %s\n",what,uiStatus().c_str());exit(1);}};unsigned joinedBefore=meshRadio.channelCount;
+  key(13);must(has("\"air_card\":true"),"OK did not open the details");shot("nodes-air-card");key(13);key(13);must(has("\"air_card\":true")&&meshRadio.channelCount==joinedBefore,"OK on the details did something");
+  key(0x83);must(has("\"air_menu\":true"),"MNU did not open the menu");shot("nodes-air-menu");key(0x86);must(has("\"air_menu\":false")&&has("\"air_card\":true"),"BACK did not close only the menu");
+  key(0xb6);key(0xb6);must(has("\"selected\":2"),"Down on the details did not go to the next channel");shot("nodes-air-card-unknown");key(0x86);must(has("\"air_card\":false")&&has("\"page\":\"channel_add\""),"BACK did not return to the list");
+  key(0x83);shot("nodes-air-menu-unknown");key(13);must(has("\"editing\":true"),"the menu did not ask for a name");shot("nodes-air-name");key(0x86);must(meshRadio.channelCount==joinedBefore,"cancelling joined");
+  key(0xb5);key(0x83);{auto c=onair::list[0];onair::list[0]=onair::list[1];onair::list[1]=c;key(13);must(meshRadio.channelCount==joinedBefore,"OK joined a channel that had moved away");onair::list[1]=onair::list[0];onair::list[0]=c;}key(0x86);}
+ key(0x86);if(uiStatus().indexOf("\"page\":\"nodes\"")<0||uiStatus().indexOf("\"selected\":2")<0){fprintf(stderr,"BACK from the channels on air did not return to their row: %s\n",uiStatus().c_str());exit(1);}key(0x86);
  // The Nodes menu (MNU): my contact as the MeshCore app's QR code, and erasing every node after a second OK.
  tile("nodes");key(13);key(0x83);if(uiStatus().indexOf("\"page\":\"nodes_menu\"")<0){fprintf(stderr,"MNU did not open the Nodes menu: %s\n",uiStatus().c_str());exit(1);}shot("nodes-tools");
  key(13);if(uiStatus().indexOf("\"menu_qr\":true")<0){fprintf(stderr,"OK did not show the contact QR: %s\n",uiStatus().c_str());exit(1);}shot("nodes-my-qr");
