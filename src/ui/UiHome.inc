@@ -94,10 +94,22 @@ void menuRow(int y, int i, Icon ic, uint16_t hue, const String& name, const Stri
   int detailW = right - 33 - nameW - 10;
   if(detailW > 20) textRight(right, y + h / 2 + 5, fit(detail, detailW), textMuted);
 }
+// Home has one row that is not an app: a firmware newer than this one, first in the list while there is one
+// (net/Updater.h). Home opens on the row below it, the first app (homeFirst).
+constexpr uint8_t UpdateRow = 0x7f;
+unsigned homeOrder(uint8_t* out) { // AppEntriesMax + 1
+  unsigned n = homeFirst();
+  if(n) out[0] = UpdateRow;
+  return n + appsShown(out + n);
+}
 void drawTiles(const uint8_t* order, int shown, const AppTile* tiles) {
   selected = max(0, min(selected, shown - 1));
   int first = menuFirst(shown, tileRowsShown);
   for(int i = first; i < shown && i < first + tileRowsShown; i++) {
+    if(order[i] == UpdateRow) {
+      menuRow(tileTop + (i - first) * tileRowH, i, IcUpdate, ok, t("Firmware ") + updater::version(), updater::state() == updater::Loading ? String(updater::percent()) + "%" : String(t("Upgrade available")));
+      continue;
+    }
     bool folder = order[i] & AppFolder;
     if(!folder && order[i] == 0) unreadOnPage = true; // the Chats row (uiApps[0]) carries the unread count
     if(folder) {
@@ -131,8 +143,8 @@ void drawHome() {
   if(error.length()) text(x, 39, fit(error, r - x, small), bad, small);
   AppTile tiles[sizeof uiApps / sizeof *uiApps];
   appTiles(tiles);
-  uint8_t order[AppEntriesMax];
-  drawTiles(order, appsShown(order), tiles);
+  uint8_t order[AppEntriesMax + 1];
+  drawTiles(order, homeOrder(order), tiles);
   footer({{"GPS", t("On/off")}, {tr("hold GPS"), t("Announce")}, {hardware.micKey ? "MIC" : tr("hold OK"), t("Lock")}});
 }
 // A folder: its apps in the same grid; folders are arranged on the web page.
@@ -176,19 +188,20 @@ bool homeKey(int key) {
     return true;
   }
   if(key == KeyUp || key == KeyDown) {
-    uint8_t order[AppEntriesMax];
-    int tileCount = page == Folder ? appsShown(order, folderOpen) : appsShown(order);
+    uint8_t order[AppEntriesMax + 1];
+    int tileCount = page == Folder ? appsShown(order, folderOpen) : homeOrder(order);
     if(!tileCount) return true;
     selected = constrain(selected, 0, tileCount - 1);
     selected = listMove(selected, tileCount, key);
     return true;
   }
   if(key != KeyRight && key != Enter && key != KeyHold) return false;
-  uint8_t order[AppEntriesMax];
-  int n = page == Folder ? appsShown(order, folderOpen) : appsShown(order);
+  uint8_t order[AppEntriesMax + 1];
+  int n = page == Folder ? appsShown(order, folderOpen) : homeOrder(order);
   if(selected < 0 || selected >= n) return true;
   uint8_t e = order[selected];
-  if(e & AppFolder) {
+  if(e == UpdateRow) change(UpdateView);
+  else if(e & AppFolder) {
     folderOpen = e & ~AppFolder;
     change(Folder);
   } else openApp(e, page == Folder ? folderOpen : -1);

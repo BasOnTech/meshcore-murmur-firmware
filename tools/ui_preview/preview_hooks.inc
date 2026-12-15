@@ -73,6 +73,18 @@ void Internet::setEnabled(bool on){enabled=on;}void Internet::rescan(){previewRe
 bool Internet::save(const String&,const String&){return true;}bool Internet::forget(const String&){return true;}
 String Internet::savedName(unsigned){return "";}String Internet::stateText(){return online()?String("Home-WiFi · 192.168.1.101"):tr("Off");}
 String Internet::address(){return "192.168.1.101";}
+// Firmware update (src/net/Updater.cpp): its states set by the scenario.
+#include "net/Updater.h"
+namespace updater{
+static State previewState=Idle;static bool previewNew=false,previewBack=false;static unsigned previewPercent=0,previewChanges=0;static String previewError;
+State state(){return previewState;}bool available(){return previewNew;}String version(){return "1.20.1";}unsigned build(){return 640;}
+uint32_t checkedAt(){return internet.online()?millis()-120000:0;}unsigned percent(){return previewPercent;}String error(){return previewError;}bool wentBack(){return previewBack;}unsigned changes(){return previewChanges;}
+Check wifi(){return {internet.online(),internet.online()?String("Home-WiFi"):internet.stateText()};}Check space(){return {true,previewNew?String("3.4 of 6.2 MB"):String("6.2 MB free")};}
+Check power(){return {hardware.batteryMv>3700,String(batteryPercent(hardware.batteryMv))+"%"};}
+bool ready(){return previewNew&&previewState==Idle&&wifi().ok&&space().ok&&power().ok;}
+bool check(){previewState=Checking;previewChanges++;return true;}bool start(){if(!ready())return false;previewState=Loading;previewChanges++;return true;}
+void cancel(){previewState=Idle;previewError="Cancelled";previewChanges++;}void confirm(){}void tick(){}String command(const String&){return "{}";}
+}
 #endif
 bool Maps::inArea() const{return true;}
 bool webRadarActive(){return false;}

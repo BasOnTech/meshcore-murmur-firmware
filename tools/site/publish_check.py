@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Reject stale/mixed site metadata before publishing GitHub Pages."""
+import hashlib
 import json
 import os
 import sys
@@ -15,6 +16,10 @@ if release['firmware'] != VERSION:
     raise SystemExit('Site versions differ from canonical versions')
 if set(release['boards']) != set(TARGETS):
     raise SystemExit('Missing board')
+for env, board in release['boards'].items():  # what a board downloads to update itself (src/net/Updater.cpp)
+    image = (root / 'firmware' / env / 'firmware.bin').read_bytes()
+    if len(image) != board['bytes'] or hashlib.sha256(image).hexdigest() != board['sha256']:
+        raise SystemExit(f'{env}: release.json does not describe firmware.bin')
 if (os.environ.get('GITHUB_ACTIONS') == 'true' and release['revision'] != os.environ['GITHUB_SHA']
         and not site_only(release['revision'])):
     raise SystemExit('Site does not match this clean commit')

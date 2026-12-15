@@ -10,6 +10,7 @@
 #include "apps/Radar.h"
 #include "net/WifiDiagnostics.h"
 #include "net/Internet.h"
+#include "net/Updater.h"
 #include "games/chess/ChessNet.h"
 #include "games/duel/Duel.h"
 #include "games/chess/ChessTour.h"
@@ -200,6 +201,9 @@ void appLoop() {
   } // games wait for the normal mode
   internet.tick();
   maps.tick();
+#if !defined(MM_COMPACT)
+  updater::tick();
+#endif
   navigation.tick();
   radar.tick();
   people::tick();

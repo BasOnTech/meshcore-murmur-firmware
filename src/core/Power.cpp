@@ -18,6 +18,7 @@
 #include "apps/Maps.h"
 #include "apps/Spectrum.h"
 #include "net/Internet.h"
+#include "net/Updater.h"
 #endif
 #include <freertos/FreeRTOS.h>
 #include <freertos/task.h>
@@ -99,9 +100,7 @@ String powerOff() {
 }
 bool powerOffPending() { return offAt != 0; }
 int powerOnWay() { return hardware.wakePin(); }
-void powerOffTick() {
-  if(!offAt || int32_t(millis() - offAt) < 0) return;
-  if(meshRadio.busy() && millis() - offAt < 5000) return;
+void flushAll() {
   people::flush();
   wardrive::flush();
   battlog::flush();
@@ -111,6 +110,14 @@ void powerOffTick() {
   tour::net.flush();
   creature.flush();
   dicer.flush(); // counters wait 2 s before writing
+}
+void powerOffTick() {
+  if(!offAt || int32_t(millis() - offAt) < 0) return;
+  if(meshRadio.busy() && millis() - offAt < 5000) return;
+#if !defined(MM_COMPACT)
+  updater::confirm(); // turned off by the user or the empty battery: not a failed start
+#endif
+  flushAll();
   Serial.println("OFF");
   Serial.flush();
   uiFarewell();

@@ -10,7 +10,7 @@
 #include <esp32s3/rom/spi_flash.h>
 // Storage outside the partition table's LittleFS region, for flash that erases that region (0x610000) but
 // does not keep a write there, with no protection bits set. "fsformat" then puts LittleFS into the OTA slot
-// that is not running (Murmur has no OTA update, the slot stays unused) as far as that slot keeps
+// that is not running (an update over Wi-Fi is then refused: net/Updater.cpp) as far as that slot keeps
 // writes, and records the place in NVS. The partition record in RAM is pointed there before mounting, so
 // esp_littlefs and esp_partition_* use it as the LittleFS partition; the partition table is not rewritten.
 namespace storage {

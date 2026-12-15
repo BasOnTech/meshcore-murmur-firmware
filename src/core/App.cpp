@@ -39,8 +39,13 @@
 #include <LittleFS.h>
 #include <nvs.h>
 #include "core/Storage.h"
+#include "core/Power.h"
+#if !defined(MM_COMPACT)
+#include "net/Updater.h"
+#endif
 #include <time.h>
 const char* firmwareRevision() { return MESHMM_REVISION; } // defined for App.cpp only (pio_version.py)
+unsigned firmwareBuild() { return MESHMM_BUILD; }
 String statusJson() {
   JsonDocument d;
   d["version"] = MESHMM_VERSION;
@@ -711,15 +716,21 @@ String setRole(uint8_t role) {
 }
 void restartTick() {
   if(restartAt && int32_t(millis() - restartAt) >= 0) {
-    meshRadio.flush();
+#if !defined(MM_COMPACT)
+    updater::confirm(); // a restart asked for, not a failed start: an updated firmware is not rolled back
+#endif
+    flushAll();
     ESP.restart();
   }
-} // contacts saved a moment later are written first
+} // what is saved a moment later (contacts, counters, games) is written first
 String executeCommand(const String& input) {
   String line = input;
   line.trim();
   if(line.startsWith("map ")) return maps.command(line);
   if(line == "internet" || line.startsWith("internet ")) return internet.command(line);
+#if !defined(MM_COMPACT)
+  if(line == "update" || line.startsWith("update ")) return updater::command(line);
+#endif
   if(line == "chess" || line.startsWith("chess ")) return chessNet.command(line);
   if(line == "pet" || line.startsWith("pet ")) return creature.command(line);
   if(line == "dice" || line.startsWith("dice ")) return dicer.command(line);
@@ -1031,5 +1042,5 @@ String executeCommand(const String& input) {
     if(deserializeJson(d, line.substring(4)) || !d.is<JsonObject>()) return "ERR set {JSON object}";
     return applySettings(d.as<JsonObjectConst>());
   }
-  return "Commands: status, role, role normal|repeater|room, server, server secrets, server cli TEXT, server post TEXT, config, identity, identity set HEX, contact add {JSON}, connections, messages, message delete SOURCE SESSION ID, quick, quick do {JSON}, people, people do {JSON}, wardrive, wardrive do {JSON}, wardrive log mesh|nets FROM, radar, radar web, radar do {JSON}, set {JSON}, radio try {JSON}|keep|revert|previous, area [list|CODE], timezone [list|CODE], send ALL|NODE_ID|CHANNEL_ID text, sendjson {JSON}, channels, channel do {JSON}, regions, regions find, chess, duel, duel invite NODE_ID checkers|sea, pet, pet adopt|release|cuddle|feed|heal|mortal on|off|name NAME|skip SECONDS, hello, position, resetpath NODE_ID, forget NODE_ID, telemetry NODE_ID [none|all|battery,position,sensors], favourite NODE_ID [on|off], selftest, wifi, internet, ble, remote, remote login|status|cli|trace NODE_ID [text], recalibrate, fsformat, restart, poweroff";
+  return "Commands: status, role, role normal|repeater|room, server, server secrets, server cli TEXT, server post TEXT, config, identity, identity set HEX, contact add {JSON}, connections, messages, message delete SOURCE SESSION ID, quick, quick do {JSON}, people, people do {JSON}, wardrive, wardrive do {JSON}, wardrive log mesh|nets FROM, radar, radar web, radar do {JSON}, set {JSON}, radio try {JSON}|keep|revert|previous, area [list|CODE], timezone [list|CODE], send ALL|NODE_ID|CHANNEL_ID text, sendjson {JSON}, channels, channel do {JSON}, regions, regions find, chess, duel, duel invite NODE_ID checkers|sea, pet, pet adopt|release|cuddle|feed|heal|mortal on|off|name NAME|skip SECONDS, hello, position, resetpath NODE_ID, forget NODE_ID, telemetry NODE_ID [none|all|battery,position,sensors], favourite NODE_ID [on|off], selftest, wifi, internet, update [check|start|cancel] (M9), ble, remote, remote login|status|cli|trace NODE_ID [text], recalibrate, fsformat, restart, poweroff";
 }

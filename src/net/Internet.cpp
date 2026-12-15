@@ -34,7 +34,8 @@ enum Phase { Idle,
              Busy,
              Done };
 enum Kind { JobTile,
-            JobLocate };
+            JobLocate,
+            JobFetch };
 struct Job {
   Kind kind;
   int z, x, y;
@@ -44,6 +45,8 @@ struct Job {
   uint32_t bytes;
   char error[64];
   char url[192];
+  Internet::Receiver* to;
+  uint32_t deadline;
 };
 volatile Phase phase = Idle;
 Job job;
@@ -63,12 +66,19 @@ void setPhase(Phase p) {
   phase = p;
   taskEXIT_CRITICAL(&guard);
 }
-// Collects a response body in PSRAM; HTTPClient handles chunked encoding.
+// Collects a response body in PSRAM, or hands it to a receiver; HTTPClient handles chunked encoding.
 class Sink : public Stream {
  public:
   size_t size = 0;
   bool overflow = false;
+  Internet::Receiver* to = nullptr;
+  uint32_t deadline = 60000; // for the whole body
   size_t write(const uint8_t* bytes, size_t n) override {
+    if(to) {
+      if(!to->take(bytes, n)) return 0;
+      size += n;
+      return n;
+    }
     if(size + n > BodyMax) {
       overflow = true;
       return 0;
@@ -87,8 +97,9 @@ class Sink : public Stream {
 // as connected, so a connection that died silently on a weak network kept the worker (and every later tile) waiting.
 struct BodyReader {
   WiFiClient& s;
+  uint32_t deadline;
   uint32_t start = millis(), last = millis();
-  bool expired() { return millis() - last > 12000 || millis() - start > 60000; }
+  bool expired() { return millis() - last > 12000 || millis() - start > deadline; }
   // Waits for data; false at the end of the connection or on a deadline.
   bool wait() {
     while(!s.available()) {
@@ -166,12 +177,12 @@ bool get(const char* url, Sink& sink, int& code, char* error) {
     return false;
   }
   int length = http->getSize();
-  if(length > int(BodyMax)) {
+  if(!sink.to && length > int(BodyMax)) {
     http->end();
     strlcpy(error, "Response too large", 64);
     return false;
   }
-  BodyReader reader{*http->getStreamPtr()};
+  BodyReader reader{*http->getStreamPtr(), sink.deadline};
   bool chunked = http->header("Transfer-Encoding").equalsIgnoreCase("chunked");
   bool whole = chunked ? reader.chunked(sink) : reader.block(sink, length);
   bool late = reader.expired();
@@ -231,7 +242,14 @@ void work(void*) {
         j.ok = decodePngTile(body, sink.size, pixels, reason);
         if(!j.ok) strlcpy(j.error, reason.c_str(), 64);
       }
+    } else if(j.kind == JobFetch) {
+      Sink sink;
+      sink.to = j.to;
+      sink.deadline = j.deadline;
+      j.ok = get(j.url, sink, j.code, j.error);
+      j.bytes = sink.size;
     } else j.ok = locateBy("https://get.geojs.io/v1/ip/geo.json", j) || locateBy("https://ipapi.co/json/", j);
+    if(j.kind == JobFetch) j.ok = j.to->finish(j.ok, j.error, sizeof j.error);
     job = j;
     setPhase(Done);
   }
@@ -692,7 +710,7 @@ bool Internet::locate() {
   return true;
 }
 Internet::Result Internet::result(int& z, int& x, int& y, const uint16_t*& out, double& lat, double& lon) {
-  if(!worker || current() != Done) return None;
+  if(!worker || current() != Done || job.kind == JobFetch) return None;
   z = job.z;
   x = job.x;
   y = job.y;
@@ -711,6 +729,24 @@ Internet::Result Internet::result(int& z, int& x, int& y, const uint16_t*& out, 
 }
 void Internet::release() {
   if(current() == Done) setPhase(Idle);
+}
+bool Internet::fetch(const char* url, Receiver& to, uint32_t deadlineMs) {
+  if(!online() || !idle() || strlen(url) >= sizeof job.url || !startWorker()) return false;
+  job.kind = JobFetch;
+  strlcpy(job.url, url, sizeof job.url);
+  job.to = &to;
+  job.deadline = deadlineMs;
+  setPhase(Busy);
+  xTaskNotifyGive(worker);
+  return true;
+}
+bool Internet::fetched(bool& good, String& why) {
+  if(!worker || current() != Done || job.kind != JobFetch) return false;
+  good = job.ok;
+  why = job.error;
+  bytes += job.bytes;
+  setPhase(Idle);
+  return true;
 }
 #else
 bool Internet::idle() { return false; }

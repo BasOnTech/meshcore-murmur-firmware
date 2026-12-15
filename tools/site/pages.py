@@ -94,7 +94,7 @@ def main():
         if meta['version'] != version or not meta.get('revision') or not meta.get('build'):
             raise SystemExit(f'{env}: stale package or missing source revision or build number')
         releases[env] = {'version': version, 'build': meta['build'], 'revision': meta['revision'],
-                         'sha256': meta['firmware.bin']['sha256']}
+                         'bytes': meta['firmware.bin']['bytes'], 'sha256': meta['firmware.bin']['sha256']}  # read by the boards (src/net/Updater.cpp)
         if len({(r['revision'], r['build']) for r in releases.values()}) != 1:
             raise SystemExit('Packages from different source revisions cannot be published together')
         board_json = json.loads((ROOT/f'boards/meshmesh_{env}.json').read_text())

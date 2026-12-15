@@ -178,6 +178,15 @@ void drawIcon(Adafruit_GFX& d, Icon id, int cx, int cy, int s, uint16_t c, uint1
     for(int k : {-1, 0, 1}) d.fillCircle(cx + k * h, cy + k * h, p, hole);
     break;
   } // a die showing three
+  case IcUpdate: { // an arrow down into a tray
+    int head = s * 5 / 8, tip = cy + s / 2;
+    d.fillRect(cx - 1, cy - s, 3, s, c);
+    d.fillTriangle(cx - head, tip - head, cx + head, tip - head, cx, tip, c);
+    d.fillRect(cx - s, cy + s - 1, 2 * s + 1, 2, c);
+    d.fillRect(cx - s, cy + s / 2, 2, s / 2, c);
+    d.fillRect(cx + s - 1, cy + s / 2, 2, s / 2, c);
+    break;
+  }
   case IcPower: {
     int r = s * 3 / 4;
     arc(d, cx, cy + q / 2, r, 40, 320, c);

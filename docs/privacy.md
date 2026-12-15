@@ -53,6 +53,12 @@ Where: M9 node card → MNU → Telemetry (OK steps off, battery, + position, + 
 USB `telemetry NODE_ID none|all|battery,position,sensors`; `status` counts the answers (`telemetry_served`).
 The Heltec has no screen control for it.
 
+## Update checks
+
+While the M9's Wi-Fi client is on (off by default) it asks `murmur.basontech.com` for the latest release once after
+connecting and then daily ([update.md](update.md)). The request carries the firmware version and the board model in its
+user agent, and like any web request the IP address; no node name, key or position. Turning Wi-Fi off stops it.
+
 ## Limits
 
 - A coarse position is not anonymity. The repeaters that relay your packets (the path) and the signal strength

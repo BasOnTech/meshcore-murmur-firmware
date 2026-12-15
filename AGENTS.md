@@ -87,6 +87,13 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
   web node card, USB `telemetry`.
 - Packet log (last 64 RX/TX packets) and airtime vs the EU duty cycle — `src/mesh/PacketLog.cpp`,
   `src/mesh/Airtime.cpp`, M9 Home → Packets and Settings → Radio, USB `packets`/`airtime`, `docs/packets.md`.
+- Firmware update over Wi-Fi (M9 only): the Wi-Fi client reads the site's `release.json` daily; a higher version (not a
+  later build of the same one) adds a
+  row above the first app of Home (`homeOrder`, `updateRow`; Home opens on the app below it, `homeFirst`), which opens
+  the page with what is ready and the button (`src/ui/UiUpdate.inc`, also Settings → Firmware update). The image goes to
+  the free app slot, is checked by SHA-256 and starts on trial: `updater::confirm` after 30 s or at a requested restart
+  or power-off, else the bootloader goes back. A new way to restart on purpose must call it (`restartTick` does) —
+  `src/net/Updater.cpp`, USB `update`, `docs/update.md`.
 - Battery log (48 h chart, estimated use per function since the last charge; M9 Home → Battery, web Modules,
   USB `battery log`) — `src/apps/BatteryLog.cpp`, `src/ui/UiBattery.inc`, `renderBattery` in `web/js/device.js`,
   `docs/power.md`. The per-function currents are assumptions, not measurements.
@@ -271,7 +278,9 @@ A push to `main` runs `.github/workflows/pages.yml`: version and translation che
 and language packages, screenshots, tests, the site, then Pages. Any required failure blocks publishing. A push that
 changes only site files (`tools/site/site_only.py`) skips the boards, screenshots and tests and republishes the
 site with the last successful run's packages; `release.json` then names that older revision. After
-pushing, check that Actions finished and check the public `release.json`. The build/deploy does not flash boards.
+pushing, check that Actions finished and check the public `release.json`. The build/deploy does not flash boards, but
+M9s with Wi-Fi on offer their users a published version bump within a day (later builds of the same version are not
+offered).
 Update the documentation and these instructions by hand from actual results before committing.
 
 ## Languages

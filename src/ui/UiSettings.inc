@@ -1,5 +1,5 @@
 // Settings (included by Ui.cpp): the settings menu, the Radio and Screen & device editors and turning off.
-const int settingsCount = 7; // Navigation, Module health and Keys & help are on Home: tools, not settings
+const int settingsCount = 8; // Navigation, Module health and Keys & help are on Home: tools, not settings
 // Power off (Power.cpp): the M9 has no button on a GPIO, RESET or the power switch turns it on.
 String powerOnHint() { return t("To turn on: RESET or the power switch"); }
 bool farewell = false; // the board is about to turn off: the last frame
@@ -12,15 +12,16 @@ void drawOff() {
 uint32_t powerArmed = 0; // the first OK on "Turn off" arms it for 5 s
 uint32_t discardArmed = 0; // the first BACK on an unsaved Radio or Display draft arms discarding it for 5 s
 void drawSettings() {
-  Icon icons[] = {IcRadio, IcScreen, IcPin, IcWifi, IcPin, IcTower, IcPower};
-  uint16_t hues[] = {accent, info, warn, info, ok, secondary, bad};
-  String names[] = {t("Radio"), t("Screen & device"), "GPS", t("Connections"), t("Saved maps"), t("Device mode"), t("Turn off")};
+  Icon icons[] = {IcRadio, IcScreen, IcPin, IcWifi, IcPin, IcTower, IcUpdate, IcPower};
+  uint16_t hues[] = {accent, info, warn, info, ok, secondary, updater::available() ? ok : iconMuted, bad};
+  String names[] = {t("Radio"), t("Screen & device"), "GPS", t("Connections"), t("Saved maps"), t("Device mode"), t("Firmware update"), t("Turn off")};
   String details[] = {String(config.frequency, 3) + t(" MHz · SF") + String(config.sf) + " · " + String(config.power) + " dBm",
                       t("Brightness ") + String(config.brightness) + " · " + langNames[config.lang < LangCount ? config.lang : 0],
                       flag(config.gps) + " · " + (config.posAdvert ? t("position in adverts") : t("no position in adverts")) + (config.posPrecision ? " · " + precisionText(config.posPrecision) : String()),
                       "Wi-Fi " + flag(portalActive()) + " · BLE " + flag(bleActive()),
                       maps.title.length() ? maps.title + " · " + count(maps.tileCount, "tile", "tiles") : t("No maps"), config.role == RoleRepeater ? t("MeshCore repeater") : config.role == RoleRoom ? t("MeshCore room server")
                                                                                                                                                                                                                                  : t("Normal: chats, maps, radar"),
+                      updater::available() ? updater::version() + t(" available") : String(MESHMM_VERSION),
                       powerArmed && millis() - powerArmed <= 5000 ? t("OK again") : t("OK twice")}; // how to turn on: on the off screen
   const int shown = 7; // menu rows as on home, from under the status bar to the footer
   int first = menuFirst(settingsCount, shown);
@@ -355,7 +356,7 @@ void settingsEnter() {
     powerOff();
     return;
   }
-  Page pages[] = {Radio, Display, GpsSettings, Network, Library, RolePick};
+  Page pages[] = {Radio, Display, GpsSettings, Network, Library, RolePick, UpdateView};
   if(pages[selected] == RolePick) openRolePick(false);
   else change(pages[selected]);
 }

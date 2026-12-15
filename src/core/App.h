@@ -4,6 +4,7 @@
 #include "core/Config.h"
 String statusJson();
 const char* firmwareRevision(); // the Git revision of this image, "-dirty" when built with local changes
+unsigned firmwareBuild(); // the build number (commit count) of this image
 String messagesJson(uint64_t chat = 0); // chat 0: the newest and the newest of every conversation (HistoryReply)
 String nodesJson();
 // Joined channels and those heard on air; private keys (in "link") only when secrets is true.

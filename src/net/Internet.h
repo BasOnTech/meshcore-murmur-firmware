@@ -59,6 +59,14 @@ class Internet {
                 LocateFailed };
   Result result(int& z, int& x, int& y, const uint16_t*& pixels, double& lat, double& lon);
   void release();
+  // A download for another module (net/Updater.cpp): `to` gets the bytes on the worker task as they arrive, then
+  // finish() once, whole or not, which says whether they are good; `error` is the reason when they are not.
+  struct Receiver {
+    virtual bool take(const uint8_t* bytes, size_t n) = 0; // false stops the download
+    virtual bool finish(bool whole, char* error, size_t size) = 0;
+  };
+  bool fetch(const char* url, Receiver& to, uint32_t deadlineMs);
+  bool fetched(bool& good, String& why); // true once, when that download has ended
   String tileUrl();
   bool setTileUrl(const String& value);
   bool backingOff();

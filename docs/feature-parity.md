@@ -62,14 +62,13 @@ Missing compared with WadaMesh:
 - Room servers and repeaters: telemetry with charts, range test.
 - Radio: the airtime factor in normal mode (repeater and room modes have it in the CLI).
 - Device: first-run wizard, a day or high-contrast theme (Midnight is the only one), interface size, control
-  centre, OTA updates, more languages (we have English).
+  centre, more languages (we have English). Updates over Wi-Fi: yes, M9 ([update.md](update.md)).
 - Other: Lua apps and a store, terminal, file manager, web browser, remote control/VNC, MQTT, console mode.
 
 ## What to add first
 
 1. Telemetry charts for repeaters and a range test with a selected node.
-2. OTA updates through the web page.
-3. Answers to status requests and neighbour discovery (CONTROL).
+2. Answers to status requests and neighbour discovery (CONTROL).
 
 Each network item is tested with a third-party MeshCore node: adverts in both directions, addresses, keys,
 messages and delivery receipts. Receiving a packet does not prove that the exchange works.

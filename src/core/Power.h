@@ -35,4 +35,5 @@ String powerOff();
 bool powerOffPending();
 int powerOnWay();      // Hardware::wakePin(): a pin = hold that button (Heltec); -1: RESET or the power switch (M9)
 void powerOffTick();   // main loop
+void flushAll();       // every delayed write, before turning off or restarting
 void powerBootCheck(); // first thing at boot: a wake that is not a held button goes back to sleep

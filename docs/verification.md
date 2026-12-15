@@ -207,6 +207,18 @@ hardware check, and a result belongs to the image it was taken on, not to every 
 > checked only up to the armed confirmation (BACK left all 192 contacts); erasing was run in the preview, not on the
 > board, to keep the user's contacts; `forget all` over USB does the same.
 
+> Firmware update over Wi-Fi (2026-12-15, the user's M9 v1.1, development 3aee3f5 with the uncommitted updater, flashed
+> with `pio run -t upload`; the full pass was not run). The published site had no `bytes` in `release.json` yet, so a
+> test build filled in the size and treated the published build 523 as newer; everything else was the shipped code.
+> Over HTTPS from the site: the release was found 15 s after Wi-Fi was turned on, with Home still on Chats; a wrong
+> SHA-256 was refused after the whole download and the running firmware stayed; cancelling at 10 % stopped it; the update
+> started with the menu keys (USB `uikey`) took 2 min 11 s for 3.5 MB, restarted into build 523 in the second slot and kept
+> 271 messages, the contacts and NVS. An image that calls `abort()` at the start, written to the free slot over USB
+> and chosen for booting, crashed once and the bootloader went back to the old firmware (`went_back` true). A trial image
+> was confirmed by a requested restart before 30 s and, in another run, at 30 s. Not checked: an update between two builds
+> that both have the updater with the published `release.json`, on battery, with a weak network, LoRa traffic
+> during a download, the physical keys.
+
 ## Not checked on hardware
 
 Open for the current firmware on the M9 and Heltec V4:

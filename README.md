@@ -56,6 +56,7 @@ MeshCore nodes.
 - **Blocking** — drop a node's messages and adverts, or a channel sender's posts, on this device. [docs/blocking.md](docs/blocking.md)
 - **Battery** — a 48-hour charge chart with an estimate of what used the battery; warnings at 20 % and 10 %, and a safe automatic power-off at 3 %. [docs/power.md](docs/power.md)
 - **Position privacy** — adverts carry your position only if you turn it on, every position sent can be rounded to a 100 m, 1 km or 5 km cell, and contacts get telemetry only when you allow it. [docs/privacy.md](docs/privacy.md)
+- **Updates over Wi-Fi** (M9) — Home shows when a newer firmware is out; the board downloads, checks and installs it itself when you say so, and goes back to the old one if it does not start. [docs/update.md](docs/update.md)
 - **Spectrum analyser** (M9) — the LoRa radio sweeps the 863–870 MHz band or 150–960 MHz: a live trace with peak hold, a waterfall and your mesh channel marked. The mesh does not receive while it sweeps. [docs/spectrum.md](docs/spectrum.md)
 - **Motion sensor** — two boards detect a person walking between them (Wi-Fi CSI).
 - **Chess** with your contacts over the mesh, and Klondike solitaire on the M9.
@@ -125,7 +126,7 @@ Detailed documentation: [channels](docs/channels.md), [regions](docs/regions.md)
 [hardware verification](docs/verification.md).
 
 Not verified yet: LoRa range, GPS accuracy under open sky, compass accuracy, relaying through a
-third repeater. Not implemented: voice, route planning, OTA updates.
+third repeater. Not implemented: voice, route planning, updates over Wi-Fi on the Heltec V4 (the M9 has them, [docs/update.md](docs/update.md)).
 
 ## License
 

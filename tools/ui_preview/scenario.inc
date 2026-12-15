@@ -838,6 +838,20 @@ key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
 #if defined(MM_HELTEC_V4)
  powerOff();shot("heltec-poweroff");uiFarewell();shot("heltec-poweroff-done");
 #else
+ // Firmware update: its row above the first app of Home, which stays the selected one; the page with and without
+ // Wi-Fi, the download, which keeps every key but BACK, and the page from Settings with nothing newer.
+ {auto at=[](const char* what,const char* part){if(uiStatus().indexOf(part)<0){fprintf(stderr,"FAIL update, %s: %s\n",what,uiStatus().c_str());exit(1);}};
+  auto wasState=internet.state;internet.state=Internet::Off;key(0x82);at("Home without the row","\"selected\":0,");
+  updater::previewNew=true;tick();at("the row came: still on Chats","\"selected\":1,");shot("home-update");
+  key(0x81);key(0x82);at("Home opens on Chats","\"selected\":1,");key(13);at("row 1 is Chats","\"page\":\"threads\"");key(0x82);
+  key(0xb5);key(13);at("row 0 opens the page","\"page\":\"update\"");shot("update-offline");
+  key(13);at("no Wi-Fi: OK opens the networks","\"page\":\"internet\"");key(0x86);at("and BACK returns","\"page\":\"update\"");
+  internet.state=Internet::Online;shot("update");key(13);updater::previewPercent=42;shot("update-loading");
+  key(0x82);at("HOME does not leave the download","\"page\":\"update\"");key(0x86);shot("update-cancelled");at("BACK cancels first","\"page\":\"update\"");
+  key(0x86);at("BACK to Home's row","\"page\":\"home\"");at("BACK to Home's row","\"selected\":0,");
+  updater::previewNew=false;updater::previewError="";updater::previewPercent=0;tick();at("the row went","\"selected\":0,");
+  key(0x90);for(int i=0;i<6;i++)key(0xb6);shot("settings-update");key(13);at("Settings row 6","\"page\":\"update\"");shot("update-none");key(0x86);at("BACK to Settings","\"page\":\"settings\"");
+  updater::previewBack=true;key(13);shot("update-back");updater::previewBack=false;internet.state=wasState;key(0x82);}
  key(0x90);key(0xb5);shot("settings-poweroff");key(13);key(13);
  if(!powerOffPending()){printf("FAIL Turn off needs two OK\n");exit(1);}
  shot("poweroff");uiFarewell();shot("poweroff-done");

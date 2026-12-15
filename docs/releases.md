@@ -60,6 +60,8 @@ The site's `release.json` ties versions to the source revision and board image h
 publishing, compare it with the pushed commit. Passing CI is
 not hardware verification; record actual board results separately in `docs/verification.md`.
 
-A push does not flash boards. Update through the site or USB. Firmware OTA is not implemented.
+A push does not flash boards. Update through the site or USB; the M9 also offers and installs
+a published version itself over Wi-Fi ([update.md](update.md)). It compares versions only: a push to `main` without a
+bump in `versions.properties` is published on the site but not offered on the boards.
 Documentation and `AGENTS.md` are edited before the commit. CI validates and publishes prepared
 content; it does not invent hardware reports or update project instructions automatically.

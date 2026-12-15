@@ -9,6 +9,7 @@
 #include "ui/Navigation.h"
 #include "apps/Radar.h"
 #include "net/Internet.h"
+#include "net/Updater.h"
 #include "games/solitaire/Solitaire.h"
 #include "games/chess/ChessNet.h"
 #include "games/duel/Duel.h"
@@ -103,8 +104,9 @@ enum Page { Home,
             GpsSettings,
             ThreadsMenu,
             About,
-            AreaPick };
-const char* pageNames[] = {"home", "threads", "chat", "map", "nodes", "sensors", "settings", "radio", "display", "network", "diagnostics", "help", "library", "node", "radar", "homing", "motion", "solitaire", "internet", "chess", "chess_pick", "chess_board", "role", "server", "channel_add", "channel", "chess_tour", "chess_tour_new", "pet", "dice", "remote", "quick", "people", "wardrive", "folder", "checkers", "sea", "duel_pick", "checkers_board", "sea_board", "chat_menu", "node_list", "battery", "spectrum", "packets", "nodes_menu", "gps_settings", "threads_menu", "about", "area"};
+            AreaPick,
+            UpdateView };
+const char* pageNames[] = {"home", "threads", "chat", "map", "nodes", "sensors", "settings", "radio", "display", "network", "diagnostics", "help", "library", "node", "radar", "homing", "motion", "solitaire", "internet", "chess", "chess_pick", "chess_board", "role", "server", "channel_add", "channel", "chess_tour", "chess_tour_new", "pet", "dice", "remote", "quick", "people", "wardrive", "folder", "checkers", "sea", "duel_pick", "checkers_board", "sea_board", "chat_menu", "node_list", "battery", "spectrum", "packets", "nodes_menu", "gps_settings", "threads_menu", "about", "area", "update"};
 enum Key { Enter = 13,
            Erase = 8,
            KeyMsg = 0x81,
@@ -121,7 +123,7 @@ enum Key { Enter = 13,
            KeyUp = 0xb5,
            KeyDown = 0xb6,
            KeyRight = 0xb7 };
-Page page = Home, chatReturn = Threads, subReturn = Settings, pickReturn = Home; // subReturn: where BACK leaves a page opened from several places; pickReturn: a game's contact choice
+Page page = Home, chatReturn = Threads, subReturn = Settings, pickReturn = Home, updateReturn = Home, netReturn = Network; // subReturn: where BACK leaves a page opened from several places; pickReturn: a game's contact choice
 // App folders (Apps.cpp): the folder on the Folder page, and the folder the open app came from (BACK returns there, -1: Home).
 int folderOpen = -1, appFolder = -1;
 Duel::Kind duelKind = Duel::Checkers; // the checkers or sea battle list and contact choice (UiDuel.inc)
@@ -1109,6 +1111,9 @@ bool editorPage() { return page == Radio || page == Display || page == GpsSettin
 // A page opened from the menu, the settings, the map or a hotkey goes back there (NetList is Network's own).
 // BACK returns to the menu tile or the settings row that was opened.
 int homeSelected = 0, settingsSelected = 0, folderSelected = 0;
+// The row Home opens on: the first app, below the firmware update row while that is shown (UiHome.inc, updateTick).
+bool updateRow = false;
+int homeFirst() { return updateRow ? 1 : 0; }
 // An app opened from a folder goes back to the folder (with its tile selected) where it would go Home.
 bool pickOpen = false; // a list picker (UiPick.inc) covers the page; changing the page closes it
 enum PickKind { PickPreset, // the radio preset (Radio)
@@ -1136,6 +1141,8 @@ void change(Page next, bool back = false) {
   if(next == PeopleView) tallyNew = false;
   if(sharedPage(next) && !sharedPage(page) && page != NetList) subReturn = page;
   if(page == Home) homeSelected = selected;
+  if(next == UpdateView && page != UpdateView && page != NetList) updateReturn = page;
+  if(next == NetList) netReturn = page == UpdateView ? UpdateView : Network;
   if(page == Settings) settingsSelected = selected;
   if(page == Game && next != Game) gameLeave();
   if(next == Game && page != Game) gameOpen();
@@ -1156,6 +1163,7 @@ void change(Page next, bool back = false) {
   page = next;
   selected = back && next == Home ? homeSelected : back && next == Folder   ? folderSelected
                                                  : back && next == Settings ? settingsSelected
+                                                 : next == Home             ? homeFirst()
                                                  : next == Nodes            ? (fromAir ? nodeAirRow : back && nodeSearch ? 0 : back ? nodeKindRow(nodeKind) : 1) // 0: the search bar
                                                                             : 0;
   chatOffset = 0;
@@ -1344,6 +1352,7 @@ String title() {
   case Remote: return t("Server and route");
   case RolePick: return t("Device mode");
   case AreaPick: return t("Radio area");
+  case UpdateView: return t("Firmware update");
   case ChannelAdd: return airList ? t("Channels on air") : t("Add a channel");
   case ChannelInfo: return nameOf(focusChannel);
   case ChatMenu: return nameOf(recipient);
@@ -1638,12 +1647,13 @@ void drawEditing() {
 #include "games/pet/UiPet.inc"
 #include "games/dice/UiDice.inc"
 #include "apps/UiTally.inc"
+#include "ui/UiUpdate.inc"
 String tourTitle() { return tourOpen && tourOpen->state != tour::Free ? String(tourOpen->name) : t("Tournament"); }
 String chessTitle() { return chessOpen && chessOpen->state != ChessMatch::Free ? t("Chess · ") + chessOpen->name : t("Chess"); }
 // "uiperf" over USB: frames drawn per page since the last report, with the time spent drawing into the
 // canvas and sending it to the panel (average/longest, ms) and the rows sent per frame.
 constexpr int PageCount = sizeof pageNames / sizeof *pageNames;
-static_assert(PageCount == AreaPick + 1, "a name for every page, AreaPick last"); // frameStats is indexed by page
+static_assert(PageCount == UpdateView + 1, "a name for every page, UpdateView last"); // frameStats is indexed by page
 constexpr int PerfSlots = PageCount + 1; // every page, then the lock screen
 struct FrameStats {
   uint32_t frames, drawUs, drawMax, flushUs, flushMax, rows;
@@ -1723,6 +1733,7 @@ void draw() {
     case ChessTourNew: drawTourNew(); break;
     case RolePick: drawRolePick(); break;
     case AreaPick: drawAreaPick(); break;
+    case UpdateView: drawUpdate(); break;
     case ServerHome: drawServer(); break;
     case PetView: drawPet(); break;
     case DiceView: drawDice(); break;
@@ -1835,6 +1846,7 @@ String uiStatus() {
   d["role"] = roleName(config.role);
   if(page == RolePick) d["boot_pick"] = bootPick;
   if(page == PacketView) d["packet_info"] = packetInfo;
+  if(updateRow) d["update_row"] = true; // Home: row 0 is the firmware update, the apps start at 1
   if(page == Radio) {
     d["radio_preset"] = settingValue(draft, RowPreset);
     d["radio_name"] = draft.name; // unsaved, like the region
@@ -2062,6 +2074,7 @@ void uiKey(int key) {
   if(page == Node && key != Enter && key != KeyHold) deleteArmed = false;
   if(page == RolePick && rolePickKey(key)) return;
   if(page == AreaPick && areaPickKey(key)) return;
+  if(page == UpdateView && updateKey(key)) return;
   if(key == KeyHome || key == KeyMsg || key == KeyMap || key == KeySet) appFolder = -1; // straight there, not back to a folder
   if(key == KeyHome) {
     change(homePage());
@@ -2135,7 +2148,8 @@ void uiKey(int key) {
     change(page == ChannelAdd ? (airList ? Nodes : Threads) : page == ChannelInfo ? infoReturn
                                         : page == ChatMenu    ? Chat
                                         : page == NodesMenu   ? nodesMenuFrom
-                                        : page == NetList     ? Network
+                                        : page == NetList     ? netReturn
+                                        : page == UpdateView  ? updateReturn
                                         : page == Homing      ? homingReturn
                                         : page == Chat        ? chatReturn
                                         : page == Node        ? NodeList
@@ -2418,6 +2432,7 @@ void uiTick() {
     bootPick = false;
     leaveBootPick();
   }
+  updateTick(now);
   if(page == Game) gameTick(now);
   // Rolls from the web page or the app tumble on the screen too.
   if(dicer.rolls != diceRolls) {
