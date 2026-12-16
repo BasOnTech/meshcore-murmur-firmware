@@ -93,6 +93,11 @@ and LoRa (one SPI bus). PNG: non-interlaced, 256 or 512 px square (512 decimated
 are not retried for 60 s; HTTP 403/418/429 pauses downloads for 2 minutes. The
 User-Agent identifies Murmur as the OSM tile policy requires; only viewed tiles are
 fetched, no bulk prefetch. Zoom 3-18 for viewing; uploads keep 10-17.
+Saved maps (M9 Map → L or Settings, the web page's Saved maps) lists these tiles as one entry, "Loaded over Wi-Fi",
+after the saved areas: every tile on the SD outside the bounds and zooms of the saved areas, so also those an
+earlier version loaded. Opening the list counts them when the SD changed (`Maps::webTick`: folder listings in 15 ms
+slices, no tile is opened). Choosing it keeps the view if that shows such a tile, else goes to where most of them
+are. Over USB it is the entry `web` of `map areas` (`counting` while the count runs) and `map select web`.
 Without GPS or a saved view (NVS `mm-map`), the map centres on an approximate IP
 location (get.geojs.io, then ipapi.co; this sends the public IP to that service).
 

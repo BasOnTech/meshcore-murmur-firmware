@@ -28,7 +28,12 @@ class Maps {
   String command(const String& line);
   File openTile(unsigned z, uint32_t x, uint32_t y);
   String areas();
-  bool selectArea(const String& id);
+  bool selectArea(const String& id); // "web": the tiles loaded over Wi-Fi
+  // The tiles on the SD outside every saved area: those the map loaded over Wi-Fi. areas() starts the count when the
+  // SD changed since the last one; it runs in slices of tick().
+  unsigned webTiles = 0;
+  uint8_t webMinZoom = 0, webMaxZoom = 0;
+  bool webCounting = false;
   bool uploadBegin(unsigned z, uint32_t x, uint32_t y, uint32_t size, uint32_t crc);
   bool uploadCompressedBegin(unsigned z, uint32_t x, uint32_t y, uint32_t size, uint32_t crc, uint32_t packedSize);
   bool uploadChunk(const uint8_t* bytes, size_t size);
@@ -37,6 +42,31 @@ class Maps {
   bool saveManifest(const String& value);
 
  private:
+  static const int MaxAreas = 24;
+  // A saved area: its zooms (a bit each) and its tiles at zoom 18.
+  struct Box {
+    uint32_t zooms, x0, x1, y0, y1;
+  } boxes[MaxAreas];
+  unsigned boxCount = 0;
+  bool webTile(int z, uint32_t x, uint32_t y) const;
+  // Where the tiles loaded over Wi-Fi are: counted per zoom 10 tile, with a tile near the middle of its fullest zoom.
+  struct Place {
+    uint32_t x, y, zoomCount, bestCount, tileX, tileY, bestX, bestY;
+    double sumX, sumY;
+    uint32_t count;
+    uint8_t parent, zoom, bestZoom;
+  };
+  struct WebCount {
+    File dir;
+    int zoom = MaxZoom;
+    unsigned tiles = 0, minZoom = 0, maxZoom = 0, placeCount = 0;
+    Place places[32];
+  }* webCount = nullptr;
+  bool webStale = true;
+  int webZoom = 0;
+  uint32_t webX = 0, webY = 0; // the tile "web" opens the map on
+  void webTick();
+  void webAdd(int z, uint32_t x, uint32_t y);
   // fetch: absent on SD, waiting for the internet worker. 24 tiles of 128 KB in PSRAM, allocated as the map uses
   // them: a view (up to 6) with the ring around it and the view one zoom out, which prefetch() reads ahead.
   static const int CacheTiles = 24;

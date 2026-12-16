@@ -8,6 +8,7 @@
 #include <mbedtls/base64.h>
 #include <math.h>
 #include <miniz.h>
+#include <new>
 #include "core/Wire.h"
 Maps maps;
 // CRC-32 (zlib's) with the running value not inverted (start 0xffffffff, invert the end), by the ROM's routine,
@@ -302,6 +303,7 @@ void Maps::tick() {
   cacheTick();
   netTick();
   if(!available) return;
+  webTick();
   // The next tile the last frame asked for starts at once, not on the next frame (up to 150 ms later).
   for(unsigned i = 0; loading < 0 && !output && i < wantCount; i++) {
     Tile* t = request(want[i].z, want[i].x, want[i].y);
@@ -628,6 +630,7 @@ bool Maps::uploadFinish() {
   }
   SD.remove(old);
   invalidate();
+  webStale = true;
   error = "";
   return true;
 }
@@ -688,6 +691,7 @@ bool Maps::saveManifest(const String& value) {
     SD.remove(catalog);
     SD.rename(catalog + ".part", catalog);
   }
+  webStale = true;
   title = d["name"].as<String>();
   tileCount = d["tiles"];
   readBounds(d.as<JsonVariantConst>());
@@ -701,9 +705,10 @@ bool Maps::saveManifest(const String& value) {
 String Maps::areas() {
   JsonDocument d;
   JsonArray list = d.to<JsonArray>();
+  if(!webCounting) boxCount = 0;
   if(available) {
     File dir = SD.open("/meshmesh/maps/areas");
-    for(File f = dir.openNextFile(); f && list.size() < 24; f = dir.openNextFile()) {
+    for(File f = dir.openNextFile(); f && list.size() < MaxAreas; f = dir.openNextFile()) {
       String name = f.name();
       if(name.endsWith(".json")) {
         JsonDocument area;
@@ -715,17 +720,144 @@ String Maps::areas() {
           j["longitude"] = area["longitude"];
           j["zoom"] = area["default_zoom"];
           j["tiles"] = area["tiles"];
+          JsonArrayConst b = area["bounds"];
+          if(!webCounting && b.size() == 4) {
+            Box& box = boxes[boxCount++];
+            box.zooms = 0;
+            for(int z : area["zooms"].as<JsonArrayConst>())
+              if(z >= 0 && z <= MaxZoom) box.zooms |= 1UL << z;
+            const double last = (1UL << MaxZoom) - 1;
+            box.y1 = constrain(py(b[0] | 0.0, MaxZoom) / 256, 0.0, last);
+            box.x0 = constrain(px(b[1] | 0.0, MaxZoom) / 256, 0.0, last);
+            box.y0 = constrain(py(b[2] | 0.0, MaxZoom) / 256, 0.0, last);
+            box.x1 = constrain(px(b[3] | 0.0, MaxZoom) / 256, 0.0, last);
+          }
         }
       }
       f.close();
     }
     dir.close();
+    if(webStale && !webCounting && (webCount = new(std::nothrow) WebCount)) {
+      webStale = false;
+      webCounting = true;
+    }
+    if(webTiles || webCounting) {
+      JsonObject j = list.add<JsonObject>();
+      j["id"] = "web";
+      j["name"] = "Loaded over Wi-Fi";
+      j["tiles"] = webTiles;
+      j["min_zoom"] = webMinZoom;
+      j["max_zoom"] = webMaxZoom;
+      j["counting"] = webCounting;
+    }
   }
   String s;
   serializeJson(d, s);
   return s;
 }
+bool Maps::webTile(int z, uint32_t x, uint32_t y) const {
+  const int up = MaxZoom - z;
+  const uint32_t x0 = x << up, y0 = y << up, span = (1UL << up) - 1;
+  for(unsigned i = 0; i < boxCount; i++) {
+    const Box& b = boxes[i];
+    if(b.zooms >> z & 1 && x0 <= b.x1 && x0 + span >= b.x0 && y0 <= b.y1 && y0 + span >= b.y0) return false;
+  }
+  return true;
+}
+void Maps::webAdd(int z, uint32_t x, uint32_t y) {
+  WebCount& c = *webCount;
+  if(!c.tiles++) c.maxZoom = z; // from the highest zoom down
+  c.minZoom = z;
+  int parent = min(z, 10);
+  uint32_t px = x >> (z - parent), py = y >> (z - parent);
+  Place* p = nullptr;
+  for(unsigned i = 0; i < c.placeCount && !p; i++)
+    if(c.places[i].parent == parent && c.places[i].x == px && c.places[i].y == py) p = &c.places[i];
+  if(!p) {
+    if(c.placeCount == sizeof c.places / sizeof c.places[0]) return;
+    p = &c.places[c.placeCount++];
+    *p = {};
+    p->x = px;
+    p->y = py;
+    p->parent = parent;
+  }
+  if(p->zoom != z) {
+    p->zoom = z;
+    p->zoomCount = 0;
+    p->sumX = p->sumY = 0;
+  }
+  p->count++;
+  p->zoomCount++;
+  p->sumX += x;
+  p->sumY += y;
+  // A tile that exists and lies near the middle: the mean itself can fall between two spots.
+  double mx = p->sumX / p->zoomCount, my = p->sumY / p->zoomCount;
+  if(p->zoomCount == 1 || hypot(x - mx, y - my) < hypot(p->tileX - mx, p->tileY - my)) {
+    p->tileX = x;
+    p->tileY = y;
+  }
+  if(p->zoomCount > p->bestCount) {
+    p->bestCount = p->zoomCount;
+    p->bestZoom = z;
+    p->bestX = p->tileX;
+    p->bestY = p->tileY;
+  }
+}
+// Lists the zoom folders for at most 15 ms a pass, without opening the tiles; waits while a tile is read or written.
+void Maps::webTick() {
+  if(!webCounting || loading >= 0 || output || cacheOut) return;
+  WebCount& c = *webCount;
+  uint32_t began = millis();
+  while(c.zoom >= MinZoom && millis() - began < 15) {
+    if(!c.dir) {
+      c.dir = SD.open("/meshmesh/maps/" + String(c.zoom));
+      if(!c.dir || !c.dir.isDirectory()) {
+        c.dir.close();
+        c.zoom--;
+      }
+      continue;
+    }
+    String name = c.dir.getNextFileName();
+    if(!name.length()) {
+      c.dir.close();
+      c.zoom--;
+      continue;
+    }
+    unsigned x, y;
+    int end = 0;
+    const char* file = name.c_str() + name.lastIndexOf('/') + 1;
+    if(sscanf(file, "%u_%u.mmt%n", &x, &y, &end) == 2 && end && !file[end] && !(x >> c.zoom) && !(y >> c.zoom) && webTile(c.zoom, x, y)) webAdd(c.zoom, x, y);
+  }
+  if(c.zoom >= MinZoom) return;
+  webTiles = c.tiles;
+  webMinZoom = c.minZoom;
+  webMaxZoom = c.maxZoom;
+  const Place* best = nullptr;
+  for(unsigned i = 0; i < c.placeCount; i++)
+    if(!best || c.places[i].count > best->count) best = &c.places[i];
+  if(best) {
+    webZoom = best->bestZoom;
+    webX = best->bestX;
+    webY = best->bestY;
+  }
+  delete webCount;
+  webCount = nullptr;
+  webCounting = false;
+  dirty = true;
+}
 bool Maps::selectArea(const String& id) {
+  if(id == "web") { // the view stays where it shows such a tile already, else it goes to where most of them are
+    if(!webTiles) return false;
+    uint32_t x = px(longitude, zoom) / 256, y = py(latitude, zoom) / 256;
+    if(!haveCenter || !webTile(zoom, x, y) || !SD.exists(path(zoom, x, y))) {
+      double n = 1UL << webZoom;
+      zoom = webZoom;
+      center(atan(sinh(M_PI * (1 - 2 * (webY + 0.5) / n))) * 180 / M_PI, (webX + 0.5) / n * 360 - 180);
+    }
+    follow = false;
+    markView();
+    return true;
+  }
   if(id.length() != 8) return false;
   for(char c : id)
     if(!isxdigit(c)) return false;
@@ -759,6 +891,7 @@ String Maps::command(const String& line) {
     if(!available || id.length() != 8 || output) return "ERR map catalog busy or invalid ID";
     for(char c : id)
       if(!isxdigit(c)) return "ERR map ID";
+    webStale = true; // its tiles stay on the SD, outside every saved area now
     return SD.remove("/meshmesh/maps/areas/" + id + ".json") ? "OK map catalog entry removed" : "ERR map entry not found";
   }
   if(line.startsWith("map has ")) {
@@ -1001,4 +1134,5 @@ void Maps::cacheTick() {
     return;
   }
   SD.remove(old);
+  webStale = true;
 }

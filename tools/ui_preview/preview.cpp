@@ -102,7 +102,8 @@ void Maps::begin(){}void Maps::tick(){}
 void Maps::center(double lat,double lon){latitude=lat;longitude=lon;haveCenter=true;dirty=true;}
 void Maps::pan(int dx,int dy){follow=false;double scale=256.0*(1<<zoom);longitude+=dx*360.0/scale;latitude-=dy*360.0/scale*cos(latitude*M_PI/180);dirty=true;}
 void Maps::changeZoom(int d){zoom=constrain(int(zoom)+d,10,17);dirty=true;}
-String Maps::areas(){return "[{\"id\":\"amsterdam\",\"name\":\"Amsterdam\",\"tiles\":1022},{\"id\":\"center\",\"name\":\"Centre 4×4 km\",\"tiles\":218}]";}
+bool previewAreas=true;
+String Maps::areas(){if(!previewAreas)return "[]";return "[{\"id\":\"amsterdam\",\"name\":\"Amsterdam\",\"tiles\":1022},{\"id\":\"center\",\"name\":\"Centre 4×4 km\",\"tiles\":218}]";}
 bool Maps::selectArea(const String&){title="Amsterdam";return true;}
 String Maps::info(){return "{}";}
 void Maps::draw(int x,int y,int w,int h){

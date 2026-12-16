@@ -36,7 +36,7 @@ constexpr uint32_t ScreenPollMs = 10;
 // Work done in slices of the loop that a longer wait would slow down.
 bool slicedWork() {
 #if !defined(MM_COMPACT)
-  if(maps.reading() || spectrum::sweeping() || internet.state != Internet::Off) return true;
+  if(maps.reading() || maps.webCounting || spectrum::sweeping() || internet.state != Internet::Off) return true;
 #endif
   return portalActive();
 }

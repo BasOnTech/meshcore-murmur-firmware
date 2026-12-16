@@ -360,12 +360,26 @@ void drawMap() {
   if(mapPathShown) footer({{"<>", t("Pan")}, {"+/-", t("Zoom")}, {"OK", t("Fit path")}, {"BACK", t("Message")}});
   else footer({{"<>", t("Pan")}, {"+/-", t("Zoom")}, {"OK", maps.follow ? t("Following") : t("To GPS")}, {"MNU", t("Nodes")}});
 }
+// Saved maps: the areas put on the SD, then one row for the tiles the map loaded over Wi-Fi (Maps::webTiles, counted
+// again when the page opens).
+void loadLibrary() {
+  deserializeJson(library, maps.areas());
+  if(library.size() && library[library.size() - 1]["id"] == "web") library.remove(library.size() - 1);
+}
+unsigned libraryRows() { return library.size() + (maps.webTiles ? 1 : 0); }
 void drawLibrary() {
-  unsigned total = library.size();
+  unsigned total = libraryRows();
   if(!total) {
-    icon(IcPin, 160, 90, 14, iconSubtle);
-    textCenter(160, 128, t("No saved maps"), textPrimary);
-    textCenter(160, 146, t("Add an area on the web page, under Map"), textMuted, small);
+    icon(IcPin, 160, 78, 14, iconSubtle);
+    if(!maps.available) {
+      textCenter(160, 116, t("No SD card"), textPrimary);
+      textCenter(160, 134, t("Maps are kept on it"), textMuted, small);
+    } else if(maps.webCounting) textCenter(160, 116, t("Looking for maps on the SD..."), textPrimary);
+    else {
+      textCenter(160, 116, t("No saved maps"), textPrimary);
+      textCenter(160, 134, t("Add an area on the web page, under Map,"), textMuted, small);
+      textCenter(160, 148, t("or look at the map with Wi-Fi internet on"), textMuted, small);
+    }
   }
   int first = max(0, selected - 3);
   for(unsigned i = first; i < total && i < unsigned(first + 4); i++) {
@@ -375,10 +389,13 @@ void drawLibrary() {
     target(8, y, 304, 45, i);
     g().fillRoundRect(18, y + 8, 30, 30, radiusWell, surfaceCard);
     icon(IcPin, 33, y + 22, 9, ok, surfaceCard);
-    String name = library[i]["name"].as<String>();
+    bool web = i == library.size();
+    String name = web ? String(t("Loaded over Wi-Fi")) : library[i]["name"].as<String>();
+    String tiles = count(web ? maps.webTiles : library[i]["tiles"].as<unsigned>(), "tile on SD", "tiles on SD");
+    if(web) tiles += t(" · zoom ") + String(maps.webMinZoom) + (maps.webMaxZoom > maps.webMinZoom ? "-" + String(maps.webMaxZoom) : String());
     text(58, y + 19, fit(name, 200, bold), textPrimary, bold);
-    text(58, y + 36, count(library[i]["tiles"].as<unsigned>(), "tile on SD", "tiles on SD"), textMuted, small);
-    if(name == maps.title) {
+    text(58, y + 36, tiles, textMuted, small);
+    if(!web && name == maps.title) {
       uint16_t c = onRow(accent, 290, y + 22);
       g().drawLine(284, y + 22, 288, y + 26, c);
       g().drawLine(288, y + 26, 296, y + 17, c);
@@ -387,7 +404,8 @@ void drawLibrary() {
     }
   }
   scrollbar(first, 4, total, 24, 190);
-  footer({{"OK", t("Open")}, {"^v", t("Select")}, {"BACK", t("Map")}});
+  if(!total) footer({{"BACK", t("Back")}});
+  else footer({{"OK", t("Open")}, {"^v", t("Select")}, {"BACK", t("Back")}});
 }
 // The map takes every key that reaches it (MNU, its node list, is in uiKey): L the saved maps, arrows pan, +/- zoom (also O/I, the same keys without Shift), OK follows the GPS.
 void mapKey(int key) {
@@ -414,7 +432,7 @@ void mapKey(int key) {
 }
 // OK on a saved map opens it.
 void libraryEnter() {
-  if(!library.size()) return;
-  if(maps.selectArea(library[selected]["id"].as<String>())) change(Map);
+  if(!libraryRows()) return;
+  if(maps.selectArea(selected >= int(library.size()) ? String("web") : library[selected]["id"].as<String>())) change(Map);
   else notice(t("Map unavailable"), bad);
 }

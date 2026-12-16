@@ -1215,6 +1215,7 @@ enum PickKind { PickPreset, // the radio preset (Radio)
                 PickZone }; // the time zone (Screen & device)
 void openPick(PickKind kind);
 bool mapPathShown = false; // the map shows a message's path (UiMap.inc); any change of page ends it
+void loadLibrary(); // UiMap.inc
 void change(Page next, bool back = false) {
   pickOpen = false;
   mapPathShown = false;
@@ -1270,7 +1271,7 @@ void change(Page next, bool back = false) {
     composer = restoredComposer();
     markRead();
   }
-  if(next == Library) deserializeJson(library, maps.areas());
+  if(next == Library) loadLibrary();
   // A card opened from elsewhere (a server's page, a chat) goes back to the list of its kind.
   if(next == Node && page != NodeList && page != NodesMenu && page != Node) {
     nodeSearch = false;
@@ -2322,7 +2323,7 @@ void uiKey(int key) {
                                                     : page == Network                  ? 4
                                                     : page == NetList                  ? 1 + int(netCount())
                                                     : page == Sensors                  ? 3
-                                                    : page == Library                  ? int(library.size())
+                                                    : page == Library                  ? int(libraryRows())
                                                                                        : 1;
     selected = listMove(selected, total, key);
     if(page == NodeList && nodeTotal) focusNode = meshRadio.peers[nodeOrder[selected]].id;

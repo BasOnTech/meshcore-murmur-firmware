@@ -5,14 +5,19 @@ let mapPick='',mapHits=[],mapPath=null,mapTypes=store('map-types')||{1:true,2:tr
 const ZMIN=3,ZMAX=18,boardMaps=()=>!!(auth&&!standaloneMode&&mapInfo.available);
 const mapKind=p=>[2,3,4].includes(p.type)?p.type:1,mapPeers=()=>peers.filter(p=>p.position&&mapTypes[mapKind(p)]);
 function fmtSize(n){return n>=1073741824?L`${(n/1073741824).toFixed(1)} GB`:L`${Math.max(1,Math.round(n/1048576))} MB`}
-async function loadAreas(){if(boardMaps())try{areas=await request('/api/maps/areas')}catch{areas=[]}else areas=[];mapForms();if(route==='library')renderLibrary();if(route==='map')drawMap()}
+let areasTimer=0,areasCounting=false;
+const areaName=a=>a.id==='web'?L('Loaded over Wi-Fi'):a.name;
+async function loadAreas(){if(boardMaps())try{areas=await request('/api/maps/areas')}catch{areas=[]}else areas=[];
+ // The tiles the map loaded over Wi-Fi are one entry, "web": the board counts them in the background.
+ const web=areas.find(a=>a.id==='web');clearTimeout(areasTimer);if(web?.counting)areasTimer=setTimeout(loadAreas,1500);if(web&&!web.tiles)areas=areas.filter(a=>a!==web);areasCounting=!!web?.counting;
+ mapForms();if(route==='library')renderLibrary();if(route==='map')drawMap()}
 // Where a new map goes: the device SD over the current link, or a .mmmap file (builder only).
 function mapDests(id,file){const el=$(id),was=el.value,o=[];
  if(boardMaps())o.push(['sd',L('Device SD card')]);if(file)o.push(['file',L('.mmmap file')]);
  setHtml(el,o.map(([v,t])=>`<option value="${v}">${esc(t)}</option>`).join(''));if(o.some(x=>x[0]===was))el.value=was;return o.length}
 function mapForms(){mapDests('areaDest',true);$('uploader').hidden=!mapDests('uploadDest',false)}
 function renderLibrary(){const sd=boardMaps();let h='';
- if(sd)h+=`<div class="list">${areas.length?areas.map(a=>`<button class="row" data-area="${esc(a.id)}"><span style="width:36px;height:36px;border-radius:8px;background:var(--card);display:grid;place-items:center;font-size:18px;flex:none">${ic('pin','ok')}</span><span class="main"><b>${esc(a.name)}</b><small>${plural(a.tiles,'{n} tile on SD','{n} tiles on SD')}</small></span>${a.name===mapInfo.name?`<span class="acc" style="font-size:20px">${ic('sent')}</span>`:''}</button>`).join(''):`<div class="empty">${L`${ic('pin')}No saved maps`}<small>${L`Download or upload an area in “Map”`}</small></div>`}</div>`;
+ if(sd)h+=`<div class="list">${areas.length?areas.map(a=>`<button class="row" data-area="${esc(a.id)}"><span style="width:36px;height:36px;border-radius:8px;background:var(--card);display:grid;place-items:center;font-size:18px;flex:none">${ic('pin','ok')}</span><span class="main"><b>${esc(areaName(a))}</b><small>${plural(a.tiles,'{n} tile on SD','{n} tiles on SD')}${a.id==='web'?' · '+L`zoom ${a.min_zoom===a.max_zoom?a.max_zoom:a.min_zoom+'–'+a.max_zoom}`:''}</small></span>${a.id!=='web'&&a.name===mapInfo.name?`<span class="acc" style="font-size:20px">${ic('sent')}</span>`:''}</button>`).join(''):areasCounting?`<div class="empty">${ic('pin')}${L`Looking for maps on the SD…`}</div>`:`<div class="empty">${L`${ic('pin')}No saved maps`}<small>${L`Download or upload an area in “Map”, or look at the map on the device with Wi-Fi internet on`}</small></div>`}</div>`;
  else h+=`<div class="empty">${L`${ic('pin')}No SD card`}<small>${L`Maps are stored on the device SD card`}</small></div>`;
  setHtml($('areaList'),h);$('libNote').textContent=L('Maps are stored on the device SD card. Upload a new map in “Map”.')}
 async function selectArea(id){try{await command('map select '+id);mapInfo=await request('/api/maps');mapState={lat:mapInfo.latitude,lon:mapInfo.longitude,z:mapInfo.zoom,center:true,follow:false};tileCache.clear();go('map')}catch(e){notify(L`Map unavailable: ${e.message}`,'bad')}}

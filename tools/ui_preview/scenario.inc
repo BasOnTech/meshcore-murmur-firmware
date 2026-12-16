@@ -195,7 +195,7 @@ static void scenario(){
  key(0x85);shot("map");
  // MNU on the map lists the nodes with a position, nearest first; OK centres the map on one and rings it.
  key(0x83);if(uiStatus().indexOf("\"pick\":\"nodes\"")<0){fprintf(stderr,"MNU on the map did not open its node list: %s\n",uiStatus().c_str());exit(1);}shot("map-nodes");key(0xb6);key(13);if(uiStatus().indexOf("\"page\":\"map\"")<0){fprintf(stderr,"choosing a node left the map: %s\n",uiStatus().c_str());exit(1);}shot("map-node-focus");
-key(0xb7);key(0xb6);shot("map-browse");key('L');shot("library");key(0x86);
+key(0xb7);key(0xb6);shot("map-browse");maps.webTiles=214;maps.webMinZoom=6;maps.webMaxZoom=16;key('L');shot("library");key(0xb6);key(0xb6);shot("library-web");key(0x86);previewAreas=false;key('L');shot("library-web-only");maps.webTiles=0;key(0xb6);shot("library-empty");maps.webCounting=true;key(0xb6);shot("library-counting");maps.webCounting=false;maps.webTiles=214;previewAreas=true;key(0x86);
  tile("nodes");key(13);shot("nodes-menu");key(13);shot("nodes");key(13);shot("node");for(int i=0;i<4;i++)key(0xb7);key(13);shot("node-forget");key(0x86);key(0x86);
  // Track on a repeater's card (a node heard through others): homing on it, asked every few seconds; BACK returns to the card.
  tile("nodes");key(13);key(0xb6);key(0xb6);key(13);key(13);key(0xb7);shot("node-repeater-track");key(13);shot("homing-repeater");key(0x86);shot("homing-repeater-back");

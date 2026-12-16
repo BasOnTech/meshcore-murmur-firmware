@@ -493,7 +493,8 @@ def answer(path, query):
                 'follow': True, 'uploading': False, 'received': 0, 'expected': 0, 'error': '', 'compressed_upload': True,
                 'online': False, 'fetching': 0, 'located': False, 'cached': 0}
     if path == '/api/maps/areas':
-        return [{'id': 1, 'name': 'Zermatt', 'tiles': 15, 'bytes': 368000}]
+        return [{'id': 1, 'name': 'Zermatt', 'tiles': 15, 'bytes': 368000},
+                {'id': 'web', 'name': 'Loaded over Wi-Fi', 'tiles': 214, 'min_zoom': 6, 'max_zoom': 16, 'counting': False}]
     if path == '/api/chess':
         if 'id' in query:
             return {'id': GAME['id'], 'san': ['e4', 'e5', 'Nf3', 'Nc6', 'Bc4', 'Nf6'], 'legal': ['f3g5', 'b1c3', 'd2d3', 'e1g1'], 'check': False}
