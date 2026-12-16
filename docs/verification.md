@@ -277,6 +277,7 @@ Open for the current firmware on the M9 and Heltec V4:
 - the MeshCore apps from a phone over Bluetooth;
 - the Heltec V4 battery voltage against a voltmeter, battery drain over a night on battery;
 - a blocked node's packets dropped on air (needs a second board);
+- malformed chess record pieces sent over the radio (on the computer only: `tests/chess/sync_check.sh`);
 - installing a language from the site;
 - the heltec_v4_r8 target (8 MB PSRAM) on that revision of the board.
 

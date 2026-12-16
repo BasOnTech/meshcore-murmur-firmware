@@ -9,6 +9,7 @@ sh "$ROOT/tests/channels/names_check.sh"
 sh "$ROOT/tests/ui/theme_check.sh"
 python3 "$ROOT/tests/time/zone_check.py"
 sh "$ROOT/tests/chess/rating_check.sh"
+sh "$ROOT/tests/chess/sync_check.sh"
 KEEP="$B/duel" sh "$ROOT/tools/ui_preview/build.sh" m9 "$B/preview" en >/dev/null
 python3 "$ROOT/tests/duel_check.py" "$B/duel" --games 4
 echo "PASS all host checks"

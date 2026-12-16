@@ -10,6 +10,7 @@ namespace {
 const char Tag[] = "\xe2\x99\x9c"; // ♜
 constexpr uint32_t Every = 6UL * 3600 * 1000, Pace = 6000, HeardWindow = 600000, PartLife = 600000, Session = 900000;
 constexpr size_t WireSize = 86 + 8 + 128, Chunk = 120; // the core without "MMR1" and its flags byte, both clocks, both signatures
+constexpr size_t TextSize = (WireSize + 2) / 3 * 4, Pieces = (TextSize + Chunk - 1) / Chunk; // in base64; its messages
 const char B64[] = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 void put32(uint8_t* p, uint32_t v) {
   for(int i = 0; i < 4; i++) p[i] = v >> (8 * i);
@@ -170,11 +171,14 @@ void Ledger::gotPart(uint64_t from, const char* args) {
   char idh[10] = {};
   unsigned k = 0, n = 0;
   int at = 0;
-  if(sscanf(args, "%8s %u/%u %n", idh, &k, &n, &at) < 3 || !at || !k || k > n || n > 3) return;
+  if(sscanf(args, "%8s %u/%u %n", idh, &k, &n, &at) < 3 || !at || !k || k > n || n != Pieces) return;
   uint32_t id = strtoul(idh, nullptr, 16);
   const char* chunk = args + at;
   size_t len = strlen(chunk);
-  if(len > Chunk) return;
+  // Every record has the same size, so each piece has one valid length. The sender is any contact: checked before the copy.
+  static_assert(sizeof(Part::b64) > TextSize, "a record's text and its terminator");
+  size_t offset = (k - 1) * Chunk;
+  if(len != min(Chunk, TextSize - offset)) return;
   if(!buffers()) return;
   Part* p = nullptr;
   for(auto& x : buf->parts)
@@ -193,8 +197,8 @@ void Ledger::gotPart(uint64_t from, const char* args) {
     p->peer = from;
     p->id = id;
   }
-  memcpy(p->b64 + (k - 1) * Chunk, chunk, len);
-  if(k == n) p->b64[(k - 1) * Chunk + len] = 0;
+  memcpy(p->b64 + offset, chunk, len);
+  if(k == n) p->b64[offset + len] = 0;
   p->mask |= 1 << (k - 1);
   p->at = millis();
   if(p->mask != (1u << n) - 1) return;
