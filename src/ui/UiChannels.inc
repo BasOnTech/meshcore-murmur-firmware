@@ -47,52 +47,22 @@ void joined(MeshRadio::ChannelResult r, uint64_t id, bool card = false) {
   composer = "";
   change(Chat);
 }
-// The newest channel invitation in the open chat.
-bool chatInvite(String& name, uint8_t key[16]) {
-  for(int i = int(meshRadio.historyCount) - 1; i >= 0; i--)
-    if(belongs(meshRadio.history[i], recipient) && channels::parseLink(meshRadio.history[i].text, name, key)) return true;
-  return false;
-}
 // A picked post by someone else in a channel or room can be replied to: its menu's first row, or < in the chat.
 const ChatMessage* replyable() {
   const ChatMessage* m = chatPicked ? pickedMessage() : nullptr;
   bool group = channels::isChannel(recipient) || isRoom(recipient);
   return m && !m->outgoing && group && m->name[0] ? m : nullptr;
 }
-// Left in a chat: reply to the picked message, join the channel of an invitation in it, or open the channel it leads
-// to (its settings: @).
-String chatLeftAction() {
-  if(replyable()) return t("Reply");
-  String name;
-  uint8_t key[16];
-  bool invite = chatInvite(name, key), in = invite && meshRadio.channel(channels::idOf(key));
-  if(invite && !in) return t("Join");
-  return invite ? t("Open channel") : clipboard.length() ? t("Paste") : "";
-}
+// Left in a chat: reply to the picked message, or paste the copied one. A channel link is joined with the button under its message.
+String chatLeftAction() { return chatPicked && linkFocus ? String() : replyable() ? t("Reply") : clipboard.length() ? t("Paste") : String(); }
 bool intoComposer(const String& before, const String& after);
 void chatLeft() {
-  if(const ChatMessage* m = replyable()) {
-    intoComposer("@[" + String(m->name) + "] ", "");
-    return;
-  }
-  String name;
-  uint8_t key[16];
-  bool invite = chatInvite(name, key);
-  if(!invite) {
-    if(clipboard.length()) intoComposer("", clipboard); // without an invitation, < pastes
-    return;
-  }
-  uint64_t id;
-  joined(meshRadio.addChannel(channels::isPublic(key) ? String("Public") : name, key, &id), id);
+  if(chatPicked && linkFocus) return; // a channel link's button has no reply
+  if(const ChatMessage* m = replyable()) intoComposer("@[" + String(m->name) + "] ", "");
+  else if(clipboard.length()) intoComposer("", clipboard);
 }
-// A link in a bubble reads as an invitation.
-String bubbleText(const ChatMessage& m) {
-  String name;
-  uint8_t key[16];
-  if(!channels::parseLink(m.text, name, key)) return m.text;
-  bool in = meshRadio.channel(channels::idOf(key)) != nullptr;
-  return t("Channel invitation: ") + name + "\n" + (in ? t("you are in it") : t("<- join"));
-}
+// The channel a message's link leads to, unless it is the open chat itself: the chat shows a button under the message.
+bool messageLink(const ChatMessage& m, String& name, uint8_t key[16], String* region) { return channels::parseLink(m.text, name, key, region) && channels::idOf(key) != recipient; }
 
 // Add channel: three ways, then the channels heard on air that this node has not joined; opened from Nodes
 // (airList) only those.
@@ -574,8 +544,9 @@ enum ChatMenuRow { MenuPaste,
                    MenuRoomPassword };
 bool menuQr = false; // the channel's QR code fills the menu; BACK or OK closes it
 // The ChatMenu page also holds the menu of a picked message (msgMenu, opened by OK or MNU on it); msgInfo fills it with
-// the message's details, BACK closes them.
-bool msgMenu = false, msgInfo = false;
+// the message's details, BACK closes them; joinCard asks before joining the
+// channel of its link (the button under it in the chat), BACK returns to the chat.
+bool msgMenu = false, msgInfo = false, joinCard = false;
 void drawMessageMenu();
 void messageMenuKey(int key);
 void messageMenuStatus(JsonDocument& d);
@@ -649,7 +620,7 @@ void openMessageMenu() {
   invitePick = false;
   menuQr = false;
   msgMenu = true;
-  msgInfo = false;
+  msgInfo = joinCard = false;
   change(ChatMenu);
 }
 bool chatMenuBack() {
@@ -988,6 +959,83 @@ void messageMenuStatus(JsonDocument& d) {
   const char* rows[] = {"reply", "info", "map", "copy", "clip", "resend", "delete"}; // in MessageRow order
   d["menu_row"] = rows[messageMenuRow(selected)];
   d["message_info"] = msgInfo;
+  d["join_card"] = joinCard;
+}
+// Joining asks first: anyone can post a link in an open channel, and there is room for a few channels only. The card
+// shows what the link is, and warns of a name that promises another channel than its key opens.
+void drawJoinCard(const ChatMessage& m) {
+  String name, region;
+  channels::Channel c;
+  if(!messageLink(m, name, c.secret, &region)) return;
+  strlcpy(c.name, name.c_str(), sizeof c.name);
+  text(12, 42, t("Join this channel?"), textMuted);
+  panel(8, 50, 304, 28, surfaceCard, radiusCard);
+  icon(privateChannel(c) ? IcLock : IcHash, 24, 64, 7, iconMuted, surfaceCard);
+  text(40, 69, fit(name, 264, bold), textPrimary, bold);
+  String key = channels::keyHex(c.secret);
+  struct {
+    String name, value;
+  } rows[] = {{t("Type"), channelKind(c)},
+              {t("Key"), key.substring(0, 4) + "..." + key.substring(28)},
+              {t("Region"), channelRegionText(regions::normalize(region))},
+              {t("Your channels"), String(meshRadio.channelCount) + " / " + String(channels::Max)}};
+  int y = 97;
+  for(auto& r : rows) {
+    text(12, y, r.name, textMuted, small);
+    textRight(308, y, fit(r.value, 210), textPrimary);
+    y += 18;
+  }
+  bool full = meshRadio.channelCount >= channels::Max, twin = false;
+  for(unsigned i = 0; i < meshRadio.channelCount; i++) twin |= !strcasecmp(meshRadio.channelList[i].name, c.name);
+  String warning;
+  if(full) warning = t("No room for another channel: leave one first");
+  else if(name[0] == '#' && !channels::isHashtag(c)) warning = t("Not the open channel of this name: the link has another key");
+  else if(twin) warning = t("You are in another channel with this name");
+  String lines[2];
+  unsigned n = wrap(warning, lines, 2, 296);
+  for(unsigned k = 0; k < n; k++) text(12, y + 6 + k * 16, lines[k], full ? bad : warn);
+  if(full) footer({{"BACK", t("Cancel")}});
+  else footer({{"OK", t("Join")}, {"BACK", t("Cancel")}});
+}
+// The linked channel's chat; BACK there returns to the chat with the link (linkedBack).
+void openLinked(uint64_t id) {
+  uint64_t from = recipient;
+  chatPicked = msgMenu = joinCard = false;
+  recipient = id;
+  change(Chat);
+  linkedFrom = from;
+  linkedTo = id;
+}
+bool linkedBack() {
+  if(page != Chat || !linkedTo || recipient != linkedTo) return false;
+  rememberComposer();
+  recipient = linkedFrom;
+  linkedTo = 0;
+  change(Chat, true);
+  return true;
+}
+// The button under a message with a channel link: the channel's chat, or the card that asks before joining.
+void openLink(const ChatMessage& m) {
+  String name;
+  uint8_t key[16];
+  if(!messageLink(m, name, key)) return;
+  uint64_t id = channels::idOf(key);
+  if(meshRadio.channel(id)) {
+    openLinked(id);
+    return;
+  }
+  openMessageMenu();
+  joinCard = true;
+}
+void joinLinked(const ChatMessage& m) {
+  uint64_t id = 0;
+  auto r = meshRadio.joinLink(m.text, &id); // with the link's region
+  if(r != MeshRadio::ChannelAdded && r != MeshRadio::ChannelExists) {
+    notice(resultText(r), bad);
+    return;
+  }
+  openLinked(id);
+  notice(r == MeshRadio::ChannelAdded ? t("Joined ") + nameOf(id) : resultText(r), ok);
 }
 void drawMessageMenu() {
   const ChatMessage* m = pickedMessage();
@@ -1000,12 +1048,16 @@ void drawMessageMenu() {
     drawMessageInfo(*m);
     return;
   }
+  if(joinCard) {
+    drawJoinCard(*m);
+    return;
+  }
   // The message itself on a card above its actions, cut to two lines (one with five actions, to fit above the hint;
   // six get lower rows).
   MessageRow list[7];
   int rows = messageMenuList(list), lineCount = rows > 4 ? 1 : 2, top = 32 + lineCount * 16 + 12, pitch = rows > 5 ? 22 : 25, h = pitch - 2, base = rows > 5 ? 14 : 16;
   String lines[2];
-  unsigned shown = wrap(bubbleText(*m), lines, lineCount, 284);
+  unsigned shown = wrap(m->text, lines, lineCount, 284);
   panel(8, 25, 304, top - 32, surfaceCard, radiusCard);
   for(unsigned k = 0; k < shown; k++) text(16, 42 + k * 16, lines[k], textMuted);
   selected = constrain(selected, 0, rows - 1);
@@ -1058,6 +1110,10 @@ void messageMenuKey(int key) {
     return;
   }
   ChatMessage* m = pickedMessage();
+  if(joinCard) {
+    if(m && (key == Enter || key == KeyHold)) joinLinked(*m);
+    return;
+  }
   MessageRow list[7];
   int rows = messageMenuList(list);
   if(!m || !rows) return;

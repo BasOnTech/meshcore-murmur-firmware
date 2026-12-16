@@ -6,7 +6,9 @@ Firmware for the Elecrow ThinkNode M9 and the Heltec V4. This fork builds only t
 for nRF52 and other ESP32 boards. Features, with their main source and document:
 
 - Chats and channels (hashtag, link/QR, key, invitations; M9 Chats MNU: read marks, pins, renaming a user's chat on
-  this board — `src/mesh/Aliases.cpp`, USB `alias`, `threadsMenu*` in `src/ui/UiChat.inc`) — `src/mesh/Channels.cpp`,
+  this board — `src/mesh/Aliases.cpp`, USB `alias`, `threadsMenu*` in `src/ui/UiChat.inc`; an M9 message with a channel
+  link is shown as sent with a Join button under it, which opens a card that asks: `linkFocus`, `openLink`,
+  `drawJoinCard`) — `src/mesh/Channels.cpp`,
   `docs/channels.md`.
 - Channels heard on air (unjoined ones by hash byte, named by trying hashtags: the built-in list
   `tools/gen/channel_names.txt` plus the downloaded `channel_catalog.txt` → `tools/gen/channel_names.py` (`--update`) →

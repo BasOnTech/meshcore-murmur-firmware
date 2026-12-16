@@ -4,7 +4,9 @@ bool isRoom(uint64_t id) {
   Peer* p = id && !channels::isChannel(id) ? peerOf(id) : nullptr;
   return p && p->type == 3;
 } // a MeshCore room server
-String bubbleText(const ChatMessage& m);
+bool messageLink(const ChatMessage& m, String& name, uint8_t key[16], String* region = nullptr);
+void openLink(const ChatMessage& m);
+bool privateChannel(const channels::Channel& c);
 String chatLeftAction();
 // One line a chat, as the home menu's rows: the avatar, the name, then on the right the pin, the last message's time
 // and the unread count. Seven rows fit between the status bar and the footer.
@@ -128,7 +130,14 @@ void pickMessage(const ChatMessage& m) {
   pickMark.outgoing = m.outgoing;
   strlcpy(pickMark.text, m.text, sizeof pickMark.text);
   chatPicked = true;
+  linkFocus = false;
 }
+bool hasLinkButton(const ChatMessage& m) {
+  String name;
+  uint8_t key[16];
+  return messageLink(m, name, key);
+}
+const int linkButtonH = 20, linkButtonArea = linkButtonH + 5; // the button under a message with a channel link, and its gap
 // The open chat's messages, oldest first, as history indices (the history holds 64).
 int chatList(int* out) {
   int n = 0;
@@ -148,14 +157,14 @@ ChatMessage* pickedMessage() {
 }
 void openMessageMenu(); // UiChannels.inc
 // The lines of a message's text at a width, remembered by a hash of the text as shown and the width: placing the
-// chat wrapped all its messages (up to 64) on every frame, not only those in view. A text that changes (an
-// invitation once joined, another screen language) hashes differently, so nothing needs clearing.
+// chat wrapped all its messages (up to 64) on every frame, not only those in view. Another text
+// hashes differently, so nothing needs clearing.
 unsigned bubbleRows(const ChatMessage& m, int px) {
   static struct {
     uint32_t key;
     uint8_t rows;
   } seen[128] = {};
-  const String s = bubbleText(m);
+  const String s = m.text;
   uint32_t h = 2166136261u ^ uint32_t(px);
   for(unsigned i = 0; i < s.length(); i++) h = (h ^ uint8_t(s[i])) * 16777619u;
   h |= 1; // 0 marks an empty slot
@@ -198,13 +207,14 @@ void drawChat() {
   auto textWidth = [&](int j) { return right - textX - (cont[j] && meshRadio.history[indices[j]].outgoing ? 16 : 0); };
   // A day pill ("Today", "Yesterday", a date) above the first message of each day; it ends a merge.
   const int dayH = 24; // the pill (14 px) sits 6 px under the gap above and 4 px over its first message
-  bool newDay[64] = {};
+  bool newDay[64] = {}, button[64] = {};
   int heights[64], content = 0;
   for(int j = 0; j < total; j++) {
     long day = dayNumber(meshRadio.history[indices[j]].timestamp);
     newDay[j] = day >= 0 && (!j || dayNumber(meshRadio.history[indices[j - 1]].timestamp) != day);
     cont[j] = !newDay[j] && config.mergeMessages && j && sameSender(meshRadio.history[indices[j]], meshRadio.history[indices[j - 1]]);
-    heights[j] = (newDay[j] ? dayH : 0) + (cont[j] ? 0 : 11) + bubbleRows(meshRadio.history[indices[j]], textWidth(j)) * pitch;
+    button[j] = hasLinkButton(meshRadio.history[indices[j]]);
+    heights[j] = (newDay[j] ? dayH : 0) + (cont[j] ? 0 : 11) + bubbleRows(meshRadio.history[indices[j]], textWidth(j)) * pitch + (button[j] ? linkButtonArea : 0);
     content += heights[j] + (j ? (cont[j] ? mergedGap : gap) : 0);
   }
   int floor = boxY - 5, view = floor - top - 8, range = max(0, content - view); // 4 px clear of the bars at either end
@@ -215,13 +225,38 @@ void drawChat() {
     int below = 0; // from the newest message's bottom to the picked one's
     for(int j = total - 1; j > pick; j--) below += heights[j] + (cont[j] ? mergedGap : gap);
     chatOffset = max(min(chatOffset, below), below + heights[pick] - view);
+    if(linkFocus && !button[pick]) linkFocus = false;
+    if(linkFocus) chatOffset = min(chatOffset, below); // the button, at the message's end
   }
   chatOffset = constrain(chatOffset, 0, range);
   int bottom = floor - 4 + chatOffset;
   bool group = channels::isChannel(recipient) || isRoom(recipient); // a channel or room post names its author
   // The picked message is highlighted as a list's selected row (surfaceSelect, its text turned dark by onRow); the
   // mapping ends with that message, so nothing drawn later over its area (the bars) turns dark.
-  auto pickRow = [&](int y, int h) { selectRow(2, y - 3, 316, h + 5, radiusRowCompact); };
+  auto pickRow = [&](int y, int h) {
+    if(!linkFocus) selectRow(2, y - 3, 316, h + 5, radiusRowCompact);
+  };
+  // Join or open the channel a message links to; ^v stops on the button and on the message apart.
+  auto linkButton = [&](int j, int y) {
+    auto& m = meshRadio.history[indices[j]];
+    channels::Channel c;
+    String name;
+    if(!messageLink(m, name, c.secret)) return;
+    strlcpy(c.name, name.c_str(), sizeof c.name);
+    bool in = meshRadio.channel(channels::idOf(c.secret)), focus = j == pick && linkFocus;
+    String label = fit((in ? t("Open ") : t("Join ")) + name, 260, bold);
+    int w = measure(label, bold) + 36;
+    selRow.on = false;
+    if(focus) selectRow(textX, y, w, linkButtonH, radiusRowCompact);
+    else {
+      panel(textX, y, w, linkButtonH, surfaceCard, radiusRowCompact);
+      d.drawRoundRect(textX, y, w, linkButtonH, radiusRowCompact, accent);
+    }
+    icon(privateChannel(c) ? IcLock : IcHash, textX + 14, y + linkButtonH / 2, 6, accent, focus ? surfaceSelect : surfaceCard);
+    text(textX + 26, y + 14, label, accent, bold);
+    selRow.on = false;
+    if(y >= top && y + linkButtonH <= floor) target(textX, y, w, linkButtonH, j);
+  };
   for(int j = total - 1; j >= 0 && bottom > 21; j--) {
     selRow.on = false;
     int h = heights[j], y = bottom - h, hy = y + 8;
@@ -240,20 +275,22 @@ void drawChat() {
       hy = y + 8;
     }
     String lines[7];
-    unsigned n = wrap(bubbleText(m), lines, 7, textWidth(j));
+    unsigned n = wrap(m.text, lines, 7, textWidth(j));
+    int body = h - (button[j] ? linkButtonArea : 0); // the message without its button
     if(cont[j]) { // no header: the text from the top, our ticks beside its first line
-      if(j == pick) pickRow(y, h);
+      if(j == pick) pickRow(y, body);
       if(j != total - 1 && !cont[j + 1] && !newDay[j + 1]) d.drawFastHLine(4, y + h + 3, right - 4, gridLine); // a day line parts them itself
       if(m.outgoing) {
         d.fillRoundRect(4, y - mergedGap, 2, h + mergedGap, radiusStripe, onRow(accent, 4, y)); // the stripe runs on from the one above
         statusMark(right - 10, y + 12, m);
       }
       for(unsigned k = 0; k < n; k++) text(textX, y + 12 + k * pitch, lines[k]);
+      if(button[j]) linkButton(j, y + h - linkButtonH);
       continue;
     }
     String when = hourText(m.timestamp), state = hopText(m); // the day is on the day line
     int metaW = measure(when, small) + (m.outgoing ? 14 : 0) + (state.length() ? measure(state, small) + 4 : 0);
-    if(j == pick) pickRow(y, h);
+    if(j == pick) pickRow(y, body);
     if(j != total - 1 && !cont[j + 1] && !newDay[j + 1]) d.drawFastHLine(4, y + h + 3, right - 4, gridLine); // a day line parts them itself
     if(m.outgoing) d.fillRoundRect(4, y, 2, h, radiusStripe, onRow(accent, 4, y));
     String name = m.outgoing ? String(t("You")) : group && m.name[0] ? String(m.name) : nameOf(recipient);
@@ -267,6 +304,7 @@ void drawChat() {
     }
     if(state.length()) textRight(mx, hy, state, m.status == ChatMessage::Failed ? bad : notRepeated(m) ? warn : textSubtle, small);
     for(unsigned k = 0; k < n; k++) text(textX, hy + 15 + k * pitch, lines[k]);
+    if(button[j]) linkButton(j, y + h - linkButtonH);
   }
   selRow.on = false;
   // The subtitle and the composer sit on bars of their own; messages scrolled past the edges go under them (the status
@@ -301,7 +339,10 @@ void drawChat() {
   String counter = String(used) + "/" + String(limit);
   textRight(306, boxY + boxH - 3, counter, used * 10 >= limit * 9 ? (used >= limit ? bad : warn) : textSubtle, small);
   String left = chatPicked || !composer.length() ? chatLeftAction() : String(); // in text < moves the cursor
-  if(chatPicked && left == t("Reply")) footer({{"OK", t("Options")}, {"<", left}, {"^v", t("Select")}, {"BACK", t("Back")}});
+  String linked;
+  uint8_t linkKey[16];
+  if(pick >= 0 && linkFocus && messageLink(meshRadio.history[indices[pick]], linked, linkKey)) footer({{"OK", meshRadio.channel(channels::idOf(linkKey)) ? t("Open") : t("Join")}, {"^v", t("Select")}, {"BACK", t("Back")}});
+  else if(chatPicked && left == t("Reply")) footer({{"OK", t("Options")}, {"<", left}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(chatPicked) footer({{"OK", t("Options")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(left.length()) footer({{"OK", t("Send")}, {"<", left}, {"BACK", t("Back")}});
   else footer({{"OK", t("Send")}, {"CTRL", t("New line")}, {"MNU", t("Settings")}, {"BACK", t("Back")}});
@@ -488,15 +529,32 @@ void threadsRenameSave() {
 }
 // A chat takes every key that reaches it: OK sends, ^v pick a message (^ from the composer the newest, then older
 // ones; v past the newest back to the composer) and OK or MNU opens the picked one's menu, > on an empty composer
-// opens the quick replies, < the chat's left action (on a picked post by someone else in a channel or room: reply);
+// opens the quick replies, < replies to a picked post by someone else in a channel or room, else pastes the copied message;
 // in typed text < and > move the cursor and CTRL breaks the line (uiKey() passes it on as '\n'); letters go in at the
 // cursor and let go of the pick.
 bool chatTyping() { return page == Chat && composer.length() && !chatPicked; }
+void chatTap(int j) { // a tap on the button under a message
+  int list[64], total = chatList(list);
+  if(j < 0 || j >= total) return;
+  pickMessage(meshRadio.history[list[j]]);
+  linkFocus = true;
+  openLink(meshRadio.history[list[j]]);
+  dirty = true;
+}
 void chatKey(int key) {
   if(key == KeyUp || key == KeyDown) {
     int list[64], total = chatList(list), j = pickedIn(list, total);
     if(!total) return;
     int s = listStep(key, total); // quick presses skip messages, as in every list
+    auto button = [&](int k) { return hasLinkButton(meshRadio.history[list[k]]); };
+    if(key == KeyUp && j >= 0 && (linkFocus || !j)) { // from a message's button to the message
+      linkFocus = false;
+      return;
+    }
+    if(key == KeyDown && j >= 0 && !linkFocus && button(j)) { // and down to it again
+      linkFocus = true;
+      return;
+    }
     if(key == KeyUp) j = j < 0 ? total - 1 : max(0, j - s);
     else if(j < 0) return;
     else if(j == total - 1) {
@@ -505,6 +563,11 @@ void chatKey(int key) {
       return;
     } else j = min(total - 1, j + s);
     pickMessage(meshRadio.history[list[j]]);
+    linkFocus = key == KeyUp && button(j); // from below one meets the button first
+    return;
+  }
+  if(key == Enter && chatPicked && linkFocus) {
+    if(const ChatMessage* m = pickedMessage()) openLink(*m);
     return;
   }
   if(key == Enter && chatPicked) {

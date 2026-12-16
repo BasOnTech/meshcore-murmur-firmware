@@ -16,7 +16,7 @@ so channels and QR codes are interchangeable with them.
 | Name and key (32 hex or base64) | yes | yes | via the page |
 | Create a private channel (random key) | yes, then the card with its QR | yes | via the page |
 | Hashtag heard on air | list in “Add a channel”: MNU | list | “Join: #name” in the Messages menu |
-| Invitation in a direct message | ← in the chat: “Join” | “Join” button | “Join” button | “Join: name” menu item |
+| Link in a message (an invitation, or posted in any chat) | “Join” button under the message | “Join” button | “Join” button | “Join: name” menu item |
 
 **Hashtag.** The key is the first 16 bytes of SHA-256 of the string `#name`; leading `#` and spaces are
 removed first and Latin letters lowered (as WadaMesh and the MeshCore web client do). `#Test`, `test` and
@@ -72,6 +72,13 @@ survives a restart (`/meshmesh/onair.bin`, `src/mesh/OnAir.cpp`): written 30 sec
 most every 15 minutes for packet counts alone, and before a restart from the menu, the page or USB. A power cut or a
 firmware installed over USB loses what was not written yet. For a channel without a name the file keeps its newest packet, still encrypted.
 
+**Link in a message (M9).** The chat shows the message as sent, with a button “Join NAME” under it. ↑ selects the
+button (↑ again the message itself, with its usual menu) and OK opens a card that shows the type, the
+key's ends, the region and how many of the 8 channels are in use, and asks before joining: anyone can post a link in
+an open channel. It warns of a `#name` whose key is not that hashtag's, of a name another of your channels has, and of
+a full list. OK joins, with the link's region, and opens the channel; BACK there returns to the chat with the link.
+For a channel you are in the button is “Open NAME”. Joining sends nothing on air.
+
 **Invitation.** Channel card → “Invite” → a chat contact: a direct message with the channel link is sent
 (encrypted with the node keys, with a delivery acknowledgement). Murmur shows it as “Channel invitation …”
 and offers to join; stock MeshCore shows the link text. A Cyrillic name longer than 13 letters does not fit
@@ -80,7 +87,7 @@ a message (151 bytes) URL-encoded; then its letters go as they are, without `%D0
 ## Controls
 
 - **M9.** Chats (one line a chat: name, pin, last time, unread count): Public, the channels, the direct conversations (favourite users too, before a first message), then “Add a channel” as the last row. On a channel row
-  ←/→ open the channel card; in a chat, ← joins the channel of an invitation shown there. Card: QR code, hash, key of a private channel,
+  ←/→ open the channel card; in a chat, the button under a message with a channel link joins that channel. Card: QR code, hash, key of a private channel,
   “Invite…” (OK opens a list of the chat contacts by name; ↑/↓ choose, OK sends), “Leave channel” (OK twice).
   The chat settings (MNU in a channel chat) have the same “Invite a contact” list.
   MNU on Chats, for the highlighted chat: “Mark as read”/“Mark as unread”, “Pin to top” (up to 8) and, for a chat

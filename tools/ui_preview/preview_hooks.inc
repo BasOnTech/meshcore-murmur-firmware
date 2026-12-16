@@ -133,7 +133,7 @@ MeshRadio::ChannelResult MeshRadio::addChannel(const String& name,const uint8_t 
  onair::joined(secret);return ChannelAdded;
 }
 MeshRadio::ChannelResult MeshRadio::joinHashtag(const String& raw,uint64_t* id){String tag=channels::hashtag(raw);if(!tag.length())return ChannelBadName;uint8_t k[16];channels::hashtagSecret(tag,k);return addChannel(tag,k,id);}
-MeshRadio::ChannelResult MeshRadio::joinLink(const String& text,uint64_t* id){String name;uint8_t k[16];if(!channels::parseLink(text,name,k))return ChannelBadLink;return addChannel(name,k,id);}
+MeshRadio::ChannelResult MeshRadio::joinLink(const String& text,uint64_t* id){String name,region;uint8_t k[16];if(!channels::parseLink(text,name,k,&region))return ChannelBadLink;uint64_t added;ChannelResult r=addChannel(name,k,&added);if(id)*id=added;if(r==ChannelAdded&&regions::normalize(region).length())setChannelRegion(added,region);return r;}
 MeshRadio::ChannelResult MeshRadio::createChannel(const String& name,uint64_t* id){if(!channels::validName(name))return ChannelBadName;uint8_t k[16];for(int i=0;i<16;i++)k[i]=uint8_t(i*37+11);return addChannel(name,k,id);}
 bool MeshRadio::removeChannel(uint64_t id){int i=channelIndex(id);if(i<=0)return false;memmove(channelList+i,channelList+i+1,sizeof(channels::Channel)*(channelCount-i-1));channelCount--;onair::sync(channelList,channelCount);return true;}
 bool MeshRadio::sendInvite(uint64_t contact,uint64_t id){const channels::Channel* c=channel(id);if(!c)return false;String l=channels::link(*c);if(l.length()>151)l=channels::link(*c,true);return sendMessage(l,contact);}

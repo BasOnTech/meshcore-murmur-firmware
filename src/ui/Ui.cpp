@@ -165,6 +165,8 @@ int listMoveClamped(int sel, int total, int key) {
   int s = listStep(key, total);
   return constrain(sel + (key == KeyUp ? -s : s), 0, total - 1);
 }
+uint64_t linkedFrom = 0, linkedTo = 0; // a channel opened from its link in a chat: BACK in linkedTo returns to linkedFrom
+bool linkFocus = false; // of the picked message, the button of its channel link is selected (UiChat.inc)
 bool chatPicked = false; // a message in the open chat is picked (^v): OK or MNU opens its menu (UiChat.inc)
 uint64_t recipient = wire::Broadcast, focusNode = 0, focusChannel = 0;
 String composer, edit;
@@ -1240,6 +1242,7 @@ void change(Page next, bool back = false) {
   if(page == SpectrumView && next != SpectrumView) spectrum::close();
   if(page == PacketView && next != PacketView) packetsLeave();
   if(page == Chat && next != Chat) rememberComposer();
+  if(next != Chat && next != ChatMenu) linkedTo = 0;
   if(next == Chat && page != ChatMenu) chatPicked = false; // the message menu returns to its pick
   bool radarPage = next == Scope || next == Homing || next == Motion;
   if(radarPage && page != Scope && page != Homing && page != Motion) scopeManual = false;
@@ -1966,7 +1969,10 @@ String uiStatus() {
   if(editing) d["edit_cursor"] = editCaret.at(edit); // the text itself may be a password: not given
   d["chat_offset"] = chatOffset;
   if(page == Chat || page == ChatMenu)
-    if(const ChatMessage* m = pickedMessage()) d["chat_pick"] = m->text;
+    if(const ChatMessage* m = pickedMessage()) {
+      d["chat_pick"] = m->text;
+      d["chat_link_button"] = linkFocus;
+    }
   d["idle_seconds"] = (millis() - lastInput) / 1000;
   if(page == Game) gameStatus(d);
   chessStatus(d);
@@ -2239,6 +2245,7 @@ void uiKey(int key) {
     return;
   }
   if(key == KeyBack) discardArmed = 0;
+  if(key == KeyBack && linkedBack()) return; // a channel opened from its link: back to the chat with the link
   if(key == KeyBack) {
     change(page == ChannelAdd ? (airList ? Nodes : Threads) : page == ChannelInfo ? infoReturn
                                         : page == ChatMenu    ? Chat
@@ -2392,6 +2399,10 @@ void uiTouch(char gesture, int x, int y) {
     if(x < v.x || x >= v.x + v.w || y < v.y || y >= v.y + v.h) continue;
     if(v.index < 0) {
       uiKey(-v.index);
+      return;
+    }
+    if(page == Chat) {
+      chatTap(v.index);
       return;
     }
     if(page == Node) {

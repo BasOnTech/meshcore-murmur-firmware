@@ -93,8 +93,33 @@ static void scenario(){
  // Chats rows by what is highlighted ("add": "Add a channel", always the last row), not by counting.
  auto toThread=[](const String& id){String want="\"thread\":\""+id+"\"";for(int i=0;i<70&&uiStatus().indexOf(want)<0;i++)key(0xb6);if(uiStatus().indexOf(want)<0){printf("FAIL no Chats row %s\n",id.c_str());exit(1);}};
  toThread("add");key(13);shot("channel-add");key(13);key(0x83);for(char ch:std::string("test"))key(ch);shot("channel-add-tag");key(0x83);key(0x86);key(0x86);
- toThread(meshRadio.idText(peerId(5)));key(13);shot("chat-invite");key(0xb4);shot("chat-invite-joined");key(0x86);
- if(!meshRadio.channel(channels::idOf(meshRadio.channelList[3].secret))||strcmp(meshRadio.channelList[3].name,"Hiking")){printf("FAIL invitation not joined\n");exit(1);}
+ // A channel link in a message: the text is shown as sent, with a button under it. ^ selects the button, then the
+ // message; OK on the button asks before joining, with the link's region; BACK returns to the chat with the link.
+ {auto has=[](const char* s){return uiStatus().indexOf(s)>=0;};auto must=[](bool ok,const char* why){if(!ok){printf("FAIL channel link: %s: %s\n",why,uiStatus().c_str());exit(1);}};
+  String linda="\"recipient\":\""+meshRadio.idText(peerId(5))+"\"";unsigned before=meshRadio.channelCount;
+  toThread(meshRadio.idText(peerId(5)));key(13);shot("chat-invite");key(0xb4);must(meshRadio.channelCount==before,"< joined without asking");
+  key(0xb5);must(has("\"chat_link_button\":true"),"^ did not select the button");shot("chat-invite-button");
+  key(0xb5);must(has("\"chat_link_button\":false"),"^ did not go on to the message");shot("chat-invite-pick");
+  key(0xb6);must(has("\"chat_link_button\":true"),"v did not return to the button");
+  key(13);must(has("\"join_card\":true")&&meshRadio.channelCount==before,"OK did not ask first");shot("join-card");
+  key(0x86);must(has("\"page\":\"chat\"")&&has("\"chat_link_button\":true"),"BACK on the card did not return to the button");
+  key(13);key(13);must(meshRadio.channelCount==before+1,"not joined");
+  const auto& c=meshRadio.channelList[before];must(!strcmp(c.name,"Hiking")&&!strcmp(c.region,"nl-nh"),"name or region of the link");
+  String joined="\"recipient\":\""+meshRadio.idText(c.id)+"\"";
+  must(has("\"page\":\"chat\"")&&has(joined.c_str()),"the joined channel did not open");shot("chat-invite-joined");
+  key(0x86);must(has("\"page\":\"chat\"")&&has(linda.c_str()),"BACK did not return to the chat with the link");shot("chat-invite-in");
+  key(0xb5);key(13);must(has(joined.c_str()),"Open did not open the channel");
+  key(0x86);key(0x86);must(has("\"page\":\"threads\""),"BACK in the first chat did not return to Chats");
+  // A lookalike (#test with another key) and a full list are told on the card; a full list joins nothing.
+  ChatMessage base=meshRadio.history[meshRadio.historyCount-1];base.outgoing=false;base.source=peerId(5);base.destination=meshRadio.nodeId;base.timestamp=time(nullptr);base.id=940;base.status=ChatMessage::Received;strcpy(base.name,"Linda");
+  strcpy(base.text,"meshcore://channel/add?name=%23test&secret=aa6aed4006119600124e45601addbd80");if(ChatMessage* s=meshRadio.historyPush())*s=base;
+  toThread(meshRadio.idText(peerId(5)));key(13);key(0xb5);key(13);must(has("\"join_card\":true"),"no card for the lookalike");shot("join-card-lookalike");
+  unsigned n=meshRadio.channelCount;meshRadio.channelCount=channels::Max;key(0xb6);shot("join-card-full");key(13);must(meshRadio.channelCount==channels::Max&&has("\"join_card\":true"),"a full list joined");meshRadio.channelCount=n;
+  key(0x86);key(0x86);
+  // In a channel: the button, then the post with its usual menu, Reply first.
+  base.destination=wire::Broadcast;base.id=941;if(ChatMessage* s=meshRadio.historyPush())*s=base;
+  toThread("ALL");key(13);shot("chat-link-channel");key(0xb5);must(has("\"chat_link_button\":true"),"no button in a channel");key(0xb5);key(13);must(has("\"menu_row\":\"reply\""),"the post's menu does not start with Reply");key(0x86);key(0x86);
+  meshRadio.eraseHistory([](const ChatMessage& m,uint64_t){return m.id==940||m.id==941;},0);}
  toThread(meshRadio.idText(peerId(3)));key(13);shot("chat");
  // Merge messages: a sender's messages in a row share one header (config.mergeMessages, Screen & device).
  {String st=uiStatus();int at=st.indexOf("\"recipient\":\"")+13;uint64_t to=strtoull(st.substring(at,at+16).c_str(),nullptr,16);

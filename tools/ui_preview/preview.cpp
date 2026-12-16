@@ -188,7 +188,7 @@ int main(int argc,char** argv){
   auto air=[](unsigned i,uint8_t hash,const char* name,unsigned packets,int rssi,uint32_t seconds){auto& c=onair::list[i];c=onair::Channel();c.hash=hash;strcpy(c.name,name);c.packets=packets;c.rssi=rssi;c.live=seconds!=0;c.at=fakeMillis-seconds*1000;onair::count=i+1;};
   air(0,0xD9,"#test",41,-84,600);air(1,0x5A,"#nl",3,-97,120);air(2,0x1F,"",6,-108,0);air(3,0x07,"",1,-113,600);
   channels::Channel invite{};strcpy(invite.name,"Hiking");for(int i=0;i<16;i++)invite.secret[i]=uint8_t(i*13+5);
-  add(peerId(5),meshRadio.nodeId,"Linda",channels::link(invite).c_str(),false,ChatMessage::Received,200);}
+  add(peerId(5),meshRadio.nodeId,"Linda",("Join us on Saturday! "+channels::link(invite)+"&region_scope=nl-nh see you there").c_str(),false,ChatMessage::Received,200);}
  maps.available=true;maps.tileCount=1240;maps.title="Amsterdam";maps.zoom=15;maps.center(52.3731,4.8926);
  navigation.headingValid=true;navigation.heading=37;navigation.calibrated=true;
  // "--dice LANG": the dice of src/games/dice/Dice.cpp as a server for the web page checks: a command a line on stdin, its answer
