@@ -3,6 +3,12 @@
 What was checked on the boards for each Murmur release, newest first. Building or packaging an image is not a
 hardware check, and a result belongs to the image it was taken on, not to every image with the same version.
 
+> **After 1.12.0, M9 (16 December 2026): line breaks in the chat composer.** 8b938a4 with uncommitted changes installed on
+> the user's M9 (v1.1) with `pio run -e m9 -t upload` (boot 491). The physical Shift+Enter arrived as a plain Enter
+> (0x0d), so CTRL breaks the line. Over USB key events CTRL in typed text put a line break at the cursor, and with
+> nothing typed opened Settings; nothing was sent. The field growing to 6 rows was looked at only in the preview. Not
+> checked: the physical CTRL key and sending such a message. The Heltecs were not built; the full pass was not run.
+
 > **1.12.0, M9 (15 December 2026): Retro DOS with the normal fonts and corners.** Build 542 (3154b8d with uncommitted
 > changes) installed on the user's M9 (boot 488); `config` unchanged. The theme survived a restart (boot 489), the home
 > screen was read back with the normal fonts, and the theme was set back to `midnight`. Home draws in 33 ms, the map in

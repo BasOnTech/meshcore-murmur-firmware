@@ -173,9 +173,12 @@ void drawChat() {
   String sub = channels::isChannel(recipient) ? (ch && !channels::isPublic(ch->secret) && !channels::isHashtag(*ch) ? t("Private channel · senders unverified · no ACK") : t("Open channel · senders unverified · no ACK")) : p && p->type == 3 ? typeText(p->type) + " · " + (remote::find(p->id) && remote::find(p->id)->login == remote::Done ? t("logged in") : t("log in: node card > Server"))
                                                                                                                                                                                                                             : p                 ? typeText(p->type) + " · " + pathText(*p) + (p->heard ? " · " + ago(millis() - p->seen) : String())
                                                                                                                                                                                                                                                 : t("Not in contacts");
-  String rows[6];
-  unsigned inputRows = max(1u, wrap(composer, rows, 6, 276));
-  unsigned shown = min(inputRows, 3u);
+  // The composer grows with its text up to composerRows rows, then scrolls; a line break at the end opens an empty row.
+  const unsigned composerRows = 6, wrapRows = 24;
+  String rows[wrapRows];
+  unsigned inputRows = wrap(composer, rows, wrapRows, 276);
+  if(inputRows < wrapRows && (!inputRows || composer.endsWith("\n"))) inputRows++;
+  unsigned shown = min(inputRows, composerRows);
   int boxH = shown * 13 + 11, boxY = 216 - boxH;
   int indices[64], total = chatList(indices);
   // Full-width messages: a header (author left; hops, ticks and time right) over the text, a rule between them;
@@ -286,8 +289,8 @@ void drawChat() {
   if(composer.length()) {
     unsigned row = 0, bytes = 0;
     caretSpot(composer, rows, inputRows, composerCaret.at(composer), row, bytes);
-    unsigned firstRow = min(inputRows > 3 ? inputRows - 3 : 0, row); // the end, or the row with the cursor
-    for(unsigned i = firstRow; i < inputRows && i < firstRow + 3; i++) text(14, boxY + 14 + (i - firstRow) * 13, rows[i], textPrimary);
+    unsigned firstRow = min(inputRows - shown, row); // the end, or the row with the cursor
+    for(unsigned i = firstRow; i < firstRow + shown; i++) text(14, boxY + 14 + (i - firstRow) * 13, rows[i], textPrimary);
     caretBar(14 + measure(rows[row].substring(0, bytes)), boxY + 4 + int(row - firstRow) * 13, composerCaret.at(composer) == composer.length());
   } else {
     d.fillRect(14, boxY + 5, 2, 12, accent);
@@ -301,7 +304,7 @@ void drawChat() {
   if(chatPicked && left == t("Reply")) footer({{"OK", t("Options")}, {"<", left}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(chatPicked) footer({{"OK", t("Options")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(left.length()) footer({{"OK", t("Send")}, {"<", left}, {"BACK", t("Back")}});
-  else footer({{"OK", t("Send")}, {"MNU", t("Settings")}, {"BACK", t("Back")}});
+  else footer({{"OK", t("Send")}, {"CTRL", t("New line")}, {"MNU", t("Settings")}, {"BACK", t("Back")}});
 }
 void openChannelInfo(uint64_t id, Page from); // UiChannels.inc
 void chatLeft(); // UiChannels.inc
@@ -486,7 +489,9 @@ void threadsRenameSave() {
 // A chat takes every key that reaches it: OK sends, ^v pick a message (^ from the composer the newest, then older
 // ones; v past the newest back to the composer) and OK or MNU opens the picked one's menu, > on an empty composer
 // opens the quick replies, < the chat's left action (on a picked post by someone else in a channel or room: reply);
-// in typed text < and > move the cursor; letters go in at the cursor and let go of the pick.
+// in typed text < and > move the cursor and CTRL breaks the line (uiKey() passes it on as '\n'); letters go in at the
+// cursor and let go of the pick.
+bool chatTyping() { return page == Chat && composer.length() && !chatPicked; }
 void chatKey(int key) {
   if(key == KeyUp || key == KeyDown) {
     int list[64], total = chatList(list), j = pickedIn(list, total);
@@ -532,7 +537,7 @@ void chatKey(int key) {
     else caretMove(composer, composerCaret, false);
     return;
   }
-  if(key >= 32 && key < 127) {
+  if(key == '\n' || (key >= 32 && key < 127)) {
     String ch = String(char(key));
     if(composer.length() + ch.length() <= meshRadio.messageLimit(recipient)) caretInsert(composer, composerCaret, ch);
     else notice(t("UTF-8 byte limit: ") + String(meshRadio.messageLimit(recipient)), warn);

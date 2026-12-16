@@ -2166,6 +2166,10 @@ void uiKey(int key) {
   if(page == RolePick && rolePickKey(key)) return;
   if(page == AreaPick && areaPickKey(key)) return;
   if(page == UpdateView && updateKey(key)) return;
+  if(key == KeySet && chatTyping()) { // CTRL breaks the line; the keyboard sends Shift+Enter as a plain Enter
+    chatKey('\n');
+    return;
+  }
   if(key == KeyHome || key == KeyMsg || key == KeyMap || key == KeySet) appFolder = -1; // straight there, not back to a folder
   if(key == KeyHome) {
     change(homePage());

@@ -483,6 +483,10 @@ Rules from earlier releases that still apply to the M9 and Heltec:
   builder is on the page (`sheetBuild`, commands `dice sheet set/add/move/del`).
 - Radio test (`Config::previous`, NVS `radio_prev`; `Config::trial`: `Config::save` writes the saved profile, a
   restart brings it back): only frequency, BW, SF and CR change.
+- M9 chat composer (`drawChat`, `chatKey` in `src/ui/UiChat.inc`): grows to 6 rows, then scrolls; CTRL inserts a line
+  break while there is typed text (`chatTyping()` in `uiKey()`), otherwise it opens Settings. Shift+Enter cannot do it:
+  on the owner's v1.1 the keyboard controller sends the same 0x0d as Enter, Shift alone sends nothing and registers
+  0–31 (register 1, the key, aside) did not change while it was held. The web page uses Shift+Enter.
 - M9 keyboard light (`key_light` 0–100 %, NVS `kb_light`, default 50 = the controller's own duty 127;
   `Hardware::keyLight`, applied in `Hardware::tick`): the keyboard controller lights the keys on a press for 10 s by
   itself; register 2 only sets the duty (0 keeps them dark). A write lights nothing, so the keys cannot flash on a

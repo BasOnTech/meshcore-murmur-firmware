@@ -154,7 +154,18 @@ static void scenario(){
   for(int i=0;i<3;i++)key(0xb7);key('l');must(has("\"composer\":\"Hello world\""),"> then a letter");
   shot("compose-cursor");
   for(int i=0;i<20;i++)key(0xb7);key(8);must(has("\"composer\":\"Hello worl\"")&&has("\"composer_cursor\":10"),"> to the end, DEL the last");
-  for(int i=0;i<20;i++)key(8);must(has("\"composer\":\"\""),"emptied");}
+  for(int i=0;i<20;i++)key(8);must(has("\"composer\":\"\""),"emptied");
+  // CTRL breaks the line in typed text (the field grows, up to 6 rows); with nothing typed it opens Settings.
+  for(char ch:std::string("One"))key(ch);key(0x90);must(has("\"page\":\"chat\"")&&has("\"composer\":\"One\\n\"")&&has("\"composer_cursor\":4"),"CTRL breaks the line");shot("compose-newline");
+  for(char ch:std::string("Two"))key(ch);for(int i=0;i<3;i++)key(0xb4);key(8);must(has("\"composer\":\"OneTwo\""),"DEL joins the lines");key(0x90);
+  for(int i=0;i<3;i++)key(0xb7);for(char c='3';c<='6';c++){key(0x90);key(c);}shot("compose-six-rows");
+  for(char c='7';c<='9';c++){key(0x90);key(c);}shot("compose-scrolled");
+  for(int i=0;i<30;i++)key(0xb4);must(has("\"composer_cursor\":0"),"< to the start");shot("compose-scrolled-top");
+  for(int i=0;i<30;i++)key(0xb7);for(int i=0;i<30;i++)key(8);must(has("\"composer\":\"\""),"emptied again");
+  String chat=uiStatus();chat=chat.substring(chat.indexOf("\"recipient\":"));chat=chat.substring(0,chat.indexOf(","));
+  key(0x90);must(has("\"page\":\"settings\""),"CTRL with nothing typed opens Settings");
+  for(int row=0;row<20;row++){key(0x81);for(int i=0;i<row;i++)key(0xb6);key(13);if(has("\"page\":\"chat\"")&&has(chat.c_str()))break;}
+  must(has("\"page\":\"chat\"")&&has(chat.c_str()),"back in the chat");}
  for(char ch:std::string("Hello! How are you? Anything new @ 5"))key(ch);key(0x86);key(0x86); // the draft again, as before
  key(0x85);shot("map");
  // MNU on the map lists the nodes with a position, nearest first; OK centres the map on one and rings it.
