@@ -480,10 +480,24 @@
         justify-content: center;
         align-items: center;
       }
-      .stage .photo {
-        width: auto;
+      .device {
+        position: relative;
         height: min(560px, 70vh);
+        aspect-ratio: 294 / 560;
+      }
+      .device .photo {
+        display: block;
+        width: 100%;
+        height: 100%;
         filter: drop-shadow(0 24px 30px rgba(0, 0, 0, 0.35));
+      }
+      /* The current home screen over the one in the photo: its display is at 40,81, 217x163 of the 294x560 photo */
+      .device .display {
+        position: absolute;
+        left: calc(40 / 294 * 100%);
+        top: calc(81 / 560 * 100%);
+        width: calc(217 / 294 * 100%);
+        height: calc(163 / 560 * 100%);
       }
       /* features */
       .grid {
@@ -1218,7 +1232,7 @@
         .docs {
           grid-template-columns: 1fr;
         }
-        .stage .photo {
+        .device {
           height: 420px;
         }
         .btn.primary.cta-install {
@@ -1363,13 +1377,22 @@
 
           <div>
             <div class="stage">
-              <img
-                class="photo"
-                src="img/murmur-meshcore-firmware-thinknode-m9.webp"
-                width="320"
-                height="609"
-                alt="Murmur on a ThinkNode M9"
-              />
+              <div class="device">
+                <img
+                  class="photo"
+                  src="img/murmur-meshcore-firmware-thinknode-m9.webp"
+                  width="294"
+                  height="560"
+                  alt="Murmur on a ThinkNode M9"
+                />
+                <img
+                  class="display"
+                  src="img/m9-home-en.png"
+                  width="640"
+                  height="480"
+                  alt=""
+                />
+              </div>
             </div>
           </div>
         </div>
