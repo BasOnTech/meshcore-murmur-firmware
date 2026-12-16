@@ -365,7 +365,7 @@ void drawLibrary() {
   if(!total) {
     icon(IcPin, 160, 90, 14, iconSubtle);
     textCenter(160, 128, t("No saved maps"), textPrimary);
-    textCenter(160, 146, t("Upload a map via Wi-Fi or USB"), textMuted, small);
+    textCenter(160, 146, t("Add an area on the web page, under Map"), textMuted, small);
   }
   int first = max(0, selected - 3);
   for(unsigned i = first; i < total && i < unsigned(first + 4); i++) {
