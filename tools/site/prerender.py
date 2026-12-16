@@ -33,6 +33,7 @@ def features(page):
     for fid, body in zip(parts[1::2], parts[2::2]):
         shots = re.search(r'shots:\s*\[(.*?)\]', body, re.S)
         out.append({'id': fid, 'shots': re.findall(r'"([\w-]+)"', shots[1]) if shots else [],
+                    'group': (re.search(r'\bgroup:\s*"([\w-]+)"', body) or [None, None])[1],
                     'oled': bool(re.search(r'\boled:\s*true', body)),
                     'phone': bool(re.search(r'\bphone:\s*true', body))})
     return out
@@ -74,10 +75,12 @@ def prerender(page, en):
         img = f'<img loading="lazy" src="{src}" {SHOT_FALLBACK} alt="{title}">' if s else ''
         n = len(f['shots'])
         count = f'<span class="count">{STACK_ICON}{n}</span>' if n > 1 else ''
+        if f['group']:
+            cards.append(f'</div><h3 class="group">{L("g." + f["group"])}</h3><div class="grid small">')
         cards.append(f'<button class="feat" data-f="{i}"><div class="{cls}">{img}{count}</div>'
                      f'<div class="txt"><h3>{title}</h3><p>{desc}</p></div></button>')
-    page = page.replace('<div class="grid" id="features-grid"></div>',
-                        '<div class="grid" id="features-grid">' + ''.join(cards) + '</div>', 1)
+    page = page.replace('<div id="features-grid"></div>',
+                        '<div id="features-grid"><div class="grid">' + ''.join(cards) + '</div></div>', 1)
 
     links = ''.join(f'<a class="doc" href="{REPO}/blob/main/{p}"><b>{L(k)}</b>'
                     f'<span dir="ltr">{re.sub(r"^docs/(en/)?", "", p)}</span></a>' for p, k in docs(page))
