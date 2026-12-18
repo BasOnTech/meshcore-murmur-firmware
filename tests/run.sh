@@ -3,6 +3,9 @@
 # tests/web/*_check.cjs need data from a board (a history dump, .mmmap files) and the tools/hw/ checks need the boards.
 set -e
 ROOT=$(cd "$(dirname "$0")/.." && pwd);B=$(mktemp -d);trap 'rm -rf "$B"' EXIT
+# Every check runs under the address and undefined-behaviour sanitizers: a bad read or overflow fails it. SAN= turns them off.
+export SAN="${SAN--g -fsanitize=address,undefined -fno-sanitize-recover=all}"
+export ASAN_OPTIONS="${ASAN_OPTIONS-detect_leaks=0}" # the preview's modules live as long as the program, as on the board
 sh "$ROOT/tests/chess/rules_check.sh"
 sh "$ROOT/tests/radio/area_check.sh"
 sh "$ROOT/tests/channels/names_check.sh"
@@ -10,6 +13,10 @@ sh "$ROOT/tests/ui/theme_check.sh"
 python3 "$ROOT/tests/time/zone_check.py"
 sh "$ROOT/tests/chess/rating_check.sh"
 sh "$ROOT/tests/chess/sync_check.sh"
-KEEP="$B/duel" sh "$ROOT/tools/ui_preview/build.sh" m9 "$B/preview" en >/dev/null
-python3 "$ROOT/tests/duel_check.py" "$B/duel" --games 4
+# The screens of both boards, with the checks in their scenarios; the list of screens is shown only when one fails.
+for board in m9 heltec;do
+ KEEP="$B/$board" sh "$ROOT/tools/ui_preview/build.sh" $board "$B/preview-$board" en >"$B/log"||{ tail -n 20 "$B/log";echo "FAIL the $board screens";exit 1; }
+ echo "PASS the $board screens"
+done
+python3 "$ROOT/tests/duel_check.py" "$B/m9" --games 4
 echo "PASS all host checks"

@@ -1,6 +1,7 @@
 #!/bin/sh
 # Build and render the screen UI on the host: tools/ui_preview/build.sh m9|heltec OUTDIR [LANG]
 # LANG is a code of src/i18n/I18n.h (en by default); a list with spaces ("en ru de") renders each into OUTDIR/<code>/.
+# SAN: extra compiler and linker flags, the sanitizers of tests/run.sh.
 set -e
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 LIB=$ROOT/.pio/libdeps/m9
@@ -11,6 +12,7 @@ if [ "$BOARD" = heltec ];then DEF="$DEF -DMM_HELTEC_V4=1 -DMM_COMPACT=1";SRC=$RO
 # SIM=1: the interactive simulator in an SDL2 window (tools/ui_preview/live.inc) instead of the screenshots; OUTDIR is unused.
 LINK=
 if [ -n "$SIM" ];then DEF="$DEF -DMM_UI_SIM=1 $(sdl2-config --cflags)";LINK=$(sdl2-config --libs);fi
+DEF="$DEF $SAN";LINK="$LINK $SAN"
 INC="-I$ROOT/tools/ui_preview/shim -I$ROOT/src -I$LIB/ArduinoJson/src -I$LIB/Adafruit\ GFX\ Library/src -I$LIB/U8g2_for_Adafruit_GFX/src"
 B=$(mktemp -d)
 cc -c -O1 -w "$LIB/U8g2_for_Adafruit_GFX/src/u8g2_fonts.c" -o "$B/fonts.o"

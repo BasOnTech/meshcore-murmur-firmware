@@ -5,6 +5,7 @@ Every zone of the table, 2024-2040: each day at noon UTC, and one second before 
 data knows, must give the same UTC offset as Python's zoneinfo for the zone's IANA name. The migration of the old
 fixed offsets and the zone a radio area implies: tests/radio/area_check.cpp.
 """
+import os
 import re
 import subprocess
 import sys
@@ -20,7 +21,7 @@ assert len(zones) > 20, 'zone table not found'
 
 with tempfile.TemporaryDirectory() as tmp:
     exe = Path(tmp) / 'zone_offsets'
-    subprocess.run(['c++', '-std=gnu++17', '-O1', '-DMM_UI_PREVIEW=1', f'-I{ROOT}/tools/ui_preview/shim', f'-I{ROOT}/src',
+    subprocess.run(['c++', '-std=gnu++17', '-O1', *os.environ.get('SAN', '').split(), '-DMM_UI_PREVIEW=1', f'-I{ROOT}/tools/ui_preview/shim', f'-I{ROOT}/src',
                     str(ROOT / 'tests/time/zone_offsets.cpp'), '-o', str(exe)], check=True)
     cases = []
     for number, (code, name, offset, rule) in enumerate(zones):
