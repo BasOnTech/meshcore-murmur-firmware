@@ -226,6 +226,8 @@ of all networks: each device has one LoRa transceiver, different radio profiles 
   (rules and rated results), `duel_check.py` (checkers and sea battle), `web/`
   (the device page's chat filter and map codec, on data taken from a board). `sh tests/run.sh` runs all of them but
   `web/` (needs `pio run -e m9` first for the libraries).
+  It also renders the screens of both boards with the checks in their scenarios, and compiles everything with the
+  address and undefined-behaviour sanitizers (`SAN=` turns them off; `tools/ui_preview/build.sh` alone runs without).
 - Dependencies are pinned in `platformio.ini`; change them only when necessary. The platform is espressif32 9.0.0
   (Arduino-ESP32 4, ESP-IDF 6.1, prebuilt: its sdkconfig cannot be rebuilt here). `boards/sdkconfig/sdkconfig.h`
   comes first in the include path and overrides what NimBLE-Arduino 2 builds its host from (buffer counts as on
@@ -292,6 +294,8 @@ The public firmware version is SemVer; the single source is `versions.properties
 locally), `build_sha256`; packages and the site include the build, revision and hashes. The site's changelog comes
 from `feat`/`fix`/`perf` commit subjects (`tools/site/changelog.py`; reword or hide a line in
 `tools/site/changelog_edits.json`), so write those summaries for users. Do not treat an identical SemVer as proof of an identical image.
+A push to any other branch, or a pull request from a fork, runs `.github/workflows/test.yml` (translations, host checks,
+all boards; publishes nothing; skipped when only `docs/` or a top-level `.md` changed).
 A push to `main` runs `.github/workflows/pages.yml`: version and translation checks (screens, page, chess), all boards
 and language packages, screenshots, tests, the site, then Pages. Any required failure blocks publishing. A push that
 changes only site files (`tools/site/site_only.py`) skips the boards, screenshots and tests and republishes the

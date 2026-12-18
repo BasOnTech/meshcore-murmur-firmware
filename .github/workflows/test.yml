@@ -1,0 +1,77 @@
+# Checks every push to a branch and every pull request: translations, host checks, all boards. Publishes nothing.
+# main is checked by pages.yml, which runs the same checks before it publishes.
+name: Tests
+
+on:
+  push:
+    branches-ignore: [main]
+    paths-ignore: ['docs/**', '*.md']
+  pull_request:
+    paths-ignore: ['docs/**', '*.md']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    # A pull request from this repository was already checked by its push.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - run: |
+          python tools/build/version.py --check
+          python tools/gen/i18n.py check
+          npm ci --prefix tools
+          node tools/gen/web_i18n.cjs check
+
+  # The real sources on the runner, under the address and undefined-behaviour sanitizers (tests/run.sh).
+  host:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v6
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('platformio.ini') }}
+          restore-keys: pio-
+      - run: pip install platformio
+      - run: pio pkg install -e m9 # the libraries the checks compile (.pio/libdeps/m9)
+      - run: sh tests/run.sh
+
+  firmware:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        env: [m9, heltec_v4, heltec_v4_r8]
+    steps:
+      # The full history: the build number is the commit count (tools/build/version.py build()).
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - uses: actions/cache@v6
+        with:
+          path: ~/.platformio
+          key: pio-${{ hashFiles('platformio.ini') }}
+          restore-keys: pio-
+      - run: pip install platformio esptool
+      - run: pio run -e ${{ matrix.env }}
+      # As pages.yml does: a packaging failure would stop publishing from main.
+      - run: python tools/build/package.py ${{ matrix.env }}
