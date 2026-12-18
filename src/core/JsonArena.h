@@ -45,8 +45,8 @@ class JsonArena : public ArduinoJson::Allocator {
   }
 
  private:
-  static constexpr size_t Header = 4;
-  static size_t round(size_t n) { return (n + 3) & ~size_t(3); }
+  static constexpr size_t Header = sizeof(void*); // keeps blocks aligned: 4 on the boards, 8 on a computer
+  static size_t round(size_t n) { return (n + Header - 1) & ~(Header - 1); }
   bool inside(const void* p) const { return p >= base && p < base + size; }
   uint8_t* base;
   size_t size, used = 0, last = 0;
