@@ -21,7 +21,7 @@ class Preferences {
   String getString(const char* key,const String& d=String()){auto i=store().find(k(key));return i==store().end()?d:String(i->second);}
   size_t putString(const char* key,const String& v){store()[k(key)]=v.c_str();return v.length();}
   size_t getBytesLength(const char* key){auto i=store().find(k(key));return i==store().end()?0:i->second.size();}
-  size_t getBytes(const char* key,void* b,size_t n){auto i=store().find(k(key));if(i==store().end())return 0;n=std::min(n,i->second.size());memcpy(b,i->second.data(),n);return n;}
+  size_t getBytes(const char* key,void* b,size_t n){auto i=store().find(k(key));if(i==store().end())return 0;n=std::min(n,i->second.size());if(n)memcpy(b,i->second.data(),n);return n;}
   size_t putBytes(const char* key,const void* b,size_t n){store()[k(key)]=std::string((const char*)b,n);return n;}
   bool remove(const char* key){return store().erase(k(key));}
 };

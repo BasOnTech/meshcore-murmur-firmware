@@ -11,7 +11,7 @@ bool rating::storeWrite(const uint8_t* d, size_t n) {
 }
 size_t rating::storeRead(uint8_t* d, size_t cap) {
   if(file.size() > cap) return 0;
-  memcpy(d, file.data(), file.size());
+  if(!file.empty()) memcpy(d, file.data(), file.size()); // an empty vector may give a null pointer
   return file.size();
 }
 static int failures = 0;

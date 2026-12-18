@@ -13,8 +13,8 @@ class File {
   if(*mode=='r'&&!previewFs::files().count(name)){open=false;return;}auto& bytes=previewFs::files()[name];if(*mode=='w')bytes.clear();if(*mode=='a')at=bytes.size();}
  explicit operator bool() const{return open;}
  size_t size() const{return previewFs::files()[name].size();}
- size_t read(uint8_t* out,size_t count){if(!open)return 0;auto& data=previewFs::files()[name];count=std::min(count,data.size()-at);memcpy(out,data.data()+at,count);at+=count;return count;}
- size_t write(const uint8_t* bytes,size_t count){if(!open||!writeable)return 0;auto& data=previewFs::files()[name];data.resize(std::max(data.size(),at+count));memcpy(data.data()+at,bytes,count);at+=count;previewFs::written+=count;return count;}
+ size_t read(uint8_t* out,size_t count){if(!open)return 0;auto& data=previewFs::files()[name];count=std::min(count,data.size()-at);if(count)memcpy(out,data.data()+at,count);at+=count;return count;}
+ size_t write(const uint8_t* bytes,size_t count){if(!open||!writeable)return 0;auto& data=previewFs::files()[name];data.resize(std::max(data.size(),at+count));if(count)memcpy(data.data()+at,bytes,count);at+=count;previewFs::written+=count;return count;}
  size_t write(uint8_t byte){return write(&byte,1);}
  size_t print(const String& value){return write((const uint8_t*)value.c_str(),value.length());}
  size_t println(const String& value){return print(value)+write(uint8_t('\n'));}

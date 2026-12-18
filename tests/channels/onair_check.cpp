@@ -13,7 +13,7 @@ static int writes = 0;
 size_t storedSize(const char* path) { return files.count(path) ? files[path].size() : 0; }
 bool readStored(const char* path, const char*, void* out, size_t size) {
   if(storedSize(path) != size) return false;
-  memcpy(out, files[path].data(), size);
+  if(size) memcpy(out, files[path].data(), size);
   return true;
 }
 bool writeStored(const char* path, const char*, const void* data, size_t size) {
@@ -34,7 +34,7 @@ static uint8_t hashOf(const std::string& tag) {
 static void hear(const uint8_t key[16], const std::string& text, float rssi = -90) {
   uint8_t secret[32] = {}, plain[160] = {1, 2, 3, 4, 0}, packet[184];
   memcpy(secret, key, 16);
-  memcpy(plain + 5, text.data(), text.size());
+  if(!text.empty()) memcpy(plain + 5, text.data(), text.size());
   packet[0] = channels::hashOf(key);
   int n = mesh::Utils::encryptThenMAC(secret, packet + 1, plain, 5 + text.size());
   fake += 1000;
