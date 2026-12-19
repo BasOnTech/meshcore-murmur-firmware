@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+"""The MeshCore companion protocol of the chat node (src/mesh/Companion.inc in MeshRadio.cpp) against frames from an
+app, on this computer: tests/companion/build.sh builds the real MeshRadio and MeshCore core with stand-ins for the
+transceiver and the board (tests/companion/host.cpp). tests/run.sh builds it with the address and undefined-behaviour
+sanitizers, so a bad read or write on any frame below ends the program and fails the check.
+
+- What an app does: device query, app start, add a contact and list it, send it a text (a packet goes out), add a
+  channel and read it back, rename the node (it reaches the settings; a name that is not UTF-8 or has a control
+  character does not).
+- Every command code with every length from 1 to 48 bytes, random and zero, frames over the board's limit (ignored)
+  and random frames: each is answered or ignored, only UTF-8 reaches the settings, and afterwards the node still
+  answers as before.
+
+  tests/companion_check.py [--program PATH] [--seed S] [--frames N]
+"""
+import argparse
+import os
+import random
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MAX_FRAME = 176
+OK, ERR, CONTACTS_START, CONTACT, CONTACTS_END, SELF_INFO, SENT = range(7)
+DEVICE_INFO, CHANNEL_INFO = 0x0d, 0x12
+
+
+class Node:
+    def __init__(self, program):
+        self.p = subprocess.Popen([program], stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True,
+                                  errors='surrogateescape')  # bytes that are not UTF-8 stay visible
+        self.last = ''
+
+    def line(self, text):
+        self.last = text
+        try:
+            self.p.stdin.write(text + '\n')
+            self.p.stdin.flush()
+        except BrokenPipeError:
+            self.fail('the program ended')
+        out = self.p.stdout.readline().strip()
+        if not out:
+            self.fail('no answer: the program ended')
+        return out
+
+    def frame(self, data):
+        out = self.line('frame ' + bytes(data).hex()).split()
+        if out[0] != 'OK':
+            self.fail(f'answered {out[0]!r}')
+        frames = [bytes.fromhex(f) for f in out[1:]]
+        if any(not f or len(f) > MAX_FRAME for f in frames):
+            self.fail('a frame back is empty or over the limit')
+        return frames
+
+    def sent(self):
+        return int(self.line('sent').split()[1])
+
+    def fail(self, why):
+        sys.exit(f'FAIL companion: {why} after {self.last[:120]!r}')
+
+
+def expect(node, frames, code, what):
+    if not frames or frames[0][0] != code:
+        node.fail(f'{what}: expected code {code}, got {[f[:2].hex() for f in frames]}')
+    return frames[0]
+
+
+def session(node, key, rng):
+    """What an app does; returns nothing, fails on a wrong answer."""
+    expect(node, node.frame([0x16, 3]), DEVICE_INFO, 'device query')
+    expect(node, node.frame([0x01, 3] + [0] * 6 + list(b'test')), SELF_INFO, 'app start')
+    name = b'Check contact'.ljust(32, b'\0')
+    contact = [0x09] + list(key) + [1, 0, 0xff] + [0] * 64 + list(name) + [0] * 4 + [0] * 8
+    expect(node, node.frame(contact), OK, 'add contact')
+    frames = node.frame([0x04])
+    expect(node, frames, CONTACTS_START, 'list contacts')
+    listed = [f for f in frames if f[0] == CONTACT and f[1:33] == key]
+    if len(listed) != 1 or frames[-1][0] != CONTACTS_END:
+        node.fail('the contact added is not listed once')
+    before = node.sent()
+    text = b'hello ' + str(rng.randrange(10**6)).encode()
+    expect(node, node.frame([0x02, 0, 0] + [1, 0, 0, 0] + list(key[:6]) + list(text)), SENT, 'send text')
+    node.line('wait 500')
+    if node.sent() <= before:
+        node.fail('a text was accepted but no packet went out')
+    secret = bytes(rng.randrange(256) for _ in range(16))
+    expect(node, node.frame([0x20, 1] + list(b'check'.ljust(32, b'\0')) + list(secret)), OK, 'set channel')
+    info = expect(node, node.frame([0x1f, 1]), CHANNEL_INFO, 'get channel')
+    if info[2:7] != b'check' or info[34:50] != secret:
+        node.fail('the channel set is not the one read back')
+    expect(node, node.frame([0x08] + list(b'Murmur check')), OK, 'set name')
+    if '"name":"Murmur check"' not in node.line('settings'):
+        node.fail('the name did not reach the settings')
+    for bad in (b'\xff\xfe', b'ab\xc3', b'a\nb', b'\x7f', b'\xed\xa0\x80'):  # not UTF-8, a control character, a surrogate
+        expect(node, node.frame([0x08] + list(bad)), ERR, f'set name {bad!r}')
+    if node.line('settings') != 'settings':
+        node.fail('a refused name reached the settings')
+
+
+def main():
+    a = argparse.ArgumentParser()
+    a.add_argument('--program')
+    a.add_argument('--seed', type=int, default=1)
+    a.add_argument('--frames', type=int, default=3000)
+    o = a.parse_args()
+    rng = random.Random(o.seed)
+    with tempfile.TemporaryDirectory() as tmp:
+        program = o.program
+        if not program:
+            program = os.path.join(tmp, 'companion')
+            subprocess.run(['sh', str(ROOT / 'tests/companion/build.sh'), program], check=True)
+        node = Node(program)
+        key = bytes(rng.randrange(256) for _ in range(32))
+        session(node, key, rng)
+        malformed = 0
+        for code in range(256):
+            for n in range(1, 49):
+                node.frame([code] + [rng.randrange(256) for _ in range(n - 1)])
+                node.frame([code] + [0] * (n - 1))
+                malformed += 2
+            if node.frame([code] + [rng.randrange(256) for _ in range(MAX_FRAME)]):
+                node.fail('a frame over the limit was answered')
+        for _ in range(o.frames):
+            node.frame([rng.randrange(256) for _ in range(rng.randint(1, MAX_FRAME))])
+            if rng.random() < 0.02:
+                node.line(f'wait {rng.randint(10, 3000)}')
+        asked = node.line('settings')
+        if any('\udc80' <= c <= '\udcff' for c in asked):
+            node.fail('what reached the settings is not UTF-8: ' + asked.encode('utf-8', 'surrogateescape')[:120].hex())
+        session(node, bytes(rng.randrange(256) for _ in range(32)), rng)
+        node.p.stdin.close()
+        if node.p.wait() != 0:
+            sys.exit(f'FAIL companion: the program ended with {node.p.returncode}')
+    print(f'PASS companion: an app session before and after {malformed} malformed frames of every command, '
+          f'256 over the limit and {o.frames} random ones')
+
+
+if __name__ == '__main__':
+    main()

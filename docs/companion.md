@@ -94,4 +94,11 @@ Checked on MeshMesh 0.9.0–0.10.0, before the fork, and not rerun on Murmur as 
   (6 of 6 in a row), path discovery to the repeater. A wrong password: the repeater does not answer and
   the app waits for its timeout (as with stock firmware).
 
+On this computer, in `tests/run.sh` (under the address and undefined-behaviour sanitizers): `tests/companion_check.py`
+builds the real `MeshRadio` (with this protocol) and MeshCore core with stand-ins for the transceiver and the board
+(`tests/companion/`), runs an app session (device query, app start, a contact added and listed, a text sent, a
+channel set and read, the node renamed), then every command code with malformed frames of 1 to 48 bytes, frames over
+the limit and random ones, and the session again. It checks the protocol code, not the radio or another node.
+A name for the node that is not UTF-8 or has a control character is refused (as in the settings).
+
 Not checked from a phone over Bluetooth.

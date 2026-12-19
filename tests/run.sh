@@ -22,4 +22,5 @@ for board in m9 heltec;do
 done
 python3 "$ROOT/tests/duel_check.py" "$B/m9" --games 4
 python3 "$ROOT/tests/dice_check.py" "$B/m9"
+python3 "$ROOT/tests/companion_check.py" # builds the real MeshRadio and MeshCore core (tests/companion)
 echo "PASS all host checks"
