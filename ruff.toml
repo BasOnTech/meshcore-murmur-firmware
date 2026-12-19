@@ -1,0 +1,9 @@
+# Python tools and checks (tools/, tests/): errors only, no style rules. tools/build/format_check.py runs it.
+extend-exclude = ["lib", "vendor-cache", "backups", "artifacts", "logs"]
+
+[lint]
+select = ["E9", "F"]
+
+[lint.per-file-ignores]
+# PlatformIO extra scripts: SCons provides Import and env.
+"tools/build/pio_*.py" = ["F821"]

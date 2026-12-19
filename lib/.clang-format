@@ -1,0 +1,2 @@
+# Vendored libraries keep their upstream formatting (lib/MeshCore/PATCHES.md lists our changes).
+DisableFormat: true

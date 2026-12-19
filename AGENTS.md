@@ -244,6 +244,12 @@ of all networks: each device has one LoRa transceiver, different radio profiles 
 Build the affected boards. Repeat and extend checks for the errors and changes found; do not add tests that merely
 duplicate the implementation.
 
+Style: `.venv/bin/python tools/build/format_check.py [BASE]` (in `test.yml`) runs ruff (`ruff.toml`: errors only) on
+every Python file and clang-format (`.clang-format`) on the C++ lines of `src/` and `tests/` changed since BASE (default:
+where the branch left main); the tree is not reformatted as a whole, generated headers are skipped. Pinned versions:
+`.venv/bin/pip install clang-format==23.1.8 ruff==0.17.8`. Fix the C++ lines with
+`.venv/bin/git-clang-format --binary .venv/bin/clang-format --extensions cpp,h,inc BASE`.
+
 ## Colours and themes
 
 - The colour screen UI (`src/ui/Ui.cpp` and the `Ui*.inc` it includes) takes its colours from a theme:

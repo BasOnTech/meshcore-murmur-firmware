@@ -1,5 +1,6 @@
 # Checks every push to a branch and every pull request: translations, host checks, all boards. Publishes nothing.
-# main is checked by pages.yml, which runs the same checks before it publishes.
+# main is checked by pages.yml, which runs the same checks before it publishes, all but the style check: a change
+# reaches main from a branch that passed it.
 name: Tests
 
 on:
@@ -24,6 +25,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # format_check.py compares with the commit before the push, or where the branch left main
       - uses: actions/setup-python@v7
         with:
           python-version: '3.12'
@@ -32,6 +35,10 @@ jobs:
           python tools/gen/i18n.py check
           npm ci --prefix tools
           node tools/gen/web_i18n.cjs check
+      # ruff on every Python file, clang-format on the C++ lines the push or pull request changes.
+      - run: |
+          pip install clang-format==23.1.8 ruff==0.17.8
+          python tools/build/format_check.py "${{ github.event.pull_request.base.sha || github.event.before }}"
 
   # The real sources on the runner, under the address and undefined-behaviour sanitizers (tests/run.sh).
   host:
