@@ -65,8 +65,8 @@ int floorDiv(long a, long b) {
   if((a % b) && ((a < 0) != (b < 0))) q--;
   return q;
 }
-int clampInt(long v, long lo, long hi) { return v < lo ? lo : v > hi ? hi
-                                                                     : v; }
+int clampInt(int64_t v, long lo, long hi) { return v < lo ? lo : v > hi ? hi
+                                                                        : v; }
 // Codes: a Latin letter, then letters, digits and "_", 7 at most, lower case.
 bool codeOk(const String& c) {
   if(!c.length() || c.length() > CodeBytes || !isalpha((unsigned char)c[0])) return false;
@@ -244,10 +244,10 @@ struct Expr {
     if(isdigit((unsigned char)*p)) {
       long v = 0;
       unsigned k = 0;
-      while(isdigit((unsigned char)*p)) {
-        v = v * 10 + (*p - '0');
+      while(isdigit((unsigned char)*p)) { // up to 5 digits: a longer number is refused, not summed past the type
+        if(k++ < 5) v = v * 10 + (*p - '0');
+        else ok = false;
         p++;
-        if(++k > 5) ok = false;
       }
       return v;
     }
@@ -260,7 +260,7 @@ struct Expr {
       skip();
       if(*p == '*') {
         p++;
-        v = clampInt(v * primary(), -1000000, 1000000);
+        v = clampInt(int64_t(v) * primary(), -1000000, 1000000); // long is 32 bits on the boards
       } else if(*p == '/') {
         p++;
         long b = primary();
