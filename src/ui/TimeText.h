@@ -1,7 +1,7 @@
 #pragma once
 // Hours on the screens in the owner's format (Config::hour12, NVS "hour12", settings "time_format"): "21:05" or
 // "9:05 PM". Only the text changes: times are kept, sent and logged as before. The web page does the same in
-// hourText (web/js/core.js).
+// hourText (web/js/core.js); tests/shared/text_check.py checks both against the same cases.
 #include <Arduino.h>
 #include "core/Config.h"
 #include "i18n/I18n.h"

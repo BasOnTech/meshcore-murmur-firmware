@@ -1,7 +1,7 @@
 #pragma once
 // Distances on the screens in the owner's units (Config::imperial, NVS "imperial", settings "units"): metres and
 // kilometres, or feet and miles. Values are kept and sent in metres; only the text changes. The web page does the
-// same in lengthText (web/js/core.js).
+// same in lengthText (web/js/core.js); tests/shared/text_check.py checks both against the same cases.
 #include <Arduino.h>
 #include "core/Config.h"
 #include "i18n/I18n.h"

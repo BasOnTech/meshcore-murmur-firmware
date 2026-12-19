@@ -11,6 +11,7 @@ sh "$ROOT/tests/radio/area_check.sh"
 sh "$ROOT/tests/channels/names_check.sh"
 sh "$ROOT/tests/ui/theme_check.sh"
 python3 "$ROOT/tests/time/zone_check.py"
+python3 "$ROOT/tests/shared/text_check.py" # needs node
 sh "$ROOT/tests/chess/rating_check.sh"
 sh "$ROOT/tests/chess/sync_check.sh"
 # The screens of both boards, with the checks in their scenarios; the list of screens is shown only when one fails.

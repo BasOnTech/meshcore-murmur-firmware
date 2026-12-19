@@ -223,7 +223,8 @@ of all networks: each device has one LoRa transceiver, different radio profiles 
   UI and simulator). A tool that imports from another folder adds it to `sys.path`
   (e.g. `tools/hw/flash.py` → `tools/build/version.py`). Run them from the repository root.
 - `tests/` — checks that run on the computer alone, against the real sources: `chess/`
-  (rules and rated results), `duel_check.py` (checkers and sea battle), `web/`
+  (rules and rated results), `duel_check.py` (checkers and sea battle), `shared/` (what the screens and the web
+  page both write — distances, times of day — from the same cases in `text_vectors.json`; needs node), `web/`
   (the device page's chat filter and map codec, on data taken from a board). `sh tests/run.sh` runs all of them but
   `web/` (needs `pio run -e m9` first for the libraries).
   It also renders the screens of both boards with the checks in their scenarios, and compiles everything with the

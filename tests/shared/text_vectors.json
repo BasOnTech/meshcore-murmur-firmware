@@ -1,0 +1,32 @@
+{
+  "about": "Texts the screens (src/ui/Units.h, src/ui/TimeText.h) and the web page (lengthText, hourText in web/js/core.js) both write. tests/shared/text_check.py gives each case to both and expects this text from each.",
+  "length": [
+    [0, "metric", "0 m"],
+    [5, "metric", "0 m"],
+    [125, "metric", "120 m"],
+    [999, "metric", "990 m"],
+    [1000, "metric", "1.0 km"],
+    [2449, "metric", "2.4 km"],
+    [9940, "metric", "9.9 km"],
+    [10000, "metric", "10 km"],
+    [35400, "metric", "35 km"],
+    [0, "imperial", "0 ft"],
+    [100, "imperial", "320 ft"],
+    [304, "imperial", "990 ft"],
+    [305, "imperial", "0.2 mi"],
+    [2414, "imperial", "1.5 mi"],
+    [35405, "imperial", "22 mi"]
+  ],
+  "hour": [
+    [21, 5, null, "24h", "21:05"],
+    [21, 5, 30, "24h", "21:05:30"],
+    [10, 0, null, "24h", "10:00"],
+    [23, 59, 59, "24h", "23:59:59"],
+    [0, 0, null, "12h", "12:00 AM"],
+    [9, 5, null, "12h", "9:05 AM"],
+    [11, 59, null, "12h", "11:59 AM"],
+    [12, 0, null, "12h", "12:00 PM"],
+    [21, 5, 30, "12h", "9:05:30 PM"],
+    [23, 59, null, "12h", "11:59 PM"]
+  ]
+}
