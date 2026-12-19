@@ -193,9 +193,14 @@ int main(int argc,char** argv){
  maps.available=true;maps.tileCount=1240;maps.title="Amsterdam";maps.zoom=15;maps.center(52.3731,4.8926);
  navigation.headingValid=true;navigation.heading=37;navigation.calibrated=true;
  // "--dice LANG": the dice of src/games/dice/Dice.cpp as a server for the web page checks: a command a line on stdin, its answer
- // a line on stdout. "loopback" delivers the sheet parts sent so far and hands them back as if the contact sent them.
+ // a line on stdout. "loopback" delivers the sheet parts sent so far and hands them back as if the contact sent them;
+ // "recv PEER TEXT" hands TEXT to the dice as a direct message from contact PEER (hex) and answers "OK recv" with
+ // whether it was a sheet part.
  if(std::string(outDir)=="--dice"){dicer.begin();std::string line;size_t done=0;
   while(std::getline(std::cin,line)){fakeMillis+=2500;
+   if(line.rfind("recv ",0)==0){size_t sp=line.find(' ',5);if(sp==std::string::npos){printf("ERR recv PEER TEXT\n");fflush(stdout);continue;}
+    uint64_t from=strtoull(line.substr(5,sp-5).c_str(),nullptr,16);const Peer* p=meshRadio.findContact(from);
+    bool part=dicer.receive(from,p?p->name:"",line.c_str()+sp+1);dicer.tick();printf("OK recv %d\n",part);fflush(stdout);continue;}
    if(line=="loopback"){while(done<previewSent.size()){PreviewSent p=previewSent[done++];if(p.text.rfind("\xf0\x9f\x8e\xb2",0)!=0)continue;dicer.delivery(p.id,ChatMessage::Delivered);
      const Peer* from=meshRadio.findContact(p.peer);dicer.receive(p.peer,from?from->name:"",p.text.c_str());}dicer.tick();printf("OK loopback\n");fflush(stdout);continue;}
    String r=dicer.command(String(line.c_str()));dicer.tick();printf("%s\n",r.c_str());fflush(stdout);}

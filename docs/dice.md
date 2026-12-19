@@ -174,6 +174,7 @@ Checked on a computer (`tools/ui_preview`, `dice checks passed`): formula rules,
 successes, failure, penalty levels, d100), D&D modifiers rounded down, derived values, reference loops, an
 ability's cost, templates, the sheet line both ways (with escapes), upload in pieces, sending in acknowledged
 parts and gathering them at the receiver, the conversion of a 0.24 `dice.bin`, reply sizes; the M9 and Heltec
-screens. The web section — in a browser against a mock API that runs the
+screens. `tests/dice_check.py` (in `tests/run.sh`, under the sanitizers) rolls random formulas and checks their
+totals, and feeds malformed formulas, damaged sheet lines and bad sheet parts from a contact. The web section — in a browser against a mock API that runs the
 same `Dice.cpp` (rolls, the builder, a cost, sending and receiving). The conversion of old counters was
 confirmed on the M9.

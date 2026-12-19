@@ -21,4 +21,5 @@ for board in m9 heltec;do
  echo "PASS the $board screens"
 done
 python3 "$ROOT/tests/duel_check.py" "$B/m9" --games 4
+python3 "$ROOT/tests/dice_check.py" "$B/m9"
 echo "PASS all host checks"
