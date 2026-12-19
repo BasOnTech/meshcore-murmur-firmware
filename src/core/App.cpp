@@ -452,7 +452,9 @@ String applySettings(JsonObjectConst v) {
     JsonVariantConst value = kv.value();
     if(name == "radio_prev" || name == "radio_trial") continue; // read-only (configJson): radio previous / radio try
     else if(name == "name") {
-      if(!value.is<const char*>() || value.as<String>().length() > 24 || value.as<String>().length() < 1) return "ERR name: 1..24 UTF-8 bytes";
+      const char* v = value.as<const char*>();
+      size_t n = v ? strlen(v) : 0;
+      if(!value.is<const char*>() || n > 24 || n < 1 || !wire::validName(v, n)) return "ERR name: 1..24 UTF-8 bytes";
       strlcpy(next.name, value.as<const char*>(), sizeof(next.name));
     } else if(name == "frequency" || name == "bandwidth") {
       if(!value.is<float>() && !value.is<int>()) return "ERR numeric value required";

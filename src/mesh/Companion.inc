@@ -783,6 +783,10 @@ struct CompanionCore {
       char raw[33] = {};
       memcpy(raw, frame + 1, k);
       copyUtf8(name, raw, sizeof(name));
+      if(!name[0] || !wire::validName(name, strlen(name))) {
+        err(ErrIllegalArg);
+        return;
+      } // as applySettings: what this node advertises must read on every screen
       JsonDocument j;
       j["name"] = name;
       settingsReply(apply(j));

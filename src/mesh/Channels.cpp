@@ -113,10 +113,7 @@ bool plausible(bool data, const uint8_t* plain, size_t length) {
   return false;
 }
 bool validName(const String& name) {
-  if(!name.length() || name.length() > NameBytes || !wire::validUtf8((const uint8_t*)name.c_str(), name.length())) return false;
-  for(unsigned i = 0; i < name.length(); i++)
-    if(uint8_t(name[i]) < 32 || name[i] == 127) return false;
-  return true;
+  return name.length() && name.length() <= NameBytes && wire::validName(name.c_str(), name.length());
 }
 static int hexValue(char c) { return c >= '0' && c <= '9' ? c - '0' : c >= 'a' && c <= 'f' ? c - 'a' + 10
                                                                     : c >= 'A' && c <= 'F' ? c - 'A' + 10

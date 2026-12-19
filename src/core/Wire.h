@@ -42,6 +42,12 @@ inline bool validUtf8(const uint8_t* p, size_t n) {
   }
   return true;
 }
+// A name (of this node, a channel): well-formed UTF-8 without any control character, line break and tab included.
+inline bool validName(const char* p, size_t n) {
+  for(size_t i = 0; i < n; i++)
+    if(uint8_t(p[i]) < 0x20 || p[i] == 0x7f) return false;
+  return validUtf8((const uint8_t*)p, n);
+}
 // The start of the character before byte `size` (a multi-byte character is not cut).
 inline size_t previousCharacter(const char* p, size_t size) {
   if(!size) return 0;
