@@ -171,10 +171,8 @@ bool get(const char* url, Sink& sink, int& code, char* error) {
     if(code < 0) snprintf(error, 64, "%s", HTTPClient::errorToString(code).c_str());
     else snprintf(error, 64, "HTTP %d", code);
     http->end();
-    if(code < 0) {
-      tls->stop();
-      plain->stop();
-    }
+    tls->stop(); // the rest of an error page would be read as the answer to the next request
+    plain->stop();
     return false;
   }
   int length = http->getSize();
