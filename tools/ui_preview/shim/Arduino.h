@@ -23,13 +23,14 @@ inline float degrees(float r){return r*180/float(M_PI);}
 #ifndef pgm_read_byte
 #define pgm_read_byte(a) (*(const unsigned char*)(a))
 #define pgm_read_word(a) (*(const unsigned short*)(a))
-#define pgm_read_dword(a) (*(const unsigned long*)(a))
+#define pgm_read_dword(a) (*(const uint32_t*)(a)) // 4 bytes, as on the board (unsigned long is 8 here)
 #endif
 using std::min;using std::max;
 template<class T,class L,class H> auto constrain(T v,L lo,H hi)->decltype(v+lo+hi){return v<lo?lo:v>hi?hi:v;}
 uint32_t millis();
 inline uint32_t micros(){return millis()*1000;}
 inline void delay(uint32_t){}
+inline char* ltoa(long v,char* out,int base){if(base==10)snprintf(out,24,"%ld",v);else{char b[66];int n=0;unsigned long u=v<0&&base==10?-v:(unsigned long)v;do{b[n++]="0123456789abcdefghijklmnopqrstuvwxyz"[u%base];u/=base;}while(u);int i=0;while(n)out[i++]=b[--n];out[i]=0;}return out;}
 #define OUTPUT 1
 #define LOW 0
 #define HIGH 1
