@@ -114,8 +114,8 @@ Communicate with the user in English. Carry agreed changes through to build, ins
 devices are available. Distinguish between an implemented feature, a successful build, installed firmware and
 confirmed hardware operation.
 
-Current results and limitations are in `docs/verification.md`, `artifacts/release-check.json` and
-`artifacts/hardware-finish.json`. Do not present old reports or an identical version string as verification of a new
+Current results and limitations are in `docs/verification.md`. The full hardware pass also writes
+`artifacts/release-check.json` and `artifacts/hardware-finish.json` (local, absent where it was not run). Do not present old reports or an identical version string as verification of a new
 package.
 
 ## Repository

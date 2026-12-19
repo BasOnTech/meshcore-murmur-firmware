@@ -3,6 +3,27 @@
 What was checked on the boards for each Murmur release, newest first. Building or packaging an image is not a
 hardware check, and a result belongs to the image it was taken on, not to every image with the same version.
 
+> **After 1.13.0, M9 (19 December 2026): "What's new" before an update.** cd90530 with the change uncommitted, installed
+> on the user's M9 (v1.1) with `pio run -e m9 -t upload`; the Heltec V4 and V4-R8 were only built and the full pass was not
+> run. The page was then opened with MNU. The site had no `firmware/changes.txt` yet, so a test
+> build counted itself as 1.0.0, and after the first check downloaded the site's `changelog.json` in its place and put the
+> real list of 17 versions in the buffer. Over HTTPS: the missing file (HTTP 404) left the update offered; OK on the empty
+> page checked again and got the 47 KB file, cut at the 16 KB of the buffer; the page scrolled by rows and pages to its
+> last row (USB `uikey`) and looked right in a screenshot. Found there: after an HTTP error the next request on the same
+> connection read the rest of the error page and failed; `get()` in `src/net/Internet.cpp` now closes it. The
+> two buttons that replaced MNU (Install and What's new) and the hint below the saved networks on Internet over Wi-Fi are
+> in the last image installed (boot 506, 132 messages kept) but were looked at only in the preview. Not checked: the
+> published `changes.txt` itself, the physical keys.
+
+> **After 1.13.0, M9 (19 December 2026): text commands from a table.** 88 safe USB commands answered the same on an M9
+> before and after a6d0745; four differed only in live data (packets heard, a long reply cut by the USB-serial bridge).
+> Commands that change or erase something were compared only by their names and order. No hardware check is recorded for
+> the node name check (51fdee6) and the dice formula fix (3b729cf) of the same day: they are checked on the computer
+> (`tests/companion_check.py`, `tests/dice_check.py`).
+
+> **1.13.0 (16 December 2026): no hardware check recorded** for the Join button under a channel link (98b1868), the tiles
+> loaded over Wi-Fi in Saved maps (42ebe1d) and the text of the empty list (0f87f66).
+
 > **After 1.12.0, M9 (16 December 2026): line breaks in the chat composer.** 8b938a4 with uncommitted changes installed on
 > the user's M9 (v1.1) with `pio run -e m9 -t upload` (boot 491). The physical Shift+Enter arrived as a plain Enter
 > (0x0d), so CTRL breaks the line. Over USB key events CTRL in typed text put a line break at the cursor, and with
@@ -49,6 +70,18 @@ hardware check, and a result belongs to the image it was taken on, not to every 
 > 12-hour screens of the M9 and the Heltec were looked at only in the preview, the web page only in the demo in
 > Chrome. The Heltec V4 and V4-R8 were only built; the full pass was not run.
 
+> **After 1.11.0, M9 (15 December 2026): firmware update over Wi-Fi.** 3aee3f5 with the uncommitted updater, installed on
+> the user's M9 (v1.1) with `pio run -t upload`; the full pass was not run. The published site had no `bytes` in `release.json` yet, so a
+> test build filled in the size and treated the published build 523 as newer; everything else was the shipped code.
+> Over HTTPS from the site: the release was found 15 s after Wi-Fi was turned on, with Home still on Chats; a wrong
+> SHA-256 was refused after the whole download and the running firmware stayed; cancelling at 10 % stopped it; the update
+> started with the menu keys (USB `uikey`) took 2 min 11 s for 3.5 MB, restarted into build 523 in the second slot and kept
+> 271 messages, the contacts and NVS. An image that calls `abort()` at the start, written to the free slot over USB
+> and chosen for booting, crashed once and the bootloader went back to the old firmware (`went_back` true). A trial image
+> was confirmed by a requested restart before 30 s and, in another run, at 30 s. Not checked: an update between two builds
+> that both have the updater with the published `release.json`, on battery, with a weak network, LoRa traffic
+> during a download, the physical keys.
+
 > **After 1.11.0, M9 (15 December 2026): a channel left returns to the ones heard on air.** An uncommitted image on
 > e14f1ae installed on the user's M9 (v1.1) with `pio run -e m9 -t upload` (boot 450); the Heltec V4 targets were only
 > built and the full pass was not run. Over USB `#pi4fld`, heard on air, was joined (gone from the list), left (listed
@@ -68,6 +101,11 @@ hardware check, and a result belongs to the image it was taken on, not to every 
 > 445) with its 131 messages and 6 channels; internal heap as before, 47 KB more PSRAM for 64 heard channels. That the
 > listed names open real keys: the 104 keys published on meshwiki.nl equal the ones derived from the names. Not checked:
 > a name learned from a chat naming a channel, the full list of 64, and the time the attempts take.
+
+> **After 1.11.0, M9 (13 and 15 December 2026): battery percentage from the cell's measured curve.** A full 51-hour
+> discharge of the M9 gave the curve (8a1c84a): the generic one before it read 35 % at 3.70 V with about 7 % left. The
+> cell reads about 4.30 V right after a full charge, so the curve now goes on to there (81fca14). A second discharge, 25
+> hours down to 3.88 V, matched the expected charge within 1-2 points. Not checked: another M9's cell, the Heltec.
 
 > **After 1.10.1, M9 (11 December 2026): the chat history read at start without a heap allocation per key.** An
 > uncommitted image on 6f24f5a installed on the user's M9 (v1.1) with `pio run -e m9 -t upload` (boot 430); the
@@ -127,6 +165,14 @@ hardware check, and a result belongs to the image it was taken on, not to every 
 > Panning and zooming after it showed complete views (screenshot); no restart, RX 10 / TX 1 during the checks.
 > Not checked: other SD cards at 20 MHz (the fallback to 4 MHz has not run), LoRa reception while a view loads,
 > the physical keys.
+
+> **After 1.10.0, M9 (10 December 2026): battery percentage on plugging in and out.** Installed on the user's M9
+> (v1.1) with `pio run -e m9 -t upload`; the Heltec V4 was only built (it has no USB sense pin, unchanged). Before,
+> 49 % became 74 % on plugging in. With the charger's lift taken off (`Hardware::batterySample`, `docs/power.md`):
+> 61 % on battery stayed 61 % on plugging in; the charger lifted the measured voltage by about 140–150 mV. Unplugging
+> after a charge first read 72 % falling every few seconds against 66 % on the charger, from the cell's raised
+> voltage; with the estimate held for 5 minutes after unplugging the user saw the percentage stay steady both ways.
+> Not checked: a full charge to 100 % (the lift's fade above 4.17 V), the Heltec, the full pass.
 
 > **After 1.9.0, M9 (9 December 2026): radio area.** Uncommitted images on e079901 installed on the user's M9 (v1.1)
 > with `pio run -e m9 -t upload`; the Heltec V4 and V4-R8 were only built and rendered in the preview. The full pass
@@ -218,14 +264,6 @@ hardware check, and a result belongs to the image it was taken on, not to every 
 > homing; BACK back to the card) and over USB (`radar do {"action":"track","node":ID}`); pings stop when homing
 > ends. Not checked: the trend while walking, the airtime pause near the EU limit, the Heltec's "Track (radar)".
 
-> **After 1.10.0, M9 (10 December 2026): battery percentage on plugging in and out.** Installed on the user's M9
-> (v1.1) with `pio run -e m9 -t upload`; the Heltec V4 was only built (it has no USB sense pin, unchanged). Before,
-> 49 % became 74 % on plugging in. With the charger's lift taken off (`Hardware::batterySample`, `docs/power.md`):
-> 61 % on battery stayed 61 % on plugging in; the charger lifted the measured voltage by about 140–150 mV. Unplugging
-> after a charge first read 72 % falling every few seconds against 66 % on the charger, from the cell's raised
-> voltage; with the estimate held for 5 minutes after unplugging the user saw the percentage stay steady both ways.
-> Not checked: a full charge to 100 % (the lift's fade above 4.17 V), the Heltec, the full pass.
-
 > **After 1.1.0, M9 (1 December 2026): battery log, spectrum analyser, low battery, blocking, airtime, packet log.**
 > Installed on the user's M9 (v1.1) with `pio run -e m9 -t upload` (application only; settings and data kept); the
 > Heltec V4 and V4-R8 were only built, not flashed. The full pass (`finish_on_hardware.py`) was not run.
@@ -253,38 +291,18 @@ hardware check, and a result belongs to the image it was taken on, not to every 
 > checked only up to the armed confirmation (BACK left all 192 contacts); erasing was run in the preview, not on the
 > board, to keep the user's contacts; `forget all` over USB does the same.
 
-> Firmware update over Wi-Fi (2026-12-15, the user's M9 v1.1, development 3aee3f5 with the uncommitted updater, flashed
-> with `pio run -t upload`; the full pass was not run). The published site had no `bytes` in `release.json` yet, so a
-> test build filled in the size and treated the published build 523 as newer; everything else was the shipped code.
-> Over HTTPS from the site: the release was found 15 s after Wi-Fi was turned on, with Home still on Chats; a wrong
-> SHA-256 was refused after the whole download and the running firmware stayed; cancelling at 10 % stopped it; the update
-> started with the menu keys (USB `uikey`) took 2 min 11 s for 3.5 MB, restarted into build 523 in the second slot and kept
-> 271 messages, the contacts and NVS. An image that calls `abort()` at the start, written to the free slot over USB
-> and chosen for booting, crashed once and the bootloader went back to the old firmware (`went_back` true). A trial image
-> was confirmed by a requested restart before 30 s and, in another run, at 30 s. Not checked: an update between two builds
-> that both have the updater with the published `release.json`, on battery, with a weak network, LoRa traffic
-> during a download, the physical keys.
-
-> "What's new" before an update (2026-12-19, the user's M9 v1.1, development cd90530 with the change uncommitted,
-> flashed with `pio run -t upload`; the full pass was not run). The site had no `firmware/changes.txt` yet, so a test
-> build counted itself as 1.0.0, and after the first check downloaded the site's `changelog.json` in its place and put the
-> real list of 17 versions in the buffer. Over HTTPS: the missing file (HTTP 404) left the update offered; OK on the empty
-> page checked again and got the 47 KB file, cut at the 16 KB of the buffer; the page scrolled by rows and pages to its
-> last row (USB `uikey`) and looked right in a screenshot. Found there: after an HTTP error the next request on the same
-> connection read the rest of the error page and failed; `get()` in `src/net/Internet.cpp` now closes it. Not checked: the
-> published `changes.txt` itself, the physical keys.
-
 ## Not checked on hardware
 
 Open for the current firmware on the M9 and Heltec V4:
 
+- everything on the Heltec V4: the current firmware was only built for it, and its screens rendered on a computer;
 - a GPS fix under open sky, compass accuracy and axis orientation;
 - LoRa range, forwarding through a third repeater, a repeater forwarding or refusing by region;
 - radar direction finding and the CSI motion threshold with a person walking between the boards;
 - homing on a repeater while walking (the trend towards and away from it), and its pause near the airtime limit;
 - the physical buttons of the boards (checks use USB key events);
-- the MeshCore apps from a phone over Bluetooth;
-- the Heltec V4 battery voltage against a voltmeter, battery drain over a night on battery;
+- the MeshCore apps from a phone over Bluetooth, other than MeshCore One on an iPhone (used by the owner, 1.9.0);
+- the Heltec V4 battery voltage against a voltmeter and its drain on battery;
 - a blocked node's packets dropped on air (needs a second board);
 - malformed chess record pieces sent over the radio (on the computer only: `tests/chess/sync_check.sh`);
 - installing a language from the site;
