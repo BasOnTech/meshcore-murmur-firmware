@@ -4,7 +4,6 @@
 let mapPick='',mapHits=[],mapPath=null,mapTypes=store('map-types')||{1:true,2:true,3:true,4:true};
 const ZMIN=3,ZMAX=18,boardMaps=()=>!!(auth&&!standaloneMode&&mapInfo.available);
 const mapKind=p=>[2,3,4].includes(p.type)?p.type:1,mapPeers=()=>peers.filter(p=>p.position&&mapTypes[mapKind(p)]);
-function fmtSize(n){return n>=1073741824?L`${(n/1073741824).toFixed(1)} GB`:L`${Math.max(1,Math.round(n/1048576))} MB`}
 let areasTimer=0,areasCounting=false;
 const areaName=a=>a.id==='web'?L('Loaded over Wi-Fi'):a.name;
 async function loadAreas(){if(boardMaps())try{areas=await request('/api/maps/areas')}catch{areas=[]}else areas=[];
