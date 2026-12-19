@@ -6,7 +6,7 @@
 
 The versions are pinned (pip install clang-format==23.1.8 ruff==0.17.8): another clang-format version formats a few
 constructs differently. Both are taken from this Python's bin folder first, then from PATH.
-Fix what clang-format reports with: git clang-format --extensions cpp,h,inc BASE
+Fix what clang-format reports, with the changes staged: git clang-format --extensions cpp,h,inc BASE
 """
 import shutil
 import subprocess
@@ -70,7 +70,7 @@ def clang_format(base):
         print(f'PASS clang-format: {len(files)} changed files')
         return True
     print(out)
-    print('FAIL clang-format: the lines above differ from .clang-format; fix them with '
+    print('FAIL clang-format: the lines above differ from .clang-format; fix them (staged first) with '
           f'git clang-format --extensions cpp,h,inc {base[:12]}')
     return False
 

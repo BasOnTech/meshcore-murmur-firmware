@@ -205,6 +205,10 @@ of all networks: each device has one LoRa transceiver, different radio profiles 
   dice) are closed while paging through — a click goes to the next screen, a hold opens it (`appOpen`); add new such
   screens to `appPage()`. With `config.doubleBack` (NVS `dbl_back`, off by default) a click waits 0.4 s and a second
   click is `stepBack()`: add new nested states to `stepBack()`.
+- The text commands of USB, BLE and the web page: the table in `executeCommand` (`src/core/App.cpp`, matching in
+  `src/core/Commands.h`): a new command is an entry (Exact, Prefix: the handler gets the rest, Family: `x` or
+  `x ...`, the whole line); the first entry a line matches runs, so one a later entry would also match comes first.
+  Add it to the help reply at the end too.
 - `web/` — the source of the web interface, one page written in parts: `web/index.html` (the markup) names
   `web/css/page.css` and the script files `web/js/*.js` with `<!--@include PATH-->` lines. The scripts run in that
   order as one script, so a part may use what an earlier one defines at the top level; a new section goes into the
@@ -223,7 +227,7 @@ of all networks: each device has one LoRa transceiver, different radio profiles 
   UI and simulator). A tool that imports from another folder adds it to `sys.path`
   (e.g. `tools/hw/flash.py` → `tools/build/version.py`). Run them from the repository root.
 - `tests/` — checks that run on the computer alone, against the real sources: `chess/`
-  (rules and rated results), `duel_check.py` (checkers and sea battle), `shared/` (what the screens and the web
+  (rules and rated results), `core/` (how a command line matches the table of `core/Commands.h`), `duel_check.py` (checkers and sea battle), `shared/` (what the screens and the web
   page both write — distances, times of day — from the same cases in `text_vectors.json`; needs node), `web/`
   (the device page's chat filter and map codec, on data taken from a board). `sh tests/run.sh` runs all of them but
   `web/` (needs `pio run -e m9` first for the libraries).
@@ -248,7 +252,7 @@ duplicate the implementation.
 Style: `.venv/bin/python tools/build/format_check.py [BASE]` (in `test.yml`) runs ruff (`ruff.toml`: errors only) on
 every Python file and clang-format (`.clang-format`) on the C++ lines of `src/` and `tests/` changed since BASE (default:
 where the branch left main); the tree is not reformatted as a whole, generated headers are skipped. Pinned versions:
-`.venv/bin/pip install clang-format==23.1.8 ruff==0.17.8`. Fix the C++ lines with
+`.venv/bin/pip install clang-format==23.1.8 ruff==0.17.8`. Fix the C++ lines, with the changes staged, with
 `.venv/bin/git-clang-format --binary .venv/bin/clang-format --extensions cpp,h,inc BASE`.
 
 ## Colours and themes

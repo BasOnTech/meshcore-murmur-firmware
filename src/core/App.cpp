@@ -1,5 +1,6 @@
 #include "mesh/HistoryJson.h"
 #include "core/JsonText.h"
+#include "core/Commands.h"
 #include "core/Version.h"
 #include <Utils.h>
 #include <esp_ota_ops.h>
@@ -734,318 +735,351 @@ void restartTick() {
     ESP.restart();
   }
 } // what is saved a moment later (contacts, counters, games) is written first
-String executeCommand(const String& input) {
-  String line = input;
-  line.trim();
-  if(line.startsWith("map ")) return maps.command(line);
-  if(line == "internet" || line.startsWith("internet ")) return internet.command(line);
-#if !defined(MM_COMPACT)
-  if(line == "update" || line.startsWith("update ")) return updater::command(line);
-#endif
-  if(line == "chess" || line.startsWith("chess ")) return chessNet.command(line);
-  if(line == "pet" || line.startsWith("pet ")) return creature.command(line);
-  if(line == "dice" || line.startsWith("dice ")) return dicer.command(line);
-  if(line == "duel" || line.startsWith("duel ")) return duels.command(line);
-  if(line == "tour" || line.startsWith("tour ")) return tour::net.command(line);
-  if(line == "ui") return uiStatus();
-  if(line == "navigation") return navigation.info();
-  if(line == "radar") return radar.json();
-  if(line == "radar web" || line.startsWith("radar do ")) return webRadarCommand(line);
-  if(line == "connections") return connectionCredentials(); // Wi-Fi password and BLE PIN: USB or a paired BLE client
-  if(line == "calibrate start") {
-    if(!hardware.compassOk) return "ERR compass unavailable";
-    navigation.start();
-    return "OK rotate device in all directions for at least 20 seconds";
+namespace {
+using commands::Args;
+using commands::Exact;
+using commands::Family;
+using commands::Prefix;
+
+// A node ID of hex digits ("resetpath", "forget", "send"): 0 when it is not one.
+uint64_t nodeId(const String& hex) {
+  char* end = nullptr;
+  uint64_t id = strtoull(hex.c_str(), &end, 16);
+  return !id || !end || *end || hex.length() > 16 ? 0 : id;
+}
+// "NODE_ID [WHAT]" of "favourite" and "telemetry": the ID's hex and what follows it.
+void idAndRest(const String& args, String& hex, String& what) {
+  String rest = args;
+  rest.trim();
+  int at = rest.indexOf(' ');
+  hex = at < 0 ? rest : rest.substring(0, at);
+  what = at < 0 ? String() : rest.substring(at + 1);
+}
+String clockSet(const Args& a) {
+  JsonDocument d;
+  if(deserializeJson(d, a.rest) || !d["unix"].is<uint32_t>()) return "ERR clock JSON unix seconds";
+  return hardware.setUtc(d["unix"], d["source"] == "phone" ? "phone" : "manual", true) ? "OK UTC clock synchronized" : "ERR clock range 2025..2038";
+}
+String roleSet(const Args& a) {
+  const String& r = a.rest;
+  return setRole(r == "normal" ? RoleNormal : r == "repeater" ? RoleRepeater
+                                            : r == "room"     ? RoleRoom
+                                                              : RoleCount);
+}
+// The server's MeshCore CLI as the local admin. Untrimmed: "set guest.password " clears it.
+String serverCli(const Args& a) {
+  if(!meshServer.running()) return "ERR server role is not running";
+  int at = a.input.indexOf("server cli ");
+  return meshServer.command(a.input.substring(at + 11));
+}
+String serverPost(const Args& a) {
+  if(!meshServer.room()) return "ERR room server role is not running";
+  return meshServer.post(a.rest) ? "OK post stored" : "ERR post: 1-151 UTF-8 bytes";
+}
+// core/TimeZone.h: "timezone" shows the zone, "timezone list" lists them, "timezone CODE" sets it ("fixed": none).
+String timezoneCommand(const Args& a) {
+  const String& line = a.line;
+  JsonDocument d;
+  if(line == "timezone list") {
+    JsonArray l = d.to<JsonArray>();
+    time_t now = time(nullptr);
+    for(int i = 0; i < zones::Count; i++) {
+      uint8_t z = zones::order[i];
+      JsonObject o = l.add<JsonObject>();
+      o["code"] = zones::list[z].code;
+      o["name"] = zones::list[z].name;
+      o["offset"] = zones::list[z].offset; // standard time
+      o["dst"] = zones::list[z].rule != zones::NoDst;
+      o["now"] = zones::offsetAt(z, config.utcOffset, now);
+    }
+  } else if(line == "timezone") {
+    d["time_zone"] = zones::list[config.zone].code;
+    d["name"] = zones::list[config.zone].name;
+    d["utc_offset"] = config.utcOffset;
+    d["local_offset"] = config.offsetAt(time(nullptr));
+  } else {
+    String code = line.substring(9);
+    d["time_zone"] = code == "fixed" ? "" : code;
+    String r = applySettings(d.as<JsonObjectConst>());
+    return r.startsWith("OK") ? "OK timezone " + String(zones::list[config.zone].code) + " " + String(config.offsetAt(time(nullptr))) + " min" : r;
   }
-  if(line == "calibrate finish") return navigation.finish() ? "OK compass calibration saved" : "ERR calibration needs 20 samples and wider rotation";
-  if(line == "clock") return hardware.clockInfo();
-  if(line.startsWith("clock ")) {
-    JsonDocument d;
-    if(deserializeJson(d, line.substring(6)) || !d["unix"].is<uint32_t>()) return "ERR clock JSON unix seconds";
-    return hardware.setUtc(d["unix"], d["source"] == "phone" ? "phone" : "manual", true) ? "OK UTC clock synchronized" : "ERR clock range 2025..2038";
-  }
-  if(line == "status") return statusJson();
-  if(line == "battery log") return battlog::json();
-  if(line == "block" || line.startsWith("block ")) return blocklist::command(line);
-  if(line == "alias" || line.startsWith("alias ")) return aliases::command(line);
-  if(line == "chatsound" || line.startsWith("chatsound ")) return chatSound::command(line);
-  if(line == "airtime") return airtime::json();
-  if(line == "packets" || line.startsWith("packets ")) return packetlog::json(line.length() > 8 ? constrain(line.substring(8).toInt(), 1, int(packetlog::Max)) : packetlog::Max);
-  if(line.startsWith("battery simulate ")) return battlog::simulate(line.substring(17));
-  if(line == "battery guard") return battlog::guardJson();
-#if !defined(MM_COMPACT)
-  if(line == "spectrum") return spectrum::json();
-#endif
-  if(line == "role") return String("{\"role\":\"") + roleName(config.role) + "\",\"roles\":[\"normal\",\"repeater\",\"room\"]}";
-  if(line.startsWith("role ")) {
-    String r = line.substring(5);
-    return setRole(r == "normal" ? RoleNormal : r == "repeater" ? RoleRepeater
-                                              : r == "room"     ? RoleRoom
-                                                                : RoleCount);
-  }
-  // Repeater or room server: status (no passwords), its passwords, its MeshCore CLI as the local admin, a room post.
-  if(line == "server") return meshServer.json();
-  if(line == "server secrets") return meshServer.json(true);
-  if(line.startsWith("server cli ")) {
-    if(!meshServer.running()) return "ERR server role is not running";
-    int at = input.indexOf("server cli ");
-    return meshServer.command(input.substring(at + 11));
-  } // untrimmed: "set guest.password " clears it
-  if(line.startsWith("server post ")) {
-    if(!meshServer.room()) return "ERR room server role is not running";
-    return meshServer.post(line.substring(12)) ? "OK post stored" : "ERR post: 1-151 UTF-8 bytes";
-  }
-  if(line == "config") return configJson();
-  if(line.startsWith("radio ")) return radioCommand(line);
-  if(line == "timezone" || line.startsWith("timezone ")) { // core/TimeZone.h: shows, lists ("list") or sets the zone
-    JsonDocument d;
-    if(line == "timezone list") {
-      JsonArray l = d.to<JsonArray>();
-      time_t now = time(nullptr);
-      for(int i = 0; i < zones::Count; i++) {
-        uint8_t z = zones::order[i];
-        JsonObject o = l.add<JsonObject>();
-        o["code"] = zones::list[z].code;
-        o["name"] = zones::list[z].name;
-        o["offset"] = zones::list[z].offset; // standard time
-        o["dst"] = zones::list[z].rule != zones::NoDst;
-        o["now"] = zones::offsetAt(z, config.utcOffset, now);
-      }
-    } else if(line == "timezone") {
-      d["time_zone"] = zones::list[config.zone].code;
-      d["name"] = zones::list[config.zone].name;
-      d["utc_offset"] = config.utcOffset;
-      d["local_offset"] = config.offsetAt(time(nullptr));
-    } else {
-      String code = line.substring(9);
-      d["time_zone"] = code == "fixed" ? "" : code;
-      String r = applySettings(d.as<JsonObjectConst>());
-      return r.startsWith("OK") ? "OK timezone " + String(zones::list[config.zone].code) + " " + String(config.offsetAt(time(nullptr))) + " min" : r;
+  return jsonText(d);
+}
+// mesh/RadioArea.h: "area" shows it, "area list" lists them (in the lists' order, for the web page), "area CODE" sets it.
+String areaCommand(const Args& a) {
+  const String& line = a.line;
+  JsonDocument d;
+  if(line == "area list") {
+    JsonArray l = d.to<JsonArray>();
+    for(uint8_t i : radioarea::order) {
+      JsonObject o = l.add<JsonObject>();
+      o["code"] = radioarea::list[i].code;
+      o["name"] = radioarea::list[i].name;
+      o["bands"] = radioarea::bandsText(i);
+      if(radioarea::list[i].preset) o["preset"] = radioarea::list[i].preset;
     }
     return jsonText(d);
   }
-  if(line == "area" || line.startsWith("area ")) { // mesh/RadioArea.h: "area" shows it, "area list" lists them, "area CODE" sets it
-    if(line == "area list") { // in the lists' order, for the web page
-      JsonDocument d;
-      JsonArray l = d.to<JsonArray>();
-      for(uint8_t a : radioarea::order) {
-        JsonObject o = l.add<JsonObject>();
-        o["code"] = radioarea::list[a].code;
-        o["name"] = radioarea::list[a].name;
-        o["bands"] = radioarea::bandsText(a);
-        if(radioarea::list[a].preset) o["preset"] = radioarea::list[a].preset;
-      }
-      return jsonText(d);
-    }
-    if(line == "area") {
-      uint8_t a = radioarea::known(config.area) ? config.area : 0;
-      JsonDocument d;
-      d["area"] = radioarea::list[a].code;
-      d["name"] = radioarea::list[a].name;
-      d["bands"] = radioarea::bandsText(a);
-      d["tx_allowed"] = config.canTransmit();
-      return jsonText(d);
-    }
-    JsonDocument d;
-    d["area"] = line.substring(5);
-    String r = applySettings(d.as<JsonObjectConst>());
-    return r.startsWith("OK") ? "OK area " + String(radioarea::list[config.area].code) + " " + String(config.frequency, 3) + " MHz" : r;
+  if(line == "area") {
+    uint8_t i = radioarea::known(config.area) ? config.area : 0;
+    d["area"] = radioarea::list[i].code;
+    d["name"] = radioarea::list[i].name;
+    d["bands"] = radioarea::bandsText(i);
+    d["tx_allowed"] = config.canTransmit();
+    return jsonText(d);
   }
-  // Backup (docs/backup.md): the node key (USB, a paired BLE client, the access point: Portal.cpp) and a contact of a backup.
-  if(line == "identity") {
-    String k = meshRadio.privateKeyText();
-    return k.length() ? "{\"private_key\":\"" + k + "\",\"public_key\":\"" + meshRadio.publicKeyText() + "\"}" : "ERR identity unavailable";
-  }
-  if(line.startsWith("identity set ")) {
-    int r = meshRadio.restoreKey(line.substring(13));
-    if(r == 1) restartAt = millis() + 1500;
-    return r == 1 ? "OK identity saved; restarting" : r == 0  ? "OK identity unchanged"
-                                                    : r == -1 ? "ERR identity: 128 hexadecimal digits of a MeshCore private key"
-                                                              : "ERR identity storage";
-  }
-  if(line.startsWith("contact add ")) {
-    JsonDocument d;
-    uint8_t key[32];
-    const char* k = nullptr;
-    bool ok = !deserializeJson(d, line.substring(12)) && (k = d["key"]) && strlen(k) == 64;
-    for(int i = 0; ok && i < 64; i++) ok = isxdigit((unsigned char)k[i]);
-    if(!ok || !mesh::Utils::fromHex(key, 32, k)) return "ERR contact add {key,name[,type,lat,lon,telemetry,favourite]}";
-    return meshRadio.learnContact(key, d["name"] | "", d["type"] | 1, lroundf((d["lat"] | 0.0f) * 1e6f), lroundf((d["lon"] | 0.0f) * 1e6f), d["telemetry"] | 0, d["favourite"] | false) ? "OK contact saved" : "ERR contact: the normal mode, type 1..4";
-  }
-  if(line == "wardrive") return wardrive::json();
-  if(line.startsWith("wardrive do ")) {
-    JsonDocument d;
-    if(deserializeJson(d, line.substring(12)) || !d.is<JsonObject>()) return "ERR wardrive do {JSON}";
-    return wardrive::command(d.as<JsonObjectConst>());
-  }
-  if(line.startsWith("wardrive log ")) return wardrive::log(line.substring(13));
-  if(line == "people") return people::json();
-  if(line.startsWith("people do ")) {
-    JsonDocument d;
-    if(deserializeJson(d, line.substring(10)) || !d.is<JsonObject>()) return "ERR people JSON";
-    return people::command(d.as<JsonObjectConst>());
-  }
-  if(line == "quick") return quickSend::json();
-  if(line.startsWith("quick do ")) {
-    JsonDocument d;
-    if(deserializeJson(d, line.substring(9)) || !d.is<JsonObject>()) return "ERR quick do {JSON}";
-    return quickSend::command(d.as<JsonObjectConst>());
-  }
-  if(line == "messages") return messagesJson();
-  // One message off this device (the web page's message page, as the M9's message menu): its source, session and
-  // id as "messages" gives them. A message still being sent stays.
-  if(line.startsWith("message delete ")) {
-    static uint64_t source;
-    static uint32_t session, id;
-    char* end = nullptr;
-    const char* s = line.c_str() + 15;
-    source = strtoull(s, &end, 16);
-    bool ok = end != s && *end == ' ';
-    if(ok) session = strtoul(s = end + 1, &end, 10), ok = end != s && *end == ' ';
-    if(ok) id = strtoul(s = end + 1, &end, 10), ok = end != s && !*end;
-    if(!ok) return "ERR message delete SOURCE SESSION ID";
-    unsigned n = meshRadio.eraseHistory([](const ChatMessage& m, uint64_t) { return m.source == source && m.session == session && m.id == id; }, 0);
-    return n ? "OK message deleted" : "ERR no such message, or it is still being sent";
-  }
-  if(line.startsWith("messages ")) return messagesJson(MeshRadio::chatId(line.c_str() + 9)); // one conversation
-  if(line == "nodes") return nodesJson();
-  if(line == "channels") return channelsJson(true); // USB and a paired BLE client: the private links too
-  if(line == "regions") return regions::json();
-  if(line == "regions find") return config.role != RoleNormal ? "ERR mode: the region search needs the normal mode" : regions::find() ? "OK region search started"
-                                                                                                                                      : "ERR radio offline";
-  if(line.startsWith("channel do ")) {
-    JsonDocument d;
-    if(deserializeJson(d, line.substring(11)) || !d.is<JsonObject>()) return "ERR channel do {JSON}";
-    return channelCommand(d.as<JsonObjectConst>());
-  }
-  if(line == "hello") return meshRadio.sendHello() ? "OK hello queued" : "ERR hello failed";
-  if(line == "position") return meshRadio.sendPosition() ? "OK position queued" : "ERR position needs GPS fix";
-  if(line == "txframe") return meshRadio.diagnosticFrame();
-  if(line == "recalibrate") return meshRadio.recalibrate() ? "OK radio set up again" : "ERR radio busy with a packet";
-  if(line == "selftest") return meshRadio.selfTest() ? "OK crypto/UTF-8/tamper selftest" : "ERR selftest";
-  if(line == "wifi") {
-    portalToggle();
-    return portalActive() ? "OK Wi-Fi portal on; credentials on device" : "OK Wi-Fi off";
-  }
-  if(line == "remote" || line.startsWith("remote ")) return remote::usbCommand(line);
-  if(line == "ble") {
-    bleToggle();
-    return bleActive() ? "OK BLE on" : bleRestartSaves() ? "OK BLE off; restart to save battery" : "OK BLE off";
-  }
-  if(line == "restart") {
-    restartAt = millis() + 1000;
-    return "OK restarting";
-  }
-  if(line == "power usbsleep on" || line == "power usbsleep off") {
-    powerSleepOnUsb(line.endsWith("on"));
-    return powerSleepOnUsb() ? "OK normal mode sleeps on USB power until restart; send CR first" : "OK normal mode stays awake on USB power";
-  }
-  if(line == "power fast 160" || line == "power fast 240")
-    return powerSetFast(line.substring(11).toInt()) ? "OK clock in use " + line.substring(11) + " MHz until restart" : "ERR Wi-Fi or Bluetooth is up: the clock must not change";
-  if(line == "poweroff") return powerOff(); // e.g. after fsformat: the settings are read at boot
-  if(line == "flashstatus") return flashInfo();
-  if(line == "flashprobe") {
-    if(meshRadio.busy()) return "ERR radio busy";
-    return flashProbe(hardware.fsOk);
-  }
-  if(line == "fsformat") {
-    if(hardware.fsOk) return "ERR filesystem already mounted; no format";
-    if(meshRadio.busy()) return "ERR radio busy";
-    String reply = formatStorage();
-    hardware.fsOk = reply.startsWith("OK");
-    return reply;
-  }
-  if(line == "forget all") { // the Nodes menu's "Erase all nodes" (M9 MNU on Nodes)
-    unsigned kept, n = meshRadio.removeAllContacts(kept);
-    return "OK contacts removed: " + String(n) + (kept ? ", kept (favourites, sending): " + String(kept) : String()) + "; adverts add them again" + (meshRadio.undoSeconds() ? "; \"forget undo\" within " + String(meshRadio.undoSeconds()) + " s puts them back" : String());
-  }
-  if(line == "forget undo") { // within a minute of "forget all" or the menu's erase
-    int n = meshRadio.undoErase();
-    return n < 0 ? String("ERR nothing to undo (a minute after erasing)") : "OK contacts restored: " + String(n);
-  }
-  // A favourite contact: "favourite NODE_ID" shows it, "on" or "off" sets it (MeshRadio::setFavourite).
-  if(line.startsWith("favourite ")) {
-    String rest = line.substring(10);
-    rest.trim();
-    int at = rest.indexOf(' ');
-    String hex = at < 0 ? rest : rest.substring(0, at), what = at < 0 ? String() : rest.substring(at + 1);
+  d["area"] = line.substring(5);
+  String r = applySettings(d.as<JsonObjectConst>());
+  return r.startsWith("OK") ? "OK area " + String(radioarea::list[config.area].code) + " " + String(config.frequency, 3) + " MHz" : r;
+}
+String identityShow(const Args&) {
+  String k = meshRadio.privateKeyText();
+  return k.length() ? "{\"private_key\":\"" + k + "\",\"public_key\":\"" + meshRadio.publicKeyText() + "\"}" : "ERR identity unavailable";
+}
+String identitySet(const Args& a) {
+  int r = meshRadio.restoreKey(a.rest);
+  if(r == 1) restartAt = millis() + 1500;
+  return r == 1 ? "OK identity saved; restarting" : r == 0  ? "OK identity unchanged"
+                                                  : r == -1 ? "ERR identity: 128 hexadecimal digits of a MeshCore private key"
+                                                            : "ERR identity storage";
+}
+String contactAdd(const Args& a) {
+  JsonDocument d;
+  uint8_t key[32];
+  const char* k = nullptr;
+  bool ok = !deserializeJson(d, a.rest) && (k = d["key"]) && strlen(k) == 64;
+  for(int i = 0; ok && i < 64; i++) ok = isxdigit((unsigned char)k[i]);
+  if(!ok || !mesh::Utils::fromHex(key, 32, k)) return "ERR contact add {key,name[,type,lat,lon,telemetry,favourite]}";
+  return meshRadio.learnContact(key, d["name"] | "", d["type"] | 1, lroundf((d["lat"] | 0.0f) * 1e6f), lroundf((d["lon"] | 0.0f) * 1e6f), d["telemetry"] | 0, d["favourite"] | false) ? "OK contact saved" : "ERR contact: the normal mode, type 1..4";
+}
+// "X do {JSON}" of wardrive, people, quick send and channels: the object, or `usage` when it is not one.
+template <String (*run)(JsonObjectConst)>
+String jsonDo(const String& text, const char* usage) {
+  JsonDocument d;
+  if(deserializeJson(d, text) || !d.is<JsonObject>()) return usage;
+  return run(d.as<JsonObjectConst>());
+}
+// One message off this device (the web page's message page, as the M9's message menu): its source, session and id
+// as "messages" gives them. A message still being sent stays.
+String messageDelete(const Args& a) {
+  static uint64_t source;
+  static uint32_t session, id;
+  char* end = nullptr;
+  const char* s = a.rest.c_str();
+  source = strtoull(s, &end, 16);
+  bool ok = end != s && *end == ' ';
+  if(ok) session = strtoul(s = end + 1, &end, 10), ok = end != s && *end == ' ';
+  if(ok) id = strtoul(s = end + 1, &end, 10), ok = end != s && !*end;
+  if(!ok) return "ERR message delete SOURCE SESSION ID";
+  unsigned n = meshRadio.eraseHistory([](const ChatMessage& m, uint64_t) { return m.source == source && m.session == session && m.id == id; }, 0);
+  return n ? "OK message deleted" : "ERR no such message, or it is still being sent";
+}
+String fsFormat(const Args&) {
+  if(hardware.fsOk) return "ERR filesystem already mounted; no format";
+  if(meshRadio.busy()) return "ERR radio busy";
+  String reply = formatStorage();
+  hardware.fsOk = reply.startsWith("OK");
+  return reply;
+}
+// The Nodes menu's "Erase all nodes" (M9 MNU on Nodes); "forget undo" within a minute puts them back.
+String forgetAll(const Args&) {
+  unsigned kept, n = meshRadio.removeAllContacts(kept);
+  return "OK contacts removed: " + String(n) + (kept ? ", kept (favourites, sending): " + String(kept) : String()) + "; adverts add them again" + (meshRadio.undoSeconds() ? "; \"forget undo\" within " + String(meshRadio.undoSeconds()) + " s puts them back" : String());
+}
+// A favourite contact: "favourite NODE_ID" shows it, "on" or "off" sets it (MeshRadio::setFavourite).
+String favouriteSet(const Args& a) {
+  String hex, what;
+  idAndRest(a.rest, hex, what);
+  what.trim();
+  uint64_t id = nodeId(hex);
+  if(!id || (what.length() && what != "on" && what != "off")) return "ERR favourite NODE_ID [on|off]";
+  Peer* p = meshRadio.contact(id);
+  if(!p) return "ERR no such contact";
+  if(what.length() && !meshRadio.setFavourite(id, what == "on")) return "ERR favourite not saved";
+  return "OK favourite " + meshRadio.idText(id) + ": " + (p->favourite ? "on" : "off");
+}
+// What a contact may request of this node's telemetry: "telemetry NODE_ID" shows it, then "none", "all" or a
+// comma-separated list of battery, position and sensors (position and sensors include the battery).
+String telemetrySet(const Args& a) {
+  String hex, what;
+  idAndRest(a.rest, hex, what);
+  uint64_t id = nodeId(hex);
+  if(!id) return "ERR telemetry NODE_ID [none|all|battery,position,sensors]";
+  Peer* p = meshRadio.contact(id);
+  if(!p) return "ERR no such contact";
+  if(what.length()) {
+    uint8_t bits = 0;
     what.trim();
-    char* end = nullptr;
-    uint64_t id = strtoull(hex.c_str(), &end, 16);
-    if(!id || !end || *end || hex.length() > 16 || (what.length() && what != "on" && what != "off")) return "ERR favourite NODE_ID [on|off]";
-    Peer* p = meshRadio.contact(id);
-    if(!p) return "ERR no such contact";
-    if(what.length() && !meshRadio.setFavourite(id, what == "on")) return "ERR favourite not saved";
-    return "OK favourite " + meshRadio.idText(id) + ": " + (p->favourite ? "on" : "off");
+    what.toLowerCase();
+    if(what == "all") bits = MeshRadio::TelemetryAll;
+    else if(what != "none" && what != "off")
+      for(int from = 0; from <= int(what.length());) {
+        int comma = what.indexOf(',', from);
+        if(comma < 0) comma = what.length();
+        String part = what.substring(from, comma);
+        part.trim();
+        if(part == "battery") bits |= MeshRadio::TelemetryBattery;
+        else if(part == "position") bits |= MeshRadio::TelemetryPosition | MeshRadio::TelemetryBattery;
+        else if(part == "sensors") bits |= MeshRadio::TelemetrySensors | MeshRadio::TelemetryBattery;
+        else return "ERR telemetry: none, all or battery,position,sensors";
+        from = comma + 1;
+      }
+    if(!meshRadio.setTelemetry(id, bits)) return "ERR telemetry not saved";
   }
-  // What a contact may request of this node's telemetry: "telemetry NODE_ID" shows it, then "none", "all" or a
-  // comma-separated list of battery, position and sensors (position and sensors include the battery).
-  if(line.startsWith("telemetry ")) {
-    String rest = line.substring(10);
-    rest.trim();
-    int at = rest.indexOf(' ');
-    String hex = at < 0 ? rest : rest.substring(0, at), what = at < 0 ? String() : rest.substring(at + 1);
-    char* end = nullptr;
-    uint64_t id = strtoull(hex.c_str(), &end, 16);
-    if(!id || !end || *end || hex.length() > 16) return "ERR telemetry NODE_ID [none|all|battery,position,sensors]";
-    Peer* p = meshRadio.contact(id);
-    if(!p) return "ERR no such contact";
-    if(what.length()) {
-      uint8_t bits = 0;
-      what.trim();
-      what.toLowerCase();
-      if(what == "all") bits = MeshRadio::TelemetryAll;
-      else if(what != "none" && what != "off")
-        for(int from = 0; from <= int(what.length());) {
-          int comma = what.indexOf(',', from);
-          if(comma < 0) comma = what.length();
-          String part = what.substring(from, comma);
-          part.trim();
-          if(part == "battery") bits |= MeshRadio::TelemetryBattery;
-          else if(part == "position") bits |= MeshRadio::TelemetryPosition | MeshRadio::TelemetryBattery;
-          else if(part == "sensors") bits |= MeshRadio::TelemetrySensors | MeshRadio::TelemetryBattery;
-          else return "ERR telemetry: none, all or battery,position,sensors";
-          from = comma + 1;
-        }
-      if(!meshRadio.setTelemetry(id, bits)) return "ERR telemetry not saved";
-    }
-    String shown;
-    const char* names[] = {"battery", "position", "sensors"};
-    for(int i = 0; i < 3; i++)
-      if(p->telemetry & (1 << i)) shown += (shown.length() ? "," : "") + String(names[i]);
-    return "OK telemetry " + meshRadio.idText(id) + ": " + (shown.length() ? shown : String("none"));
-  }
-  if(line.startsWith("resetpath ") || line.startsWith("forget ")) { // node card actions, as on the M9 screen
-    bool reset = line.startsWith("resetpath ");
-    String hex = line.substring(reset ? 10 : 7);
-    char* end = nullptr;
-    uint64_t id = strtoull(hex.c_str(), &end, 16);
-    if(!id || !end || *end || hex.length() > 16) return "ERR node ID";
-    if(reset) return meshRadio.resetPath(id) ? "OK path reset; next message floods" : "ERR path reset failed";
-    return meshRadio.removeContact(id) ? "OK contact removed; its next advert adds it again" : "ERR contact not removed";
-  }
-  // The app over USB or BLE: text with line breaks, which a command line cannot carry.
-  if(line.startsWith("sendjson ")) {
-    JsonDocument d;
-    if(deserializeJson(d, line.substring(9)) || !d["to"].is<const char*>() || !d["text"].is<const char*>()) return "ERR sendjson {\"to\":\"ALL|NODE_ID\",\"text\":\"...\"}";
-    return executeCommand("send " + d["to"].as<String>() + " " + d["text"].as<String>());
-  }
-  if(line.startsWith("send ")) {
-    int at = line.indexOf(' ', 5);
-    if(at < 0) return "ERR send ALL|NODE_ID text";
-    String to = line.substring(5, at);
-    uint64_t id = wire::Broadcast;
-    if(to != "ALL") {
-      char* end = nullptr;
-      id = strtoull(to.c_str(), &end, 16);
-      if(!id || !end || *end || to.length() > 16) return "ERR node ID";
-    }
-    return meshRadio.sendMessage(line.substring(at + 1), id) ? "OK message queued" : "ERR message rejected";
-  }
-  if(line.startsWith("set ")) {
-    JsonDocument d;
-    if(deserializeJson(d, line.substring(4)) || !d.is<JsonObject>()) return "ERR set {JSON object}";
-    return applySettings(d.as<JsonObjectConst>());
-  }
+  String shown;
+  const char* names[] = {"battery", "position", "sensors"};
+  for(int i = 0; i < 3; i++)
+    if(p->telemetry & (1 << i)) shown += (shown.length() ? "," : "") + String(names[i]);
+  return "OK telemetry " + meshRadio.idText(id) + ": " + (shown.length() ? shown : String("none"));
+}
+// The app over USB or BLE: text with line breaks, which a command line cannot carry.
+String sendJson(const Args& a) {
+  JsonDocument d;
+  if(deserializeJson(d, a.rest) || !d["to"].is<const char*>() || !d["text"].is<const char*>()) return "ERR sendjson {\"to\":\"ALL|NODE_ID\",\"text\":\"...\"}";
+  return executeCommand("send " + d["to"].as<String>() + " " + d["text"].as<String>());
+}
+String sendText(const Args& a) {
+  int at = a.rest.indexOf(' ');
+  if(at < 0) return "ERR send ALL|NODE_ID text";
+  String to = a.rest.substring(0, at);
+  uint64_t id = wire::Broadcast;
+  if(to != "ALL" && !(id = nodeId(to))) return "ERR node ID";
+  return meshRadio.sendMessage(a.rest.substring(at + 1), id) ? "OK message queued" : "ERR message rejected";
+}
+String setJson(const Args& a) {
+  JsonDocument d;
+  if(deserializeJson(d, a.rest) || !d.is<JsonObject>()) return "ERR set {JSON object}";
+  return applySettings(d.as<JsonObjectConst>());
+}
+
+// In the order they are tried: an entry a later one would also match comes first.
+const commands::Command table[] = {
+  {"map", Prefix, [](const Args& a) { return maps.command(a.line); }},
+  {"internet", Family, [](const Args& a) { return internet.command(a.line); }},
+#if !defined(MM_COMPACT)
+  {"update", Family, [](const Args& a) { return updater::command(a.line); }},
+#endif
+  {"chess", Family, [](const Args& a) { return chessNet.command(a.line); }},
+  {"pet", Family, [](const Args& a) { return creature.command(a.line); }},
+  {"dice", Family, [](const Args& a) { return dicer.command(a.line); }},
+  {"duel", Family, [](const Args& a) { return duels.command(a.line); }},
+  {"tour", Family, [](const Args& a) { return tour::net.command(a.line); }},
+  {"ui", Exact, [](const Args&) { return uiStatus(); }},
+  {"navigation", Exact, [](const Args&) { return navigation.info(); }},
+  {"radar", Exact, [](const Args&) { return radar.json(); }},
+  {"radar web", Exact, [](const Args& a) { return webRadarCommand(a.line); }},
+  {"radar do", Prefix, [](const Args& a) { return webRadarCommand(a.line); }},
+  {"connections", Exact, [](const Args&) { return connectionCredentials(); }}, // Wi-Fi password and BLE PIN: USB or a paired BLE client
+  {"calibrate start", Exact, [](const Args&) -> String {
+     if(!hardware.compassOk) return "ERR compass unavailable";
+     navigation.start();
+     return "OK rotate device in all directions for at least 20 seconds";
+   }},
+  {"calibrate finish", Exact, [](const Args&) -> String { return navigation.finish() ? "OK compass calibration saved" : "ERR calibration needs 20 samples and wider rotation"; }},
+  {"clock", Exact, [](const Args&) { return hardware.clockInfo(); }},
+  {"clock", Prefix, clockSet},
+  {"status", Exact, [](const Args&) { return statusJson(); }},
+  {"battery log", Exact, [](const Args&) { return battlog::json(); }},
+  {"block", Family, [](const Args& a) { return blocklist::command(a.line); }},
+  {"alias", Family, [](const Args& a) { return aliases::command(a.line); }},
+  {"chatsound", Family, [](const Args& a) { return chatSound::command(a.line); }},
+  {"airtime", Exact, [](const Args&) { return airtime::json(); }},
+  {"packets", Family, [](const Args& a) { return packetlog::json(a.line.length() > 8 ? constrain(a.line.substring(8).toInt(), 1, int(packetlog::Max)) : packetlog::Max); }},
+  {"battery simulate", Prefix, [](const Args& a) { return battlog::simulate(a.rest); }},
+  {"battery guard", Exact, [](const Args&) { return battlog::guardJson(); }},
+#if !defined(MM_COMPACT)
+  {"spectrum", Exact, [](const Args&) { return spectrum::json(); }},
+#endif
+  {"role", Exact, [](const Args&) -> String { return String("{\"role\":\"") + roleName(config.role) + "\",\"roles\":[\"normal\",\"repeater\",\"room\"]}"; }},
+  {"role", Prefix, roleSet},
+  // Repeater or room server: status (no passwords), its passwords, its MeshCore CLI as the local admin, a room post.
+  {"server", Exact, [](const Args&) { return meshServer.json(); }},
+  {"server secrets", Exact, [](const Args&) { return meshServer.json(true); }},
+  {"server cli", Prefix, serverCli},
+  {"server post", Prefix, serverPost},
+  {"config", Exact, [](const Args&) { return configJson(); }},
+  {"radio", Prefix, [](const Args& a) { return radioCommand(a.line); }},
+  {"timezone", Family, timezoneCommand},
+  {"area", Family, areaCommand},
+  // Backup (docs/backup.md): the node key (USB, a paired BLE client, the access point: Portal.cpp) and a contact of a backup.
+  {"identity", Exact, identityShow},
+  {"identity set", Prefix, identitySet},
+  {"contact add", Prefix, contactAdd},
+  {"wardrive", Exact, [](const Args&) { return wardrive::json(); }},
+  {"wardrive do", Prefix, [](const Args& a) { return jsonDo<wardrive::command>(a.rest, "ERR wardrive do {JSON}"); }},
+  {"wardrive log", Prefix, [](const Args& a) { return wardrive::log(a.rest); }},
+  {"people", Exact, [](const Args&) { return people::json(); }},
+  {"people do", Prefix, [](const Args& a) { return jsonDo<people::command>(a.rest, "ERR people JSON"); }},
+  {"quick", Exact, [](const Args&) { return quickSend::json(); }},
+  {"quick do", Prefix, [](const Args& a) { return jsonDo<quickSend::command>(a.rest, "ERR quick do {JSON}"); }},
+  {"messages", Exact, [](const Args&) { return messagesJson(); }},
+  {"message delete", Prefix, messageDelete},
+  {"messages", Prefix, [](const Args& a) { return messagesJson(MeshRadio::chatId(a.rest.c_str())); }}, // one conversation
+  {"nodes", Exact, [](const Args&) { return nodesJson(); }},
+  {"channels", Exact, [](const Args&) { return channelsJson(true); }}, // USB and a paired BLE client: the private links too
+  {"regions", Exact, [](const Args&) { return regions::json(); }},
+  {"regions find", Exact, [](const Args&) -> String { return config.role != RoleNormal ? "ERR mode: the region search needs the normal mode" : regions::find() ? "OK region search started"
+                                                                                                                                                               : "ERR radio offline"; }},
+  {"channel do", Prefix, [](const Args& a) { return jsonDo<channelCommand>(a.rest, "ERR channel do {JSON}"); }},
+  {"hello", Exact, [](const Args&) -> String { return meshRadio.sendHello() ? "OK hello queued" : "ERR hello failed"; }},
+  {"position", Exact, [](const Args&) -> String { return meshRadio.sendPosition() ? "OK position queued" : "ERR position needs GPS fix"; }},
+  {"txframe", Exact, [](const Args&) { return meshRadio.diagnosticFrame(); }},
+  {"recalibrate", Exact, [](const Args&) -> String { return meshRadio.recalibrate() ? "OK radio set up again" : "ERR radio busy with a packet"; }},
+  {"selftest", Exact, [](const Args&) -> String { return meshRadio.selfTest() ? "OK crypto/UTF-8/tamper selftest" : "ERR selftest"; }},
+  {"wifi", Exact, [](const Args&) -> String {
+     portalToggle();
+     return portalActive() ? "OK Wi-Fi portal on; credentials on device" : "OK Wi-Fi off";
+   }},
+  {"remote", Family, [](const Args& a) { return remote::usbCommand(a.line); }},
+  {"ble", Exact, [](const Args&) -> String {
+     bleToggle();
+     return bleActive() ? "OK BLE on" : bleRestartSaves() ? "OK BLE off; restart to save battery"
+                                                          : "OK BLE off";
+   }},
+  {"restart", Exact, [](const Args&) -> String {
+     restartAt = millis() + 1000;
+     return "OK restarting";
+   }},
+  {"power usbsleep on", Exact, [](const Args&) -> String {
+     powerSleepOnUsb(true);
+     return powerSleepOnUsb() ? "OK normal mode sleeps on USB power until restart; send CR first" : "OK normal mode stays awake on USB power";
+   }},
+  {"power usbsleep off", Exact, [](const Args&) -> String {
+     powerSleepOnUsb(false);
+     return powerSleepOnUsb() ? "OK normal mode sleeps on USB power until restart; send CR first" : "OK normal mode stays awake on USB power";
+   }},
+  {"power fast 160", Exact, [](const Args&) -> String { return powerSetFast(160) ? "OK clock in use 160 MHz until restart" : "ERR Wi-Fi or Bluetooth is up: the clock must not change"; }},
+  {"power fast 240", Exact, [](const Args&) -> String { return powerSetFast(240) ? "OK clock in use 240 MHz until restart" : "ERR Wi-Fi or Bluetooth is up: the clock must not change"; }},
+  {"poweroff", Exact, [](const Args&) { return powerOff(); }}, // e.g. after fsformat: the settings are read at boot
+  {"flashstatus", Exact, [](const Args&) { return flashInfo(); }},
+  {"flashprobe", Exact, [](const Args&) -> String { return meshRadio.busy() ? String("ERR radio busy") : flashProbe(hardware.fsOk); }},
+  {"fsformat", Exact, fsFormat},
+  {"forget all", Exact, forgetAll},
+  {"forget undo", Exact, [](const Args&) -> String {
+     int n = meshRadio.undoErase();
+     return n < 0 ? String("ERR nothing to undo (a minute after erasing)") : "OK contacts restored: " + String(n);
+   }},
+  {"favourite", Prefix, favouriteSet},
+  {"telemetry", Prefix, telemetrySet},
+  // Node card actions, as on the M9 screen.
+  {"resetpath", Prefix, [](const Args& a) -> String {
+     uint64_t id = nodeId(a.rest);
+     if(!id) return "ERR node ID";
+     return meshRadio.resetPath(id) ? "OK path reset; next message floods" : "ERR path reset failed";
+   }},
+  {"forget", Prefix, [](const Args& a) -> String {
+     uint64_t id = nodeId(a.rest);
+     if(!id) return "ERR node ID";
+     return meshRadio.removeContact(id) ? "OK contact removed; its next advert adds it again" : "ERR contact not removed";
+   }},
+  {"sendjson", Prefix, sendJson},
+  {"send", Prefix, sendText},
+  {"set", Prefix, setJson},
+};
+} // namespace
+String executeCommand(const String& input) {
+  String line = input;
+  line.trim();
+  if(const commands::Command* c = commands::find(table, sizeof table / sizeof *table, line)) return commands::run(*c, line, input);
   return "Commands: status, role, role normal|repeater|room, server, server secrets, server cli TEXT, server post TEXT, config, identity, identity set HEX, contact add {JSON}, connections, messages, message delete SOURCE SESSION ID, quick, quick do {JSON}, people, people do {JSON}, wardrive, wardrive do {JSON}, wardrive log mesh|nets FROM, radar, radar web, radar do {JSON}, set {JSON}, radio try {JSON}|keep|revert|previous, area [list|CODE], timezone [list|CODE], send ALL|NODE_ID|CHANNEL_ID text, sendjson {JSON}, channels, channel do {JSON}, regions, regions find, chess, duel, duel invite NODE_ID checkers|sea, pet, pet adopt|release|cuddle|feed|heal|mortal on|off|name NAME|skip SECONDS, hello, position, resetpath NODE_ID, forget NODE_ID, telemetry NODE_ID [none|all|battery,position,sensors], favourite NODE_ID [on|off], selftest, wifi, internet, update [check|start|cancel] (M9), ble, remote, remote login|status|cli|trace NODE_ID [text], recalibrate, fsformat, restart, poweroff";
 }

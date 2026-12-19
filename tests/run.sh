@@ -8,6 +8,7 @@ export SAN="${SAN--g -fsanitize=address,undefined -fno-sanitize-recover=all}"
 export ASAN_OPTIONS="${ASAN_OPTIONS-detect_leaks=0}" # the preview's modules live as long as the program, as on the board
 sh "$ROOT/tests/chess/rules_check.sh"
 sh "$ROOT/tests/radio/area_check.sh"
+sh "$ROOT/tests/core/commands_check.sh"
 sh "$ROOT/tests/channels/names_check.sh"
 sh "$ROOT/tests/ui/theme_check.sh"
 python3 "$ROOT/tests/time/zone_check.py"
