@@ -78,8 +78,8 @@ bool Hardware::setUtc(uint32_t epoch, const char* source, bool persist) {
       return false;
     }
   }
-  timeval tv = {time_t(epoch), 0};
 #if !defined(MM_UI_PREVIEW)
+  timeval tv = {time_t(epoch), 0};
   if(settimeofday(&tv, nullptr)) return false;
 #endif
   utc = epoch;

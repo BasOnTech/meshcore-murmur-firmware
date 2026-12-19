@@ -114,7 +114,7 @@ String settingValue(const Config& c, int i) {
   case 19: return c.imperial ? t("Feet, miles") : t("Metres, km");
   case 18: { // a zone's offset now (summer time included), else the fixed one
     int o = c.zone == zones::Fixed ? c.utcOffset : c.offsetAt(time(nullptr)), m = abs(o);
-    char b[12];
+    char b[16]; // room for any int, so the compiler sees nothing cut
     snprintf(b, sizeof b, "%c%02d:%02d", o < 0 ? '-' : '+', m / 60, m % 60);
     return b;
   }
