@@ -54,7 +54,7 @@ function zoneOffset(unix,zone){try{const f=zoneFormats[zone]||(zoneFormats[zone]
 function local(unix){if(!unix||unix<1700000000)return null;const z=config.time_zone?zoneOffset(unix,config.time_zone):null;return new Date((unix+(z??config.utc_offset??0)*60)*1000)}
 const two=n=>String(n).padStart(2,'0');
 // An hour and minute in the board's format (config.time_format, ui/TimeText.h): "21:05" or "9:05 PM"; s - the seconds too.
-function hourText(h,m,s){const tail=':'+two(m)+(s===undefined?'':':'+two(s));return config.time_format==='12h'?(h+11)%12+1+tail+' '+(h<12?L('AM'):L('PM')):two(h)+tail}
+function hourText(h,m,s){const tail=':'+two(m)+(s===undefined?'':':'+two(s));return config.time_format==='12h'?(h+11)%12+1+tail+' '+(h<12?L('AM'):L('PM')):h+tail}
 const utcHour=d=>hourText(d.getUTCHours(),d.getUTCMinutes());
 function clockText(){const d=local(deviceNow());return d?utcHour(d):'--:--'}
 function timeText(at){const d=local(at),now=local(deviceNow());if(!d)return'';return now&&d.toISOString().slice(0,10)!==now.toISOString().slice(0,10)?two(d.getUTCDate())+'-'+two(d.getUTCMonth()+1):utcHour(d)}
