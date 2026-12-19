@@ -895,7 +895,16 @@ key(0xb7);key(0xb6);shot("map-browse");maps.webTiles=214;maps.webMinZoom=6;maps.
   key(0x81);key(0x82);at("Home opens on Chats","\"selected\":1,");key(13);at("row 1 is Chats","\"page\":\"threads\"");key(0x82);
   key(0xb5);key(13);at("row 0 opens the page","\"page\":\"update\"");shot("update-offline");
   key(13);at("no Wi-Fi: OK opens the networks","\"page\":\"internet\"");key(0x86);at("and BACK returns","\"page\":\"update\"");
-  internet.state=Internet::Online;shot("update");key(13);updater::previewPercent=42;shot("update-loading");
+  internet.state=Internet::Online;shot("update");
+  {auto cut=[&](const char* what,const char* in,const char* want){char b[200];strcpy(b,in);size_t n=notes::keepNewer(b,strlen(b),"1.13.0");if(strcmp(b,want)||n!=strlen(want)){fprintf(stderr,"FAIL changes, %s: %s\n",what,b);exit(1);}};
+   cut("only newer","# 1.14.0 d\n+ a\n# 1.13.0 d\n+ b\n","# 1.14.0 d\n+ a\n");cut("nothing newer","# 1.13.0 d\n+ b\n","");cut("an error page","<html>\n","");cut("empty","","");
+   cut("cut off in a line","# 1.14.0 d\n+ a\n+ bro","# 1.14.0 d\n+ a\n");cut("no line end","# 1.14.0","");cut("a broken version","# 1.14.0 d\n+ a\n# x\n+ b\n","# 1.14.0 d\n+ a\n");}
+  key(0xb7);at("Right: the second button","\"selected\":1,");shot("update-second");key(0xb4);at("Left: install","\"selected\":0,");key(0xb7);key(13);at("OK opens what is new","\"page\":\"changes\"");shot("update-changes");key(0xb6);at("it scrolls","\"selected\":1,");
+  for(int i=0;i<60;i++)key(0xb6);shot("update-changes-end");{auto first=[]{String s=uiStatus();return atoi(s.c_str()+s.indexOf("\"selected\":")+11);};int end=first();key(0xb6);if(end<2||end>20||first()!=end){fprintf(stderr,"FAIL changes: the end, row %d\n",first());exit(1);}}
+  if(strstr(updater::changeList(),"1.13.0")||!strstr(updater::changeList(),"1.14.0")){fprintf(stderr,"FAIL changes: which versions\n");exit(1);}
+  updater::previewNotes=false;updater::previewChanges++;tick();shot("update-changes-none");updater::previewNotes=true;updater::previewChanges++;tick();
+  key(0x86);at("BACK to the update","\"page\":\"update\"");at("on Install again","\"selected\":0,");
+  key(13);updater::previewPercent=42;shot("update-loading");
   key(0x82);at("HOME does not leave the download","\"page\":\"update\"");key(0x86);shot("update-cancelled");at("BACK cancels first","\"page\":\"update\"");
   key(0x86);at("BACK to Home's row","\"page\":\"home\"");at("BACK to Home's row","\"selected\":0,");
   updater::previewNew=false;updater::previewError="";updater::previewPercent=0;tick();at("the row went","\"selected\":0,");

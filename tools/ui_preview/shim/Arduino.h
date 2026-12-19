@@ -76,6 +76,7 @@ class String {
   long toInt() const{return atol(s.c_str());}
   float toFloat() const{return atof(s.c_str());}
   bool concat(const char* v){s+=v;return true;}
+  bool concat(const char* v,unsigned n){s.append(v,n);return true;}
   bool concat(const String& v){s+=v.s;return true;}
   bool concat(char c){s+=c;return true;}
   bool equals(const String& v) const{return s==v.s;}

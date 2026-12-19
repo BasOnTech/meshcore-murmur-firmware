@@ -107,8 +107,9 @@ enum Page { Home,
             ThreadsMenu,
             About,
             AreaPick,
-            UpdateView };
-const char* pageNames[] = {"home", "threads", "chat", "map", "nodes", "sensors", "settings", "radio", "display", "network", "diagnostics", "help", "library", "node", "radar", "homing", "motion", "solitaire", "internet", "chess", "chess_pick", "chess_board", "role", "server", "channel_add", "channel", "chess_tour", "chess_tour_new", "pet", "dice", "remote", "quick", "people", "wardrive", "folder", "checkers", "sea", "duel_pick", "checkers_board", "sea_board", "chat_menu", "node_list", "battery", "spectrum", "packets", "nodes_menu", "gps_settings", "threads_menu", "about", "area", "update"};
+            UpdateView,
+            ChangesView };
+const char* pageNames[] = {"home", "threads", "chat", "map", "nodes", "sensors", "settings", "radio", "display", "network", "diagnostics", "help", "library", "node", "radar", "homing", "motion", "solitaire", "internet", "chess", "chess_pick", "chess_board", "role", "server", "channel_add", "channel", "chess_tour", "chess_tour_new", "pet", "dice", "remote", "quick", "people", "wardrive", "folder", "checkers", "sea", "duel_pick", "checkers_board", "sea_board", "chat_menu", "node_list", "battery", "spectrum", "packets", "nodes_menu", "gps_settings", "threads_menu", "about", "area", "update", "changes"};
 enum Key { Enter = 13,
            Erase = 8,
            KeyMsg = 0x81,
@@ -1238,7 +1239,7 @@ void change(Page next, bool back = false) {
   if(next == PeopleView) tallyNew = false;
   if(sharedPage(next) && !sharedPage(page) && page != NetList) subReturn = page;
   if(page == Home) homeSelected = selected;
-  if(next == UpdateView && page != UpdateView && page != NetList) updateReturn = page;
+  if(next == UpdateView && page != UpdateView && page != NetList && page != ChangesView) updateReturn = page;
   if(next == NetList) netReturn = page == UpdateView ? UpdateView : Network;
   if(page == Settings) settingsSelected = selected;
   if(page == Game && next != Game) gameLeave();
@@ -1449,6 +1450,7 @@ String title() {
   case RolePick: return t("Device mode");
   case AreaPick: return t("Radio area");
   case UpdateView: return t("Firmware update");
+  case ChangesView: return t("What's new");
   case ChannelAdd: return airList ? t("Channels on air") : t("Add a channel");
   case ChannelInfo: return nameOf(focusChannel);
   case ChatMenu: return nameOf(recipient);
@@ -1632,10 +1634,10 @@ void stepValue(int y, int h, const String& value) {
 }
 // A row that is an action, its label centred: `fill` when focused, `rest` otherwise. An inactive one (nothing to
 // save or erase) is a plain card with a ring when focused.
-void buttonRow(int y, int h, const String& label, bool focus, uint16_t fill, uint16_t rest, bool active = true) {
-  panel(8, y, 304, h, active ? (focus ? fill : rest) : surfaceCard, radiusRowCompact);
-  if(focus && !active) ring(8, y, 304, h, radiusRowCompact, border);
-  textCenter(160, rowBaseline(y, h), label, active ? (focus ? onFill : textPrimary) : textMuted, bold);
+void buttonRow(int y, int h, const String& label, bool focus, uint16_t fill, uint16_t rest, bool active = true, int x = 8, int w = 304) {
+  panel(x, y, w, h, active ? (focus ? fill : rest) : surfaceCard, radiusRowCompact);
+  if(focus && !active) ring(x, y, w, h, radiusRowCompact, border);
+  textCenter(x + w / 2, rowBaseline(y, h), label, active ? (focus ? onFill : textPrimary) : textMuted, bold);
 }
 // An on/off switch, 30 x 16 (Connections, Sensors, the server page, the nodes' menu).
 // On the selected row: a dark track (muted when off) with a knob in the row's colour.
@@ -1753,7 +1755,7 @@ String chessTitle() { return chessOpen && chessOpen->state != ChessMatch::Free ?
 // "uiperf" over USB: frames drawn per page since the last report, with the time spent drawing into the
 // canvas and sending it to the panel (average/longest, ms) and the rows sent per frame.
 constexpr int PageCount = sizeof pageNames / sizeof *pageNames;
-static_assert(PageCount == UpdateView + 1, "a name for every page, UpdateView last"); // frameStats is indexed by page
+static_assert(PageCount == ChangesView + 1, "a name for every page, ChangesView last"); // frameStats is indexed by page
 constexpr int PerfSlots = PageCount + 1; // every page, then the lock screen
 struct FrameStats {
   uint32_t frames, drawUs, drawMax, flushUs, flushMax, rows;
@@ -1836,6 +1838,7 @@ void draw() {
     case RolePick: drawRolePick(); break;
     case AreaPick: drawAreaPick(); break;
     case UpdateView: drawUpdate(); break;
+    case ChangesView: drawChanges(); break;
     case ServerHome: drawServer(); break;
     case PetView: drawPet(); break;
     case DiceView: drawDice(); break;
@@ -2185,6 +2188,7 @@ void uiKey(int key) {
   if(page == RolePick && rolePickKey(key)) return;
   if(page == AreaPick && areaPickKey(key)) return;
   if(page == UpdateView && updateKey(key)) return;
+  if(page == ChangesView && changesKey(key)) return;
   if(key == KeySet && chatTyping()) { // CTRL breaks the line; the keyboard sends Shift+Enter as a plain Enter
     chatKey('\n');
     return;
@@ -2265,6 +2269,7 @@ void uiKey(int key) {
                                                             : page == NodesMenu   ? nodesMenuFrom
                                                             : page == NetList     ? netReturn
                                                             : page == UpdateView  ? updateReturn
+                                                            : page == ChangesView ? UpdateView
                                                             : page == Homing      ? homingReturn
                                                             : page == Chat        ? chatReturn
                                                             : page == Node        ? NodeList

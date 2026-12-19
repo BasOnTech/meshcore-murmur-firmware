@@ -17,6 +17,7 @@ State state();
 bool available();  // a release newer than this firmware is known
 String version();  // of that release
 unsigned build();
+const char* changeList(); // what changed since this firmware (net/ReleaseNotes.h), empty: not downloaded; read again after changes()
 uint32_t checkedAt(); // millis() of the last successful check, 0: none since the start
 unsigned percent();   // of the download
 String error();       // why the last check or update failed, empty: it did not

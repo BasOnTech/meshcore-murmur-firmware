@@ -6,8 +6,10 @@
 #include "hw/Board.h"
 #include "hw/Hardware.h"
 #include "net/Internet.h"
+#include "net/ReleaseNotes.h"
 #include <ArduinoJson.h>
 #include <SHA256.h>
+#include <esp_heap_caps.h>
 #include <esp_ota_ops.h>
 #include <time.h>
 // Where the releases are: release.json and firmware/<board>/firmware.bin (tools/site/pages.py). A build flag can point
@@ -62,6 +64,27 @@ struct ListReceiver final : Internet::Receiver {
 };
 ListReceiver* list = nullptr; // while a check runs
 
+// What changed (net/ReleaseNotes.h). Of a list longer than the buffer the start is kept: the newest versions.
+struct ChangesReceiver final : Internet::Receiver {
+  char* text = static_cast<char*>(heap_caps_malloc(notes::Max + 1, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT));
+  size_t size = 0;
+  ~ChangesReceiver() { heap_caps_free(text); }
+  bool take(const uint8_t* bytes, size_t n) override {
+    if(!text) return false;
+    n = min(n, notes::Max - size);
+    memcpy(text + size, bytes, n);
+    size += n;
+    return true;
+  }
+  bool finish(bool whole, char*, size_t) override {
+    if(!text) return false;
+    size = whole ? notes::keepNewer(text, size, MESHMM_VERSION) : 0;
+    return size;
+  }
+};
+ChangesReceiver* loadingChanges = nullptr; // the second half of a check that found a release
+ChangesReceiver* changeText = nullptr;     // the list shown
+
 struct ImageReceiver final : Internet::Receiver {
   esp_ota_handle_t handle = 0;
   bool open = false;
@@ -105,14 +128,6 @@ struct ImageReceiver final : Internet::Receiver {
 };
 ImageReceiver* image = nullptr; // while an update loads
 
-// Only a higher version is offered: a later build of the same version is not (docs/update.md).
-bool newer(const char* v) {
-  unsigned a[3] = {}, c[3] = {};
-  if(sscanf(v, "%u.%u.%u", a, a + 1, a + 2) != 3 || sscanf(MESHMM_VERSION, "%u.%u.%u", c, c + 1, c + 2) != 3) return false;
-  for(int i = 0; i < 3; i++)
-    if(a[i] != c[i]) return a[i] > c[i];
-  return false;
-}
 bool readList(const char* text) {
   JsonDocument d;
   if(deserializeJson(d, text)) return false;
@@ -129,10 +144,14 @@ bool readList(const char* text) {
     if(sscanf(sha + i * 2, "%2x", &x) != 1) return false;
     r.sha[i] = x;
   }
-  if(newer(r.version)) {
-    if(!r.bytes) return false; // a release list from before updates over Wi-Fi
-    latest = r;
-  } else latest = {};
+  // Only a higher version is offered: a later build of the same version is not (docs/update.md).
+  bool offer = notes::newer(r.version, MESHMM_VERSION);
+  if(offer && !r.bytes) return false; // a release list from before updates over Wi-Fi
+  if(!offer || strcmp(r.version, latest.version)) { // the changes of another release
+    delete changeText;
+    changeText = nullptr;
+  }
+  latest = offer ? r : Release{};
   return true;
 }
 void fail(const String& why) {
@@ -148,6 +167,7 @@ unsigned build() { return latest.build; }
 uint32_t checkedAt() { return checked; }
 unsigned percent() { return latest.bytes ? uint64_t(got) * 100 / latest.bytes : 0; }
 String error() { return failure; }
+const char* changeList() { return changeText ? changeText->text : ""; }
 bool wentBack() {
   static const bool back = esp_ota_get_last_invalid_partition() != nullptr; // known from the start
   return back;
@@ -212,7 +232,17 @@ void tick() {
   bool good;
   String why;
   if((now == Checking || now == Loading) && internet.fetched(good, why)) {
-    if(now == Checking) {
+    if(loadingChanges) { // without them the update is offered all the same
+      if(good) {
+        delete changeText;
+        changeText = loadingChanges;
+      } else {
+        Serial.printf("UPDATE changes: %s\n", why.length() ? why.c_str() : "not understood");
+        delete loadingChanges;
+      }
+      loadingChanges = nullptr;
+      fail(String());
+    } else if(now == Checking) {
       if(good && !readList(list->text)) {
         good = false;
         why = "Release list not understood";
@@ -221,6 +251,16 @@ void tick() {
       list = nullptr;
       nextCheck = t + (good ? Day : Retry);
       if(good) checked = t ? t : 1;
+      if(good && available()) {
+        loadingChanges = new ChangesReceiver();
+        if(internet.fetch(MM_UPDATE_SITE "firmware/changes.txt", *loadingChanges, 20000)) {
+          failure = "";
+          revision++;
+          return; // still Checking
+        }
+        delete loadingChanges;
+        loadingChanges = nullptr;
+      }
       fail(good ? String() : why);
     } else {
       delete image;
@@ -263,6 +303,7 @@ String command(const String& line) {
     d["new_version"] = latest.version;
     d["new_build"] = latest.build;
     d["bytes"] = latest.bytes;
+    d["changes_bytes"] = strlen(changeList()); // "What's new" on the screen; 0: not downloaded
   }
   if(now == Loading) d["percent"] = percent();
   d["checked_s"] = checked ? int32_t((millis() - checked) / 1000) : -1;

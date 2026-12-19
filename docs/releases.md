@@ -34,7 +34,8 @@ commits up to the commit that set it in `versions.properties`; later commits are
 builds of the current version. So bump when a set of changes is done, and write commit summaries
 for the people who install the firmware. `tools/site/changelog_edits.json` rewords or hides a
 commit's line by short SHA without rewriting history. Run it without arguments for Markdown;
-`pages.py` writes `changelog.json` for the site's "What's new" section.
+`pages.py` writes `changelog.json` for the site's "What's new" section and `firmware/changes.txt` for the same page on
+the M9 ([update.md](update.md)).
 A matching version never replaces a hash check. Package `manifest.json` includes the version and
 revision; site generation rejects packages from different revisions.
 

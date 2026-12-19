@@ -22,7 +22,7 @@ M9 = ['m9-checkers', 'm9-sea-mid', 'm9-home-folder', 'm9-folder', 'm9-checkers-c
       'gps-precision', 'node-telemetry', 'packets', 'packets-info', 'radio-airtime', 'battery-48h', 'battery', 'poweroff', 'chat-menu-blocked',
       'chat-pick', 'message-menu', 'message-info', 'chat-merged', 'chat-norepeat', 'chat-failed-alone', 'nodes-menu', 'nodes-my-qr', 'nodes-undo',
       'gps-settings', 'radio-test',
-      'nodes-air', 'nodes-air-card', 'chat-link-channel', 'join-card', 'homing-repeater', 'node-repeater-track', 'map-path', 'threads-pinned', 'nodes-search', 'remote', 'area-pick', 'update', 'home-update', 'display-theme']
+      'nodes-air', 'nodes-air-card', 'chat-link-channel', 'join-card', 'homing-repeater', 'node-repeater-track', 'map-path', 'threads-pinned', 'nodes-search', 'remote', 'area-pick', 'update', 'update-changes', 'home-update', 'display-theme']
 HELTEC = ['checkers-move', 'sea-hunt', 'dice-sheet', 'people-two', 'wardrive', 'wardrive-repeaters', 'radio-region', 'ble-on', 'dice-grid', 'pet-stats', 'invite-menu', 'role', 'repeater', 'room', 'messages', 'popup', 'nodes', 'radar', 'homing', 'gps', 'settings', 'home', 'messages-menu', 'wifi-on', 'chess-piece', 'chess-move', 'chess-gamemenu', 'chess-list', 'poweroff']
 
 

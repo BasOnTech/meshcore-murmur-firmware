@@ -19,7 +19,11 @@ what an update needs:
 | Free space | the app slot that is not running holds the image |
 | Battery | 30 % or more, or USB power |
 
-The button does what is next: connect to Wi-Fi, check now, or install. Nothing is installed without it, and the
+The second button (Right, then OK) opens **What's new**: the changes of every version after the installed one, newest first, as on the site (Up and
+Down scroll, Left and Right turn a page). The list is downloaded right after a check finds a newer version. If that
+fails the update is offered all the same, and OK on the empty page tries again.
+
+The first button does what is next: connect to Wi-Fi, check now, or install. Nothing is installed without it, and the
 page warns that updating is at your own risk. The download
 takes about two minutes; the page keeps the screen on and takes every key meanwhile, BACK cancels. The radio keeps
 working. Then the board restarts with the new firmware. Settings, the node key, contacts and history stay.
@@ -45,8 +49,11 @@ next version bump, or from the site or over USB ([releases.md](releases.md)).
 
 ## Over USB or BLE
 
-`update` (state, versions, what is ready, the running slot), `update check`, `update start`, `update cancel`.
+`update` (state, versions, what is ready, the size of the list of changes, the running slot), `update check`, `update start`, `update cancel`.
 
 Code: `src/net/Updater.cpp`, the download in `src/net/Internet.cpp` (`fetch`), the page `src/ui/UiUpdate.inc`, the row
 `homeOrder` in `src/ui/UiHome.inc`. `tools/site/pages.py` writes `bytes` and `sha256` per board into `release.json`
-and `publish_check.py` compares them with the image. What was checked: [verification.md](verification.md).
+and `publish_check.py` compares them with the image. The changes are `firmware/changes.txt` on the site, at most 12 KB
+of plain text (`board_text()` in `tools/site/changelog.py`, from the same commits and edits as the site's changelog; the
+oldest versions are left out), read by `src/net/ReleaseNotes.h`. They are not in `release.json`: boards read that
+into 4 KB, and a longer one would stop their updates (`publish_check.py` refuses it). What was checked: [verification.md](verification.md).

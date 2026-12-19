@@ -2,6 +2,7 @@
 """The firmware changelog from the Conventional Commits in Git: feat, fix and perf summaries by version.
 
 tools/site/changelog.py            prints Markdown
+tools/site/changelog.py --board    prints what the boards download (firmware/changes.txt, board_text())
 tools/site/changelog.py OUT.json   writes the site's changelog.json (tools/site/pages.py does this when publishing)
 
 A version holds the commits up to the one that set it in versions.properties (bump when releasing, as
@@ -23,6 +24,8 @@ from version import VERSION, build  # noqa: E402
 
 FIRST = (1, 0, 0)
 KINDS = {'feat': 'New', 'fix': 'Fixed', 'perf': 'Faster'}
+BOARD_MARKS = {'feat': '+', 'fix': '*', 'perf': '>'}
+BOARD_MAX = 12 * 1024  # below notes::Max of src/net/ReleaseNotes.h
 SKIP = {'site', 'ci', 'tools', 'test', 'ui-preview', 'preview'}
 SUBJECT = re.compile(r'(feat|fix|perf)(?:\(([^)]+)\))?(!)?: (.+)')
 EDITS = json.loads((ROOT / 'tools/site/changelog_edits.json').read_text())
@@ -95,9 +98,28 @@ def markdown(log):
     return '\n'.join(lines)
 
 
+def board_text(log):
+    """The changes for the "What's new" page of a board (src/net/ReleaseNotes.h): no more than BOARD_MAX bytes, older
+    versions are left out whole, and a newest version longer than that loses its last lines."""
+    out = ''
+    for r in log['releases']:
+        lines = [f'# {r["version"]} {r["date"] or ""}'.rstrip()]
+        for kind, mark in BOARD_MARKS.items():
+            lines += [f'{mark} {" ".join(c["text"].split())}' for c in r['changes'] if c['kind'] == kind]
+        while not out and len('\n'.join(lines).encode()) >= BOARD_MAX:
+            lines.pop()
+        text = '\n'.join(lines) + '\n'
+        if len((out + text).encode()) > BOARD_MAX:
+            break
+        out += text
+    return out
+
+
 if __name__ == '__main__':
     log = changelog()
-    if len(sys.argv) > 1:
+    if sys.argv[1:] == ['--board']:
+        print(board_text(log), end='')
+    elif len(sys.argv) > 1:
         Path(sys.argv[1]).write_text(json.dumps(log, ensure_ascii=False, indent=1) + '\n')
     else:
         print(markdown(log))

@@ -75,8 +75,15 @@ String Internet::savedName(unsigned){return "";}String Internet::stateText(){ret
 String Internet::address(){return "192.168.1.101";}
 // Firmware update (src/net/Updater.cpp): its states set by the scenario.
 #include "net/Updater.h"
+#include "net/ReleaseNotes.h"
 namespace updater{
 static State previewState=Idle;static bool previewNew=false,previewBack=false;static unsigned previewPercent=0,previewChanges=0;static String previewError;
+// The list through the real cut (net/ReleaseNotes.h), for a board with 1.13.0.
+static const char* previewList="# 1.20.1 2027-01-20\n+ Show what is new before updating the firmware\n+ Draw the path of a message on the map, with the repeaters it went through and those that only heard it\n* Keep the cursor on the selected channel\n"
+ "# 1.20.0 2027-01-12\n+ Search the contacts by name\n+ Track a repeater from its card\n? a kind of line this firmware does not know\n* Stop the keyboard light after a message\n> Open the list of chats faster\n"
+ "# 1.14.0 2026-12-28\n* Keep the pinned chats first\n# 1.13.0 2026-12-16\n+ Already installed\n# 1.12.0 2026-12-15\n+ Older\n";
+static bool previewNotes=true;
+const char* changeList(){static char text[notes::Max+1];strcpy(text,previewNotes?previewList:"");notes::keepNewer(text,strlen(text),"1.13.0");return text;}
 State state(){return previewState;}bool available(){return previewNew;}String version(){return "1.20.1";}unsigned build(){return 640;}
 uint32_t checkedAt(){return internet.online()?millis()-120000:0;}unsigned percent(){return previewPercent;}String error(){return previewError;}bool wentBack(){return previewBack;}unsigned changes(){return previewChanges;}
 Check wifi(){return {internet.online(),internet.online()?String("Home-WiFi"):internet.stateText()};}Check space(){return {true,previewNew?String("3.4 of 6.2 MB"):String("6.2 MB free")};}

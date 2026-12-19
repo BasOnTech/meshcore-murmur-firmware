@@ -29,7 +29,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT / 'tools/build'), str(ROOT / 'tools/gen'), str(Path(__file__).resolve().parent)]
 from package import TARGETS  # noqa: E402
 from prerender import render_file  # noqa: E402  (the English text in the page, for crawlers)
-from changelog import changelog  # noqa: E402
+from changelog import board_text, changelog  # noqa: E402
 from i18n import CODES  # noqa: E402
 from site_only import site_only  # noqa: E402
 from version import VERSION, check  # noqa: E402
@@ -146,6 +146,7 @@ def main():
                                    cwd=ROOT, text=True).strip()
     (out/'firmware/radio.json').write_text(json.dumps(radio_json(), ensure_ascii=False) + '\n')
     (out/'changelog.json').write_text(json.dumps(log, ensure_ascii=False, indent=1) + '\n')
+    (out/'firmware/changes.txt').write_text(board_text(log), encoding='utf-8')  # "What's new" on the M9 (src/net/Updater.cpp)
     (out/'firmware/boards.json').write_text(json.dumps({'version': version, 'build': first['build'], 'date': date,
                                                         'boards': boards}, ensure_ascii=False, indent=2) + '\n')
     (out/'release.json').write_text(json.dumps({'firmware': version, 'build': first['build'],

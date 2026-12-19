@@ -265,6 +265,15 @@ hardware check, and a result belongs to the image it was taken on, not to every 
 > that both have the updater with the published `release.json`, on battery, with a weak network, LoRa traffic
 > during a download, the physical keys.
 
+> "What's new" before an update (2026-12-19, the user's M9 v1.1, development cd90530 with the change uncommitted,
+> flashed with `pio run -t upload`; the full pass was not run). The site had no `firmware/changes.txt` yet, so a test
+> build counted itself as 1.0.0, and after the first check downloaded the site's `changelog.json` in its place and put the
+> real list of 17 versions in the buffer. Over HTTPS: the missing file (HTTP 404) left the update offered; OK on the empty
+> page checked again and got the 47 KB file, cut at the 16 KB of the buffer; the page scrolled by rows and pages to its
+> last row (USB `uikey`) and looked right in a screenshot. Found there: after an HTTP error the next request on the same
+> connection read the rest of the error page and failed; `get()` in `src/net/Internet.cpp` now closes it. Not checked: the
+> published `changes.txt` itself, the physical keys.
+
 ## Not checked on hardware
 
 Open for the current firmware on the M9 and Heltec V4:

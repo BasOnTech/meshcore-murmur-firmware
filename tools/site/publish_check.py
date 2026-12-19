@@ -6,6 +6,7 @@ import os
 import sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'build'))  # version.py
+from changelog import BOARD_MAX  # same folder
 from package import TARGETS
 from version import VERSION
 from site_only import site_only  # same folder; packages of an earlier commit when only the site changed since
@@ -20,6 +21,11 @@ for env, board in release['boards'].items():  # what a board downloads to update
     image = (root / 'firmware' / env / 'firmware.bin').read_bytes()
     if len(image) != board['bytes'] or hashlib.sha256(image).hexdigest() != board['sha256']:
         raise SystemExit(f'{env}: release.json does not describe firmware.bin')
+changes = (root / 'firmware/changes.txt').read_bytes()  # the changes a board shows before updating (src/net/ReleaseNotes.h)
+if not changes.startswith(f'# {VERSION}'.encode()) or not changes.endswith(b'\n') or len(changes) > BOARD_MAX:
+    raise SystemExit('firmware/changes.txt does not start with this version, or is too long for the boards')
+if len((root / 'release.json').read_bytes()) >= 4096:  # the buffer of every M9 that updates over Wi-Fi: a longer one stops its updates
+    raise SystemExit('release.json is too long for the boards')
 if (os.environ.get('GITHUB_ACTIONS') == 'true' and release['revision'] != os.environ['GITHUB_SHA']
         and not site_only(release['revision'])):
     raise SystemExit('Site does not match this clean commit')

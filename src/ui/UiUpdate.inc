@@ -10,6 +10,94 @@ UpdateAction updateAction() {
   return !updater::available() ? UpdateCheck : updater::ready() ? UpdateInstall
                                                                 : UpdateNone;
 }
+// What's new: the changes of every version after this one (net/ReleaseNotes.h), as rows of 16 px. `selected` is the
+// first row shown. The rows point into the list and are laid out again when the updater reports a change.
+struct ChangeRow {
+  uint16_t at;
+  uint8_t bytes;
+  char kind; // '#' version, '+' '*' '>' a change (its first row), ' ' its next rows, 'h' the heading of a kind, 0 a gap
+};
+constexpr int ChangeRows = 12;
+std::vector<ChangeRow> changeRows;
+unsigned changeRowsOf = ~0u;
+void layChanges() {
+  if(changeRowsOf == updater::changes()) return;
+  changeRowsOf = updater::changes();
+  changeRows.clear();
+  const char* list = updater::changeList();
+  char group = 0;
+  for(const char* p = list; *p;) {
+    const char* end = strchr(p, '\n');
+    if(!end) break;
+    char kind = *p;
+    if(end - p > 2 && p[1] == ' ' && strchr("#+*>", kind)) {
+      String line;
+      line.concat(p + 2, end - p - 2);
+      uint16_t at = p + 2 - list;
+      if(kind == '#') {
+        if(!changeRows.empty()) changeRows.push_back({0, 0, 0});
+        changeRows.push_back({at, uint8_t(min<size_t>(line.length(), 40)), '#'});
+      } else {
+        if(kind != group) changeRows.push_back({uint16_t(p - list), 1, 'h'});
+        String rows[6];
+        unsigned n = wrap(line, rows, 6, 284);
+        for(unsigned i = 0; i < n; i++) {
+          changeRows.push_back({at, uint8_t(rows[i].length()), i ? ' ' : kind});
+          at += rows[i].length();
+        }
+      }
+      group = kind;
+    }
+    p = end + 1;
+  }
+}
+int changesLast() { return max(0, int(changeRows.size()) - ChangeRows); } // the furthest first row
+void drawChanges() {
+  layChanges();
+  if(changeRows.empty()) {
+    bool checking = updater::state() == updater::Checking;
+    textCenter(160, 112, checking ? t("Checking...") : t("The list of changes was not downloaded"), textMuted);
+    if(checking || !updater::wifi().ok) footer({{"BACK", t("Back")}});
+    else footer({{"OK", t("Try again")}, {"BACK", t("Back")}});
+    return;
+  }
+  selected = constrain(selected, 0, changesLast());
+  const char* list = updater::changeList();
+  for(int i = 0; i < ChangeRows && selected + i < int(changeRows.size()); i++) {
+    const ChangeRow& r = changeRows[selected + i];
+    int y = 37 + i * 16;
+    String s;
+    s.concat(list + r.at, r.bytes);
+    if(r.kind == '#') { // "1.13.0 2026-12-16"
+      int gap = s.indexOf(' ');
+      text(10, y, t("Firmware ") + (gap < 0 ? s : s.substring(0, gap)), accent, bold);
+      if(gap > 0) textRight(308, y, s.substring(gap + 1), textMuted, small);
+    } else if(r.kind == 'h') {
+      text(10, y, s[0] == '+' ? t("New") : s[0] == '*' ? t("Fixed")
+                                                       : t("Faster"),
+           textMuted, small);
+    } else if(r.kind) {
+      if(r.kind != ' ') g().fillCircle(14, y - 4, 2, r.kind == '+' ? ok : r.kind == '*' ? warn
+                                                                                        : info);
+      text(24, y, s, textPrimary);
+    }
+  }
+  scrollbar(selected, ChangeRows, changeRows.size(), 25, 190);
+  if(changesLast()) footer({{"^v", t("Scroll")}, {"<>", t("Page")}, {"BACK", t("Back")}});
+  else footer({{"BACK", t("Back")}});
+}
+bool changesKey(int key) {
+  layChanges();
+  int by = key == KeyRight ? ChangeRows - 1 : key == KeyLeft ? 1 - ChangeRows
+                                                             : 0;
+  if(key == KeyUp || key == KeyDown) selected = listMoveClamped(selected, changesLast() + 1, key);
+  else if(by) selected = constrain(selected + by, 0, changesLast());
+  else if(key == Enter) {
+    if(changeRows.empty() && updater::state() == updater::Idle && updater::wifi().ok && !updater::check()) notice(t("Wi-Fi is busy, try again"), warn);
+  } else return false;
+  dirty = true;
+  return true;
+}
 void drawUpdate() {
   auto state = updater::state();
   bool offer = updater::available(), loading = state == updater::Loading || state == updater::Restarting;
@@ -59,9 +147,21 @@ void drawUpdate() {
                                                               : a == UpdateWifi            ? t("Connect to Wi-Fi")
                                                               : state == updater::Checking ? t("Checking...")
                                                                                            : t("Not ready yet");
+  if(offer) { // two buttons: install (selected 0) and what is new (1)
+    selected = constrain(selected, 0, 1);
+    buttonRow(179, 25, label, !selected, accent, accentDeep, a != UpdateNone, 8, 149);
+    buttonRow(179, 25, t("What's new"), selected, accent, accentDeep, true, 163, 149);
+    target(8, 179, 149, 25, 0);
+    target(163, 179, 149, 25, 1);
+    textCenter(160, 215, t("Updating is at your own risk"), warn, small);
+    if(selected || a != UpdateNone) footer({{"<>", t("Choose")}, {"OK", selected ? t("Open") : a == UpdateInstall ? t("Install")
+                                                                                                                  : t("Connect")},
+                                            {"BACK", t("Back")}});
+    else footer({{"<>", t("Choose")}, {"BACK", t("Back")}});
+    return;
+  }
   buttonRow(179, 25, label, true, accent, surfaceCard, a != UpdateNone);
   target(8, 179, 304, 25, 0);
-  if(offer) textCenter(160, 215, t("Updating is at your own risk"), warn, small);
   if(a != UpdateNone) footer({{"OK", label}, {"BACK", t("Back")}});
   else footer({{"BACK", t("Back")}});
 }
@@ -72,7 +172,16 @@ bool updateKey(int key) {
     else if(updater::state() == updater::Loading) notice(t("Updating: BACK cancels"), warn);
     return true;
   }
+  if(updater::available() && (key == KeyLeft || key == KeyRight)) {
+    selected = key == KeyRight;
+    dirty = true;
+    return true;
+  }
   if(key != Enter) return false;
+  if(updater::available() && selected == 1) {
+    change(ChangesView);
+    return true;
+  }
   UpdateAction a = updateAction();
   if(a == UpdateWifi) change(NetList);
   else if((a == UpdateCheck && !updater::check()) || (a == UpdateInstall && !updater::start())) notice(t("Wi-Fi is busy, try again"), warn);
@@ -90,7 +199,7 @@ void updateTick(uint32_t now) {
   }
   if(updater::changes() != seen) {
     seen = updater::changes();
-    if(page == Home || page == UpdateView) dirty = true;
+    if(page == Home || page == UpdateView || page == ChangesView) dirty = true;
   }
   if(updater::state() == updater::Loading && page == UpdateView && !locked) lastInput = now; // the screen stays on
 }
