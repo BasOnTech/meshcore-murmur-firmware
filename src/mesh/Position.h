@@ -19,11 +19,11 @@ enum Precision : uint8_t { Exact,
 // The settings JSON names of the precisions (USB "set", the web page, backups).
 inline const char* const Codes[PrecisionCount] = {"exact", "100m", "1km", "5km"};
 inline float cellMetres(uint8_t p) { return p == Metres100 ? 100 : p == Km1 ? 1000
-                                                               : p == Km5   ? 5000
+                                                                 : p == Km5 ? 5000
                                                                             : 0; }
 // Decimals that do not pretend to more than the cell: about 1 m, 11 m, 110 m, 1.1 km.
 inline unsigned decimals(uint8_t p) { return p == Metres100 ? 4 : p == Km1 ? 3
-                                                              : p == Km5   ? 2
+                                                                : p == Km5 ? 2
                                                                            : 5; }
 inline void coarsen(double& lat, double& lon, uint8_t p) {
   float m = cellMetres(p);

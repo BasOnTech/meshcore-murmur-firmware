@@ -11,7 +11,8 @@ unsigned packetRows() { return packetSnap ? packetSnapN : packetlog::count(); }
 const packetlog::Entry& packetRow(unsigned i) { return packetSnap ? packetSnap[i] : packetlog::at(i); }
 String packetAge(uint32_t ms) {
   uint32_t s = ms / 1000;
-  return s < 60 ? String(s) + t("s") : s < 3600 ? String(s / 60) + t("m") : String(s / 3600) + t("h");
+  return s < 60 ? String(s) + t("s") : s < 3600 ? String(s / 60) + t("m")
+                                                : String(s / 3600) + t("h");
 }
 String packetRoute(const packetlog::Entry& e) {
   return (packetlog::flood(e) ? "F" + String(e.hops) : String("D")) + (packetlog::scoped(e) ? "*" : "");
@@ -67,7 +68,8 @@ void drawPacketInfo() {
   bool trace = e.type == packetlog::Trace && e.d.trace.hashSize;
   bool direct = e.type == packetlog::Msg || e.type == packetlog::Req || e.type == packetlog::Resp || e.type == packetlog::Path || e.type == packetlog::Anon;
   rows[n++] = {t("Type"), packetKind(e.type) + " (" + packetlog::typeName(e.type) + ")"};
-  rows[n++] = {t("Direction"), e.tx ? t("Sent or relayed") : e.toUs ? t("Received, to me") : t("Received")};
+  rows[n++] = {t("Direction"), e.tx ? t("Sent or relayed") : e.toUs ? t("Received, to me")
+                                                                    : t("Received")};
   rows[n++] = {t("Time"), e.epoch ? fullTime(e.epoch) : packetAge(millis() - e.at) + t(" ago")};
   if(direct) {
     String from = hashText(&e.d.direct.from, 1); // the name was looked up when the packet was logged
@@ -93,7 +95,8 @@ void drawPacketInfo() {
   if(trace) { // each repeater on the trace's route and the SNR it heard the packet with
     const packetlog::Entry::Trace& v = e.d.trace;
     for(unsigned i = 0; i < v.hops && i < sizeof v.hash && n < 20; i++) {
-      String snr = i < e.hops && i < sizeof e.path ? snrText(int8_t(e.path[i])) : i < e.hops ? String("?") : String(t("Not reached yet"));
+      String snr = i < e.hops && i < sizeof e.path ? snrText(int8_t(e.path[i])) : i < e.hops ? String("?")
+                                                                                             : String(t("Not reached yet"));
       rows[n++] = {t("Hop ") + String(i + 1) + " · " + hashText(&v.hash[i], 1), snr};
     }
     if(v.hops > sizeof v.hash) rows[n++] = {"...", count(v.hops - sizeof v.hash, "more hop", "more hops")};
@@ -168,7 +171,9 @@ void drawPackets() {
       }
     }
     if(bytes && e.hops * e.hashSize > sizeof e.path) via += "...";
-    String line = (via.length() ? (bytes ? t("via ") : t("route ")) + via : e.hops ? String() : String(t("no repeaters"))) + " · " + String(e.len) + " B";
+    String line = (via.length() ? (bytes ? t("via ") : t("route ")) + via : e.hops ? String()
+                                                                                   : String(t("no repeaters"))) +
+                  " · " + String(e.len) + " B";
     if(!e.tx) line += " · RSSI " + String(e.rssi);
     text(8, 213, fit(line, 304, small), textSubtle, small);
   }

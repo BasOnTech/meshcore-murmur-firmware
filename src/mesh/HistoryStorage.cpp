@@ -29,7 +29,7 @@ bool logBloated(unsigned messages) { return logRows > 2 * messages + 256; }
 // A row's document: a line of up to 2 KB, its keys and strings, and ArduinoJson's 1 KB pool of slots.
 constexpr size_t RowArena = 8 * 1024;
 class RowReader {
-public:
+ public:
   explicit RowReader(File& f) : f(f) {}
   // The next row without its newline, nullptr at the end; a row longer than the line buffer comes back empty.
   const char* next(size_t& length) {
@@ -57,7 +57,7 @@ public:
   }
   bool done() { return pos == len && !f.available(); }
 
-private:
+ private:
   File& f;
   uint8_t buf[4096];
   char line[2048];

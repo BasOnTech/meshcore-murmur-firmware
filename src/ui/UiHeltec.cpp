@@ -240,7 +240,8 @@ String clockText(time_t at) {
 String clockShort(time_t at) {
   tm v;
   if(!localTime(at, v)) return "--:--";
-  return timetext::digits(v.tm_hour, v.tm_min) + (!config.hour12 ? "" : v.tm_hour < 12 ? "a" : "p");
+  return timetext::digits(v.tm_hour, v.tm_min) + (!config.hour12 ? "" : v.tm_hour < 12 ? "a"
+                                                                                       : "p");
 }
 String ago(uint32_t ms) {
   uint32_t s = ms / 1000;
@@ -268,9 +269,11 @@ String remoteLogin(const Peer& p) {
   if(!s || s->login == remote::Idle) return "";
   switch(s->login) {
   case remote::Waiting: return t("login: waiting");
-  case remote::Done: return s->admin ? t("logged in: admin") : s->readOnly ? t("read only") : t("logged in");
+  case remote::Done: return s->admin ? t("logged in: admin") : s->readOnly ? t("read only")
+                                                                           : t("logged in");
   case remote::Refused: return t("login refused");
-  default: return remote::noAnswer(*s) == remote::Password ? t("needs password?") : remote::noAnswer(*s) == remote::WrongPassword ? t("wrong password?") : t("login: no answer");
+  default: return remote::noAnswer(*s) == remote::Password ? t("needs password?") : remote::noAnswer(*s) == remote::WrongPassword ? t("wrong password?")
+                                                                                                                                  : t("login: no answer");
   }
 }
 String remoteResult(const Peer& p) {
@@ -1348,7 +1351,7 @@ void run(Act a) {
   case ActWardrivePing: {
     int32_t lat, lon;
     notice(wardrive::ping() ? t("Ping queued") : !wardrive::position(lat, lon) ? t("No position yet")
-                                                                                      : t("A ping is under way"));
+                                                                               : t("A ping is under way"));
     break;
   }
   case ActWardriveView: wardriveList = !wardriveList; break;
@@ -2182,7 +2185,7 @@ void draw() {
         c.drawFastVLine(px, 43, 10, 1);
       }
       // A repeater that is asked: answers of pings sent, or the airtime pause.
-      String st = radar.asking ? (radar.askPaused ? t("airtime pause") : String(radar.answered) + "/" + String(radar.asked) + t(" ans"))
+      String st = radar.asking                  ? (radar.askPaused ? t("airtime pause") : String(radar.answered) + "/" + String(radar.asked) + t(" ans"))
                   : f.kind == RadarTarget::Lora ? String(radar.samples) + t(" pkts")
                                                 : String(radar.rate) + t("/s");
       say(30, 62, st, small);
@@ -2683,7 +2686,8 @@ void uiTick() {
     }
     lastInput = now;
     hardware.beep();
-    notice(a == -1 ? t("Battery empty: off in 30 s") : a == 1 ? t("On USB: staying on") : t("Battery low: ") + String(a) + "%");
+    notice(a == -1 ? t("Battery empty: off in 30 s") : a == 1 ? t("On USB: staying on")
+                                                              : t("Battery low: ") + String(a) + "%");
   }
   // Game news: a popup (none while counting or rolling), the LED and the screen awake. News of the game on the
   // screen updates the board instead of covering it (show false).

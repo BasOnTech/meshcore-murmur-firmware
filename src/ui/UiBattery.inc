@@ -35,8 +35,8 @@ void drawBattery() {
   // The charge now and the drain rate.
   text(10, 38, mv ? String(batteryPercent(mv)) + "%" : String("--"), textPrimary, bold);
   float drain = battlog::drainPerHour();
-  String rate = external      ? t("Charging")
-                : isnan(drain) ? t("Drain: after an hour on battery")
+  String rate = external         ? t("Charging")
+                : isnan(drain)   ? t("Drain: after an hour on battery")
                 : drain <= 0.05f ? t("Drain: none measured")
                                  : t("Drain ") + String(drain, 1) + t(" %/h · about ") + String(max(1, int(batteryPercent(mv) / drain))) + t(" h left");
   text(48, 38, fit(rate, 200), textMuted);

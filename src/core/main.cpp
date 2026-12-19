@@ -121,11 +121,11 @@ void usbTick() {
 }
 #if defined(MM_BOOT_TRACE)
 // Diagnostic builds only (-D MM_BOOT_TRACE): print each start step.
-#define BOOT(step)                \
-  do {                            \
+#define BOOT(step)                                  \
+  do {                                              \
     Serial.printf("BOOT %lu " step "\n", millis()); \
-    Serial.flush();               \
-    delay(30);                    \
+    Serial.flush();                                 \
+    delay(30);                                      \
   } while(0)
 #else
 #define BOOT(step) \

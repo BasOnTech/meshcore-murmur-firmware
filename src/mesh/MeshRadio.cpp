@@ -1052,7 +1052,8 @@ int16_t MeshRadio::startReceiving() {
 bool MeshRadio::receiving() {
   if(!ready || transmitting) return false;
   uint32_t irq = radio.getIrqFlags(), now = millis();
-  uint8_t stage = (irq & irqHeader) ? 2 : (irq & irqPreamble) ? 1 : 0;
+  uint8_t stage = (irq & irqHeader) ? 2 : (irq & irqPreamble) ? 1
+                                                              : 0;
   if(stage != rxStage) {
     rxStage = stage;
     rxStageAt = now;

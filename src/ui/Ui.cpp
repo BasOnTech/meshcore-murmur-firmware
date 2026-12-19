@@ -152,7 +152,9 @@ int listStep(int key, int total) {
   run = keyboardKey && w == way && now - at < 250 ? run + 1 : 0;
   way = w;
   at = now;
-  return total <= 8 ? 1 : run >= 7 ? 4 : run >= 3 ? 2 : 1;
+  return total <= 8 ? 1 : run >= 7 ? 4
+                        : run >= 3 ? 2
+                                   : 1;
 }
 // The row Up/Down leads to in a list of total rows that wraps round at its ends (a fast run stops there).
 int listMove(int sel, int total, int key) {
@@ -311,7 +313,8 @@ void nightMap(int y, int h) {
 // Marks drawn over game art (the boards, the sea, the felt), which looks the same in every theme.
 const uint16_t artCursor = rgb(0x1fc2ae), artInfo = rgb(0x4f9df7), artOk = rgb(0x4cc26b), artWarn = rgb(0xe9b13b), artBad = rgb(0xe5564d), artLight = rgb(0xe4e9ee), artMuted = rgb(0x8d99a6);
 // The cursor on a wooden board: in one colour the teal is as bright as the wood, so it is black there.
-uint16_t boardCursor(bool allowed) { return theme->light != Light::Full ? (allowed ? 0 : nightColor(10)) : allowed ? artCursor : artWarn; }
+uint16_t boardCursor(bool allowed) { return theme->light != Light::Full ? (allowed ? 0 : nightColor(10)) : allowed ? artCursor
+                                                                                                                   : artWarn; }
 // The selected row of a list (listRow) is a light fill, so what a row draws on it in the page's light colours turns
 // dark there: text(), icon() and bars() take their colour through onRow(), which maps any colour drawn inside that
 // row to onSelect, or onSelectMuted for the muted and subtle levels. The rows need not know: the colours they pass are
@@ -1133,9 +1136,9 @@ enum NodeKind : uint8_t { KindUsers,
                           KindOther,
                           NodeKinds };
 uint8_t nodeKindOf(uint8_t type) { return type == 1 ? KindUsers : type == 2 ? KindRepeaters
-                                                                  : type == 3 ? KindRooms
-                                                                  : type == 4 ? KindSensors
-                                                                              : KindOther; }
+                                                                : type == 3 ? KindRooms
+                                                                : type == 4 ? KindSensors
+                                                                            : KindOther; }
 String nodeKindName(uint8_t kind) {
   const char* names[] = {tr("Users"), tr("Repeaters"), tr("Rooms"), tr("Sensors"), tr("Other")};
   return names[kind < NodeKinds ? unsigned(kind) : unsigned(KindOther)];
@@ -1259,7 +1262,9 @@ void change(Page next, bool back = false) {
   selected = back && next == Home ? homeSelected : back && next == Folder   ? folderSelected
                                                  : back && next == Settings ? settingsSelected
                                                  : next == Home             ? homeFirst()
-                                                 : next == Nodes            ? (fromAir ? nodeAirRow : back && nodeSearch ? 0 : back ? nodeKindRow(nodeKind) : 1) // 0: the search bar
+                                                 : next == Nodes            ? (fromAir ? nodeAirRow : back && nodeSearch ? 0
+                                                                                                    : back               ? nodeKindRow(nodeKind)
+                                                                                                                         : 1) // 0: the search bar
                                                                             : 0;
   chatOffset = 0;
   action = 0;
@@ -1516,7 +1521,9 @@ void statusBar() {
                                       : pct > 15             ? warn
                                                              : bad;
   x -= 6;
-  battery(x, 7, !mv ? 0 : external ? 6 : max(1u, 6 * pct / 100), level);
+  battery(x, 7, !mv ? 0 : external ? 6
+                                   : max(1u, 6 * pct / 100),
+          level);
   x -= 3;
   if(external) {
     plug(x - 4, 5, level);
@@ -1535,7 +1542,7 @@ void statusBar() {
   }
   if(config.gps) {
     icon(IcPin, x - 4, 9, 5, hardware.gpsFix() ? ok : hardware.clockConflict ? bad
-                                                                              : warn,
+                                                                             : warn,
          surfaceBar);
     x -= 13;
   }
@@ -1634,8 +1641,10 @@ void buttonRow(int y, int h, const String& label, bool focus, uint16_t fill, uin
 // On the selected row: a dark track (muted when off) with a knob in the row's colour.
 void toggle(int x, int y, bool on) {
   bool sel = inSelect(x + 15, y + 8);
-  g().fillRoundRect(x, y, 30, 16, radiusSwitch, sel ? (on ? onSelect : onSelectMuted) : on ? accent : border);
-  g().fillCircle(on ? x + 22 : x + 8, y + 8, 6, sel ? surfaceSelect : on ? onFill : graphicMuted);
+  g().fillRoundRect(x, y, 30, 16, radiusSwitch, sel ? (on ? onSelect : onSelectMuted) : on ? accent
+                                                                                           : border);
+  g().fillCircle(on ? x + 22 : x + 8, y + 8, 6, sel ? surfaceSelect : on ? onFill
+                                                                         : graphicMuted);
 }
 
 // Module health: the same eight modules as the diagnostics page.
@@ -1676,19 +1685,19 @@ void drawEditing() {
   bool key = page == Network, pass = page == NetList || page == ServerHome;
   panel(12, 60, 296, 122, surfaceFocus, radiusDialog);
   g().drawRoundRect(12, 60, 296, 122, radiusDialog, border);
-  text(26, 82, key ? t("Network key · 64 hex") : page == ChannelAdd   ? channelEditTitle()
-                                               : page == ChessTourNew ? String(t("Tournament name"))
-                                               : page == PetView      ? String(t("Pet name"))
-                                               : page == PeopleView   ? String(t("Counter name"))
-                                               : page == ThreadsMenu  ? String(t("Chat name"))
-                                               : page == DiceView     ? diceEditTitle()
-                                               : page == ServerHome   ? serverEditTitle()
-                                               : remoteEditPage()     ? remoteEditTitle()
-                                               : freqEditing()        ? String(t("Frequency, MHz"))
+  text(26, 82, key ? t("Network key · 64 hex") : page == ChannelAdd                   ? channelEditTitle()
+                                               : page == ChessTourNew                 ? String(t("Tournament name"))
+                                               : page == PetView                      ? String(t("Pet name"))
+                                               : page == PeopleView                   ? String(t("Counter name"))
+                                               : page == ThreadsMenu                  ? String(t("Chat name"))
+                                               : page == DiceView                     ? diceEditTitle()
+                                               : page == ServerHome                   ? serverEditTitle()
+                                               : remoteEditPage()                     ? remoteEditTitle()
+                                               : freqEditing()                        ? String(t("Frequency, MHz"))
                                                : page == Radio && selected != RowName ? String(t("Region"))
-                                               : regionEditPage()     ? String(t("Region of the channel"))
-                                               : pass                 ? fit(t("Wi-Fi password: ") + pendingSsid, 268, bold)
-                                                                      : t("Device name"),
+                                               : regionEditPage()                     ? String(t("Region of the channel"))
+                                               : pass                                 ? fit(t("Wi-Fi password: ") + pendingSsid, 268, bold)
+                                                                                      : t("Device name"),
        textPrimary, bold);
   panel(24, 92, 272, 52, surfaceWell, radiusField);
   g().drawRoundRect(24, 92, 272, 52, radiusField, accent);
@@ -1699,16 +1708,16 @@ void drawEditing() {
   for(unsigned i = first; i < n && i < first + 3; i++) text(32, 108 + (i - first) * 15, rows[i], textPrimary);
   caretBar(32 + (n ? measure(rows[row].substring(0, bytes)) : 0), 98 + int(row - first) * 15, editCaret.at(edit) == edit.length());
   textRight(294, 160, freqEditing() ? String(FreqMin, 0) + "-" + String(FreqMax, 0) + t(" MHz") : String(edit.length()) + "/" + String(key ? 64 : (page == Radio && selected != RowName) || regionEditPage() ? int(regions::NameBytes)
-                                                                    : page == ChannelAdd                ? channelEditLimit()
-                                                                    : page == ServerHome                ? serverEditLimit()
-                                                                    : remoteEditPage()                  ? remoteEditLimit()
-                                                                    : pass                              ? 63
-                                                                    : page == ChessTourNew              ? 32
-                                                                    : page == PetView                   ? 15
-                                                                    : page == DiceView                  ? diceEditLimit()
-                                                                    : page == PeopleView                ? int(people::NameBytes)
-                                                                                                        : 24) +
-                        t(" bytes"),
+                                                                                                                                                : page == ChannelAdd                                         ? channelEditLimit()
+                                                                                                                                                : page == ServerHome                                         ? serverEditLimit()
+                                                                                                                                                : remoteEditPage()                                           ? remoteEditLimit()
+                                                                                                                                                : pass                                                       ? 63
+                                                                                                                                                : page == ChessTourNew                                       ? 32
+                                                                                                                                                : page == PetView                                            ? 15
+                                                                                                                                                : page == DiceView                                           ? diceEditLimit()
+                                                                                                                                                : page == PeopleView                                         ? int(people::NameBytes)
+                                                                                                                                                                                                             : 24) +
+                                                                                                    t(" bytes"),
             textSubtle, small);
   if(page == DiceView) {
     text(26, 160, diceEditHint(), textSubtle, small);
@@ -1951,7 +1960,10 @@ String uiStatus() {
   }
   d["locked"] = locked;
   if(toast.length() && millis() - toastAt < 5000) d["toast"] = toast; // the notice on screen (checks)
-  if(pickOpen) d["pick"] = pick.kind == PickPreset ? "preset" : pick.kind == PickRegion ? "region" : pick.kind == PickScope ? "scope" : pick.kind == PickZone ? "zone" : "nodes";
+  if(pickOpen) d["pick"] = pick.kind == PickPreset ? "preset" : pick.kind == PickRegion ? "region"
+                                                              : pick.kind == PickScope  ? "scope"
+                                                              : pick.kind == PickZone   ? "zone"
+                                                                                        : "nodes";
   d["selected"] = selected;
   if(page == PeopleView) {
     d["tally_current"] = people::tally.current;
@@ -2154,16 +2166,17 @@ void uiKey(int key) {
     if(key >= 32 && key < 127) {
       String ch = String(char(key));
       if(freqEditing() && !isdigit(key) && key != '.' && key != ',') return; // MHz: digits and the point
-      if(edit.length() + ch.length() <= (freqEditing() ? FreqChars : page == Network ? 64u : (page == Radio && selected != RowName) || regionEditPage() ? regions::NameBytes
-                                                               : page == NetList                   ? 63u
-                                                               : page == ServerHome                ? serverEditLimit()
-                                                               : remoteEditPage()                  ? remoteEditLimit()
-                                                               : page == ChannelAdd                ? channelEditLimit()
-                                                               : page == ChessTourNew              ? 32u
-                                                               : page == PetView                   ? 15u
-                                                               : page == DiceView                  ? diceEditLimit()
-                                                               : page == PeopleView                ? people::NameBytes
-                                                                                                   : 24u)) caretInsert(edit, editCaret, ch);
+      if(edit.length() + ch.length() <= (freqEditing() ? FreqChars : page == Network                                            ? 64u
+                                                                   : (page == Radio && selected != RowName) || regionEditPage() ? regions::NameBytes
+                                                                   : page == NetList                                            ? 63u
+                                                                   : page == ServerHome                                         ? serverEditLimit()
+                                                                   : remoteEditPage()                                           ? remoteEditLimit()
+                                                                   : page == ChannelAdd                                         ? channelEditLimit()
+                                                                   : page == ChessTourNew                                       ? 32u
+                                                                   : page == PetView                                            ? 15u
+                                                                   : page == DiceView                                           ? diceEditLimit()
+                                                                   : page == PeopleView                                         ? people::NameBytes
+                                                                                                                                : 24u)) caretInsert(edit, editCaret, ch);
     }
     return;
   }
@@ -2248,16 +2261,16 @@ void uiKey(int key) {
   if(key == KeyBack && linkedBack()) return; // a channel opened from its link: back to the chat with the link
   if(key == KeyBack) {
     change(page == ChannelAdd ? (airList ? Nodes : Threads) : page == ChannelInfo ? infoReturn
-                                        : page == ChatMenu    ? Chat
-                                        : page == NodesMenu   ? nodesMenuFrom
-                                        : page == NetList     ? netReturn
-                                        : page == UpdateView  ? updateReturn
-                                        : page == Homing      ? homingReturn
-                                        : page == Chat        ? chatReturn
-                                        : page == Node        ? NodeList
-                                        : page == NodeList    ? Nodes
-                                        : sharedPage(page)    ? subReturn
-                                                              : homePage(),
+                                                            : page == ChatMenu    ? Chat
+                                                            : page == NodesMenu   ? nodesMenuFrom
+                                                            : page == NetList     ? netReturn
+                                                            : page == UpdateView  ? updateReturn
+                                                            : page == Homing      ? homingReturn
+                                                            : page == Chat        ? chatReturn
+                                                            : page == Node        ? NodeList
+                                                            : page == NodeList    ? Nodes
+                                                            : sharedPage(page)    ? subReturn
+                                                                                  : homePage(),
            true);
     return;
   }
@@ -2314,16 +2327,16 @@ void uiKey(int key) {
   if(key == KeyUp || key == KeyDown) {
     if(page == Threads) threads();
     if(page == NodeList) sortNodes();
-    int total = page == Threads ? conversationCount : page == ChannelAdd               ? addRows()
-                                                    : page == Nodes                    ? nodeRows
-                                                    : page == NodeList                 ? nodeTotal
-                                                    : page == Settings                 ? settingsCount
-                                                    : editorPage()                     ? settingRows()
-                                                    : page == Network                  ? 4
-                                                    : page == NetList                  ? 1 + int(netCount())
-                                                    : page == Sensors                  ? 3
-                                                    : page == Library                  ? int(libraryRows())
-                                                                                       : 1;
+    int total = page == Threads ? conversationCount : page == ChannelAdd ? addRows()
+                                                    : page == Nodes      ? nodeRows
+                                                    : page == NodeList   ? nodeTotal
+                                                    : page == Settings   ? settingsCount
+                                                    : editorPage()       ? settingRows()
+                                                    : page == Network    ? 4
+                                                    : page == NetList    ? 1 + int(netCount())
+                                                    : page == Sensors    ? 3
+                                                    : page == Library    ? int(libraryRows())
+                                                                         : 1;
     selected = listMove(selected, total, key);
     if(page == NodeList && nodeTotal) focusNode = meshRadio.peers[nodeOrder[selected]].id;
     return;
@@ -2498,7 +2511,10 @@ void uiTick() {
     hardware.brightness(config.brightness);
     lastInput = now;
     hardware.beep();
-    notice(a == -1 ? t("Battery empty: turning off in 30 s") : a == 1 ? t("On USB power: staying on") : t("Battery low: ") + String(a) + "%", a == 1 ? ok : a == -1 ? bad : warn);
+    notice(a == -1 ? t("Battery empty: turning off in 30 s") : a == 1 ? t("On USB power: staying on")
+                                                                      : t("Battery low: ") + String(a) + "%",
+           a == 1 ? ok : a == -1 ? bad
+                                 : warn);
   }
   if(powerOffPending()) {
     static bool shown = false;

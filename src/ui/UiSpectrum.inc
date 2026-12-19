@@ -51,7 +51,9 @@ void drawSpectrum() {
   if(p > -128) at += t("  peak ") + String(p);
   text(8, 33, at, textPrimary);
   bool on = spectrum::sweeping();
-  textRight(312, 33, spectrum::paused() ? t("Paused, mesh on") : on ? t("Mesh paused") : t("Starting..."), spectrum::paused() ? textMuted : warn, small);
+  textRight(312, 33, spectrum::paused() ? t("Paused, mesh on") : on ? t("Mesh paused")
+                                                                    : t("Starting..."),
+            spectrum::paused() ? textMuted : warn, small);
   // The frequency axis.
   text(SpecX, 147, specMHz(spectrum::startMHz()), textSubtle, small);
   textRight(SpecX + Cols, 147, specMHz(spectrum::stopMHz()), textSubtle, small);

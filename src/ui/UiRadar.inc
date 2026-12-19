@@ -142,7 +142,7 @@ void drawHoming() {
   String vendor = vendorText(f.vendor);
   String asking = radar.askPaused ? t(" · paused: airtime limit") : t(" · asked every ") + String((radar.askEvery + 500) / 1000) + t(" s");
   text(46, 54, fit(lora ? (radar.asking ? t("LoRa repeater · ") + meshRadio.idText(f.id) + asking : "LoRa · " + meshRadio.idText(f.id) + t(" · direct packets only")) : bt ? "Bluetooth · " + deviceText(f) + (vendor.length() ? " · " + vendor : String()) + t(" · address changes over time")
-                                                                                                                                                                         : "Wi-Fi · " + t("channel ") + String(f.channel) + " · " + macText(f.id),
+                                                                                                                                                                           : "Wi-Fi · " + t("channel ") + String(f.channel) + " · " + macText(f.id),
                    258, small),
        radar.asking && radar.askPaused ? warn : textMuted, small);
   int x = text(14, 112, radar.samples ? String(int(lroundf(radar.fast))) : String("--"), fresh ? textPrimary : textSubtle, digits);
@@ -171,8 +171,8 @@ void drawHoming() {
   float level = signalLevel(lroundf(radar.fast));
   d.fillRoundRect(14, 120, 292, 8, radiusBar, border);
   if(radar.samples) d.fillRoundRect(14, 120, max(3, int(292 * level)), 8, radiusBar, !fresh ? graphicSubtle : level < .3f ? bad
-                                                                                                    : level < .6f ? warn
-                                                                                                                  : ok);
+                                                                                                            : level < .6f ? warn
+                                                                                                                          : ok);
   if(radar.samples) {
     int px = 14 + int(291 * signalLevel(radar.peak));
     d.fillRect(px - 1, 116, 3, 16, graphicPrimary);
@@ -199,7 +199,7 @@ void drawHoming() {
   uint32_t age = radar.samples ? millis() - radar.lastSample : 0;
   // A repeater that is asked: how many pings it answered and how well it heard the last one.
   String stats = radar.asking ? t("answered ") + String(radar.answered) + "/" + String(radar.asked) + (radar.heardUs != -128 ? t(" · hears you ") + String(radar.heardUs / 4.f, 1) + " dB" : String())
-               : lora         ? count(radar.samples, "packet", "packets")
+                 : lora       ? count(radar.samples, "packet", "packets")
                               : String(radar.rate) + (bt ? t(" adverts/s") : t(" beacons/s"));
   int sx = text(12, 216, stats, textMuted, small);
   // Sample age: green up to 0.5 s, yellow up to 1.5 s, then red (LoRa counts in minutes).

@@ -246,7 +246,8 @@ void tick() {
 }
 String command(const String& line) {
   if(line == "update check") return check() ? "OK checking" : "ERR update: Wi-Fi client offline or busy";
-  if(line == "update start") return start() ? "OK update started" : available() ? "ERR update: not ready" : "ERR update: nothing newer";
+  if(line == "update start") return start() ? "OK update started" : available() ? "ERR update: not ready"
+                                                                                : "ERR update: nothing newer";
   if(line == "update cancel") {
     cancel();
     return "OK update cancelled";

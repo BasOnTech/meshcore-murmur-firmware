@@ -87,8 +87,7 @@ void statusMark(int x, int y, const ChatMessage& m) {
       d.drawLine(x + k, y - 3, x + k + 2, y - 1, c);
       d.drawLine(x + k + 2, y - 1, x + k + 6, y - 6, c);
     }
-  }
-    break;
+  } break;
   case ChatMessage::Failed:
     d.fillCircle(x + 3, y - 4, 4, bad);
     d.drawFastVLine(x + 3, y - 6, 3, graphicPrimary);
@@ -107,7 +106,7 @@ String hopText(const ChatMessage& m) {
     else if(notRepeated(m)) s = t("no repeat");
   } else if(m.protocol == 2 && m.route != ChatMessage::RouteNone) {
     s = m.hops == 255 ? (m.route == ChatMessage::RouteDirect ? String(t("routed")) : String("flood")) : !m.hops ? String(t("direct"))
-                                                                                                                 : count(m.hops, "hop", "hops");
+                                                                                                                : count(m.hops, "hop", "hops");
     if(m.outgoing && m.tries > 1) s += m.status == ChatMessage::Delivered ? String(t(" · try ")) + String(m.tries) : " " + String(m.tries) + "/3";
   }
   return s;
@@ -293,7 +292,8 @@ void drawChat() {
     if(j == pick) pickRow(y, body);
     if(j != total - 1 && !cont[j + 1] && !newDay[j + 1]) d.drawFastHLine(4, y + h + 3, right - 4, gridLine); // a day line parts them itself
     if(m.outgoing) d.fillRoundRect(4, y, 2, h, radiusStripe, onRow(accent, 4, y));
-    String name = m.outgoing ? String(t("You")) : group && m.name[0] ? String(m.name) : nameOf(recipient);
+    String name = m.outgoing ? String(t("You")) : group && m.name[0] ? String(m.name)
+                                                                     : nameOf(recipient);
     text(textX, hy, fit(name, right - textX - metaW - 8, small), m.outgoing ? accent : authorHues[(m.source ^ m.source >> 17 ^ m.source >> 41) % 8], small);
     int mx = right;
     textRight(mx, hy, when, textMuted, small);
@@ -302,7 +302,9 @@ void drawChat() {
       statusMark(mx - 10, hy, m);
       mx -= 14;
     }
-    if(state.length()) textRight(mx, hy, state, m.status == ChatMessage::Failed ? bad : notRepeated(m) ? warn : textSubtle, small);
+    if(state.length()) textRight(mx, hy, state, m.status == ChatMessage::Failed ? bad : notRepeated(m) ? warn
+                                                                                                       : textSubtle,
+                                 small);
     for(unsigned k = 0; k < n; k++) text(textX, hy + 15 + k * pitch, lines[k]);
     if(button[j]) linkButton(j, y + h - linkButtonH);
   }

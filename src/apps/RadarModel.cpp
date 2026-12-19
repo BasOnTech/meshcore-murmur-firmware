@@ -90,7 +90,8 @@ void Radar::addSample(int rssi, uint32_t at) {
 }
 int8_t Radar::sample(unsigned i) const { return history[(samples - historyCount() + i) % HistorySize]; }
 // A repeater that is asked answers every few seconds: three missed answers (at least 20 s) mean it is lost.
-bool Radar::fresh() const { return tracking && samples && millis() - lastSample < (asking ? max(20000UL, 3UL * askEvery) : focus.kind == RadarTarget::Lora ? 600000UL : 1500UL); }
+bool Radar::fresh() const { return tracking && samples && millis() - lastSample < (asking ? max(20000UL, 3UL * askEvery) : focus.kind == RadarTarget::Lora ? 600000UL
+                                                                                                                                                           : 1500UL); }
 int Radar::trend() const { return fresh() ? trendState : 0; }
 unsigned Radar::counted(RadarTarget::Kind kind) const {
   unsigned n = 0;

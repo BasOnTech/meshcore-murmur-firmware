@@ -60,7 +60,7 @@ bool wardriveKey(int key) {
   if(key == 'p' || key == 'P') {
     int32_t lat, lon;
     notice(wardrive::ping() ? t("Ping queued") : !wardrive::position(lat, lon) ? t("No position yet")
-                                                                                      : t("Wait: a ping is under way"),
+                                                                               : t("Wait: a ping is under way"),
            wardrive::pinging() ? accent : warn);
     return true;
   }

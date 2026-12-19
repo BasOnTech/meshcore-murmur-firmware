@@ -171,8 +171,7 @@ bool pickKey(int key) {
   if(key == KeyBack) {
     closePick();
     if(presetAfterArea != PresetNormal) presetAfterAreaDone(-1); // the country's usual preset stays
-  }
-  else if(key == KeyUp || key == KeyDown) selected = listMove(selected, pick.count, key);
+  } else if(key == KeyUp || key == KeyDown) selected = listMove(selected, pick.count, key);
   else if(key == Enter || key == KeyHold) pickChoose(constrain(selected, 0, pick.count - 1));
   return true; // other keys wait until the list is closed
 }

@@ -187,7 +187,8 @@ const char* useName(Use u) {
 // CpuFast: Ma is the extra at 240 MHz; it scales with the clock above 80 MHz (powerFastMhz, 160 by default).
 uint16_t useMa(Use u) {
   if(u == CpuFast) return Ma[CpuFast] * (max<uint32_t>(powerMhz(), 80) - 80) / 160;
-  return u == Screen ? screenMa() : u < UseCount ? Ma[u] : 0;
+  return u == Screen ? screenMa() : u < UseCount ? Ma[u]
+                                                 : 0;
 }
 uint32_t useSeconds(Use u) { return u < UseCount ? st.secs[u] : 0; }
 float useMah(Use u) { return u < UseCount ? st.mas[u] / 3600.0f : 0; }
@@ -323,7 +324,8 @@ void demo() {
     unsigned h = i / 12;
     bool usb = h >= 20 && h < 23, screen = !usb && (i % 36 < 4), gps = i % 3 == 0;
     x.flags = (usb ? FUsb : 0) | (screen ? FScreen : 0) | FBle | FFast | (gps ? FGps : 0);
-    mv += usb ? 6.5f : screen ? -2.2f : -0.9f;
+    mv += usb ? 6.5f : screen ? -2.2f
+                              : -0.9f;
     mv = min(mv, 4180.0f);
     x.mv = i >= 300 && i < 304 ? 0 : uint16_t(mv); // a restart
     push(x);

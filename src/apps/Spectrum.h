@@ -8,7 +8,8 @@
 namespace spectrum {
 constexpr int Cols = 280; // the screen's columns; every point maps to one
 constexpr int Rows = 72;  // waterfall rows, newest first
-enum Preset : uint8_t { Mesh, Full };
+enum Preset : uint8_t { Mesh,
+                        Full };
 void open();  // the page opened: start sweeping (the radio is taken on the next tick)
 void close(); // the page closed: give the radio back
 void tick();  // main loop: a few milliseconds of steps per call

@@ -134,13 +134,13 @@ class Subscribers : public NimBLECharacteristicCallbacks {
     if(value && i == n && n < CONFIG_BT_NIMBLE_MAX_CONNECTIONS) {
       handles[n] = h;
       n = n + 1;
-    }
-    else if(!value && i < n) {
+    } else if(!value && i < n) {
       handles[i] = handles[n - 1];
       n = n - 1;
     }
   }
-public:
+
+ public:
   uint8_t count() const { return n; }
 };
 Subscribers bleTxSubscribers, appTxSubscribers;

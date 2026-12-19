@@ -92,8 +92,7 @@ void drawIcon(Adafruit_GFX& d, Icon id, int cx, int cy, int s, uint16_t c, uint1
     d.fillRoundRect(cx - max(1, s / 5), cy - s, max(3, s * 2 / 5), s * 3 / 2, max(1, s / 5), c);
     d.fillCircle(cx, cy + h + q / 2, max(2, s * 2 / 5), c);
     break;
-  case IcPerson:
-  { // a head over shoulders: the top half of an ellipse with a flat base, a row apart from the head
+  case IcPerson: { // a head over shoulders: the top half of an ellipse with a flat base, a row apart from the head
     int r = max(1, s * 2 / 5), head = cy - h, base = cy + s * 3 / 4, rise = max(2, base - (head + r) - 2), half = max(3, s * 3 / 4);
     d.fillCircle(cx, head, r, c);
     for(int dy = 0; dy <= rise; dy++) {
@@ -102,8 +101,7 @@ void drawIcon(Adafruit_GFX& d, Icon id, int cx, int cy, int s, uint16_t c, uint1
     }
     break;
   }
-  case IcLock:
-  { // a 2 px shackle as tall as the body, centred on cy as a whole; square corners (rounded ones make a kettlebell)
+  case IcLock: { // a 2 px shackle as tall as the body, centred on cy as a whole; square corners (rounded ones make a kettlebell)
     int r = max(2, s * 3 / 8), top = cy - s * 3 / 4 + r, body = cy;
     for(int k : {0, 1}) {
       arc(d, cx, top, r - k, -90, 90, c);

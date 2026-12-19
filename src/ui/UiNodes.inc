@@ -401,7 +401,8 @@ uint64_t nodesMenuNode = 0; // the card's node or the list's highlighted one; 0:
 Peer* nodesMenuPeer() { return nodesMenuNode ? peerOf(nodesMenuNode) : nullptr; }
 int nodesMenuRows() {
   Peer* p = nodesMenuPeer();
-  return !p ? 2 : p->position ? 5 : 4;
+  return !p ? 2 : p->position ? 5
+                              : 4;
 }
 NodesMenuRow nodesMenuRow(int i) {
   return i == nodesMenuRows() - 1 ? NodesErase : NodesMenuRow(i); // the rows in order, the map's only with a position
@@ -428,7 +429,7 @@ String ownContactLink() { return channels::contactLink(config.name, meshRadio.pu
 void openNodesMenu() {
   nodesMenuFrom = page;
   nodesMenuNode = page == Node ? focusNode : page == NodeList && !nodeBar && selected >= 0 && unsigned(selected) < unsigned(nodeTotal) ? meshRadio.peers[nodeOrder[selected]].id
-                                                                                                    : 0;
+                                                                                                                                       : 0;
   nodesQr = false;
   deleteArmed = false;
   change(NodesMenu);
@@ -487,7 +488,9 @@ void drawNodesMenu() {
     }
     if(i == NodesErase) {
       unsigned n = meshRadio.peerCount;
-      buttonRow(y, 23, !n ? t("No nodes") : deleteArmed ? t("Sure? OK again") : t("Erase all nodes") + " (" + String(n) + ")", focus, bad, badDeep, n);
+      buttonRow(y, 23, !n ? t("No nodes") : deleteArmed ? t("Sure? OK again")
+                                                        : t("Erase all nodes") + " (" + String(n) + ")",
+                focus, bad, badDeep, n);
       continue;
     }
     settingRow(y, 23, t("Show my contact QR"), focus);
@@ -515,9 +518,9 @@ bool nodesMenuBack() {
 void nodesMenuStatus(JsonDocument& d) {
   NodesMenuRow row = nodesMenuRow(selected);
   d["menu_row"] = row == NodesErase ? "erase" : row == NodesTelemetry ? "telemetry"
-                                             : row == NodesFavourite ? "favourite"
-                                             : row == NodesMap       ? "map"
-                                                                     : "qr";
+                                              : row == NodesFavourite ? "favourite"
+                                              : row == NodesMap       ? "map"
+                                                                      : "qr";
   if(Peer* p = nodesMenuPeer()) {
     d["menu_telemetry"] = p->telemetry;
     d["menu_favourite"] = p->favourite;

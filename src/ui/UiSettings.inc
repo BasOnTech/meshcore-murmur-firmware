@@ -20,7 +20,7 @@ void drawSettings() {
                       flag(config.gps) + " · " + (config.posAdvert ? t("position in adverts") : t("no position in adverts")) + (config.posPrecision ? " · " + precisionText(config.posPrecision) : String()),
                       "Wi-Fi " + flag(portalActive()) + " · BLE " + flag(bleActive()),
                       maps.title.length() ? maps.title + " · " + count(maps.tileCount, "tile", "tiles") : t("No maps"), config.role == RoleRepeater ? t("MeshCore repeater") : config.role == RoleRoom ? t("MeshCore room server")
-                                                                                                                                                                                                                                 : t("Normal: chats, maps, radar"),
+                                                                                                                                                                                                       : t("Normal: chats, maps, radar"),
                       updater::available() ? updater::version() + t(" available") : String(MESHMM_VERSION),
                       powerArmed && millis() - powerArmed <= 5000 ? t("OK again") : t("OK twice")}; // how to turn on: on the off screen
   const int shown = 7; // menu rows as on home, from under the status bar to the footer
@@ -38,7 +38,8 @@ int field(int row) {
 }
 // Radio: the name, the radio area, the preset, 8 values, the region, its search, the previous profile and the
 // airtime; Screen & device: 19 values; GPS: 3; then Save.
-int settingRows() { return page == Radio ? 16 : page == GpsSettings ? 4 : int(sizeof displayFields) + 1; }
+int settingRows() { return page == Radio ? 16 : page == GpsSettings ? 4
+                                                                    : int(sizeof displayFields) + 1; }
 // Radio row 0: the device name, the name the mesh sees in our adverts (OK types it). Row 1: the radio area
 // (mesh/RadioArea.h), which limits the rows below it; OK opens its list (drawAreaPick), saved at once. Row 2: the
 // regional preset (RadioPresets.h); OK lists them (UiPick.inc); a preset sets frequency, BW, SF, CR and the path
@@ -390,8 +391,7 @@ void editorEnter() {
   else if(page == Radio && selected == RowArea) {
     if(draftChanged()) notice(t("Save or cancel the other changes first"), warn);
     else openAreaPick(true);
-  }
-  else if(page == Radio && selected == RowPrev) {
+  } else if(page == Radio && selected == RowPrev) {
     if(!config.trial.set() && !config.previous.set()) {
       notice(t("No previous settings"), graphicMuted);
       return;

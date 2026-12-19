@@ -22,7 +22,9 @@ void drawUpdate() {
   } else {
     text(52, 45, fit(installed, 254, bold), textPrimary, bold);
     uint32_t at = updater::checkedAt();
-    text(52, 62, state == updater::Checking ? t("Checking...") : at ? t("No newer firmware · checked ") + ago(millis() - at) : t("Not checked since the start"), textMuted, small);
+    text(52, 62, state == updater::Checking ? t("Checking...") : at ? t("No newer firmware · checked ") + ago(millis() - at)
+                                                                    : t("Not checked since the start"),
+         textMuted, small);
   }
   // What an update needs, each with its state.
   const updater::Check checks[] = {updater::wifi(), updater::space(), updater::power()};
@@ -53,10 +55,10 @@ void drawUpdate() {
                           : offer             ? t("Settings, keys and chats stay. The board restarts.")
                                               : t("Checked once a day while Wi-Fi is online");
   textCenter(160, 166, fit(why, 300, small), trouble ? warn : textMuted, small);
-  String label = a == UpdateInstall ? t("Install the update") : a == UpdateCheck ? t("Check now")
-                                                            : a == UpdateWifi    ? t("Connect to Wi-Fi")
-                                                            : state == updater::Checking ? t("Checking...")
-                                                                                         : t("Not ready yet");
+  String label = a == UpdateInstall ? t("Install the update") : a == UpdateCheck           ? t("Check now")
+                                                              : a == UpdateWifi            ? t("Connect to Wi-Fi")
+                                                              : state == updater::Checking ? t("Checking...")
+                                                                                           : t("Not ready yet");
   buttonRow(179, 25, label, true, accent, surfaceCard, a != UpdateNone);
   target(8, 179, 304, 25, 0);
   if(offer) textCenter(160, 215, t("Updating is at your own risk"), warn, small);

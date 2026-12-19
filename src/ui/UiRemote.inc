@@ -44,14 +44,17 @@ String loginText(const Peer& p) {
   case remote::Unreachable: return s->password[0] ? t("no answer: out of reach or a wrong password") : t("no answer: out of reach or a password needed");
   default: break;
   }
-  return remoteState(s->login, s->admin ? t("logged in as admin") : s->readOnly ? t("logged in · read only") : t("logged in"));
+  return remoteState(s->login, s->admin ? t("logged in as admin") : s->readOnly ? t("logged in · read only")
+                                                                                : t("logged in"));
 }
 // The room password row of a room's chat menu (UiChannels.inc).
 String roomLoginText(uint64_t id) {
   remote::Session* s = remote::find(id);
-  if(s && s->login == remote::Done) return s->admin ? t("admin") : s->readOnly ? t("read only") : t("logged in");
+  if(s && s->login == remote::Done) return s->admin ? t("admin") : s->readOnly ? t("read only")
+                                                                               : t("logged in");
   if(s && s->login == remote::Waiting) return t("waiting...");
-  if(s && s->login == remote::Silent) return remote::noAnswer(*s) == remote::Password ? t("probably needed") : remote::noAnswer(*s) == remote::WrongPassword ? t("probably wrong") : t("no answer");
+  if(s && s->login == remote::Silent) return remote::noAnswer(*s) == remote::Password ? t("probably needed") : remote::noAnswer(*s) == remote::WrongPassword ? t("probably wrong")
+                                                                                                                                                             : t("no answer");
   return remote::saved(id) ? t("saved") : String();
 }
 void drawRemote() {
@@ -192,7 +195,8 @@ bool remoteKey(int key) {
   }
   return false;
 }
-String remoteEditTitle() { return page == ChatMenu ? t("Room password (empty: saved or guest)") : remoteEdit == EditPassword ? t("Password (empty: saved or guest)") : t("Command to the server"); }
+String remoteEditTitle() { return page == ChatMenu ? t("Room password (empty: saved or guest)") : remoteEdit == EditPassword ? t("Password (empty: saved or guest)")
+                                                                                                                             : t("Command to the server"); }
 unsigned remoteEditLimit() { return remoteEdit == EditPassword ? 15 : 151; }
 void remoteSaveEdit() {
   Peer* p = remoteEditPeer();

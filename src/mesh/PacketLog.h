@@ -10,8 +10,23 @@ class Packet;
 namespace packetlog {
 constexpr unsigned Max = 64;
 // MeshCore's payload types (Packet.h PAYLOAD_TYPE_*) and route types, for the screens.
-enum Type : uint8_t { Req, Resp, Msg, Ack, Advert, Chan, ChanData, Anon, Path, Trace, Multi, Ctrl, Raw = 15 };
-enum Route : uint8_t { TransportFlood, Flood, Direct, TransportDirect };
+enum Type : uint8_t { Req,
+                      Resp,
+                      Msg,
+                      Ack,
+                      Advert,
+                      Chan,
+                      ChanData,
+                      Anon,
+                      Path,
+                      Trace,
+                      Multi,
+                      Ctrl,
+                      Raw = 15 };
+enum Route : uint8_t { TransportFlood,
+                       Flood,
+                       Direct,
+                       TransportDirect };
 struct Entry {
   uint32_t at = 0;   // millis()
   uint32_t epoch = 0; // Unix time; 0: the clock was not set ("unix" is a macro on Linux GCC)

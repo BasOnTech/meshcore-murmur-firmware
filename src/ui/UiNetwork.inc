@@ -104,7 +104,9 @@ void drawNetwork() {
     icon(IcKey, 291 - pw, y + 44, 6, iconMuted, selected == 1 ? surfaceFocus : surfaceCard);
   } // the password, whole
   y += ih + 6;
-  cardAt(2, 38, IcBle, "Bluetooth LE", ble ? bleName() : bleRestartSaves() ? t("Off · restart to save battery") : t("Off"), ble);
+  cardAt(2, 38, IcBle, "Bluetooth LE", ble ? bleName() : bleRestartSaves() ? t("Off · restart to save battery")
+                                                                           : t("Off"),
+         ble);
   toggle(274, y + 11, ble);
   if(ble) textRight(266, y + 17, "PIN " + String(blePin()), accent, bold);
   y += 44;

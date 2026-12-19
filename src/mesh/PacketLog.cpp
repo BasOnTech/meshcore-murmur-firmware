@@ -140,11 +140,7 @@ void demo() {
     int rssi, len;
     const char* who;
   };
-  static const D d[] = {{Advert, Flood, 3, false, 6.5f, -98, 140, "NL-UTR-Rptr"}, {Chan, Flood, 2, false, 9.8f, -91, 62, "#Public"}, {Ack, Direct, 0, false, 11.0f, -84, 14, ""},
-                        {Msg, Direct, 1, true, 0, 0, 48, "Anna"}, {Chan, TransportFlood, 4, false, -3.5f, -112, 88, "#nl-chat"}, {Path, Direct, 2, false, 7.2f, -95, 30, "Anna"},
-                        {Msg, Flood, 2, false, 5.0f, -101, 54, "Bob T-Deck"}, {Ack, Flood, 1, true, 0, 0, 14, ""}, {Advert, Flood, 0, false, 12.2f, -71, 128, "M9 Osi"},
-                        {Chan, Flood, 5, true, 0, 0, 62, "#Public"}, {Trace, Direct, 3, false, 4.5f, -104, 20, ""}, {Ctrl, Flood, 0, false, 8.0f, -88, 12, ""},
-                        {Advert, Flood, 6, false, -6.8f, -116, 140, "Fietsenstalling"}, {Req, Direct, 1, false, 6.0f, -97, 40, "Room NL"}};
+  static const D d[] = {{Advert, Flood, 3, false, 6.5f, -98, 140, "NL-UTR-Rptr"}, {Chan, Flood, 2, false, 9.8f, -91, 62, "#Public"}, {Ack, Direct, 0, false, 11.0f, -84, 14, ""}, {Msg, Direct, 1, true, 0, 0, 48, "Anna"}, {Chan, TransportFlood, 4, false, -3.5f, -112, 88, "#nl-chat"}, {Path, Direct, 2, false, 7.2f, -95, 30, "Anna"}, {Msg, Flood, 2, false, 5.0f, -101, 54, "Bob T-Deck"}, {Ack, Flood, 1, true, 0, 0, 14, ""}, {Advert, Flood, 0, false, 12.2f, -71, 128, "M9 Osi"}, {Chan, Flood, 5, true, 0, 0, 62, "#Public"}, {Trace, Direct, 3, false, 4.5f, -104, 20, ""}, {Ctrl, Flood, 0, false, 8.0f, -88, 12, ""}, {Advert, Flood, 6, false, -6.8f, -116, 140, "Fietsenstalling"}, {Req, Direct, 1, false, 6.0f, -97, 40, "Room NL"}};
   uint32_t t = millis() - 600000;
   for(const D& x : d) {
     Entry& e = ring[head];

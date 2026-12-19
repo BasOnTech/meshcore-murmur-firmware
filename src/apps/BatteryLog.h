@@ -8,14 +8,29 @@
 namespace battlog {
 constexpr unsigned Samples = 576, PeriodS = 300; // 48 h
 // Sample flags: what was on for most of the 5 minutes (USB: at any time).
-enum Flag : uint8_t { FUsb = 1, FScreen = 2, FBle = 4, FWifi = 8, FGps = 16, FFast = 32 };
+enum Flag : uint8_t { FUsb = 1,
+                      FScreen = 2,
+                      FBle = 4,
+                      FWifi = 8,
+                      FGps = 16,
+                      FFast = 32 };
 struct Sample {
   uint16_t mv = 0; // 0: no data (the board was off or restarting)
   uint8_t flags = 0, spare = 0;
 };
 // The functions of the usage list. Cpu: the processor awake at 80 MHz (its time; light sleep adds about 1 mA to its
 // charge, not to its time); CpuFast: the extra at 240 MHz.
-enum Use : uint8_t { Cpu, CpuFast, Screen, Gps, Ble, BleLink, Wifi, LoraRx, LoraTx, Other, UseCount };
+enum Use : uint8_t { Cpu,
+                     CpuFast,
+                     Screen,
+                     Gps,
+                     Ble,
+                     BleLink,
+                     Wifi,
+                     LoraRx,
+                     LoraTx,
+                     Other,
+                     UseCount };
 const char* useName(Use u);      // English; the screens translate with trText()
 uint16_t useMa(Use u);           // the typical current assumed for it, mA (the screen: at the current brightness)
 uint32_t useSeconds(Use u);      // on since the last charge

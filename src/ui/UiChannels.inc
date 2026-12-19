@@ -54,7 +54,9 @@ const ChatMessage* replyable() {
   return m && !m->outgoing && group && m->name[0] ? m : nullptr;
 }
 // Left in a chat: reply to the picked message, or paste the copied one. A channel link is joined with the button under its message.
-String chatLeftAction() { return chatPicked && linkFocus ? String() : replyable() ? t("Reply") : clipboard.length() ? t("Paste") : String(); }
+String chatLeftAction() { return chatPicked && linkFocus ? String() : replyable()        ? t("Reply")
+                                                                    : clipboard.length() ? t("Paste")
+                                                                                         : String(); }
 bool intoComposer(const String& before, const String& after);
 void chatLeft() {
   if(chatPicked && linkFocus) return; // a channel link's button has no reply
@@ -106,9 +108,9 @@ String airTitle(const onair::Channel& c) {
   return c.name[0] ? String(c.name) : t("Unknown channel ") + hash;
 }
 String airAge(uint32_t age) {
-  return age == UINT32_MAX ? t("saved") : age < 3600 ? ago(age * 1000)
-                                      : age < 86400  ? String(age / 3600) + t(" h")
-                                                     : String(age / 86400) + t(" d");
+  return age == UINT32_MAX ? t("saved") : age < 3600  ? ago(age * 1000)
+                                        : age < 86400 ? String(age / 3600) + t(" h")
+                                                      : String(age / 86400) + t(" d");
 }
 // The details of a channel heard on air (OK on its row); joining is in its menu (MNU), not on OK.
 void drawAirCard() {
@@ -120,7 +122,8 @@ void drawAirCard() {
   snprintf(hash, 3, "%02X", c.hash);
   uint32_t age = onair::age(c);
   const String rows[][2] = {
-    {t("Last heard"), age == UINT32_MAX ? t("before the restart") : age < 60 ? ago(0) : airAge(age) + t(" ago")},
+    {t("Last heard"), age == UINT32_MAX ? t("before the restart") : age < 60 ? ago(0)
+                                                                             : airAge(age) + t(" ago")},
     {t("Packets heard"), String(c.packets)},
     {t("Signal"), String(c.rssi) + " dBm · SNR " + String(c.snr4 / 4.0f, 1)},
     {t("Hash in packets"), hash}};
@@ -470,9 +473,9 @@ void drawChannelInfo() {
       continue;
     }
     String label = i == InfoInvite ? (people ? t("Invite...") : t("No chat contacts")) : deleteArmed ? t("Sure? OK again")
-                                                                         : t("Leave channel");
+                                                                                                     : t("Leave channel");
     textCenter(cx, ry + 16, fit(label, w - 6), danger ? (focus ? textPrimary : bad) : i == InfoInvite && people ? textPrimary
-                                                                                                                 : textMuted);
+                                                                                                                : textMuted);
   }
   if(selected == InfoRegion) footer({{"OK", t("Choose region")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(selected == InfoInvite) footer({{"OK", t("Choose contact")}, {"^v", t("Select")}, {"BACK", t("Back")}});
@@ -685,7 +688,9 @@ void drawChatMenu() {
     target(8, y, 304, 23, i);
     if(row == MenuErase) {
       unsigned n = chatMessages();
-      buttonRow(y, 23, !n ? t("No messages") : deleteArmed ? t("Sure? OK again") : t("Erase messages") + " (" + String(n) + ")", focus, bad, badDeep, n);
+      buttonRow(y, 23, !n ? t("No messages") : deleteArmed ? t("Sure? OK again")
+                                                           : t("Erase messages") + " (" + String(n) + ")",
+                focus, bad, badDeep, n);
       continue;
     }
     String name, value;
@@ -725,7 +730,8 @@ void drawChatMenu() {
       bool blocked = blocklist::keyBlocked(menuPeer()->publicKey);
       name = blocked ? t("Unblock") : t("Block");
       value = blocked ? t("Blocked") : String();
-      color = focus ? textPrimary : blocked ? warn : textMuted;
+      color = focus ? textPrimary : blocked ? warn
+                                            : textMuted;
       break;
     }
     default: break;
@@ -740,14 +746,15 @@ void drawChatMenu() {
   }
   scrollbar(first, 6, rows, 25, 158);
   ChatMenuRow row = chatMenuRow(selected);
-  String hint = row == MenuPaste ? t("The copied message into the composer") : row == MenuScope ? t("Repeaters relay this channel within this region") : row == MenuSound  ? (c ? t("Beep when a message arrives in this channel") : t("Beep when a message arrives in this chat"))
-                                                                                        : row == MenuDelivered ? t("Chime when the other side confirms your message")
-                                                                                        : row == MenuQr     ? t("Others join by scanning it")
-                                                                                        : row == MenuInvite ? t("Sends the channel link in a direct message")
-                                                                                        : row == MenuLeave  ? t("History stays; joining again shows it")
-                                                                                        : row == MenuBlock  ? t("Drops its messages and adverts on this device")
-                                                                                        : row == MenuRoomPassword ? t("Logs in with it: without it a room may let you read only")
-                                                                                                            : t("This chat only, on this device");
+  String hint = row == MenuPaste ? t("The copied message into the composer") : row == MenuScope        ? t("Repeaters relay this channel within this region")
+                                                                             : row == MenuSound        ? (c ? t("Beep when a message arrives in this channel") : t("Beep when a message arrives in this chat"))
+                                                                             : row == MenuDelivered    ? t("Chime when the other side confirms your message")
+                                                                             : row == MenuQr           ? t("Others join by scanning it")
+                                                                             : row == MenuInvite       ? t("Sends the channel link in a direct message")
+                                                                             : row == MenuLeave        ? t("History stays; joining again shows it")
+                                                                             : row == MenuBlock        ? t("Drops its messages and adverts on this device")
+                                                                             : row == MenuRoomPassword ? t("Logs in with it: without it a room may let you read only")
+                                                                                                       : t("This chat only, on this device");
   text(10, 207, fit(hint, 300, small), textSubtle, small);
   if(row == MenuPaste) footer({{"OK", t("Paste")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(row == MenuScope) footer({{"OK", t("Choose region")}, {"^v", t("Select")}, {"BACK", t("Back")}});
@@ -762,7 +769,10 @@ void chatSoundToggle(const channels::Channel* c) {
   if(!c) { // a direct chat
     bool on = !chatSound::message(recipient);
     int done = chatSound::set(recipient, on, chatSound::delivered(recipient));
-    notice(!done ? String(t("Too many chats with their own sound")) : done == 2 ? String(t("Not saved: kept until restart")) : on ? t("Sound on") : t("Sound off"), done == 1 ? ok : warn);
+    notice(!done ? String(t("Too many chats with their own sound")) : done == 2 ? String(t("Not saved: kept until restart"))
+                                                                    : on        ? t("Sound on")
+                                                                                : t("Sound off"),
+           done == 1 ? ok : warn);
     return;
   }
   JsonDocument d;
@@ -803,7 +813,10 @@ void chatMenuKey(int key) {
   case MenuDelivered: {
     bool on = !chatSound::delivered(recipient);
     int done = chatSound::set(recipient, chatSound::message(recipient), on);
-    notice(!done ? String(t("Too many chats with their own sound")) : done == 2 ? String(t("Not saved: kept until restart")) : on ? t("Chime on delivery") : t("No chime on delivery"), done == 1 ? ok : warn);
+    notice(!done ? String(t("Too many chats with their own sound")) : done == 2 ? String(t("Not saved: kept until restart"))
+                                                                    : on        ? t("Chime on delivery")
+                                                                                : t("No chime on delivery"),
+           done == 1 ? ok : warn);
     if(on && done) { // a sample of the chime
       hardware.ping(2600, 40);
       hardware.ping(3300, 70);
@@ -825,7 +838,7 @@ void chatMenuKey(int key) {
     bool blocked = blocklist::keyBlocked(p->publicKey);
     bool done = blocked ? blocklist::removeKey(p->publicKey) : blocklist::add(p->publicKey, p->name);
     notice(!done ? (blocked ? t("Could not unblock") : t("Block list full")) : blocked ? t("Unblocked: ") + String(p->name)
-                                                                                         : t("Blocked: ") + String(p->name),
+                                                                                       : t("Blocked: ") + String(p->name),
            done ? (blocked ? ok : warn) : bad);
     return;
   }
@@ -907,7 +920,7 @@ String deliveryText(const ChatMessage& m) {
   switch(m.status) {
   case ChatMessage::Queued: return t("Waiting to send");
   case ChatMessage::Sent: return notRepeated(m) ? t("Sent, no repeater passed it on") : channels::isChannel(m.destination) ? t("Sent (channels have no ACK)")
-                                                                                                                       : t("Sent, waiting for ACK");
+                                                                                                                           : t("Sent, waiting for ACK");
   case ChatMessage::Delivered: return t("Delivered");
   case ChatMessage::Failed: return t("Not confirmed");
   default: return t("Received");
@@ -919,7 +932,8 @@ void drawMessageInfo(const ChatMessage& m) {
   } rows[12];
   int n = 0;
   bool group = channels::isChannel(recipient) || isRoom(recipient);
-  rows[n++] = {t("From"), m.outgoing ? String(t("You")) : group && m.name[0] ? String(m.name) : nameOf(m.source)};
+  rows[n++] = {t("From"), m.outgoing ? String(t("You")) : group && m.name[0] ? String(m.name)
+                                                                             : nameOf(m.source)};
   if(!m.outgoing && !channels::isChannel(recipient)) rows[n++] = {t("Node"), meshRadio.idText(m.source)};
   rows[n++] = {t("Time"), fullTime(m.timestamp)};
   rows[n++] = {t("State"), deliveryText(m)};
@@ -1073,19 +1087,19 @@ void drawMessageMenu() {
       continue;
     }
     String name = row == MsgReply ? t("Reply to ") + String(m->name) : row == MsgInfo ? t("Details")
-                                                                    : row == MsgMap   ? t("Show path on map")
-                                                                    : row == MsgCopy  ? t("Copy into message")
-                                                                    : row == MsgClip  ? t("Copy to clipboard")
+                                                                     : row == MsgMap  ? t("Show path on map")
+                                                                     : row == MsgCopy ? t("Copy into message")
+                                                                     : row == MsgClip ? t("Copy to clipboard")
                                                                                       : t("Send again");
     text(24, y + base, fit(name, 270), focus ? textPrimary : textMuted);
   }
   MessageRow row = list[selected];
-  String hint = row == MsgReply ? t("Mentions them in your reply") : row == MsgInfo ? t("Time, delivery, route and signal")
-                                                                 : row == MsgMap    ? t("Sender, repeaters and receiver that shared a position")
-                                                                 : row == MsgCopy   ? t("Its text into the composer, to edit or forward")
-                                                                 : row == MsgClip   ? t("Paste it in any chat: < or MNU there")
-                                                                 : row == MsgResend ? t("Sends it once more as a new message")
-                                                                                    : t("From this device only");
+  String hint = row == MsgReply ? t("Mentions them in your reply") : row == MsgInfo   ? t("Time, delivery, route and signal")
+                                                                   : row == MsgMap    ? t("Sender, repeaters and receiver that shared a position")
+                                                                   : row == MsgCopy   ? t("Its text into the composer, to edit or forward")
+                                                                   : row == MsgClip   ? t("Paste it in any chat: < or MNU there")
+                                                                   : row == MsgResend ? t("Sends it once more as a new message")
+                                                                                      : t("From this device only");
   text(10, 207, fit(hint, 300, small), textSubtle, small);
   footer({{"OK", row == MsgDelete ? (deleteArmed ? t("Delete") : t("Confirm...")) : t("Choose")}, {"^v", t("Select")}, {"BACK", t("Back")}});
 }

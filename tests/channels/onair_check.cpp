@@ -54,7 +54,8 @@ static const onair::Channel* entry(const std::string& tag) { return entry(tag, h
 static bool inOrder() { // the named first, then the busiest, then the last heard
   for(unsigned i = 1; i < onair::count; i++) {
     const auto &a = onair::list[i - 1], &b = onair::list[i];
-    if(!a.name[0] != !b.name[0] ? !a.name[0] : a.packets != b.packets ? a.packets < b.packets : onair::age(a) > onair::age(b)) return false;
+    if(!a.name[0] != !b.name[0] ? !a.name[0] : a.packets != b.packets ? a.packets < b.packets
+                                                                      : onair::age(a) > onair::age(b)) return false;
   }
   return true;
 }

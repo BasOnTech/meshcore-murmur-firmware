@@ -4,7 +4,9 @@
 // hues or sizes: each theme file in src/ui/themes/ names its own palette and assigns those colours to the roles. Register a theme in themes[]
 // below; applyTheme() (Ui.cpp) converts the chosen one to the RGB565 colours the UI draws with.
 // Game art (chess boards, cards, dice, pets, emoji) keeps its own colours.
-enum class Light : uint8_t { Full, Red, Green };
+enum class Light : uint8_t { Full,
+                             Red,
+                             Green };
 struct Theme {
   const char* name;
   const char* code; // the "theme" setting (App.cpp)
