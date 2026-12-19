@@ -1,4 +1,5 @@
 #include "apps/People.h"
+#include "core/JsonText.h"
 #if !defined(MM_UI_PREVIEW)
 #include <esp_system.h>
 #endif
@@ -214,9 +215,7 @@ String json() {
   d["wifi_state"] = wifiState();
   d["capacity"] = Max;
   d["wifi_supported"] = true;
-  String out;
-  serializeJson(d, out);
-  return out;
+  return jsonText(d);
 }
 // {"action":"change","delta":N[,"index":I]}, "reset"[,index], "set" index value, "select" index, "add"[,name],
 // "rename" index name, "color" index color, "delete" index; "window_reset"; "settings" with ble, wifi, personal_only, window, rssi.

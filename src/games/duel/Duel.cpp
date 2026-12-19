@@ -1,4 +1,5 @@
 #include "games/duel/Duel.h"
+#include "core/JsonText.h"
 #include "core/Names.h"
 #include "core/Config.h"
 #include "mesh/MeshRadio.h"
@@ -741,9 +742,7 @@ String DuelNet::json() const {
   JsonArray k = d["kinds"].to<JsonArray>();
   if(MM_CHECKERS) k.add("checkers");
   if(MM_SEA) k.add("sea");
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }
 String DuelNet::detail(const Duel& g) const {
   JsonDocument d;
@@ -798,9 +797,7 @@ String DuelNet::detail(const Duel& g) const {
     o["mine"] = mine;
     o["theirs"] = theirs;
   }
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }
 // duel; duel invite NODE_ID checkers|sea [w|b|r]; duel accept|decline|resign|draw|resend|remove|seen|shuffle|show ID;
 // duel move ID c3-d4; duel shoot ID e5

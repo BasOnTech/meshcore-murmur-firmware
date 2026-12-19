@@ -1,4 +1,5 @@
 #include "core/App.h"
+#include "core/JsonText.h"
 #include "core/Version.h"
 #include "hw/Hardware.h"
 #include "ui/UiIcons.h"
@@ -2021,9 +2022,7 @@ String uiStatus() {
     d["sheet_note"] = sheetNote;
     d["block_field"] = blockField;
   }
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }
 void uiKeyboardKey(int key) { // a key from the M9 keyboard: it may accelerate a list (listStep)
   keyboardKey = true;

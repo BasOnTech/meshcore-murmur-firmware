@@ -2,6 +2,7 @@
 // before NimBLE, so the warning is off for the whole file.
 #pragma GCC diagnostic ignored "-Woverloaded-virtual"
 #include "core/Version.h"
+#include "core/JsonText.h"
 #include "net/BleDiagnostics.h"
 #include "core/App.h"
 #include "mesh/MeshRadio.h"
@@ -289,7 +290,5 @@ String bleProbeResult() {
   d["overflow"] = value.overflow;
   d["status_bytes"] = value.statusBytes;
   d["history_bytes"] = value.historyBytes;
-  String result;
-  serializeJson(d, result);
-  return result;
+  return jsonText(d);
 }

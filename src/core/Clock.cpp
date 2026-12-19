@@ -1,4 +1,5 @@
 #include "hw/Hardware.h"
+#include "core/JsonText.h"
 #include <ArduinoJson.h>
 #include <Preferences.h>
 #include <sys/time.h>
@@ -139,9 +140,7 @@ String Hardware::clockInfo() {
     d["gps_second"] = gps.time.second();
     d["gps_time_age"] = gps.time.age();
   }
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }
 
 bool Hardware::gpsFix() { return (gps.location.isValid() && gps.location.age() < 10000 && gps.date.isValid() && gps.date.age() < 10000 && gps.date.year() >= 2025 && !clockConflict) || gpsHeld(); }

@@ -198,8 +198,6 @@ String json() {
     o["name"] = search.found[i].name;
     o["repeaters"] = search.found[i].repeaters;
   }
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }
 }

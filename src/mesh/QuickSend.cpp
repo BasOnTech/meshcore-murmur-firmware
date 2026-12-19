@@ -1,4 +1,5 @@
 #include "mesh/QuickSend.h"
+#include "core/JsonText.h"
 #include "mesh/Position.h"
 #include "mesh/MeshRadio.h"
 #include "hw/Hardware.h"
@@ -80,9 +81,7 @@ String json() {
   d["limit"] = meshRadio.messageLimit(state.to);
   JsonArray a = d["presets"].to<JsonArray>();
   for(const auto& text : state.text) a.add(text);
-  String out;
-  serializeJson(d, out);
-  return out;
+  return jsonText(d);
 }
 String command(JsonObjectConst values) {
   String action = values["action"] | "";

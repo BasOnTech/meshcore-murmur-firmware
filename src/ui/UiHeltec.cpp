@@ -1,4 +1,5 @@
 #include "core/App.h"
+#include "core/JsonText.h"
 #include <new>
 #include "hw/Hardware.h"
 #include "mesh/MeshRadio.h"
@@ -2612,9 +2613,7 @@ String uiStatus() {
     d["dice_tapping"] = diceTapOn();
   }
 #endif
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }
 bool uiScreenOff() { return screenOff; }
 void uiFarewell() {

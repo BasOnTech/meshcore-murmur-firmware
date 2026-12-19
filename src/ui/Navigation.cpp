@@ -1,4 +1,5 @@
 #include "ui/Navigation.h"
+#include "core/JsonText.h"
 #include "hw/Hardware.h"
 #include <Preferences.h>
 #include <ArduinoJson.h>
@@ -67,7 +68,5 @@ String Navigation::info() {
   d["heading_valid"] = headingValid;
   if(headingValid) d["magnetic_heading"] = heading;
   d["note"] = "Magnetic heading; hold device flat. Calibration and axis orientation need a physical rotation check.";
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }

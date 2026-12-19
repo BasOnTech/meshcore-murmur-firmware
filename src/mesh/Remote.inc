@@ -290,9 +290,7 @@ String json() {
       t["snr"] = trace.snr[trace.hops] / 4.0f;
     }
   }
-  String out;
-  serializeJson(d, out);
-  return out;
+  return jsonText(d);
 }
 String usbCommand(const String& line) {
   if(line == "remote") return json();

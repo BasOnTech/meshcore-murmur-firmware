@@ -1,4 +1,5 @@
 #include "games/chess/ChessTour.h"
+#include "core/JsonText.h"
 #include "core/Names.h"
 #include "games/chess/ChessNet.h"
 #include "games/chess/ChessRating.h"
@@ -933,9 +934,7 @@ String Net::json() const {
       }
     }
   }
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }
 String Net::command(const String& line) {
   if(line == "tour") return json();

@@ -1,4 +1,5 @@
 #include "net/WifiDiagnostics.h"
+#include "core/JsonText.h"
 #include "core/App.h"
 #include "apps/Radar.h"
 #include "net/Internet.h"
@@ -181,7 +182,5 @@ String wifiProbeResult() {
     d["binary_chunk"] = chunk;
     d["tile_readback"] = tile;
   }
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }

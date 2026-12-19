@@ -1,4 +1,5 @@
 #include "apps/Radar.h"
+#include "core/JsonText.h"
 #include <ArduinoJson.h>
 // Target table and homing statistics. No radio access here, so the host UI preview links this file.
 RadarTarget* Radar::upsert(RadarTarget::Kind kind, uint64_t id) {
@@ -232,9 +233,7 @@ String Radar::json() const {
     c["calibrating"] = calibrateUntil != 0;
     c["windows"] = motionSamples;
   }
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }
 String Radar::webJson() const {
   JsonDocument d;
@@ -288,7 +287,5 @@ String Radar::webJson() const {
     JsonArray m = c["history"].to<JsonArray>();
     for(unsigned i = 0; i < motionCount(); i++) m.add(serialized(String(motion(i) * 1000, 2)));
   }
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }

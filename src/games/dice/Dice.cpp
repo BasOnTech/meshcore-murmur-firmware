@@ -1,4 +1,5 @@
 #include "games/dice/Dice.h"
+#include "core/JsonText.h"
 #include "mesh/MeshRadio.h"
 #include "hw/Hardware.h"
 #include "i18n/I18n.h"
@@ -339,7 +340,7 @@ String unescape(const String& s) {
   }
   return o;
 }
-String jsonText(const char* v, size_t n = SIZE_MAX) {
+String jsonQuoted(const char* v, size_t n = SIZE_MAX) {
   String o = "\"";
   for(size_t i = 0; i < n && v[i]; i++) {
     uint8_t c = v[i];
@@ -1169,31 +1170,31 @@ bool Dicer::importText(const String& text, String* error) {
 String Dicer::sheetJson() const {
   String v;
   v.reserve(512 + sheet.count * 96 + sheet.notesUsed);
-  v += "{\"rev\":" + String(sheetRev) + ",\"character\":" + String(s.character) + ",\"name\":" + jsonText(heroName(s.character).c_str()) + ",\"notes_free\":" + String(NotesBytes - sheet.notesUsed) + ",\"blocks\":[";
+  v += "{\"rev\":" + String(sheetRev) + ",\"character\":" + String(s.character) + ",\"name\":" + jsonQuoted(heroName(s.character).c_str()) + ",\"notes_free\":" + String(NotesBytes - sheet.notesUsed) + ",\"blocks\":[";
   for(unsigned i = 0; i < sheet.count; i++) {
     const Block& b = sheet.block[i];
     if(i) v += ',';
-    v += "{\"k\":" + String(b.kind) + ",\"w\":" + String(b.width) + ",\"c\":" + String(b.color) + ",\"name\":" + jsonText(b.name);
+    v += "{\"k\":" + String(b.kind) + ",\"w\":" + String(b.width) + ",\"c\":" + String(b.color) + ",\"name\":" + jsonQuoted(b.name);
     if(b.shape) v += ",\"s\":" + String(b.shape);
     if(b.rule) v += ",\"r\":" + String(b.rule);
-    if(b.code[0]) v += ",\"code\":" + jsonText(b.code);
+    if(b.code[0]) v += ",\"code\":" + jsonQuoted(b.code);
     if(b.kind == Stat || b.kind == Track || b.kind == Pips) v += ",\"v\":" + String(value(i));
     if(b.kind == Track || b.kind == Pips) v += ",\"x\":" + String(maxOf(i));
     if(b.kind == Stat || b.kind == Track) {
-      if(b.formula[0]) v += ",\"f\":" + jsonText(b.formula) + (derivedOk(i) ? "" : ",\"bad\":true");
+      if(b.formula[0]) v += ",\"f\":" + jsonQuoted(b.formula) + (derivedOk(i) ? "" : ",\"bad\":true");
       if(b.kind == Track && b.max) v += ",\"m\":" + String(b.max);
       if(b.kind == Stat && b.formula[0]) v += ",\"raw\":" + String(b.value);
     }
-    if(b.kind == Ability && b.formula[0]) v += ",\"f\":" + jsonText(b.formula);
-    if(b.use[0]) v += ",\"use\":" + jsonText(b.use) + ",\"sp\":" + String(b.spend);
+    if(b.kind == Ability && b.formula[0]) v += ",\"f\":" + jsonQuoted(b.formula);
+    if(b.use[0]) v += ",\"use\":" + jsonQuoted(b.use) + ",\"sp\":" + String(b.spend);
     if(b.noteLen) {
       String n = noteText(i);
-      v += ",\"note\":" + jsonText(n.c_str());
+      v += ",\"note\":" + jsonQuoted(n.c_str());
     }
     String bd = badge(i);
-    if(bd.length()) v += ",\"b\":" + jsonText(bd.c_str());
+    if(bd.length()) v += ",\"b\":" + jsonQuoted(bd.c_str());
     String rf = rollFormula(i);
-    if(rf.length()) v += ",\"roll\":" + jsonText(rf.c_str());
+    if(rf.length()) v += ",\"roll\":" + jsonQuoted(rf.c_str());
     else if(b.kind == Ability && b.formula[0]) v += ",\"bad\":true";
     v += '}';
   }
@@ -1713,9 +1714,7 @@ String Dicer::json() const {
   }
   d["rolls_total"] = rolls;
   if(d.overflowed()) d["overflowed"] = true;
-  String v;
-  serializeJson(d, v);
-  return v;
+  return jsonText(d);
 }
 // USB, BLE and the web page (docs/dice.md): "dice" shows the state; "dice roll [FORMULA]", "dice pool COUNT TYPE MOD",
 // "dice mode rpg|grid|sheet", "dice clear"; "dice saved add|edit I|del I|color I C|roll I"; "dice grid choose N|roll|row|reset|type T|threshold off|N";
@@ -1853,7 +1852,7 @@ String Dicer::command(const String& line) {
     }
     if(w == "export") {
       String v = exportText();
-      return "{\"text\":" + jsonText(v.c_str()) + ",\"bytes\":" + String(v.length()) + ",\"parts\":" + String(chunks(v)) + "}";
+      return "{\"text\":" + jsonQuoted(v.c_str()) + ",\"bytes\":" + String(v.length()) + ",\"parts\":" + String(chunks(v)) + "}";
     }
     if(w == "import") {
       String error;

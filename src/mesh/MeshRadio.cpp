@@ -1,4 +1,5 @@
 #include "mesh/Blocklist.h"
+#include "core/JsonText.h"
 #include "mesh/Aliases.h"
 #include "mesh/ChatSound.h"
 #include "mesh/PacketLog.h"

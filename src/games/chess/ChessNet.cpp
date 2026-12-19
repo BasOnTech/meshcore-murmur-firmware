@@ -1,4 +1,5 @@
 #include "games/chess/ChessNet.h"
+#include "core/JsonText.h"
 #include "core/Names.h"
 #include "games/chess/ChessRating.h"
 #include "games/chess/ChessTour.h"
@@ -855,9 +856,7 @@ String ChessNet::detail(const ChessMatch& m) const {
     }
   }
   d["check"] = m.game.pos.inCheck();
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }
 String ChessNet::json() const {
   JsonDocument d;
@@ -918,9 +917,7 @@ String ChessNet::json() const {
       o["elo_counted"] = r->counted;
     }
   }
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }
 String ChessNet::command(const String& line) {
   if(line == "chess") return json();
@@ -948,9 +945,7 @@ String ChessNet::command(const String& line) {
     JsonDocument d;
     d["name"] = name;
     d["pgn"] = text;
-    String s;
-    serializeJson(d, s);
-    return s;
+    return jsonText(d);
   }
   if(line == "chess rating clear") return rating::book.clear() ? "OK rating cleared" : "ERR rating not ready";
   String rest = line.substring(6);
@@ -997,9 +992,7 @@ String ChessNet::command(const String& line) {
     JsonDocument d;
     d["id"] = gid;
     d["pgn"] = text;
-    String s;
-    serializeJson(d, s);
-    return s;
+    return jsonText(d);
   } else if(verb == "seen") {
     viewed(*m);
     return "OK seen";
@@ -1059,9 +1052,7 @@ String chessArchiveList() {
       for(unsigned j = i; j > 0 && names[j] > names[j - 1]; j--) std::swap(names[j], names[j - 1]);
     for(unsigned i = 0; i < n; i++) list.add(names[i]);
   }
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }
 String chessArchiveRead(const String& name) {
   if(!hardware.sdOk || !archiveName(name)) return "";

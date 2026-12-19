@@ -1,4 +1,5 @@
 #include "games/chess/ChessSync.h"
+#include "core/JsonText.h"
 #include "games/chess/ChessRating.h"
 #include "mesh/MeshRadio.h"
 #include "core/Config.h"
@@ -347,9 +348,7 @@ String Ledger::json() const {
     o["got"] = p.got;
     o["sent"] = p.sent;
   }
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }
 }
 #else

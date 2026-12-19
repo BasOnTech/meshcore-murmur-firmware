@@ -1,4 +1,5 @@
 #include "core/Modules.h"
+#include "core/JsonText.h"
 #if MM_PET
 #define PET_SPRITES_DEFINE // the species drawings live in this file (PetSprites.h)
 #endif
@@ -559,9 +560,7 @@ String Pet::json() const {
     o["kind"] = kinds[s.graves[i].species % Species].name;
   }
   if(!has()) {
-    String out;
-    serializeJson(d, out);
-    return out;
+    return jsonText(d);
   }
   d["name"] = s.name;
   const char* moods[] = {"happy", "calm", "hungry", "lonely", "asleep", "ill", "eating", "gone"};
@@ -601,9 +600,7 @@ String Pet::json() const {
   snprintf(c, sizeof c, "#%06lx", (unsigned long)accents[s.species % Species]);
   d["accent"] = c;
   d["needs_care"] = needsCare();
-  String out;
-  serializeJson(d, out);
-  return out;
+  return jsonText(d);
 }
 // USB: "pet" shows it; "pet adopt" (also "egg") starts one, "pet release" lets it go; "pet cuddle|feed|heal", "pet mortal on|off", "pet name NAME"; "pet skip SECONDS"
 // runs its clock forward (up to 14 days) to check growing up and dying without waiting.

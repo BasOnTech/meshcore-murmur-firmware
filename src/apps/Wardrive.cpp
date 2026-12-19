@@ -1,4 +1,5 @@
 #include "apps/Wardrive.h"
+#include "core/JsonText.h"
 #include "core/BlobStore.h"
 #include "core/Config.h"
 #include "mesh/Position.h"
@@ -520,9 +521,7 @@ String json() {
     o["echoes"] = r.echoes;
     o["age"] = (millis() - r.at) / 1000;
   }
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }
 String command(JsonObjectConst v) {
   String action = v["action"] | "";
@@ -637,9 +636,7 @@ String log(const String& args) {
     }
     d["next"] = from + n;
   }
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }
 #else
 // Left out of this image (Modules.h): the commands say so and the radio passes it nothing.

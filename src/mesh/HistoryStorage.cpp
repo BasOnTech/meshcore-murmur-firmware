@@ -1,4 +1,5 @@
 #include "mesh/MeshRadio.h"
+#include "core/JsonText.h"
 #include "hw/Hardware.h"
 #include "core/JsonArena.h"
 #include <LittleFS.h>
@@ -103,9 +104,7 @@ String historyRow(const MeshRadio& radio, const ChatMessage& m) {
     d["tries"] = m.tries;
   }
   MeshRadio::pathJson(d.as<JsonObject>(), m);
-  String row;
-  serializeJson(d, row);
-  return row;
+  return jsonText(d);
 }
 bool completedHistory(HistoryFs* fs) {
   File f = fs->open("/meshmesh/history.next.jsonl", FILE_READ);

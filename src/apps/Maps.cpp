@@ -1,4 +1,5 @@
 #include "apps/Maps.h"
+#include "core/JsonText.h"
 #include "hw/Hardware.h"
 #include "net/Internet.h"
 #include <Preferences.h>
@@ -449,9 +450,7 @@ String Maps::info() {
     d["sd_total"] = double(SD.totalBytes());
     d["sd_used"] = double(SD.usedBytes());
   }
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }
 File Maps::openTile(unsigned z, uint32_t x, uint32_t y) {
   if(!available || z < MinZoom || z > MaxZoom || x >= 1UL << z || y >= 1UL << z) return File();
@@ -751,9 +750,7 @@ String Maps::areas() {
       j["counting"] = webCounting;
     }
   }
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }
 bool Maps::webTile(int z, uint32_t x, uint32_t y) const {
   const int up = MaxZoom - z;

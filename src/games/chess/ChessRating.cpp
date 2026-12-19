@@ -1,4 +1,5 @@
 #include "games/chess/ChessRating.h"
+#include "core/JsonText.h"
 #include <SHA256.h>
 #include <ArduinoJson.h>
 #include <math.h>
@@ -433,9 +434,7 @@ String Book::json() const {
     o["draws"] = p.draws;
     o["losses"] = p.losses;
   }
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }
 }
 

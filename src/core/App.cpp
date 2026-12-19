@@ -1,4 +1,5 @@
 #include "mesh/HistoryJson.h"
+#include "core/JsonText.h"
 #include "core/Version.h"
 #include <Utils.h>
 #include <esp_ota_ops.h>
@@ -187,9 +188,7 @@ String statusJson() {
   d["ble"] = bleActive();
   d["ble_restart"] = bleRestartSaves();
   d["companion"] = companion::connected();
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }
 // The newest messages and the newest of every older conversation, or only one conversation's (chat): as HistoryReply.
 String messagesJson(uint64_t chat) {
@@ -305,9 +304,7 @@ String channelsJson(bool secrets) {
     JsonDocument r;
     if(!deserializeJson(r, regions::json())) d["regions"] = r.as<JsonObjectConst>();
   } // the last region search
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }
 // Replies: "OK channel added|exists ID", "OK ..." or "ERR <reason>: ..." (the page translates the reason).
 String channelCommand(JsonObjectConst v) {
@@ -371,9 +368,7 @@ String channelCommand(JsonObjectConst v) {
     d["opened"] = n;
     d["samples"] = onair::count;
     d["joined"] = meshRadio.channel(channels::idOf(key)) != nullptr;
-    String s;
-    serializeJson(d, s);
-    return s;
+    return jsonText(d);
   }
   if(action == "region") {
     uint64_t c;
@@ -446,9 +441,7 @@ String configJson() {
 #endif
   if(config.previous.set()) profileJson(d["radio_prev"].to<JsonObject>(), config.previous);
   if(config.trial.set()) profileJson(d["radio_trial"].to<JsonObject>(), config.trial);
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }
 String applySettings(JsonObjectConst v) {
 
@@ -829,9 +822,7 @@ String executeCommand(const String& input) {
       String r = applySettings(d.as<JsonObjectConst>());
       return r.startsWith("OK") ? "OK timezone " + String(zones::list[config.zone].code) + " " + String(config.offsetAt(time(nullptr))) + " min" : r;
     }
-    String r;
-    serializeJson(d, r);
-    return r;
+    return jsonText(d);
   }
   if(line == "area" || line.startsWith("area ")) { // mesh/RadioArea.h: "area" shows it, "area list" lists them, "area CODE" sets it
     if(line == "area list") { // in the lists' order, for the web page
@@ -844,9 +835,7 @@ String executeCommand(const String& input) {
         o["bands"] = radioarea::bandsText(a);
         if(radioarea::list[a].preset) o["preset"] = radioarea::list[a].preset;
       }
-      String r;
-      serializeJson(d, r);
-      return r;
+      return jsonText(d);
     }
     if(line == "area") {
       uint8_t a = radioarea::known(config.area) ? config.area : 0;
@@ -855,9 +844,7 @@ String executeCommand(const String& input) {
       d["name"] = radioarea::list[a].name;
       d["bands"] = radioarea::bandsText(a);
       d["tx_allowed"] = config.canTransmit();
-      String r;
-      serializeJson(d, r);
-      return r;
+      return jsonText(d);
     }
     JsonDocument d;
     d["area"] = line.substring(5);

@@ -2,6 +2,7 @@
 // before NimBLE, so the warning is off for the whole file.
 #pragma GCC diagnostic ignored "-Woverloaded-virtual"
 #include "core/App.h"
+#include "core/JsonText.h"
 #include "games/pet/Pet.h"
 #include "games/dice/Dice.h"
 #include "mesh/MeshRadio.h"
@@ -252,9 +253,7 @@ String connectionCredentials() {
   d["ble_name"] = bleName();
   d["pin"] = pinCode;
   if(bluetoothOn) d["ble_address"] = NimBLEDevice::getAddress().toString().c_str();
-  String result;
-  serializeJson(d, result);
-  return result;
+  return jsonText(d);
 }
 void portalBegin() {
   // 12 characters, lowercase as phone keyboards start, without the look-alikes i l o 0 1 (about 59 bits). Bytes from

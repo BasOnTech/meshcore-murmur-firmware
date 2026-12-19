@@ -1,4 +1,5 @@
 #include "net/Updater.h"
+#include "core/JsonText.h"
 #if !defined(MM_COMPACT)
 #include "core/App.h"
 #include "core/Version.h"
@@ -274,9 +275,7 @@ String command(const String& line) {
   add("wifi", wifi());
   add("space", space());
   add("power", power());
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }
 }
 #endif

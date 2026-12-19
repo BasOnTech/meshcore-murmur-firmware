@@ -5,6 +5,7 @@
 // CLI, forwarding rules and post sync keep the stock behaviour. Room posts are also kept on LittleFS.
 // Bridges, OTA and power saving are absent.
 #include "mesh/PacketLog.h"
+#include "core/JsonText.h"
 #include "mesh/MeshServer.h"
 #include "mesh/RadioArea.h"
 #include "core/Config.h"
@@ -1468,16 +1469,12 @@ String MeshServer::json(bool secrets) {
   JsonDocument d;
   d["running"] = running();
   if(!node) {
-    String s;
-    serializeJson(d, s);
-    return s;
+    return jsonText(d);
   }
   if(secrets) {
     d["password"] = node->prefs.password;
     d["guest_password"] = node->prefs.guest_password;
-    String s;
-    serializeJson(d, s);
-    return s;
+    return jsonText(d);
   }
   ServerView v = view();
   auto& p = node->prefs;
@@ -1498,7 +1495,5 @@ String MeshServer::json(bool secrets) {
   d["clients"] = v.clients;
   d["admins"] = v.admins;
   node->addJson(d);
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }

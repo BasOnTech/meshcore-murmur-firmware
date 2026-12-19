@@ -1,4 +1,5 @@
 #include "net/Internet.h"
+#include "core/JsonText.h"
 #include "net/WifiScan.h"
 #include <mbedtls/platform.h>
 #include "core/Names.h"
@@ -825,9 +826,7 @@ String Internet::info() {
 #endif
   d["heap"] = ESP.getFreeHeap();
   d["heap_min_block"] = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
-  String s;
-  serializeJson(d, s);
-  return s;
+  return jsonText(d);
 }
 String Internet::command(const String& line) {
   if(line == "internet" || line == "internet info") return info();
