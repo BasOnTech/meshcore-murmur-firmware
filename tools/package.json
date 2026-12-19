@@ -1,5 +1,10 @@
 {
   "private": true,
-  "description": "Tools of Murmur that need Node packages: web_i18n.cjs parses the device page in web/.",
-  "dependencies": { "acorn": "8.19.0" }
+  "description": "Tools of Murmur that need Node packages: web_i18n.cjs parses the device page in web/, web_lint.cjs checks its script with ESLint.",
+  "dependencies": {
+    "@eslint/js": "9.39.5",
+    "acorn": "8.19.0",
+    "eslint": "9.39.5",
+    "globals": "17.15.0"
+  }
 }

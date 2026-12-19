@@ -35,6 +35,7 @@ jobs:
           python tools/gen/i18n.py check
           npm ci --prefix tools
           node tools/gen/web_i18n.cjs check
+          node tools/build/web_lint.cjs
       # ruff on every Python file, clang-format on the C++ lines the push or pull request changes.
       - run: |
           pip install clang-format==23.1.8 ruff==0.17.8

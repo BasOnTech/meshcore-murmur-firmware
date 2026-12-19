@@ -251,9 +251,12 @@ duplicate the implementation.
 
 Style: `.venv/bin/python tools/build/format_check.py [BASE]` (in `test.yml`) runs ruff (`ruff.toml`: errors only) on
 every Python file and clang-format (`.clang-format`) on the C++ lines of `src/` and `tests/` changed since BASE (default:
-where the branch left main); the tree is not reformatted as a whole, generated headers are skipped. Pinned versions:
+where the branch left main; `src/` and `tests/` follow it throughout), generated headers are skipped. Pinned versions:
 `.venv/bin/pip install clang-format==23.1.8 ruff==0.17.8`. Fix the C++ lines, with the changes staged, with
-`.venv/bin/git-clang-format --binary .venv/bin/clang-format --extensions cpp,h,inc BASE`.
+`.venv/bin/git-clang-format --binary .venv/bin/clang-format --extensions cpp,h,inc BASE`. The device page's script:
+`node tools/build/web_lint.cjs` (ESLint, pinned in `tools/package.json`; in both workflows) checks the parts joined,
+as they run. It does not reformat them: the page is written densely, and Prettier would add about 12 KB to the
+compressed page in flash.
 
 ## Colours and themes
 

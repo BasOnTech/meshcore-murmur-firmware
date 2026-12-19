@@ -31,6 +31,7 @@ jobs:
           python tools/gen/i18n.py check
           npm ci --prefix tools
           node tools/gen/web_i18n.cjs check
+          node tools/build/web_lint.cjs
 
   # Whether the boards must be built: not when everything since the last published packages is site-only.
   plan:
