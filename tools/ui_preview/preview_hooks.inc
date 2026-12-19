@@ -71,7 +71,7 @@ Internet internet;
 static int previewRescans=0; // the touch check: DEL in the network list rescans
 void Internet::setEnabled(bool on){enabled=on;}void Internet::rescan(){previewRescans++;}void Internet::connectTo(const String&){}
 bool Internet::save(const String&,const String&){return true;}bool Internet::forget(const String&){return true;}
-String Internet::savedName(unsigned){return "";}String Internet::stateText(){return online()?String("Home-WiFi · 192.168.1.101"):tr("Off");}
+static unsigned previewSaved=0;String Internet::savedName(unsigned i){return i<previewSaved?i?"Saved network "+String(i+1):String("Home-WiFi"):String();}String Internet::stateText(){return online()?String("Home-WiFi · 192.168.1.101"):tr("Off");}
 String Internet::address(){return "192.168.1.101";}
 // Firmware update (src/net/Updater.cpp): its states set by the scenario.
 #include "net/Updater.h"

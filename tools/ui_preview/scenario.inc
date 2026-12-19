@@ -894,7 +894,9 @@ key(0xb7);key(0xb6);shot("map-browse");maps.webTiles=214;maps.webMinZoom=6;maps.
   updater::previewNew=true;tick();at("the row came: still on Chats","\"selected\":1,");shot("home-update");
   key(0x81);key(0x82);at("Home opens on Chats","\"selected\":1,");key(13);at("row 1 is Chats","\"page\":\"threads\"");key(0x82);
   key(0xb5);key(13);at("row 0 opens the page","\"page\":\"update\"");shot("update-offline");
-  key(13);at("no Wi-Fi: OK opens the networks","\"page\":\"internet\"");key(0x86);at("and BACK returns","\"page\":\"update\"");
+  key(13);at("no Wi-Fi: OK opens the networks","\"page\":\"internet\"");
+  {bool was=internet.enabled;unsigned seen=internet.seenCount;internet.enabled=false;internet.seenCount=0;for(unsigned n:{1u,5u}){previewSaved=n;key(0xb6);key(0xb5);shot(("internet-off-"+String(n)).c_str());}previewSaved=0;internet.enabled=was;internet.seenCount=seen;} // the hint stays clear of the list
+  key(0x86);at("and BACK returns","\"page\":\"update\"");
   internet.state=Internet::Online;shot("update");
   {auto cut=[&](const char* what,const char* in,const char* want){char b[200];strcpy(b,in);size_t n=notes::keepNewer(b,strlen(b),"1.13.0");if(strcmp(b,want)||n!=strlen(want)){fprintf(stderr,"FAIL changes, %s: %s\n",what,b);exit(1);}};
    cut("only newer","# 1.14.0 d\n+ a\n# 1.13.0 d\n+ b\n","# 1.14.0 d\n+ a\n");cut("nothing newer","# 1.13.0 d\n+ b\n","");cut("an error page","<html>\n","");cut("empty","","");

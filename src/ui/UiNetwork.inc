@@ -205,8 +205,9 @@ void drawNetList() {
   toggle(274, 37, internet.enabled);
   NetRow rows[Internet::MaxSeen + Internet::MaxSaved];
   unsigned total = netRows(rows, Internet::MaxSeen + Internet::MaxSaved);
-  if(!internet.enabled) textCenter(160, 120, t("Turn the client on to find networks"), textMuted);
-  else if(!total) textCenter(160, 120, internet.state == Internet::Paused ? internet.stateText() : t("Searching for networks..."), textMuted);
+  if(!internet.enabled) { // saved networks stay listed: the hint goes below them, when they leave room
+    if(total < 6) textCenter(160, total ? 88 + total * 24 : 120, t("Turn the client on to find networks"), textMuted);
+  } else if(!total) textCenter(160, 120, internet.state == Internet::Paused ? internet.stateText() : t("Searching for networks..."), textMuted);
   int first = max(0, selected - 1 - 5);
   for(unsigned i = first; i < total && i < unsigned(first + 6); i++) {
     int y = 70 + (i - first) * 24;

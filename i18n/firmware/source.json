@@ -3285,7 +3285,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiNetwork.inc:225: String tag = current ? t(\"connected\") : r.saved ? (r.visible ? t(\"saved\") : t(\"saved, away\"))"
+   "src/ui/UiNetwork.inc:226: String tag = current ? t(\"connected\") : r.saved ? (r.visible ? t(\"saved\") : t(\"saved, away\"))"
   ]
  },
  "278105cf": {
@@ -6584,7 +6584,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiNetwork.inc:235: footer({{\"OK\", selected == 0 ? t(\"On/off\") : t(\"Connect\")}, {\"DEL\", saved ? t(\"Forget\") : t(\"Rescan\")}, {\"BACK\", t(\"Back\")}});"
+   "src/ui/UiNetwork.inc:236: footer({{\"OK\", selected == 0 ? t(\"On/off\") : t(\"Connect\")}, {\"DEL\", saved ? t(\"Forget\") : t(\"Rescan\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "510149b4": {
@@ -6927,7 +6927,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiNetwork.inc:225: String tag = current ? t(\"connected\") : r.saved ? (r.visible ? t(\"saved\") : t(\"saved, away\"))"
+   "src/ui/UiNetwork.inc:226: String tag = current ? t(\"connected\") : r.saved ? (r.visible ? t(\"saved\") : t(\"saved, away\"))"
   ]
  },
  "54f6c01a": {
@@ -7055,7 +7055,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiNetwork.inc:208: if(!internet.enabled) textCenter(160, 120, t(\"Turn the client on to find networks\"), textMuted);"
+   "src/ui/UiNetwork.inc:209: if(total < 6) textCenter(160, total ? 88 + total * 24 : 120, t(\"Turn the client on to find networks\"), textMuted);"
   ]
  },
  "56148506": {
@@ -8633,7 +8633,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiNetwork.inc:246: if(bleRestartSaves()) notice(t(\"Bluetooth off. Restart to save battery\"), warn);"
+   "src/ui/UiNetwork.inc:247: if(bleRestartSaves()) notice(t(\"Bluetooth off. Restart to save battery\"), warn);"
   ]
  },
  "697866ed": {
@@ -9083,7 +9083,7 @@
   ],
   "where": [
    "src/ui/UiNodes.inc:196: const String names[] = {p->type == 3 ? t(\"Room\") : t(\"Message\"), t(\"On map\"), t(\"Reset path\"), deleteArmed ? t(\"Sure?\") : t(\"Forget\"), t(\"Manage\"), t(\"Trace\"), t(\"Play\"), t(\"Track\")};",
-   "src/ui/UiNetwork.inc:235: footer({{\"OK\", selected == 0 ? t(\"On/off\") : t(\"Connect\")}, {\"DEL\", saved ? t(\"Forget\") : t(\"Rescan\")}, {\"BACK\", t(\"Back\")}});"
+   "src/ui/UiNetwork.inc:236: footer({{\"OK\", selected == 0 ? t(\"On/off\") : t(\"Connect\")}, {\"DEL\", saved ? t(\"Forget\") : t(\"Rescan\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "6e42926f": {
@@ -13233,7 +13233,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiNetwork.inc:248: if(selected == 3) notice(t(\"Public key: \") + meshRadio.publicKeyText().substring(0, 16));"
+   "src/ui/UiNetwork.inc:249: if(selected == 3) notice(t(\"Public key: \") + meshRadio.publicKeyText().substring(0, 16));"
   ]
  },
  "aba0f5ef": {
@@ -14665,7 +14665,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiNetwork.inc:241: if(config.role != RoleNormal) notice(t(\"Internet over Wi-Fi is off in this mode\"), warn);"
+   "src/ui/UiNetwork.inc:242: if(config.role != RoleNormal) notice(t(\"Internet over Wi-Fi is off in this mode\"), warn);"
   ]
  },
  "c00bf080": {
@@ -16015,7 +16015,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiNetwork.inc:226: : r.open  ? t(\"open\")"
+   "src/ui/UiNetwork.inc:227: : r.open  ? t(\"open\")"
   ]
  },
  "d3728a44": {
@@ -16658,7 +16658,7 @@
   ],
   "where": [
    "src/ui/UiHome.inc:51: {IcWifi, info, t(\"Connect\"), links, 0},",
-   "src/ui/UiNetwork.inc:235: footer({{\"OK\", selected == 0 ? t(\"On/off\") : t(\"Connect\")}, {\"DEL\", saved ? t(\"Forget\") : t(\"Rescan\")}, {\"BACK\", t(\"Back\")}});",
+   "src/ui/UiNetwork.inc:236: footer({{\"OK\", selected == 0 ? t(\"On/off\") : t(\"Connect\")}, {\"DEL\", saved ? t(\"Forget\") : t(\"Rescan\")}, {\"BACK\", t(\"Back\")}});",
    "src/ui/UiUpdate.inc:158: : t(\"Connect\")},"
   ]
  },
@@ -17008,7 +17008,7 @@
   "where": [
    "src/ui/UiHome.inc:148: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
    "src/ui/UiNodes.inc:508: else if(row == NodesFavourite) footer({{\"OK\", t(\"On/off\")}, {\"^v\", t(\"Select\")}, {\"BACK\", t(\"Back\")}});",
-   "src/ui/UiNetwork.inc:235: footer({{\"OK\", selected == 0 ? t(\"On/off\") : t(\"Connect\")}, {\"DEL\", saved ? t(\"Forget\") : t(\"Rescan\")}, {\"BACK\", t(\"Back\")}});"
+   "src/ui/UiNetwork.inc:236: footer({{\"OK\", selected == 0 ? t(\"On/off\") : t(\"Connect\")}, {\"DEL\", saved ? t(\"Forget\") : t(\"Rescan\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "e0b5aafc": {
@@ -17175,7 +17175,7 @@
   ],
   "where": [
    "src/ui/UiNodes.inc:91: String age = p.heard ? ago(now - p.seen) : t(\"saved\");",
-   "src/ui/UiNetwork.inc:225: String tag = current ? t(\"connected\") : r.saved ? (r.visible ? t(\"saved\") : t(\"saved, away\"))",
+   "src/ui/UiNetwork.inc:226: String tag = current ? t(\"connected\") : r.saved ? (r.visible ? t(\"saved\") : t(\"saved, away\"))",
    "src/ui/UiChannels.inc:111: return age == UINT32_MAX ? t(\"saved\") : age < 3600  ? ago(age * 1000)"
   ]
  },
@@ -19477,7 +19477,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiNetwork.inc:209: else if(!total) textCenter(160, 120, internet.state == Internet::Paused ? internet.stateText() : t(\"Searching for networks...\"), textMuted);"
+   "src/ui/UiNetwork.inc:210: } else if(!total) textCenter(160, 120, internet.state == Internet::Paused ? internet.stateText() : t(\"Searching for networks...\"), textMuted);"
   ]
  }
 }
