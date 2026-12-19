@@ -80,8 +80,8 @@ MeshCore nodes.
 | Board | Status |
 |---|---|
 | Elecrow ThinkNode M9 (keyboard, 320×240 screen) | tested on hardware |
-| Heltec WiFi LoRa 32 V4 (OLED, one button) | tested on hardware |
-| Heltec WiFi LoRa 32 V4-R8 (8 MB PSRAM revision) | builds; not yet run on hardware |
+| Heltec WiFi LoRa 32 V4 (OLED, one button) | builds; not yet tested on hardware |
+| Heltec WiFi LoRa 32 V4-R8 (8 MB PSRAM revision) | builds; not yet tested on hardware |
 
 This fork supports only these boards; the original MeshMesh also builds for nRF52 and other ESP32 boards.
 

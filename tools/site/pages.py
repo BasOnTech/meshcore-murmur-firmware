@@ -42,8 +42,9 @@ def lang_field(code):
     return f'MMLANG:{code}'.encode().ljust(16, b'\0')
 
 
-# Boards whose packages are installed and checked on real hardware (docs/verification.md).
-VERIFIED = {'m9', 'heltec_v4'}
+# Boards this firmware is installed and checked on (docs/verification.md). The Heltec V4 was only built since the fork:
+# add it again after a check on the board.
+VERIFIED = {'m9'}
 README = """Murmur {version} build {build} — {board}
 
 Update (keeps key, settings, contacts and history):
