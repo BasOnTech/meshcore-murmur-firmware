@@ -10,7 +10,7 @@ import tempfile
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'build'))  # version.py
 from version import VERSION
-from ports import M9_PORT, HELTEC_PORT
+from ports import M9_PORT
 
 ROOT=Path(__file__).resolve().parents[2]
 

@@ -6,7 +6,7 @@ import time
 from contextlib import ExitStack
 from pathlib import Path
 from device import connect, command
-from ports import M9_PORT, HELTEC_PORT
+from ports import M9_PORT
 
 RADIO_FIELDS = ('frequency', 'bandwidth', 'sf', 'cr', 'power', 'hops')
 # What two nodes must share to hear each other; power and hops are each node's own choice.

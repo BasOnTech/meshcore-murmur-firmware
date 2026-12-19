@@ -54,7 +54,7 @@ def main():
      while time.monotonic()<deadline:
       outgoing=[m for m in read(heltec,'messages') if m['outgoing'] and m['text']=='OK' and m['session']==before[1]['boot']]
       if outgoing and outgoing[-1]['status']==3:
-       sent=outgoing[-1];incoming=[m for m in read(m9,'messages') if not m['outgoing'] and m['source']==before[1]['node'] and m['text']=='OK' and (m['source'],m['session'],m['id']) not in known]
+       incoming=[m for m in read(m9,'messages') if not m['outgoing'] and m['source']==before[1]['node'] and m['text']=='OK' and (m['source'],m['session'],m['id']) not in known]
        assert len(incoming)==1 and incoming[0]['text']=='OK' and incoming[0]['destination']==before[0]['node'];break
       time.sleep(.25)
      else:raise TimeoutError('Heltec menu OK reply not delivered over physical LoRa')

@@ -15,7 +15,6 @@ u8g2 bdfconv tool; generate needs them, check does not.
 """
 import json
 import re
-import subprocess
 import sys
 import unicodedata
 from pathlib import Path

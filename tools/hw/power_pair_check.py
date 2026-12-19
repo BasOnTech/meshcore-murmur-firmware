@@ -5,7 +5,6 @@ Temporarily selects normal mode and dim_after=10; restores configurations, roles
 Reports and recovery snapshots are private. This does not measure current or physical buttons.
 """
 import argparse
-import json
 import time
 from contextlib import ExitStack
 from pathlib import Path

@@ -52,7 +52,7 @@ def main():
   heltec_radar(heltec)
   role=csi(heltec)['role'] # a previous run may have left a role: sensor menu [calibrate, off], beacon one action
   if role!='off':heltec_action(heltec,1 if role=='sensor' else 0);assert csi(heltec)['role']=='off'
-  time.sleep(3);r=read(heltec,'radar');listed=r['wifi_targets']+r['ble_targets']+r['lora_targets']>0
+  time.sleep(3);read(heltec,'radar')
   heltec_action(heltec,0);assert csi(heltec)['role']=='beacon' # menu: CSI beacon, CSI sensor, ...
   # M9: Home -> Radar -> Right: Motion page, sensor role.
   if read(m9,'ui')['locked']:key(m9,0xa3)
@@ -65,7 +65,7 @@ def main():
   # Swap: M9 beacon (B), Heltec sensor.
   key(m9,ord('b'));assert csi(m9)['role']=='beacon'
   heltec_action(heltec,0);assert csi(heltec)['role']=='off' # a beacon has one action: switch it off
-  time.sleep(2);r=read(heltec,'radar');listed=r['wifi_targets']+r['ble_targets']+r['lora_targets']>0
+  time.sleep(2);read(heltec,'radar')
   heltec_action(heltec,1);assert csi(heltec)['role']=='sensor'
   result['m9_to_heltec']=listened(heltec,'Heltec sensor')
   result['m9_beacon_rate']=csi(m9)['rate']

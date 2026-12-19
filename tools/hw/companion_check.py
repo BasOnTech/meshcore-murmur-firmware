@@ -75,7 +75,7 @@ def main():
     a.add_argument('--timeout', type=float, default=60); args = a.parse_args()
     result = {'checks': {}}; ok = result['checks']
     peer = connect(args.peer); ps = json.loads(command(peer, 'status'))
-    peer_key = bytes.fromhex(ps['public_key']); peer_id = ps['node']
+    peer_key = bytes.fromhex(ps['public_key'])
     app = App(args.port)
     info = app.call(bytes([CMD_DEVICE_QUERY, 3])); ok['device_info'] = info[0] == RESP_DEVICE_INFO and info[1] >= 3
     result['firmware'] = info[60:80].split(b'\0')[0].decode()

@@ -128,7 +128,7 @@ def main():
     a = p.parse_args()
     with connect(a.m9) as m9, connect(a.heltec) as heltec:
         before = [read(d, 'status') for d in (m9, heltec)]
-        m9_id, heltec_id = before[0]['node'], before[1]['node']
+        m9_id = before[0]['node']
         gid = ok(heltec, f'chess invite {m9_id} w').split()[2]
         delivered(heltec, gid)
         wait('M9 received the challenge', lambda: (g := game(m9, gid)) and g['state'] == 'invited')

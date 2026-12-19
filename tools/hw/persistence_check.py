@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'build'))  # versio
 from device import connect,command
 from radio_check import RADIO_FIELDS
 from version import FIRMWARE
-from ports import M9_PORT, HELTEC_PORT
+from ports import M9_PORT
 
 def read(d,n):return json.loads(command(d,n))
 def main():

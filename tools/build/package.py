@@ -4,7 +4,6 @@ import argparse
 import hashlib
 import json
 import shutil
-import re
 from pathlib import Path
 from version import VERSION, check
 

@@ -4,7 +4,7 @@
 Only reads/configures the connected test companion; never flashes it. Requires
 meshcore==2.3.14. The user-owned third device is not needed or modified.
 """
-import asyncio,json,time,hashlib
+import asyncio,json,time
 from pathlib import Path
 from meshcore import MeshCore,EventType
 from meshcore.serial_cx import SerialConnection
@@ -81,7 +81,7 @@ async def main():
    assert len(received)==1 and received[0]['pubkey_prefix']==mine[:12]
    checks.append({'check':'M9 → stock direct message','copies':len(received),'ack':True,'text':text})
   # Public channel messages are intentionally not reported as delivered.
-  public=await stock.commands.get_channel(0)
+  await stock.commands.get_channel(0)
   import base64
   assert (await stock.commands.set_channel(0,'Public',base64.b64decode('izOH6cXN6mrJ5e26oRXNcg=='))).type==EventType.OK
   text=f'Public stock → M9 {stamp}'
