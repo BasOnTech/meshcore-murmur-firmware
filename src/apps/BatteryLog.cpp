@@ -13,7 +13,7 @@
 #endif
 namespace battlog {
 namespace {
-constexpr uint32_t Magic = 0x4D4D4231; // "MMB1"
+[[maybe_unused]] constexpr uint32_t Magic = 0x4D4D4231; // "MMB1"; the host program (MM_UI_PREVIEW) keeps no file
 constexpr uint32_t TrustedAfter = 1735689600; // 2025-01-01: a clock before this is not set
 struct Store {
   Sample s[Samples];
@@ -25,10 +25,12 @@ struct Store {
 };
 Store st;
 // The current period (PeriodS seconds) and the accounting state.
-uint32_t lastTick = 0, newestAt = 0, periodS = 0, mvSum = 0, mvN = 0, txMsSeen = 0, txRest = 0, gpsBytesSeen = 0, gpsBytesAt = 0;
-uint32_t sleptSeen = 0, sleepRest = 0; // light sleep (Power.cpp) in ms, not yet counted
+uint32_t lastTick = 0, newestAt = 0, periodS = 0, mvSum = 0, mvN = 0, txRest = 0;
+// Read only by the accounting of the boards (tick), which the host program leaves out.
+[[maybe_unused]] uint32_t txMsSeen = 0, gpsBytesSeen = 0, gpsBytesAt = 0, sleptSeen = 0, sleepRest = 0; // light sleep (Power.cpp) in ms, not yet counted
 uint16_t onS[6] = {}; // seconds of each flag in this period: usb, screen, ble, wifi, gps, fast
-bool booted = true, onUsb = false, loaded = false;
+bool booted = true, onUsb = false;
+[[maybe_unused]] bool loaded = false;
 uint16_t usbFromMv = 0; // the voltage when USB power came, to tell a charge from a short plug-in
 unsigned sinceSave = 0;
 // Low battery: the voltage averaged over a minute (a transmit dip is not a flat cell), the warnings already given,
@@ -131,7 +133,7 @@ void close() {
   if(++sinceSave >= 12) save();
 }
 // asleep: seconds of dt the processor spent in light sleep.
-void account(uint32_t dt, uint32_t asleep, bool usb, bool screen, bool ble, bool link, bool wifi, bool gps, bool fast, uint32_t txMs) {
+[[maybe_unused]] void account(uint32_t dt, uint32_t asleep, bool usb, bool screen, bool ble, bool link, bool wifi, bool gps, bool fast, uint32_t txMs) {
   if(usb != onUsb) {
     // Unplugged after a charge (full, or 0.1 V gained): a new "since the last charge".
     if(!usb && (hardware.batteryMv >= 4100 || hardware.batteryMv >= usbFromMv + 100)) {

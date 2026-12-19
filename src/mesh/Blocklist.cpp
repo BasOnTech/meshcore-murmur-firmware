@@ -4,7 +4,7 @@
 #include <string.h>
 namespace blocklist {
 namespace {
-constexpr uint32_t Magic = 0x4D4D424C; // "MMBL"
+[[maybe_unused]] constexpr uint32_t Magic = 0x4D4D424C; // "MMBL"; the host program keeps no file
 struct Store {
   uint8_t n = 0;
   Entry e[Max];
@@ -25,7 +25,7 @@ bool save() {
 }
 String hex(const uint8_t* k) {
   char b[65];
-  for(int i = 0; i < 32; i++) sprintf(b + 2 * i, "%02X", k[i]);
+  for(int i = 0; i < 32; i++) snprintf(b + 2 * i, 3, "%02X", k[i]);
   return b;
 }
 bool unhex(const char* s, uint8_t* out) {
