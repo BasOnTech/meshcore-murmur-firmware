@@ -21,7 +21,9 @@ what an update needs:
 
 The second button (Right, then OK) opens **What's new**: the changes of every version after the installed one, newest first, as on the site (Up and
 Down scroll, Left and Right turn a page). The list is downloaded right after a check finds a newer version. If that
-fails the update is offered all the same, and OK on the empty page tries again.
+fails the update is offered all the same, and OK on the empty page tries again. While no newer version is known, also
+without Wi-Fi, the page shows the changes of the installed version and those before it, which are built into the
+firmware (`tools/build/pio_changes.py`).
 
 The first button does what is next: connect to Wi-Fi, check now, or install. Nothing is installed without it, and the
 page warns that updating is at your own risk. The download

@@ -7,6 +7,7 @@
 #include "hw/Hardware.h"
 #include "net/Internet.h"
 #include "net/ReleaseNotes.h"
+#include "ChangesText.h" // made at build time by tools/build/pio_changes.py
 #include <ArduinoJson.h>
 #include <SHA256.h>
 #include <esp_heap_caps.h>
@@ -167,7 +168,8 @@ unsigned build() { return latest.build; }
 uint32_t checkedAt() { return checked; }
 unsigned percent() { return latest.bytes ? uint64_t(got) * 100 / latest.bytes : 0; }
 String error() { return failure; }
-const char* changeList() { return changeText ? changeText->text : ""; }
+const char* changeList() { return !available() ? builtInChanges : changeText ? changeText->text
+                                                                             : ""; }
 bool wentBack() {
   static const bool back = esp_ota_get_last_invalid_partition() != nullptr; // known from the start
   return back;
@@ -303,8 +305,8 @@ String command(const String& line) {
     d["new_version"] = latest.version;
     d["new_build"] = latest.build;
     d["bytes"] = latest.bytes;
-    d["changes_bytes"] = strlen(changeList()); // "What's new" on the screen; 0: not downloaded
   }
+  d["changes_bytes"] = strlen(changeList()); // "What's new" on the screen; 0: not downloaded
   if(now == Loading) d["percent"] = percent();
   d["checked_s"] = checked ? int32_t((millis() - checked) / 1000) : -1;
   d["error"] = failure;

@@ -12,7 +12,9 @@ hardware check, and a result belongs to the image it was taken on, not to every 
 > last row (USB `uikey`) and looked right in a screenshot. Found there: after an HTTP error the next request on the same
 > connection read the rest of the error page and failed; `get()` in `src/net/Internet.cpp` now closes it. The
 > two buttons that replaced MNU (Install and What's new) and the hint below the saved networks on Internet over Wi-Fi are
-> in the last image installed (boot 506, 132 messages kept) but were looked at only in the preview. Not checked: the
+> in the last image installed (boot 506, 132 messages kept) but were looked at only in the preview. A later image (2e8ed95 with
+> uncommitted changes, boot 507) has the list of its own version built in: with Wi-Fi off, Settings → Firmware update →
+> What's new opened it and scrolled (screenshot, USB `uikey`). Not checked: the
 > published `changes.txt` itself, the physical keys.
 
 > **After 1.13.0, M9 (19 December 2026): text commands from a table.** 88 safe USB commands answered the same on an M9

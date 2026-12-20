@@ -83,7 +83,8 @@ static const char* previewList="# 1.20.1 2027-01-20\n+ Show what is new before u
  "# 1.20.0 2027-01-12\n+ Search the contacts by name\n+ Track a repeater from its card\n? a kind of line this firmware does not know\n* Stop the keyboard light after a message\n> Open the list of chats faster\n"
  "# 1.14.0 2026-12-28\n* Keep the pinned chats first\n# 1.13.0 2026-12-16\n+ Already installed\n# 1.12.0 2026-12-15\n+ Older\n";
 static bool previewNotes=true;
-const char* changeList(){static char text[notes::Max+1];strcpy(text,previewNotes?previewList:"");notes::keepNewer(text,strlen(text),"1.13.0");return text;}
+const char* changeList(){if(!previewNew)return strstr(previewList,"# 1.13.0"); // the list built into the firmware
+ static char text[notes::Max+1];strcpy(text,previewNotes?previewList:"");notes::keepNewer(text,strlen(text),"1.13.0");return text;}
 State state(){return previewState;}bool available(){return previewNew;}String version(){return "1.20.1";}unsigned build(){return 640;}
 uint32_t checkedAt(){return internet.online()?millis()-120000:0;}unsigned percent(){return previewPercent;}String error(){return previewError;}bool wentBack(){return previewBack;}unsigned changes(){return previewChanges;}
 Check wifi(){return {internet.online(),internet.online()?String("Home-WiFi"):internet.stateText()};}Check space(){return {true,previewNew?String("3.4 of 6.2 MB"):String("6.2 MB free")};}

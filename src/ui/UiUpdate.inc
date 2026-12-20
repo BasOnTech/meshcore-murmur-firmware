@@ -10,7 +10,8 @@ UpdateAction updateAction() {
   return !updater::available() ? UpdateCheck : updater::ready() ? UpdateInstall
                                                                 : UpdateNone;
 }
-// What's new: the changes of every version after this one (net/ReleaseNotes.h), as rows of 16 px. `selected` is the
+// What's new: the changes of every version after this one, or without a newer one those of this firmware and the ones
+// before it (updater::changeList), as rows of 16 px. `selected` is the
 // first row shown. The rows point into the list and are laid out again when the updater reports a change.
 struct ChangeRow {
   uint16_t at;
@@ -70,7 +71,8 @@ void drawChanges() {
     s.concat(list + r.at, r.bytes);
     if(r.kind == '#') { // "1.13.0 2026-12-16"
       int gap = s.indexOf(' ');
-      text(10, y, t("Firmware ") + (gap < 0 ? s : s.substring(0, gap)), accent, bold);
+      String v = gap < 0 ? s : s.substring(0, gap);
+      text(10, y, t("Firmware ") + v + (v == MESHMM_VERSION ? t(" · installed") : String()), accent, bold);
       if(gap > 0) textRight(308, y, s.substring(gap + 1), textMuted, small);
     } else if(r.kind == 'h') {
       text(10, y, s[0] == '+' ? t("New") : s[0] == '*' ? t("Fixed")
@@ -147,23 +149,18 @@ void drawUpdate() {
                                                               : a == UpdateWifi            ? t("Connect to Wi-Fi")
                                                               : state == updater::Checking ? t("Checking...")
                                                                                            : t("Not ready yet");
-  if(offer) { // two buttons: install (selected 0) and what is new (1)
-    selected = constrain(selected, 0, 1);
-    buttonRow(179, 25, label, !selected, accent, accentDeep, a != UpdateNone, 8, 149);
-    buttonRow(179, 25, t("What's new"), selected, accent, accentDeep, true, 163, 149);
-    target(8, 179, 149, 25, 0);
-    target(163, 179, 149, 25, 1);
-    textCenter(160, 215, t("Updating is at your own risk"), warn, small);
-    if(selected || a != UpdateNone) footer({{"<>", t("Choose")}, {"OK", selected ? t("Open") : a == UpdateInstall ? t("Install")
-                                                                                                                  : t("Connect")},
-                                            {"BACK", t("Back")}});
-    else footer({{"<>", t("Choose")}, {"BACK", t("Back")}});
-    return;
-  }
-  buttonRow(179, 25, label, true, accent, surfaceCard, a != UpdateNone);
-  target(8, 179, 304, 25, 0);
-  if(a != UpdateNone) footer({{"OK", label}, {"BACK", t("Back")}});
-  else footer({{"BACK", t("Back")}});
+  // Two buttons: what is next (selected 0) and what is new (1), also without Wi-Fi.
+  selected = constrain(selected, 0, 1);
+  buttonRow(179, 25, label, !selected, accent, accentDeep, a != UpdateNone, 8, 149);
+  buttonRow(179, 25, t("What's new"), selected, accent, accentDeep, true, 163, 149);
+  target(8, 179, 149, 25, 0);
+  target(163, 179, 149, 25, 1);
+  if(offer) textCenter(160, 215, t("Updating is at your own risk"), warn, small);
+  String does = selected ? t("Open") : a == UpdateInstall ? t("Install")
+                                     : a == UpdateWifi    ? t("Connect")
+                                                          : label;
+  if(selected || a != UpdateNone) footer({{"<>", t("Choose")}, {"OK", does}, {"BACK", t("Back")}});
+  else footer({{"<>", t("Choose")}, {"BACK", t("Back")}});
 }
 // While an update loads the page keeps every key: the restart at its end would interrupt whatever else was opened.
 bool updateKey(int key) {
@@ -172,13 +169,13 @@ bool updateKey(int key) {
     else if(updater::state() == updater::Loading) notice(t("Updating: BACK cancels"), warn);
     return true;
   }
-  if(updater::available() && (key == KeyLeft || key == KeyRight)) {
+  if(key == KeyLeft || key == KeyRight) {
     selected = key == KeyRight;
     dirty = true;
     return true;
   }
   if(key != Enter) return false;
-  if(updater::available() && selected == 1) {
+  if(selected == 1) {
     change(ChangesView);
     return true;
   }

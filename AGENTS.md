@@ -101,7 +101,7 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
   row above the first app of Home (`homeOrder`, `updateRow`; Home opens on the app below it, `homeFirst`), which opens
   the page with what is ready and the button (`src/ui/UiUpdate.inc`, also Settings → Firmware update). Its second button is "What's new": the site's
   `firmware/changes.txt` (`board_text` in `tools/site/changelog.py`, `src/net/ReleaseNotes.h`), fetched after a check
-  finds a release; never grow `release.json` past the boards' 4 KB buffer. The image goes to
+  finds a release, and without one the list built in by `tools/build/pio_changes.py`; never grow `release.json` past the boards' 4 KB buffer. The image goes to
   the free app slot, is checked by SHA-256 and starts on trial: `updater::confirm` after 30 s or at a requested restart
   or power-off, else the bootloader goes back. A new way to restart on purpose must call it (`restartTick` does) —
   `src/net/Updater.cpp`, USB `update`, `docs/update.md`.

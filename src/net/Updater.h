@@ -17,7 +17,9 @@ State state();
 bool available();  // a release newer than this firmware is known
 String version();  // of that release
 unsigned build();
-const char* changeList(); // what changed since this firmware (net/ReleaseNotes.h), empty: not downloaded; read again after changes()
+// What changed (net/ReleaseNotes.h), read again after changes(): since this firmware while a newer one is known (empty:
+// not downloaded), else in this firmware and those before it, which needs no Wi-Fi.
+const char* changeList();
 uint32_t checkedAt(); // millis() of the last successful check, 0: none since the start
 unsigned percent();   // of the download
 String error();       // why the last check or update failed, empty: it did not

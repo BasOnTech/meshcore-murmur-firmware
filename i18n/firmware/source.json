@@ -335,7 +335,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:149: : t(\"Not ready yet\");"
+   "src/ui/UiUpdate.inc:151: : t(\"Not ready yet\");"
   ]
  },
  "04dfc93c": {
@@ -707,7 +707,7 @@
   ],
   "where": [
    "src/ui/Ui.cpp:1453: case ChangesView: return t(\"What's new\");",
-   "src/ui/UiUpdate.inc:153: buttonRow(179, 25, t(\"What's new\"), selected, accent, accentDeep, true, 163, 149);"
+   "src/ui/UiUpdate.inc:155: buttonRow(179, 25, t(\"What's new\"), selected, accent, accentDeep, true, 163, 149);"
   ]
  },
  "09260f60": {
@@ -1904,7 +1904,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:142: if(!why.length()) why = updater::wentBack() ? t(\"The last update did not start: the old firmware is back\")"
+   "src/ui/UiUpdate.inc:144: if(!why.length()) why = updater::wentBack() ? t(\"The last update did not start: the old firmware is back\")"
   ]
  },
  "189f3d01": {
@@ -2803,7 +2803,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:146: String label = a == UpdateInstall ? t(\"Install the update\") : a == UpdateCheck           ? t(\"Check now\")"
+   "src/ui/UiUpdate.inc:148: String label = a == UpdateInstall ? t(\"Install the update\") : a == UpdateCheck           ? t(\"Check now\")"
   ]
  },
  "213e90fa": {
@@ -2812,7 +2812,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:61: else footer({{\"OK\", t(\"Try again\")}, {\"BACK\", t(\"Back\")}});"
+   "src/ui/UiUpdate.inc:62: else footer({{\"OK\", t(\"Try again\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "219101e3": {
@@ -3168,7 +3168,7 @@
   "where": [
    "src/ui/UiBattery.inc:96: footer({{\"<>\", batteryHours == 24 ? t(\"48 hours\") : t(\"24 hours\")}, {\"^v\", t(\"Scroll\")}, {\"BACK\", t(\"Back\")}});",
    "src/ui/UiPackets.inc:123: footer({{\"^v\", t(\"Scroll\")}, {\"BACK\", t(\"Back\")}});",
-   "src/ui/UiUpdate.inc:86: if(changesLast()) footer({{\"^v\", t(\"Scroll\")}, {\"<>\", t(\"Page\")}, {\"BACK\", t(\"Back\")}});"
+   "src/ui/UiUpdate.inc:88: if(changesLast()) footer({{\"^v\", t(\"Scroll\")}, {\"<>\", t(\"Page\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "260e170b": {
@@ -5507,7 +5507,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:172: else if(updater::state() == updater::Loading) notice(t(\"Updating: BACK cancels\"), warn);"
+   "src/ui/UiUpdate.inc:169: else if(updater::state() == updater::Loading) notice(t(\"Updating: BACK cancels\"), warn);"
   ]
  },
  "43e05f6d": {
@@ -6415,7 +6415,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:146: String label = a == UpdateInstall ? t(\"Install the update\") : a == UpdateCheck           ? t(\"Check now\")"
+   "src/ui/UiUpdate.inc:148: String label = a == UpdateInstall ? t(\"Install the update\") : a == UpdateCheck           ? t(\"Check now\")"
   ]
  },
  "4f1014c0": {
@@ -7250,7 +7250,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:59: textCenter(160, 112, checking ? t(\"Checking...\") : t(\"The list of changes was not downloaded\"), textMuted);"
+   "src/ui/UiUpdate.inc:60: textCenter(160, 112, checking ? t(\"Checking...\") : t(\"The list of changes was not downloaded\"), textMuted);"
   ]
  },
  "583f1fe2": {
@@ -7651,7 +7651,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:76: text(10, y, s[0] == '+' ? t(\"New\") : s[0] == '*' ? t(\"Fixed\")"
+   "src/ui/UiUpdate.inc:78: text(10, y, s[0] == '+' ? t(\"New\") : s[0] == '*' ? t(\"Fixed\")"
   ]
  },
  "5cb4426d": {
@@ -8192,7 +8192,7 @@
   "where": [
    "src/ui/Ui.cpp:1940: textCenter(160, 198, \"v\" MESHMM_VERSION + String(t(\" · build \")) + MESHMM_BUILD_TEXT, textSubtle, small);",
    "src/ui/UiSystem.inc:55: textRight(310, 207, String(MESHMM_VERSION) + t(\" · build \") + MESHMM_BUILD_TEXT, textSubtle, small);",
-   "src/ui/UiUpdate.inc:104: String installed = String(MESHMM_VERSION) + t(\" · build \") + MESHMM_BUILD_TEXT;"
+   "src/ui/UiUpdate.inc:106: String installed = String(MESHMM_VERSION) + t(\" · build \") + MESHMM_BUILD_TEXT;"
   ]
  },
  "64668acb": {
@@ -9286,7 +9286,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:147: : a == UpdateWifi            ? t(\"Connect to Wi-Fi\")"
+   "src/ui/UiUpdate.inc:149: : a == UpdateWifi            ? t(\"Connect to Wi-Fi\")"
   ]
  },
  "71494765": {
@@ -10983,7 +10983,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:76: text(10, y, s[0] == '+' ? t(\"New\") : s[0] == '*' ? t(\"Fixed\")"
+   "src/ui/UiUpdate.inc:78: text(10, y, s[0] == '+' ? t(\"New\") : s[0] == '*' ? t(\"Fixed\")"
   ]
  },
  "8b3dc597": {
@@ -11967,7 +11967,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:109: text(52, 62, fit(t(\"Installed: \") + installed, 254, small), textMuted, small);"
+   "src/ui/UiUpdate.inc:111: text(52, 62, fit(t(\"Installed: \") + installed, 254, small), textMuted, small);"
   ]
  },
  "98b6a9f6": {
@@ -12095,7 +12095,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:77: : t(\"Faster\"),"
+   "src/ui/UiUpdate.inc:79: : t(\"Faster\"),"
   ]
  },
  "99f30427": {
@@ -12329,7 +12329,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:134: textCenter(160, 206, t(\"Keep the board on\"), textMuted, small);"
+   "src/ui/UiUpdate.inc:136: textCenter(160, 206, t(\"Keep the board on\"), textMuted, small);"
   ]
  },
  "9e13a743": {
@@ -12375,7 +12375,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:130: text(10, 168, done ? t(\"Installed, restarting...\") : t(\"Downloading and installing\"), textPrimary);"
+   "src/ui/UiUpdate.inc:132: text(10, 168, done ? t(\"Installed, restarting...\") : t(\"Downloading and installing\"), textPrimary);"
   ]
  },
  "9e9d520e": {
@@ -12488,7 +12488,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:130: text(10, 168, done ? t(\"Installed, restarting...\") : t(\"Downloading and installing\"), textPrimary);"
+   "src/ui/UiUpdate.inc:132: text(10, 168, done ? t(\"Installed, restarting...\") : t(\"Downloading and installing\"), textPrimary);"
   ]
  },
  "a0f46434": {
@@ -12765,7 +12765,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:156: textCenter(160, 215, t(\"Updating is at your own risk\"), warn, small);"
+   "src/ui/UiUpdate.inc:158: if(offer) textCenter(160, 215, t(\"Updating is at your own risk\"), warn, small);"
   ]
  },
  "a4b120de": {
@@ -13918,7 +13918,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:157: if(selected || a != UpdateNone) footer({{\"<>\", t(\"Choose\")}, {\"OK\", selected ? t(\"Open\") : a == UpdateInstall ? t(\"Install\")"
+   "src/ui/UiUpdate.inc:159: String does = selected ? t(\"Open\") : a == UpdateInstall ? t(\"Install\")"
   ]
  },
  "b5304dfa": {
@@ -14598,7 +14598,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:114: : t(\"Not checked since the start\"),"
+   "src/ui/UiUpdate.inc:116: : t(\"Not checked since the start\"),"
   ]
  },
  "bf03b1c4": {
@@ -14608,8 +14608,8 @@
   ],
   "where": [
    "src/ui/UiHome.inc:110: menuRow(tileTop + (i - first) * tileRowH, i, IcUpdate, ok, t(\"Firmware \") + updater::version(), updater::state() == updater::Loading ? String(updater::percent()) + \"%\" : String(t(\"Upgrade available\")));",
-   "src/ui/UiUpdate.inc:73: text(10, y, t(\"Firmware \") + (gap < 0 ? s : s.substring(0, gap)), accent, bold);",
-   "src/ui/UiUpdate.inc:108: text(52, 45, fit(t(\"Firmware \") + updater::version() + t(\" · build \") + String(updater::build()), 254, bold), textPrimary, bold);"
+   "src/ui/UiUpdate.inc:75: text(10, y, t(\"Firmware \") + v + (v == MESHMM_VERSION ? t(\" · installed\") : String()), accent, bold);",
+   "src/ui/UiUpdate.inc:110: text(52, 45, fit(t(\"Firmware \") + updater::version() + t(\" · build \") + String(updater::build()), 254, bold), textPrimary, bold);"
   ]
  },
  "bf10e4fe": {
@@ -15709,7 +15709,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:144: : t(\"Checked once a day while Wi-Fi is online\");"
+   "src/ui/UiUpdate.inc:146: : t(\"Checked once a day while Wi-Fi is online\");"
   ]
  },
  "cf8274c3": {
@@ -16174,7 +16174,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:143: : offer             ? t(\"Settings, keys and chats stay. The board restarts.\")"
+   "src/ui/UiUpdate.inc:145: : offer             ? t(\"Settings, keys and chats stay. The board restarts.\")"
   ]
  },
  "d547c733": {
@@ -16298,7 +16298,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:119: const String names[] = {\"Wi-Fi\", t(\"Free space\"), t(\"Battery\")};"
+   "src/ui/UiUpdate.inc:121: const String names[] = {\"Wi-Fi\", t(\"Free space\"), t(\"Battery\")};"
   ]
  },
  "d77c594b": {
@@ -16585,6 +16585,15 @@
    "src/ui/UiRadar.inc:330: notice(radarSound ? (config.sound ? t(\"Ping on\") : t(\"Device sound is off in settings\")) : t(\"Ping off\"), radarSound && !config.sound ? warn : graphicMuted);"
   ]
  },
+ "da93e3b2": {
+  "cells": 12,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiUpdate.inc:75: text(10, y, t(\"Firmware \") + v + (v == MESHMM_VERSION ? t(\" · installed\") : String()), accent, bold);"
+  ]
+ },
  "da95505d": {
   "cells": 17,
   "families": [
@@ -16609,7 +16618,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:113: text(52, 62, state == updater::Checking ? t(\"Checking...\") : at ? t(\"No newer firmware · checked \") + ago(millis() - at)"
+   "src/ui/UiUpdate.inc:115: text(52, 62, state == updater::Checking ? t(\"Checking...\") : at ? t(\"No newer firmware · checked \") + ago(millis() - at)"
   ]
  },
  "dafeb7d5": {
@@ -16659,7 +16668,7 @@
   "where": [
    "src/ui/UiHome.inc:51: {IcWifi, info, t(\"Connect\"), links, 0},",
    "src/ui/UiNetwork.inc:236: footer({{\"OK\", selected == 0 ? t(\"On/off\") : t(\"Connect\")}, {\"DEL\", saved ? t(\"Forget\") : t(\"Rescan\")}, {\"BACK\", t(\"Back\")}});",
-   "src/ui/UiUpdate.inc:158: : t(\"Connect\")},"
+   "src/ui/UiUpdate.inc:160: : a == UpdateWifi    ? t(\"Connect\")"
   ]
  },
  "dbce7f21": {
@@ -17556,9 +17565,9 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:59: textCenter(160, 112, checking ? t(\"Checking...\") : t(\"The list of changes was not downloaded\"), textMuted);",
-   "src/ui/UiUpdate.inc:113: text(52, 62, state == updater::Checking ? t(\"Checking...\") : at ? t(\"No newer firmware · checked \") + ago(millis() - at)",
-   "src/ui/UiUpdate.inc:148: : state == updater::Checking ? t(\"Checking...\")"
+   "src/ui/UiUpdate.inc:60: textCenter(160, 112, checking ? t(\"Checking...\") : t(\"The list of changes was not downloaded\"), textMuted);",
+   "src/ui/UiUpdate.inc:115: text(52, 62, state == updater::Checking ? t(\"Checking...\") : at ? t(\"No newer firmware · checked \") + ago(millis() - at)",
+   "src/ui/UiUpdate.inc:150: : state == updater::Checking ? t(\"Checking...\")"
   ]
  },
  "e632098b": {
@@ -17766,7 +17775,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:86: if(changesLast()) footer({{\"^v\", t(\"Scroll\")}, {\"<>\", t(\"Page\")}, {\"BACK\", t(\"Back\")}});"
+   "src/ui/UiUpdate.inc:88: if(changesLast()) footer({{\"^v\", t(\"Scroll\")}, {\"<>\", t(\"Page\")}, {\"BACK\", t(\"Back\")}});"
   ]
  },
  "e84a8faf": {
@@ -19281,8 +19290,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiUpdate.inc:96: if(changeRows.empty() && updater::state() == updater::Idle && updater::wifi().ok && !updater::check()) notice(t(\"Wi-Fi is busy, try again\"), warn);",
-   "src/ui/UiUpdate.inc:187: else if((a == UpdateCheck && !updater::check()) || (a == UpdateInstall && !updater::start())) notice(t(\"Wi-Fi is busy, try again\"), warn);"
+   "src/ui/UiUpdate.inc:98: if(changeRows.empty() && updater::state() == updater::Idle && updater::wifi().ok && !updater::check()) notice(t(\"Wi-Fi is busy, try again\"), warn);",
+   "src/ui/UiUpdate.inc:184: else if((a == UpdateCheck && !updater::check()) || (a == UpdateInstall && !updater::start())) notice(t(\"Wi-Fi is busy, try again\"), warn);"
   ]
  },
  "fdab06d3": {

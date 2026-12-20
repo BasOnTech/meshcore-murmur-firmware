@@ -25,6 +25,7 @@ SITE_ONLY = (
     'tools/site/serve.py',
     'tools/site/publish_check.py',
     'tools/site/site_only.py',
+    # The M9's image holds the list of its own version too (tools/build/pio_changes.py); a rewording reaches it with the next build.
     'tools/site/changelog.py',
     'tools/site/changelog_edits.json',
     'tools/site/og_image.py',

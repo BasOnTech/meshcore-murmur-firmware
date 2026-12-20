@@ -910,7 +910,9 @@ key(0xb7);key(0xb6);shot("map-browse");maps.webTiles=214;maps.webMinZoom=6;maps.
   key(0x82);at("HOME does not leave the download","\"page\":\"update\"");key(0x86);shot("update-cancelled");at("BACK cancels first","\"page\":\"update\"");
   key(0x86);at("BACK to Home's row","\"page\":\"home\"");at("BACK to Home's row","\"selected\":0,");
   updater::previewNew=false;updater::previewError="";updater::previewPercent=0;tick();at("the row went","\"selected\":0,");
-  key(0x90);for(int i=0;i<6;i++)key(0xb6);shot("settings-update");key(13);at("Settings row 6","\"page\":\"update\"");shot("update-none");key(0x86);at("BACK to Settings","\"page\":\"settings\"");
+  key(0x90);for(int i=0;i<6;i++)key(0xb6);shot("settings-update");key(13);at("Settings row 6","\"page\":\"update\"");shot("update-none");
+  {auto was=internet.state;internet.state=Internet::Off;shot("update-none-offline");key(0xb7);key(13);at("what is new without Wi-Fi","\"page\":\"changes\"");shot("changes-installed");if(strncmp(updater::changeList(),"# 1.13.0",8)){fprintf(stderr,"FAIL changes: the installed version first\n");exit(1);}key(0x86);internet.state=was;}
+  key(0x86);at("BACK to Settings","\"page\":\"settings\"");
   updater::previewBack=true;key(13);shot("update-back");updater::previewBack=false;internet.state=wasState;key(0x82);}
  key(0x90);key(0xb5);shot("settings-poweroff");key(13);key(13);
  if(!powerOffPending()){printf("FAIL Turn off needs two OK\n");exit(1);}
