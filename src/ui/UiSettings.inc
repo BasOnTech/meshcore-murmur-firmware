@@ -14,14 +14,14 @@ uint32_t discardArmed = 0; // the first BACK on an unsaved Radio or Display draf
 void drawSettings() {
   Icon icons[] = {IcRadio, IcScreen, IcPin, IcWifi, IcPin, IcTower, IcUpdate, IcPower};
   uint16_t hues[] = {accent, info, warn, info, ok, secondary, updater::available() ? ok : iconMuted, bad};
-  String names[] = {t("Radio"), t("Screen & device"), "GPS", t("Connections"), t("Saved maps"), t("Device mode"), t("Firmware update"), t("Turn off")};
+  String names[] = {t("Radio"), t("Screen & device"), "GPS", t("Connections"), t("Saved maps"), t("Device mode"), t("Firmware info"), t("Turn off")};
   String details[] = {String(config.frequency, 3) + t(" MHz · SF") + String(config.sf) + " · " + String(config.power) + " dBm",
                       t("Brightness ") + String(config.brightness) + " · " + langNames[config.lang < LangCount ? config.lang : 0],
                       flag(config.gps) + " · " + (config.posAdvert ? t("position in adverts") : t("no position in adverts")) + (config.posPrecision ? " · " + precisionText(config.posPrecision) : String()),
                       "Wi-Fi " + flag(portalActive()) + " · BLE " + flag(bleActive()),
                       maps.title.length() ? maps.title + " · " + count(maps.tileCount, "tile", "tiles") : t("No maps"), config.role == RoleRepeater ? t("MeshCore repeater") : config.role == RoleRoom ? t("MeshCore room server")
                                                                                                                                                                                                        : t("Normal: chats, maps, radar"),
-                      updater::available() ? updater::version() + t(" available") : String(MESHMM_VERSION),
+                      updater::available() ? updater::version() + t(" · update available") : String(MESHMM_VERSION),
                       powerArmed && millis() - powerArmed <= 5000 ? t("OK again") : t("OK twice")}; // how to turn on: on the off screen
   const int shown = 7; // menu rows as on home, from under the status bar to the footer
   int first = menuFirst(settingsCount, shown);

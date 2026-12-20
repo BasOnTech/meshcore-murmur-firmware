@@ -1469,15 +1469,6 @@
    "src/ui/UiHeltec.cpp:822: if(!wardrive::position(lat, lon)) return t(\"No position: no GPS fix\");"
   ]
  },
- "12d3caa8": {
-  "cells": 17,
-  "families": [
-   "full"
-  ],
-  "where": [
-   "src/ui/UiHome.inc:110: menuRow(tileTop + (i - first) * tileRowH, i, IcUpdate, ok, t(\"Firmware \") + updater::version(), updater::state() == updater::Loading ? String(updater::percent()) + \"%\" : String(t(\"Upgrade available\")));"
-  ]
- },
  "12da92e6": {
   "cells": 11,
   "families": [
@@ -1486,7 +1477,7 @@
   ],
   "where": [
    "src/ui/Ui.cpp:1450: case RolePick: return t(\"Device mode\");",
-   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Firmware update\"), t(\"Turn off\")};",
+   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Firmware info\"), t(\"Turn off\")};",
    "src/ui/UiServer.inc:118: case RowMode: return t(\"Device mode\");"
   ]
  },
@@ -2906,7 +2897,7 @@
   ],
   "where": [
    "src/ui/Ui.cpp:1433: case Library: return t(\"Saved maps\");",
-   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Firmware update\"), t(\"Turn off\")};"
+   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Firmware info\"), t(\"Turn off\")};"
   ]
  },
  "226df275": {
@@ -3157,7 +3148,7 @@
   ],
   "where": [
    "src/ui/Ui.cpp:1426: case Network: return t(\"Connections\");",
-   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Firmware update\"), t(\"Turn off\")};"
+   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Firmware info\"), t(\"Turn off\")};"
   ]
  },
  "25dca54c": {
@@ -4934,7 +4925,7 @@
   ],
   "where": [
    "src/ui/Ui.cpp:1424: case Display: return t(\"Screen & device\");",
-   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Firmware update\"), t(\"Turn off\")};"
+   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Firmware info\"), t(\"Turn off\")};"
   ]
  },
  "3d7f8e95": {
@@ -7102,7 +7093,7 @@
   ],
   "where": [
    "src/ui/Ui.cpp:1423: case Radio: return t(\"Radio\");",
-   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Firmware update\"), t(\"Turn off\")};",
+   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Firmware info\"), t(\"Turn off\")};",
    "src/ui/UiHeltec.cpp:1925: header(t(\"Radio\") + (radioChanged() ? \" *\" : \"\"));"
   ]
  },
@@ -8423,6 +8414,15 @@
   ],
   "where": [
    "src/ui/UiSensors.inc:55: row(t(\"Longitude\"), fix ? String(hardware.gps.location.lng(), 5) : String(\"-\"), textPrimary);"
+  ]
+ },
+ "676409df": {
+  "cells": 16,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiHome.inc:110: menuRow(tileTop + (i - first) * tileRowH, i, IcUpdate, ok, t(\"Firmware \") + updater::version(), updater::state() == updater::Loading ? String(updater::percent()) + \"%\" : String(t(\"Update available\")));"
   ]
  },
  "67884f31": {
@@ -10202,6 +10202,16 @@
    "src/ui/UiChannels.inc:755: : row == MenuBlock        ? t(\"Drops its messages and adverts on this device\")"
   ]
  },
+ "7fff0918": {
+  "cells": 13,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/Ui.cpp:1452: case UpdateView: return t(\"Firmware info\");",
+   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Firmware info\"), t(\"Turn off\")};"
+  ]
+ },
  "8020f097": {
   "cells": 21,
   "families": [
@@ -10219,6 +10229,15 @@
   "where": [
    "src/ui/Ui.cpp:1454: case ChannelAdd: return airList ? t(\"Channels on air\") : t(\"Add a channel\");",
    "src/ui/UiChat.inc:27: text(40, mid + 5, t(\"Add a channel\"), accent, card);"
+  ]
+ },
+ "805a0a9a": {
+  "cells": 19,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiSettings.inc:24: updater::available() ? updater::version() + t(\" · update available\") : String(MESHMM_VERSION),"
   ]
  },
  "80693ef7": {
@@ -11824,16 +11843,6 @@
   ],
   "where": [
    "src/ui/UiServer.inc:93: String uptimeText(uint32_t s) { return s < 3600 ? String(s / 60) + t(\" min\") : s < 86400 ? String(s / 3600) + t(\" h \") + String(s / 60 % 60) + t(\" min\")"
-  ]
- },
- "96988845": {
-  "cells": 15,
-  "families": [
-   "full"
-  ],
-  "where": [
-   "src/ui/Ui.cpp:1452: case UpdateView: return t(\"Firmware update\");",
-   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Firmware update\"), t(\"Turn off\")};"
   ]
  },
  "969a0678": {
@@ -14607,7 +14616,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiHome.inc:110: menuRow(tileTop + (i - first) * tileRowH, i, IcUpdate, ok, t(\"Firmware \") + updater::version(), updater::state() == updater::Loading ? String(updater::percent()) + \"%\" : String(t(\"Upgrade available\")));",
+   "src/ui/UiHome.inc:110: menuRow(tileTop + (i - first) * tileRowH, i, IcUpdate, ok, t(\"Firmware \") + updater::version(), updater::state() == updater::Loading ? String(updater::percent()) + \"%\" : String(t(\"Update available\")));",
    "src/ui/UiUpdate.inc:75: text(10, y, t(\"Firmware \") + v + (v == MESHMM_VERSION ? t(\" · installed\") : String()), accent, bold);",
    "src/ui/UiUpdate.inc:110: text(52, 45, fit(t(\"Firmware \") + updater::version() + t(\" · build \") + String(updater::build()), 254, bold), textPrimary, bold);"
   ]
@@ -15487,7 +15496,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Firmware update\"), t(\"Turn off\")};"
+   "src/ui/UiSettings.inc:17: String names[] = {t(\"Radio\"), t(\"Screen & device\"), \"GPS\", t(\"Connections\"), t(\"Saved maps\"), t(\"Device mode\"), t(\"Firmware info\"), t(\"Turn off\")};"
   ]
  },
  "cd064dd4": {
@@ -17307,15 +17316,6 @@
   ],
   "where": [
    "src/ui/UiRadar.inc:144: text(46, 54, fit(lora ? (radar.asking ? t(\"LoRa repeater · \") + meshRadio.idText(f.id) + asking : \"LoRa · \" + meshRadio.idText(f.id) + t(\" · direct packets only\")) : bt ? \"Bluetooth · \" + deviceText(f) + (vendor.length()"
-  ]
- },
- "e3e43a2e": {
-  "cells": 10,
-  "families": [
-   "full"
-  ],
-  "where": [
-   "src/ui/UiSettings.inc:24: updater::available() ? updater::version() + t(\" available\") : String(MESHMM_VERSION),"
   ]
  },
  "e40dda64": {

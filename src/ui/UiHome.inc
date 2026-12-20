@@ -107,7 +107,7 @@ void drawTiles(const uint8_t* order, int shown, const AppTile* tiles) {
   int first = menuFirst(shown, tileRowsShown);
   for(int i = first; i < shown && i < first + tileRowsShown; i++) {
     if(order[i] == UpdateRow) {
-      menuRow(tileTop + (i - first) * tileRowH, i, IcUpdate, ok, t("Firmware ") + updater::version(), updater::state() == updater::Loading ? String(updater::percent()) + "%" : String(t("Upgrade available")));
+      menuRow(tileTop + (i - first) * tileRowH, i, IcUpdate, ok, t("Firmware ") + updater::version(), updater::state() == updater::Loading ? String(updater::percent()) + "%" : String(t("Update available")));
       continue;
     }
     bool folder = order[i] & AppFolder;

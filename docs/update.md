@@ -7,10 +7,10 @@ cannot: it has no Wi-Fi client with downloads; update it from the site or over U
 
 While the Wi-Fi client is online the board reads `https://murmur.basontech.com/release.json` ten seconds after it
 connects and then once a day (an hour later after a failure). When the site has a newer firmware, Home shows it as its
-first row, above Chats: **Firmware 1.20.1 · Upgrade available**. Home still opens on the first app. The row stays until
+first row, above Chats: **Firmware 1.20.1 · Update available**. Home still opens on the first app. The row stays until
 the update is installed or the board restarts (it is not saved). Without Wi-Fi nothing is checked.
 
-OK on the row, or Settings → **Firmware update** at any time, opens the page: the new version and the installed one, and
+OK on the row, or Settings → **Firmware info** at any time (it names the new version and "update available" when there is one), opens the page: the new version and the installed one, and
 what an update needs:
 
 | Needs | Ready when |

@@ -891,7 +891,7 @@ key(0xb7);key(0xb6);shot("map-browse");maps.webTiles=214;maps.webMinZoom=6;maps.
  // Wi-Fi, the download, which keeps every key but BACK, and the page from Settings with nothing newer.
  {auto at=[](const char* what,const char* part){if(uiStatus().indexOf(part)<0){fprintf(stderr,"FAIL update, %s: %s\n",what,uiStatus().c_str());exit(1);}};
   auto wasState=internet.state;internet.state=Internet::Off;key(0x82);at("Home without the row","\"selected\":0,");
-  updater::previewNew=true;tick();at("the row came: still on Chats","\"selected\":1,");shot("home-update");
+  updater::previewNew=true;tick();key(0x90);for(int i=0;i<6;i++)key(0xb6);shot("settings-update-new");key(0x82);key(0xb5);key(0xb6);at("the row came: still on Chats","\"selected\":1,");shot("home-update");
   key(0x81);key(0x82);at("Home opens on Chats","\"selected\":1,");key(13);at("row 1 is Chats","\"page\":\"threads\"");key(0x82);
   key(0xb5);key(13);at("row 0 opens the page","\"page\":\"update\"");shot("update-offline");
   key(13);at("no Wi-Fi: OK opens the networks","\"page\":\"internet\"");

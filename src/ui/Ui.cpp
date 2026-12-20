@@ -1449,7 +1449,7 @@ String title() {
   case Remote: return t("Server and route");
   case RolePick: return t("Device mode");
   case AreaPick: return t("Radio area");
-  case UpdateView: return t("Firmware update");
+  case UpdateView: return t("Firmware info");
   case ChangesView: return t("What's new");
   case ChannelAdd: return airList ? t("Channels on air") : t("Add a channel");
   case ChannelInfo: return nameOf(focusChannel);
