@@ -81,7 +81,7 @@ static void scenario(){
  for(int i=0;i<40&&uiStatus().indexOf("\"composer\":\"\"")<0;i++)key(8);
  // @ in a chat: its settings (scope, sound, QR, input language, erase); BACK closes the QR, then returns to the chat.
  key(0x83);if(uiStatus().indexOf("\"page\":\"chat_menu\"")<0){fprintf(stderr,"@ did not open the chat settings: %s\n",uiStatus().c_str());exit(1);}shot("chat-menu");key(0xb6);shot("chat-menu-sound");
- key(0xb6);key(13);shot("chat-menu-qr");key(0x86);if(uiStatus().indexOf("\"page\":\"chat_menu\"")<0){fprintf(stderr,"BACK on the QR left the chat settings: %s\n",uiStatus().c_str());exit(1);}
+ key(0xb6);key(0xb6);key(13);shot("chat-menu-qr");key(0x86);if(uiStatus().indexOf("\"page\":\"chat_menu\"")<0){fprintf(stderr,"BACK on the QR left the chat settings: %s\n",uiStatus().c_str());exit(1);}
  key(0xb6);key(13);shot("chat-menu-erase");key(0x86);if(uiStatus().indexOf("\"page\":\"chat\"")<0){fprintf(stderr,"BACK left the chat settings elsewhere: %s\n",uiStatus().c_str());exit(1);}key(0x86);
  // Channels: the list, a hashtag channel's card, a private channel and its card, adding one, an invitation.
  key(0xb6);shot("threads-channels");key(0xb7);shot("channel-hashtag");key(0x86);
@@ -89,7 +89,7 @@ static void scenario(){
  // A private channel's chat: Left no longer opens the card; @ has its invite and leave rows.
  key(0xb6);key(0xb6);key(13);shot("chat-channel");key(0xb4);if(uiStatus().indexOf("\"page\":\"chat\"")<0){fprintf(stderr,"Left in a channel chat left it: %s\n",uiStatus().c_str());exit(1);}key(0x83);shot("chat-menu-private");key(13);if(uiStatus().indexOf("\"pick\":\"scope\"")<0){fprintf(stderr,"OK on Scope did not open the region list: %s\n",uiStatus().c_str());exit(1);}shot("chat-menu-scope-list");key(0x86);if(uiStatus().indexOf("\"page\":\"chat_menu\"")<0){fprintf(stderr,"BACK on the region list left the chat settings: %s\n",uiStatus().c_str());exit(1);}
  // Invite opens a list of the chat contacts; BACK closes it and stays on the Invite row.
- key(0xb6);key(0xb6);key(0xb6);shot("chat-menu-invite-row");key(13);shot("chat-menu-invite");key(0xb6);shot("chat-menu-invite-next");key(0x86);if(uiStatus().indexOf("\"menu_row\":\"invite\"")<0){fprintf(stderr,"BACK on the invite list left the Invite row: %s\n",uiStatus().c_str());exit(1);}key(0x86);key(0x86);
+ key(0xb6);key(0xb6);key(0xb6);key(0xb6);shot("chat-menu-invite-row");key(13);shot("chat-menu-invite");key(0xb6);shot("chat-menu-invite-next");key(0x86);if(uiStatus().indexOf("\"menu_row\":\"invite\"")<0){fprintf(stderr,"BACK on the invite list left the Invite row: %s\n",uiStatus().c_str());exit(1);}key(0x86);key(0x86);
  // Chats rows by what is highlighted ("add": "Add a channel", always the last row), not by counting.
  auto toThread=[](const String& id){String want="\"thread\":\""+id+"\"";for(int i=0;i<70&&uiStatus().indexOf(want)<0;i++)key(0xb6);if(uiStatus().indexOf(want)<0){printf("FAIL no Chats row %s\n",id.c_str());exit(1);}};
  toThread("add");key(13);shot("channel-add");key(13);key(0x83);for(char ch:std::string("test"))key(ch);shot("channel-add-tag");key(0x83);key(0x86);key(0x86);
@@ -511,6 +511,14 @@ key(0xb7);key(0xb6);shot("map-browse");maps.webTiles=214;maps.webMinZoom=6;maps.
  key(0x83);if(uiStatus().indexOf("\"pinned\":true")<0){fprintf(stderr,"the chat on top is not pinned: %s\n",uiStatus().c_str());exit(1);}key(0xb6);key(13);
  if(uiStatus().indexOf(("\"selected\":"+std::to_string(dm)+",").c_str())<0){fprintf(stderr,"Unpin did not put the chat back (row %d): %s\n",dm,uiStatus().c_str());exit(1);}
  key(0x83);key(13);key(0x83);if(uiStatus().indexOf("\"chat_unread\":0")<0){fprintf(stderr,"Mark as read left it unread: %s\n",uiStatus().c_str());exit(1);}key(0x86);
+ // Pause a channel from the Chats menu, resume it from its own; a direct chat's menu has no such row.
+ {auto must=[](bool ok,const char* why){if(!ok){printf("FAIL pause: %s: %s\n",why,uiStatus().c_str());exit(1);}};auto has=[](const char* s){return uiStatus().indexOf(s)>=0;};
+  key(0x83);must(!has("\"paused\""),"a direct chat has a pause row");key(0x86);
+  for(int i=0;i<70&&!has("\"thread\":\"ALL\"");i++)key(0xb5);key(0x83);for(int i=0;i<4&&!has("\"menu_row\":\"pause\"");i++)key(0xb6);must(has("\"menu_row\":\"pause\"")&&has("\"paused\":false"),"no pause row");shot("threads-menu-pause");
+  key(13);must(has("\"page\":\"threads\"")&&has("\"thread\":\"ALL\"")&&meshRadio.channelList[0].policy.paused,"OK did not pause");{ChatMessage m;m.source=0xA1B2C3D46666ULL;m.destination=wire::Broadcast;strcpy(m.name,"Linda");strcpy(m.text,"Before the pause");m.timestamp=time(nullptr)+60;m.id=942;if(ChatMessage* s=meshRadio.historyPush())*s=m;}shot("threads-paused");key(0xb6);shot("threads-paused-unselected");key(0xb5);
+  key(13);shot("chat-paused");key(0x83);for(int i=0;i<8&&!has("\"menu_row\":\"pause\"");i++)key(0xb6);must(has("\"paused\":true"),"the chat menu does not show it");shot("chat-menu-paused");
+  key(13);must(has("\"paused\":false")&&!meshRadio.channelList[0].policy.paused,"OK did not resume");meshRadio.eraseHistory([](const ChatMessage& m,uint64_t){return m.id==942;},0);key(0x86);key(0x86);
+  for(int i=0;i<70&&!has("\"thread\":\"add\"");i++)key(0xb6);key(0xb5);}
  // Rename the same chat (on this board only), then revert it to its original name; the menu has that row only while renamed.
  {auto must=[](bool ok,const char* why){if(!ok){printf("FAIL rename: %s: %s\n",why,uiStatus().c_str());exit(1);}};auto has=[](const char* s){return uiStatus().indexOf(s)>=0;};
   key(0x83);must(!has("\"original_name\""),"a chat not renamed has no original name");

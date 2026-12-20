@@ -151,7 +151,7 @@ function hue(id){try{const v=BigInt('0x'+id);return HUES[Number((v^(v>>17n)^(v>>
 function lighten(hex){return '#'+[1,3,5].map(i=>(parseInt(hex.slice(i,i+2),16)|64).toString(16).padStart(2,'0')).join('')}
 function initial(name){const c=[...String(name||'')][0];return !c||c.codePointAt(0)>=0x800?'?':c.toUpperCase()}
 function avatar(id,name,type,size=36){
- if(isChan(id))return `<span class="av" style="--s:${size}px;background:${id==='ALL'?'var(--deep);color:var(--accent)':hue(id)}">${ic(chan(id)?.kind==='private'?'lock':'hash')}</span>`;
+ if(isChan(id))return `<span class="av" style="--s:${size}px;background:${id==='ALL'?'var(--deep);color:var(--accent)':hue(id)}">${ic(chan(id)?.policy?.paused?'pause':chan(id)?.kind==='private'?'lock':'hash')}</span>`;
  if(type>1){const c=type===2?'violet':type===3?'warn':'info';return `<span class="av ring ${c}" style="--s:${size}px">${ic(type===2?'tower':type===3?'room':'sensor')}</span>`}
  return `<span class="av" style="--s:${size}px;background:${hue(id)}">${esc(initial(name))}</span>`}
 const snrLevel=s=>s>=5?4:s>=0?3:s>=-5?2:s>=-10?1:0;

@@ -84,13 +84,31 @@ For a channel you are in the button is “Open NAME”. Joining sends nothing on
 and offers to join; stock MeshCore shows the link text. A Cyrillic name longer than 13 letters does not fit
 a message (151 bytes) URL-encoded; then its letters go as they are, without `%D0%..`; Murmur reads both.
 
+## Pausing a channel
+
+For a channel you do not need all the time (a test channel, say): paused, it stays joined and in the list, but the
+board drops its incoming messages. They are not kept in the history, count as unread nowhere, cause no sound, light or
+pop-up, and do not reach a linked companion app; messages sent meanwhile cannot be fetched later. What was received
+before stays. Public can be paused too.
+
+- M9: Chats → MNU → “Pause channel”/“Resume channel”, or “Pause channel” in the channel chat's MNU. A paused channel
+  is grey in Chats, with a pause sign for its icon, and its chat says so under the title.
+- Web page: the switch “Pause channel” on the channel card; the chat list says “paused”. This also serves the Heltec V4,
+  whose own screen has no such setting.
+- USB and BLE: `channel do {"action":"policy","channel":"<ID>","paused":1}` (0 resumes); `channels` shows it in `policy`,
+  `status.channels_paused` has a bit per channel in list order.
+
+Only receiving stops: you can still send to the channel, a relaying board repeats its packets as before, they count in
+the packet log, and wardriving pings there work. The pause outlives a restart and is in the backup. Leaving
+the channel ends it: joined again, the channel receives.
+
 ## Controls
 
 - **M9.** Chats (one line a chat: name, pin, last time, unread count): Public, the channels, the direct conversations (favourite users too, before a first message), then “Add a channel” as the last row. On a channel row
   ←/→ open the channel card; in a chat, the button under a message with a channel link joins that channel. Card: QR code, hash, key of a private channel,
   “Invite…” (OK opens a list of the chat contacts by name; ↑/↓ choose, OK sends), “Leave channel” (OK twice).
   The chat settings (MNU in a channel chat) have the same “Invite a contact” list.
-  MNU on Chats, for the highlighted chat: “Mark as read”/“Mark as unread”, “Pin to top” (up to 8) and, for a chat
+  MNU on Chats, for the highlighted chat: “Mark as read”/“Mark as unread”, “Pin to top” (up to 8), for a channel “Pause channel”, and, for a chat
   with a user, “Rename”: a name of your own shown in Chats and the chat instead of the one the node advertises (on
   this board only, never sent; up to 16, `/meshmesh/aliases.0|1`, USB `alias`; in the backup). A renamed chat also has “Revert
   to original name”, which drops it; saving an empty name or the original one does the same. “Mark all as read” is

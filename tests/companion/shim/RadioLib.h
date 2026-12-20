@@ -1,6 +1,6 @@
 #pragma once
 // A stand-in LR1110 for the companion check (tests/companion): it starts like a working transceiver, sends at once
-// (the packets are kept in radiolibSent) and hears nothing. Only what src/mesh/MeshRadio.cpp uses.
+// (the packets are kept in radiolibSent) and hears only what hear() is given. Only what src/mesh/MeshRadio.cpp uses.
 #include "SPI.h"
 #include <string>
 #include <vector>
@@ -63,7 +63,8 @@ struct ConfigLoRa_t {
 };
 class LR1110 {
   uint32_t irq = 0;
-  void (*action)() = nullptr; // MeshRadio's interrupt handler: called when a send ends
+  void (*action)() = nullptr; // MeshRadio's interrupt handler: called when a send ends or a packet is heard
+  std::string heard;
 
  public:
   explicit LR1110(Module*) {}
@@ -88,8 +89,17 @@ class LR1110 {
     irq &= ~f;
     return 0;
   }
-  size_t getPacketLength(bool = true) { return 0; }
-  int16_t readData(uint8_t*, size_t) { return RADIOLIB_ERR_NONE; }
+  void hear(const std::string& packet) {
+    heard = packet;
+    irq |= RADIOLIB_LR11X0_IRQ_RX_DONE;
+    if(action) action();
+  }
+  size_t getPacketLength(bool = true) { return heard.size(); }
+  int16_t readData(uint8_t* out, size_t n) {
+    heard.copy((char*)out, n);
+    irq &= ~RADIOLIB_LR11X0_IRQ_RX_DONE;
+    return RADIOLIB_ERR_NONE;
+  }
   int16_t getLoRaRxHeaderInfo(uint8_t*, bool* crc) {
     if(crc) *crc = true;
     return 0;

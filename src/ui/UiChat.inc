@@ -33,14 +33,19 @@ void drawThreads() {
         last = &meshRadio.history[j];
         break;
       }
+    const channels::Channel* ch = meshRadio.channel(id);
+    bool paused = ch && ch->policy.paused; // its row has no colour: a grey pause sign, count and name
     int right = 306;
     if(unsigned n = unread(id)) {
       String b = n > 99 ? "99+" : String(n);
       int w = max(18, measure(b, small) + 10);
       bool sel = inSelect(right - w / 2, mid);
-      g().fillRoundRect(right - w, mid - 7, w, 14, radiusPill, sel ? badgeOnSelect : accent);
+      g().fillRoundRect(right - w, mid - 7, w, 14, radiusPill, paused ? surfaceCard : sel ? badgeOnSelect
+                                                                                          : accent);
       SelectHold hold;
-      textCenter(right - w / 2, mid + 3, b, sel ? textPrimary : onFill, small);
+      textCenter(right - w / 2, mid + 3, b, paused ? textMuted : sel ? textPrimary
+                                                                     : onFill,
+                 small);
       right -= w + 6;
     }
     String when = last ? timeText(last->timestamp) : "";
@@ -55,7 +60,7 @@ void drawThreads() {
       g().drawFastVLine(px, mid + 1, 3, iconMuted);
       right -= 8;
     }
-    text(40, mid + 5, fit(nameOf(id), right - 40 - 4, card), textPrimary, card);
+    text(40, mid + 5, fit(nameOf(id), right - 40 - 4, card), paused && selected != i ? textMuted : textPrimary, card);
   }
   scrollbar(first, threadRowsShown, conversationCount, threadTop, threadRowsShown * tileRowH - 1);
   if(channels::isChannel(conversations[selected])) footer({{"OK", t("Open")}, {"<>", t("Channel")}, {"MNU", t("Menu")}});
@@ -315,7 +320,8 @@ void drawChat() {
   d.fillRect(0, floor, 320, 240 - floor, surfaceSubbar);
   d.drawFastHLine(0, top - 1, 320, surfaceBar); // a dark edge towards the messages
   d.drawFastHLine(0, floor, 320, surfaceBar);
-  text(8, 33, fit(sub, 270, small), textMuted, small);
+  bool paused = ch && ch->policy.paused;
+  text(8, 33, paused ? fit(t("Paused: new messages are not kept"), 270, small) : fit(sub, 270, small), paused ? warn : textMuted, small);
   scrollbar(range - chatOffset, view, content, top, floor - top);
   if(!total) {
     icon(ch && !channels::isPublic(ch->secret) && !channels::isHashtag(*ch) ? IcLock : channels::isChannel(recipient) ? IcHash
@@ -351,6 +357,7 @@ void drawChat() {
 }
 void openChannelInfo(uint64_t id, Page from); // UiChannels.inc
 void chatLeft(); // UiChannels.inc
+void channelPauseToggle(const channels::Channel& c); // UiChannels.inc
 // Chats: <> on a channel opens its card, OK the conversation (or "add a channel").
 bool threadsKey(int key) {
   if(key == KeyLeft || key == KeyRight) {
@@ -376,6 +383,7 @@ bool threadsKey(int key) {
 // highlighted chat (where pinning moved it).
 enum ThreadsMenuRow { ThreadsUnread,
                       ThreadsPin,
+                      ThreadsPause,
                       ThreadsRename,
                       ThreadsOriginal,
                       ThreadsReadAll };
@@ -386,6 +394,7 @@ int threadsMenuList(ThreadsMenuRow* out) {
   if(threadsMenuChat) {
     out[n++] = ThreadsUnread;
     out[n++] = ThreadsPin;
+    if(meshRadio.channel(threadsMenuChat)) out[n++] = ThreadsPause;
     if(renamable(threadsMenuChat)) {
       out[n++] = ThreadsRename;
       if(aliasOf(threadsMenuChat)) out[n++] = ThreadsOriginal;
@@ -419,6 +428,8 @@ void drawThreadsMenu() {
   selected = constrain(selected, 0, rows - 1);
   unsigned all = unreadTotal(), mine = threadsMenuChat ? unread(threadsMenuChat) : 0;
   bool pin = threadsMenuChat && isPinned(threadsMenuChat);
+  const channels::Channel* ch = meshRadio.channel(threadsMenuChat);
+  bool paused = ch && ch->policy.paused;
   String name = threadsMenuChat ? nameOf(threadsMenuChat) : String();
   for(int k = 0; k < rows; k++) {
     ThreadsMenuRow row = threadsMenuRow(k);
@@ -432,6 +443,7 @@ void drawThreadsMenu() {
       continue;
     }
     String label = row == ThreadsPin        ? (pin ? t("Unpin") : t("Pin to top"))
+                   : row == ThreadsPause    ? (paused ? t("Resume channel") : t("Pause channel"))
                    : row == ThreadsRename   ? t("Rename")
                    : row == ThreadsOriginal ? t("Revert to original name")
                    : mine                   ? t("Mark as read")
@@ -443,6 +455,7 @@ void drawThreadsMenu() {
   ThreadsMenuRow row = threadsMenuRow(selected);
   String hint = row == ThreadsReadAll    ? t("Clears the unread counts of every chat and channel")
                 : row == ThreadsPin      ? (pin ? t("Back to its place by the newest message") : t("Pinned chats stay above the others, up to 8"))
+                : row == ThreadsPause    ? (paused ? t("New messages are kept again") : t("Stays in Chats; new messages are not kept"))
                 : row == ThreadsRename   ? t("A name of your own, on this board only")
                 : row == ThreadsOriginal ? t("Back to the name the node gives itself")
                 : mine                   ? t("Clears this chat's unread count")
@@ -450,6 +463,7 @@ void drawThreadsMenu() {
   text(10, 207, fit(hint, 300, small), textSubtle, small);
   String action = row == ThreadsReadAll    ? t("Mark read")
                   : row == ThreadsPin      ? (pin ? t("Unpin") : t("Pin"))
+                  : row == ThreadsPause    ? (paused ? t("Resume") : t("Pause"))
                   : row == ThreadsRename   ? t("Rename")
                   : row == ThreadsOriginal ? t("Revert")
                   : mine                   ? t("Mark read")
@@ -461,12 +475,14 @@ void threadsMenuStatus(JsonDocument& d) {
   d["unread"] = unreadTotal();
   d["menu_row"] = row == ThreadsReadAll    ? "read_all"
                   : row == ThreadsPin      ? "pin"
+                  : row == ThreadsPause    ? "pause"
                   : row == ThreadsRename   ? "rename"
                   : row == ThreadsOriginal ? "original"
                                            : "unread";
   if(threadsMenuChat) {
     d["chat_unread"] = unread(threadsMenuChat);
     d["pinned"] = isPinned(threadsMenuChat);
+    if(const channels::Channel* c = meshRadio.channel(threadsMenuChat)) d["paused"] = bool(c->policy.paused);
     d["chat_name"] = nameOf(threadsMenuChat);
     if(aliasOf(threadsMenuChat)) d["original_name"] = advertisedName(threadsMenuChat);
   }
@@ -486,6 +502,11 @@ void threadsMenuKey(int key) {
   if(row == ThreadsOriginal) {
     bool saved = setAlias(threadsMenuChat, "") == 1;
     notice(saved ? t("Reverted to original name") : t("Not saved: kept until restart"), saved ? ok : warn);
+    closeThreadsMenu();
+    return;
+  }
+  if(row == ThreadsPause) {
+    if(const channels::Channel* c = meshRadio.channel(threadsMenuChat)) channelPauseToggle(*c);
     closeThreadsMenu();
     return;
   }

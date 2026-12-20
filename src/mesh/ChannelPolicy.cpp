@@ -23,7 +23,7 @@ struct SavedV1 {
   EntryV1 entries[channels::Max];
 };
 constexpr uint32_t MagicV1 = 0x4d4d5001;
-bool valid(const channels::Policy& p) { return p.sound <= 1 && p.led <= 3 && p.wake <= 3 && p.popup <= 3 && p.priority <= 2 && (p.deviceLimit == 0 || p.deviceLimit == 8 || p.deviceLimit == 16); }
+bool valid(const channels::Policy& p) { return p.paused <= 1 && p.sound <= 1 && p.led <= 3 && p.wake <= 3 && p.popup <= 3 && p.priority <= 2 && (p.deviceLimit == 0 || p.deviceLimit == 8 || p.deviceLimit == 16); }
 }
 void load() {
   Saved s{};
@@ -36,10 +36,19 @@ void load() {
       s.entries[i].policy = {o.led, o.wake, o.popup, o.priority, o.deviceLimit, 0, 1};
     }
   }
-  for(const auto& e : s.entries) {
+  for(auto& e : s.entries) {
+    if(e.policy.paused != 1) e.policy.paused = 0; // a former history limit (0, 8, 16 or 32) was in this byte
     int i = meshRadio.channelIndex(e.id);
     if(i >= 0 && valid(e.policy)) meshRadio.channelList[i].policy = e.policy;
   }
+}
+bool save() {
+  Saved saved{};
+  for(unsigned i = 0; i < meshRadio.channelCount; i++) {
+    saved.entries[i].id = meshRadio.channelList[i].id;
+    saved.entries[i].policy = meshRadio.channelList[i].policy;
+  }
+  return blob::save("/meshmesh/channel-policy", Magic, saved);
 }
 String set(uint64_t id, JsonObjectConst values) {
   int index = meshRadio.channelIndex(id);
@@ -58,16 +67,16 @@ String set(uint64_t id, JsonObjectConst values) {
     else if(key == "device_limit") next.deviceLimit = n;
     else if(key == "app_limit") continue; // a former setting, still in older backups
     else if(key == "sound") next.sound = n;
+    else if(key == "paused") next.paused = n;
     else return "ERR unknown policy setting";
   }
-  if(!valid(next)) return "ERR policy: modes 0..3, priority 0..2, limit 0|8|16, sound 0|1";
-  Saved saved{};
-  for(unsigned i = 0; i < meshRadio.channelCount; i++) {
-    saved.entries[i].id = meshRadio.channelList[i].id;
-    saved.entries[i].policy = i == unsigned(index) ? next : meshRadio.channelList[i].policy;
-  }
-  if(!blob::save("/meshmesh/channel-policy", Magic, saved)) return "ERR storage: channel policy not saved";
+  if(!valid(next)) return "ERR policy: modes 0..3, priority 0..2, limit 0|8|16, sound 0|1, paused 0|1";
+  const channels::Policy old = meshRadio.channelList[index].policy;
   meshRadio.channelList[index].policy = next;
+  if(!save()) {
+    meshRadio.channelList[index].policy = old;
+    return "ERR storage: channel policy not saved";
+  }
   meshRadio.trimHistory();
   meshRadio.dirty = true;
   return "OK channel policy saved";

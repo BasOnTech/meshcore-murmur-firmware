@@ -609,6 +609,7 @@ class MeshCoreBackend : public BaseChatMesh {
   void onChannelMessageRecv(const mesh::GroupChannel& channel, mesh::Packet* packet, uint32_t stamp, const char* text) override {
     uint64_t dest = ::channels::idOf(channel.secret);
     const ::channels::Channel* c = owner.channel(dest);
+    if(c && c->policy.paused) return; // not kept, shown or passed to an app; repeating it is decided elsewhere
     const char* split = strstr(text, ": ");
     String name = split ? String(text).substring(0, split - text) : c ? String(c->name)
                                                                       : String("?");
@@ -1893,6 +1894,7 @@ bool MeshRadio::removeChannel(uint64_t id) {
     return false;
   }
   core->syncChannels();
+  channelPolicy::save();
   onair::sync(channelList, channelCount);
   event = "Channel removed: " + String(old.name);
   dirty = true;

@@ -10,6 +10,10 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
   link is shown as sent with a Join button under it, which opens a card that asks: `linkFocus`, `openLink`,
   `drawJoinCard`) — `src/mesh/Channels.cpp`,
   `docs/channels.md`.
+- Pausing a channel (stays joined and listed, incoming messages dropped in `onChannelMessageRecv`, before the history and
+  the companion app; sending and relaying go on): `channels::Policy::paused`, the byte of a former limit in
+  `/meshmesh/channel-policy` — M9 Chats MNU and chat MNU (`channelPauseToggle`), web channel card, `channel do` policy
+  `paused`; `status` `channels_paused`; `docs/channels.md`, check `tests/companion_check.py`.
 - Channels heard on air (unjoined ones by hash byte, named by trying hashtags: the built-in list
   `tools/gen/channel_names.txt` plus the downloaded `channel_catalog.txt` → `tools/gen/channel_names.py` (`--update`) →
   `src/mesh/ChannelNames.h`, and those mentioned in the chats) — `src/mesh/OnAir.cpp` (saved in `/meshmesh/onair.bin`),

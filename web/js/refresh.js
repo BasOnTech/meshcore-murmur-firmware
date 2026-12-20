@@ -46,7 +46,7 @@ async function refresh(){if(refreshing||uploading||!auth)return;refreshing=true;
  if(dice===null||route==='home'&&Date.now()-diceAt>60000)await loadDice();
  PAGES.server[0]=status.role==='room'?L('Room'):L('Repeater');
  if(route==='server')await loadServer(false);
- if(status.channels!==undefined&&(!chans||chans.channels.length!==status.channels||['addch','chinfo'].includes(route)))await loadChans();
+ if(status.channels!==undefined&&(!chans||chans.channels.length!==status.channels||(status.channels_paused!==undefined&&chans.channels.reduce((n,c,i)=>n|(c.policy?.paused?1<<i:0),0)!==status.channels_paused)||['addch','chinfo'].includes(route)))await loadChans();
  if(!readInit){readInit=true;if(store('read')===null)for(const id of conversationIds())markRead(id)}
  const e=status.event;if(eventSeen!==null&&e!==eventSeen&&route==='chat'&&!e.startsWith('New message from '))notify(eventLabel(e),e.startsWith('Delivered')?'ok':/^No delivery|^Radio TX|^TX failed/.test(e)?'bad':'accent');eventSeen=e;
  alertScan(); // new messages: alertFor() decides

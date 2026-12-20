@@ -3,6 +3,10 @@
 //
 // stdin, a line each:   frame HEX   one frame from the app (USB);  wait MS   time passes, MeshRadio runs
 // stdout, a line each:  OK FRAME FRAME ...   the frames the node sends back (hex, in order; none: "OK")
+// hear N TEXT   a post by "Linda" in the channel at place N arrives by radio; the frames are those for the app
+// policy N JSON   the channel's policy, as USB "channel do" sets it: "policy OK ..." or "policy ERR ..."
+// reload   the channels and policies are read from the storage again, as at a start
+// and "messages N": the messages in the history,
 // and "sent N": packets the transceiver sent so far, "settings JSON;...": what the app asked of applySettings.
 #include "core/App.h"
 #include "core/Config.h"
@@ -11,6 +15,7 @@
 #include "mesh/MeshRadio.h"
 #include "mesh/MeshServer.h"
 #include "mesh/Companion.h"
+#include "mesh/ChannelPolicy.h"
 #include "games/chess/ChessNet.h"
 #include "games/chess/ChessSync.h"
 #include "games/chess/ChessTour.h"
@@ -19,6 +24,8 @@
 #include "apps/Wardrive.h"
 #include "ui/Emoji.h"
 #include <Ed25519.h>
+#include <Packet.h>
+#include <Utils.h>
 #include <RadioLib.h>
 #include <iostream>
 #include <string>
@@ -93,8 +100,21 @@ static void run(uint32_t ms) {
     meshRadio.tick();
   }
 }
+// A channel post as another node's radio sends it: flood, no repeaters yet.
+static void hear(const channels::Channel& c, const std::string& text) {
+  static uint32_t stamp = 1800000000;
+  uint8_t secret[PUB_KEY_SIZE] = {}, plain[5 + 160] = {}, packet[MAX_TRANS_UNIT] = {(PAYLOAD_TYPE_GRP_TXT << PH_TYPE_SHIFT) | ROUTE_TYPE_FLOOD, 0, channels::hashOf(c.secret)};
+  memcpy(secret, c.secret, 16);
+  stamp++;
+  memcpy(plain, &stamp, 4);
+  std::string post = "Linda: " + text;
+  post.copy((char*)plain + 5, 150);
+  int n = mesh::Utils::encryptThenMAC(secret, packet + 3, plain, 5 + std::min(post.size(), size_t(150)));
+  meshRadio.radio.hear(std::string((const char*)packet, 3 + n));
+}
 int main() {
   config.role = RoleNormal;
+  hardware.fsOk = true;
   meshRadio.begin();
   run(100);
   std::string line;
@@ -112,6 +132,25 @@ int main() {
       run(20);
     } else if(line.rfind("wait ", 0) == 0) {
       run(uint32_t(atol(line.c_str() + 5)));
+    } else if(line.rfind("hear ", 0) == 0) {
+      hear(meshRadio.channelList[atoi(line.c_str() + 5)], line.substr(7));
+      run(500);
+    } else if(line.rfind("policy ", 0) == 0) {
+      JsonDocument d;
+      deserializeJson(d, line.c_str() + 9);
+      printf("policy %s\n", channelPolicy::set(meshRadio.channelList[atoi(line.c_str() + 7)].id, d.as<JsonObjectConst>()).c_str());
+      fflush(stdout);
+      continue;
+    } else if(line == "reload") {
+      for(auto& c : meshRadio.channelList) c.policy = {};
+      channelPolicy::load();
+      printf("reload\n");
+      fflush(stdout);
+      continue;
+    } else if(line == "messages") {
+      printf("messages %u\n", unsigned(meshRadio.historyCount));
+      fflush(stdout);
+      continue;
     } else if(line == "sent") {
       printf("sent %zu\n", radiolibSent().size());
       fflush(stdout);

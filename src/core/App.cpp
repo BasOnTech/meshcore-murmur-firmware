@@ -82,6 +82,9 @@ String statusJson() {
   d["public_key"] = meshRadio.publicKeyText();
   d["channel"] = "Public";
   d["channels"] = meshRadio.channelCount;
+  unsigned paused = 0; // a bit per channel in list order: the page reads the list again when it changes
+  for(unsigned i = 0; i < meshRadio.channelCount; i++) paused |= unsigned(meshRadio.channelList[i].policy.paused) << i;
+  d["channels_paused"] = paused;
   d["public_message_limit"] = meshRadio.messageLimit();
   d["unix_time"] = int64_t(time(nullptr));
   d["clock_source"] = hardware.clockSource;
@@ -284,6 +287,7 @@ String channelsJson(bool secrets) {
     policy["priority"] = c.policy.priority;
     policy["device_limit"] = c.policy.deviceLimit;
     policy["sound"] = c.policy.sound;
+    policy["paused"] = c.policy.paused;
   }
   a = d["heard"].to<JsonArray>();
   for(unsigned i = 0; i < onair::count; i++) {

@@ -544,7 +544,8 @@ enum ChatMenuRow { MenuPaste,
                    MenuErase,
                    MenuLeave,
                    MenuBlock,
-                   MenuRoomPassword };
+                   MenuRoomPassword,
+                   MenuPause };
 bool menuQr = false; // the channel's QR code fills the menu; BACK or OK closes it
 // The ChatMenu page also holds the menu of a picked message (msgMenu, opened by OK or MNU on it); msgInfo fills it with
 // the message's details, BACK closes them; joinCard asks before joining the
@@ -582,6 +583,7 @@ int chatMenuList(ChatMenuRow* out) {
   if(c) {
     out[n++] = MenuScope;
     out[n++] = MenuSound;
+    out[n++] = MenuPause;
     out[n++] = MenuQr;
   } else if(recipient) { // a direct chat: its own sounds (mesh/ChatSound.h)
     out[n++] = MenuSound;
@@ -644,13 +646,14 @@ void chatMenuStatus(JsonDocument& d) {
     messageMenuStatus(d);
     return;
   }
-  const char* rows[] = {"paste", "scope", "sound", "delivered", "qr", "invite", "erase", "leave", "block", "room_password"}; // in ChatMenuRow order
+  const char* rows[] = {"paste", "scope", "sound", "delivered", "qr", "invite", "erase", "leave", "block", "room_password", "pause"}; // in ChatMenuRow order
   d["menu_row"] = rows[chatMenuRow(selected)];
   d["menu_qr"] = menuQr;
   if(auto* c = menuChannel()) {
     d["channel"] = meshRadio.idText(c->id);
     d["scope"] = c->region;
     d["sound"] = bool(c->policy.sound);
+    d["paused"] = bool(c->policy.paused);
   } else if(recipient) {
     d["sound"] = chatSound::message(recipient);
     d["sound_delivered"] = chatSound::delivered(recipient);
@@ -716,6 +719,12 @@ void drawChatMenu() {
       value = flag(chatSound::delivered(recipient));
       pick = true;
       break;
+    case MenuPause:
+      name = t("Pause channel");
+      value = flag(c->policy.paused);
+      pick = true;
+      if(!focus && c->policy.paused) color = warn;
+      break;
     case MenuQr: name = t("Show channel QR"); break;
     case MenuRoomPassword:
       name = t("Room password");
@@ -749,6 +758,7 @@ void drawChatMenu() {
   String hint = row == MenuPaste ? t("The copied message into the composer") : row == MenuScope        ? t("Repeaters relay this channel within this region")
                                                                              : row == MenuSound        ? (c ? t("Beep when a message arrives in this channel") : t("Beep when a message arrives in this chat"))
                                                                              : row == MenuDelivered    ? t("Chime when the other side confirms your message")
+                                                                             : row == MenuPause        ? t("Stays in Chats; new messages are not kept")
                                                                              : row == MenuQr           ? t("Others join by scanning it")
                                                                              : row == MenuInvite       ? t("Sends the channel link in a direct message")
                                                                              : row == MenuLeave        ? t("History stays; joining again shows it")
@@ -781,6 +791,14 @@ void chatSoundToggle(const channels::Channel* c) {
   bool saved = r.startsWith("OK");
   notice(saved ? (c->policy.sound ? t("Sound on") : t("Sound off")) : r, saved ? ok : bad);
 }
+// Pauses a channel or lets its messages in again; also from the Chats menu (UiChat.inc).
+void channelPauseToggle(const channels::Channel& c) {
+  JsonDocument d;
+  d["paused"] = c.policy.paused ? 0 : 1;
+  String r = channelPolicy::set(c.id, d.as<JsonObjectConst>());
+  bool saved = r.startsWith("OK");
+  notice(saved ? (c.policy.paused ? t("Channel paused") : t("Channel resumed")) : r, saved ? ok : bad);
+}
 void chatMenuKey(int key) {
   if(msgMenu) {
     messageMenuKey(key);
@@ -810,6 +828,7 @@ void chatMenuKey(int key) {
     if(!side) openPick(PickScope);
     return;
   case MenuSound: chatSoundToggle(c); return;
+  case MenuPause: channelPauseToggle(*c); return;
   case MenuDelivered: {
     bool on = !chatSound::delivered(recipient);
     int done = chatSound::set(recipient, chatSound::message(recipient), on);

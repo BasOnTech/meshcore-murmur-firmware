@@ -7,6 +7,8 @@ sanitizers, so a bad read or write on any frame below ends the program and fails
 - What an app does: device query, app start, add a contact and list it, send it a text (a packet goes out), add a
   channel and read it back, rename the node (it reaches the settings; a name that is not UTF-8 or has a control
   character does not).
+- A paused channel: its posts heard by radio reach neither the history nor the app, other channels' do; the pause
+  outlives a restart, and a channel left while paused is not paused when joined again.
 - Every command code with every length from 1 to 48 bytes, random and zero, frames over the board's limit (ignored)
   and random frames: each is answered or ignored, only UTF-8 reaches the settings, and afterwards the node still
   answers as before.
@@ -99,6 +101,45 @@ def session(node, key, rng):
         node.fail('a refused name reached the settings')
 
 
+def paused(node, rng):
+    """Channel posts heard by radio while a channel is paused, resumed, and left and joined again."""
+    secret = list(b'paused'.ljust(32, b'\0')) + [rng.randrange(256) for _ in range(16)]
+    # Channel 1 may be left over from the session: an empty name leaves it.
+    expect(node, node.frame([0x20, 1] + [0] * 48), OK, 'leave channel')
+    expect(node, node.frame([0x20, 1] + secret), OK, 'join channel')
+
+    def kept(channel, text):
+        before = int(node.line('messages').split()[1])
+        told = node.line(f'hear {channel} {text}') != 'OK'
+        kept = int(node.line('messages').split()[1]) - before
+        if told != bool(kept):
+            node.fail('the app and the history do not agree about a post')
+        return kept
+
+    def policy(value, want='OK'):
+        if not node.line(f'policy 1 {{"paused":{value}}}').startswith('policy ' + want):
+            node.fail(f'policy paused {value}')
+
+    if kept(1, 'one') != 1:
+        node.fail('a channel post was not kept')
+    policy(2, 'ERR')
+    policy(1)
+    if kept(1, 'two') or kept(0, 'three') != 1:
+        node.fail('pausing one channel: its post was kept, or the other channel went quiet')
+    node.line('reload')
+    if kept(1, 'four'):
+        node.fail('the pause was lost over a restart')
+    policy(0)
+    if kept(1, 'five') != 1:
+        node.fail('a resumed channel does not keep posts')
+    policy(1)
+    expect(node, node.frame([0x20, 1] + [0] * 48), OK, 'leave a paused channel')
+    expect(node, node.frame([0x20, 1] + secret), OK, 'join it again')
+    node.line('reload')
+    if kept(1, 'six') != 1:
+        node.fail('a channel joined again is still paused')
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument('--program')
@@ -114,6 +155,7 @@ def main():
         node = Node(program)
         key = bytes(rng.randrange(256) for _ in range(32))
         session(node, key, rng)
+        paused(node, rng)
         malformed = 0
         for code in range(256):
             for n in range(1, 49):
@@ -133,7 +175,7 @@ def main():
         node.p.stdin.close()
         if node.p.wait() != 0:
             sys.exit(f'FAIL companion: the program ended with {node.p.returncode}')
-    print(f'PASS companion: an app session before and after {malformed} malformed frames of every command, '
+    print(f'PASS companion: a paused channel, an app session before and after {malformed} malformed frames of every command, '
           f'256 over the limit and {o.frames} random ones')
 
 

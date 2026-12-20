@@ -761,6 +761,12 @@ void avatar(int cx, int cy, int r, uint64_t id, const String& name, int type = -
   if(channels::isChannel(id)) {
     const channels::Channel* c = meshRadio.channel(id);
     bool priv = c && !channels::isPublic(c->secret) && !channels::isHashtag(*c);
+    if(c && c->policy.paused) { // two bars instead of its icon, without colour
+      const int w = max(3, r / 4), h = r;
+      g().fillCircle(cx, cy, r, surfaceCard);
+      for(int x : {cx - w - w / 2, cx + w - w / 2}) g().fillRect(x, cy - h / 2, w, h, iconMuted);
+      return;
+    }
     g().fillCircle(cx, cy, r, priv ? secondaryDeep : accentDeep);
     // The hash is as wide as the "add a channel" plus; the lock needs more size to keep its shackle readable.
     if(priv) icon(IcLock, cx, cy, r < 12 ? r - 3 : r * 3 / 5, secondary); // a small disc (a one-line row): the lock fills more of it
