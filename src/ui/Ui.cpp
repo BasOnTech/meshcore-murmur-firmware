@@ -1265,6 +1265,7 @@ void change(Page next, bool back = false) {
   if(next == Scope) radar.untrack();
   bool fromAir = page == ChannelAdd && airList;
   if(page == ChannelAdd && next != ChannelAdd) airList = false;
+  Page left = page;
   page = next;
   selected = back && next == Home ? homeSelected : back && next == Folder   ? folderSelected
                                                  : back && next == Settings ? settingsSelected
@@ -1280,6 +1281,9 @@ void change(Page next, bool back = false) {
   dirty = true;
   if(next == Radio || next == Display || next == GpsSettings) draft = config;
   if(next == Threads) threads();
+  if(next == Threads && back && left == Chat) // back from a chat: keep it highlighted, not the top row
+    for(unsigned i = 0; i < conversationCount; i++)
+      if(conversations[i] == recipient) selected = i;
   if(next == Chat) {
     composer = restoredComposer();
     markRead();
