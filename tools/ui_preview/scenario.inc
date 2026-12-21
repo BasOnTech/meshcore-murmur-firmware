@@ -553,7 +553,8 @@ key(0xb7);key(0xb6);shot("map-browse");maps.webTiles=214;maps.webMinZoom=6;maps.
  for(int i=0;i<70&&uiStatus().indexOf("\"selected\":0,")<0;i++)key(0xb5);key(0xb5);key(0xb5);key(13);key(0xb5);key(0x83);
  for(int i=0;i<6&&uiStatus().indexOf("\"menu_row\":\"clip\"")<0;i++)key(0xb6);shot("message-menu-clip");key(13);
  if(uiStatus().indexOf("\"page\":\"chat\"")<0){fprintf(stderr,"Copy to clipboard did not return to the chat: %s\n",uiStatus().c_str());exit(1);}
- key(0x86);key(0xb6);key(13);if(uiStatus().indexOf("\"composer\":\"\"")<0){fprintf(stderr,"the other chat has a draft: %s\n",uiStatus().c_str());exit(1);}shot("chat-paste-key");
+ key(0x86);for(int i=0;i<70&&uiStatus().indexOf("\"selected\":0,")<0;i++)key(0xb5); // BACK keeps the chat's row: to the top
+ key(0xb6);key(13);if(uiStatus().indexOf("\"composer\":\"\"")<0){fprintf(stderr,"the other chat has a draft: %s\n",uiStatus().c_str());exit(1);}shot("chat-paste-key");
  key(0xb4);if(uiStatus().indexOf("\"composer\":\"\"")>=0){fprintf(stderr,"< did not paste the clipboard: %s\n",uiStatus().c_str());exit(1);}shot("chat-pasted");
  for(int i=0;i<200&&uiStatus().indexOf("\"composer\":\"\"")<0;i++)key(8);
  key(0x83);if(uiStatus().indexOf("\"menu_row\":\"paste\"")<0){fprintf(stderr,"the chat menu has no Paste row first: %s\n",uiStatus().c_str());exit(1);}shot("chat-menu-paste");
