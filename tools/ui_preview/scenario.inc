@@ -519,6 +519,18 @@ key(0xb7);key(0xb6);shot("map-browse");maps.webTiles=214;maps.webMinZoom=6;maps.
   key(13);shot("chat-paused");key(0x83);for(int i=0;i<8&&!has("\"menu_row\":\"pause\"");i++)key(0xb6);must(has("\"paused\":true"),"the chat menu does not show it");shot("chat-menu-paused");
   key(13);must(has("\"paused\":false")&&!meshRadio.channelList[0].policy.paused,"OK did not resume");meshRadio.eraseHistory([](const ChatMessage& m,uint64_t){return m.id==942;},0);key(0x86);key(0x86);
   for(int i=0;i<70&&!has("\"thread\":\"add\"");i++)key(0xb6);key(0xb5);}
+ // A chat with more unread posts than fit opens at the oldest of them, scrolled up; opened again, read, at the newest.
+ {auto must=[](bool ok,const char* why){if(!ok){printf("FAIL open at unread: %s: %s\n",why,uiStatus().c_str());exit(1);}};auto has=[](const char* s){return uiStatus().indexOf(s)>=0;};
+  for(int k=0;k<12;k++){ChatMessage m;m.source=0xA1B2C3D47777ULL;m.destination=wire::Broadcast;strcpy(m.name,"Linda");snprintf(m.text,sizeof m.text,"Unread post %d",k+1);m.timestamp=time(nullptr)+120+k;m.id=950+k;if(ChatMessage* s=meshRadio.historyPush())*s=m;}
+  for(int i=0;i<70&&!has("\"thread\":\"ALL\"");i++)key(0xb5);key(13);must(has("\"page\":\"chat\"")&&!has("\"chat_offset\":0,"),"opened at the newest post");shot("chat-unread-first");
+  auto offset=[]{String s=uiStatus();int i=s.indexOf("\"chat_offset\":");return i<0?-1:atoi(s.c_str()+i+14);};
+  must(has("\"chat_pick\":\"Unread post 1\""),"the oldest unread post is not picked");int was=offset();
+  key(0xb6);must(has("\"chat_pick\":\"Unread post 2\""),"v did not pick the next post");
+  for(int i=0;i<6&&offset()==was;i++)key(0xb6);must(offset()<was,"the view did not follow v past its bottom");
+  for(int i=0;i<20&&has("\"chat_pick\"");i++)key(0xb6);must(has("\"chat_offset\":0,"),"v past the newest post did not reach the bottom");
+  key(0x86);must(has("\"thread\":\"ALL\""),"back left the chat's row");key(13);must(has("\"chat_offset\":0,"),"a read chat did not open at the newest post");
+  meshRadio.eraseHistory([](const ChatMessage& m,uint64_t){return m.id>=950&&m.id<962;},0);key(0x86);
+  for(int i=0;i<70&&!has("\"thread\":\"add\"");i++)key(0xb6);key(0xb5);}
  // Rename the same chat (on this board only), then revert it to its original name; the menu has that row only while renamed.
  {auto must=[](bool ok,const char* why){if(!ok){printf("FAIL rename: %s: %s\n",why,uiStatus().c_str());exit(1);}};auto has=[](const char* s){return uiStatus().indexOf(s)>=0;};
   key(0x83);must(!has("\"original_name\""),"a chat not renamed has no original name");

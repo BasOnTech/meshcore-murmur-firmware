@@ -993,6 +993,15 @@ unsigned unread(uint64_t id) {
   }
   return n;
 }
+// The oldest unread message of a chat (its place in the history), -1 when all are read.
+int firstUnread(uint64_t id) {
+  uint32_t at = readAt(id);
+  for(unsigned i = 0; i < meshRadio.historyCount; i++) {
+    auto& m = meshRadio.history[i];
+    if(belongs(m, id) && !m.outgoing && !m.seen && (m.timestamp > at || (!m.timestamp && m.uptime))) return i;
+  }
+  return -1;
+}
 unsigned unreadTotal() {
   static uint32_t version = ~0u, read = ~0u;
   static uint64_t signature = 0;
@@ -1227,6 +1236,7 @@ enum PickKind { PickPreset, // the radio preset (Radio)
 void openPick(PickKind kind);
 bool mapPathShown = false; // the map shows a message's path (UiMap.inc); any change of page ends it
 void loadLibrary(); // UiMap.inc
+void openAtUnread(); // UiChat.inc
 void change(Page next, bool back = false) {
   pickOpen = false;
   mapPathShown = false;
@@ -1286,6 +1296,7 @@ void change(Page next, bool back = false) {
       if(conversations[i] == recipient) selected = i;
   if(next == Chat) {
     composer = restoredComposer();
+    if(left != ChatMenu) openAtUnread(); // before the messages are marked read
     markRead();
   }
   if(next == Library) loadLibrary();

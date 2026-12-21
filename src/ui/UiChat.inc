@@ -127,14 +127,25 @@ struct PickMark {
   char text[sizeof(ChatMessage::text)] = {};
 } pickMark;
 bool sameMessage(const ChatMessage& m, const PickMark& k) { return m.source == k.source && m.id == k.id && m.session == k.session && m.outgoing == k.outgoing && !strcmp(m.text, k.text); }
+void markMessage(const ChatMessage& m, PickMark& k) {
+  k.source = m.source;
+  k.id = m.id;
+  k.session = m.session;
+  k.outgoing = m.outgoing;
+  strlcpy(k.text, m.text, sizeof k.text);
+}
 void pickMessage(const ChatMessage& m) {
-  pickMark.source = m.source;
-  pickMark.id = m.id;
-  pickMark.session = m.session;
-  pickMark.outgoing = m.outgoing;
-  strlcpy(pickMark.text, m.text, sizeof pickMark.text);
+  markMessage(m, pickMark);
   chatPicked = true;
   linkFocus = false;
+}
+// A chat opens at its oldest unread message (picked, at the top of the view), not at the newest; drawChat picks it once.
+PickMark unreadMark;
+bool unreadScroll = false;
+void openAtUnread() {
+  int i = firstUnread(recipient);
+  unreadScroll = i >= 0;
+  if(unreadScroll) markMessage(meshRadio.history[i], unreadMark);
 }
 bool hasLinkButton(const ChatMessage& m) {
   String name;
@@ -222,6 +233,19 @@ void drawChat() {
     content += heights[j] + (j ? (cont[j] ? mergedGap : gap) : 0);
   }
   int floor = boxY - 5, view = floor - top - 8, range = max(0, content - view); // 4 px clear of the bars at either end
+  // Unread messages that do not all fit: the oldest of them is picked, so the view starts there and ^v go on from it
+  // (the view only moves with the pick).
+  if(unreadScroll) {
+    unreadScroll = false;
+    int below = 0; // from the newest message's bottom to the unread one's
+    for(int j = total - 1; j >= 0; j--) {
+      if(sameMessage(meshRadio.history[indices[j]], unreadMark)) {
+        if(below + heights[j] > view) pickMessage(meshRadio.history[indices[j]]);
+        break;
+      }
+      below += heights[j] + (cont[j] ? mergedGap : gap);
+    }
+  }
   // The view follows the picked message: all of it in view, its top if it is taller than the view.
   int pick = pickedIn(indices, total);
   if(chatPicked && pick < 0) chatPicked = false; // erased, or gone from the history
