@@ -1172,11 +1172,14 @@ bool nameHas(const char* name, const String& q) {
 // The rows of the Nodes menu: 0 the search bar, Users, the channels heard on air, then the other kinds.
 const int nodeAirRow = 2, nodeRows = NodeKinds + 2;
 int nodeKindRow(int kind) { return kind == KindUsers ? 1 : kind + 2; }
-// A node list (nodeKind, or the search's every kind), its names holding nodeQuery: favourites first, then most recently heard; focus follows the node, not its row.
+// A node list (nodeKind, or the search's every kind), its names (or the name given in Chats) holding nodeQuery: favourites first, then most recently heard; focus follows the node, not its row.
 void sortNodes() {
   nodeTotal = 0;
-  for(unsigned i = 0; i < meshRadio.peerCount; i++)
-    if((nodeSearch || nodeKindOf(meshRadio.peers[i].type) == nodeKind) && nameHas(meshRadio.peers[i].name, nodeQuery)) nodeOrder[nodeTotal++] = i;
+  for(unsigned i = 0; i < meshRadio.peerCount; i++) {
+    const Peer& p = meshRadio.peers[i];
+    const char* alias = aliasOf(p.id);
+    if((nodeSearch || nodeKindOf(p.type) == nodeKind) && (nameHas(p.name, nodeQuery) || (alias && nameHas(alias, nodeQuery)))) nodeOrder[nodeTotal++] = i;
+  }
   uint32_t now = millis();
   auto before = [&](const Peer& a, const Peer& b) {if(a.favourite!=b.favourite)return a.favourite;if(a.heard!=b.heard)return a.heard;return a.heard&&now-a.seen<now-b.seen; };
   for(unsigned i = 1; i < nodeTotal; i++)

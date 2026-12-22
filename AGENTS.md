@@ -78,7 +78,8 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
   seen) — `guard` in `src/apps/BatteryLog.cpp`, USB `battery simulate MV|off` and `battery guard`, `docs/power.md`.
 - Blocking nodes (by key; channel senders by name; up to 16) — `src/mesh/Blocklist.cpp`, M9 chat MNU, web node card,
   message page and Settings, USB `block`, `docs/blocking.md`.
-- Contact search and favourites: typing on the M9 Nodes page searches every kind by name (`nodeSearch` in
+- Contact search and favourites: typing on the M9 Nodes page searches every kind by name (or the name given in Chats,
+  shown after the hops) (`nodeSearch` in
   `src/ui/Ui.cpp`; every letter, P included, is typed); its search bar is row 0 above the kinds (Users, row 1, is
   selected on entry; OK on the bar lists every node). A kind's list and the search's list have the bar too, as a row
   above the nodes (`nodeBar`: Up from the first node; OK on it goes to the best match); typing on a kind's list

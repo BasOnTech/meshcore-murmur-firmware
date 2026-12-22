@@ -103,6 +103,7 @@ void drawNodeList() {
     String detail = (nodeSearch ? nodeKindName(kind) + " · " : kind == KindOther ? t("Type ") + String(p.type) + " · "
                                                                                  : String()) +
                     pathText(p);
+    if(const char* alias = aliasOf(p.id)) detail += " · " + String(alias); // the name the owner gave it in Chats
     if(p.heard) detail += " · " + String(int(p.rssi)) + " dBm";
     if(distanceTo(p, metres, bearing)) detail += " · " + distanceText(metres, bearing);
     else if(p.position) detail += " · GPS";

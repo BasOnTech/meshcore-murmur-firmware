@@ -19,6 +19,7 @@
 #include "apps/Wardrive.h"
 #include "apps/BatteryLog.h"
 #include "mesh/Blocklist.h"
+#include "mesh/Aliases.h"
 #include "mesh/PacketLog.h"
 #include "mesh/Remote.h"
 #include "mesh/RadioPresets.h"

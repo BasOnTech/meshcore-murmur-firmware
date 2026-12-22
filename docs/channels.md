@@ -109,8 +109,8 @@ the channel ends it: joined again, the channel receives.
   “Invite…” (OK opens a list of the chat contacts by name; ↑/↓ choose, OK sends), “Leave channel” (OK twice).
   The chat settings (MNU in a channel chat) have the same “Invite a contact” list.
   MNU on Chats, for the highlighted chat: “Mark as read”/“Mark as unread”, “Pin to top” (up to 8), for a channel “Pause channel”, and, for a chat
-  with a user, “Rename”: a name of your own shown in Chats and the chat instead of the one the node advertises (on
-  this board only, never sent; up to 16, `/meshmesh/aliases.0|1`, USB `alias`; in the backup). A renamed chat also has “Revert
+  with a user, “Rename”: a name of your own shown in Chats and the chat instead of the one the node advertises, and in
+  Nodes after the hops (the Nodes search finds it too; on this board only, never sent; up to 16, `/meshmesh/aliases.0|1`, USB `alias`; in the backup). A renamed chat also has “Revert
   to original name”, which drops it; saving an empty name or the original one does the same. “Mark all as read” is
   always there.
 - **Heltec V4 (OLED).** Messages name their channel (`Linda #amsterdam`); the “OK”/“Got it”

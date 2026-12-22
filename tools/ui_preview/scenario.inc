@@ -253,7 +253,11 @@ key(0xb7);key(0xb6);shot("map-browse");maps.webTiles=214;maps.webMinZoom=6;maps.
   key('j');if(!has("\"node_bar\":true")||!has("\"node_search\":\"j\""))fail("typing on the bar");key(13);if(!has("\"node_bar\":false")||!has(john))fail("OK on the bar did not go to John");
   key(0xb5);key(0xb6);if(!has("\"node_bar\":false")||!has(john))fail("Down from the bar did not go to John");key(8);
   key('j');key(0x83);key(0xb6);key(0xb6);key(0xb6);if(!has("\"menu_row\":\"map\""))fail("no map row for a node with a position");shot("nodes-menu-map");
-  key(13);if(!has("\"page\":\"map\""))fail("Show on map did not open the map");key(0x86);}
+  key(13);if(!has("\"page\":\"map\""))fail("Show on map did not open the map");key(0x86);
+  // A user renamed in Chats: the list shows that name after the hops, and the search finds it.
+  if(!aliases::set(peerId(3),"Dad"))fail("renaming John");
+  tile("nodes");key(13);key(13);shot("nodes-users-alias");key('d');key('a');key('d');if(!has("\"node_search\":\"dad\"")||!has(john))fail("the search did not find John by his name in Chats");
+  key(8);key(8);key(8);key(0x86);key(0x86);aliases::set(peerId(3),"");}
  // Nodes: the row under Users opens the channels heard on air; BACK returns to that row, OK on an unknown one asks for its name.
  tile("nodes");key(13);key(0xb6);shot("nodes-air-row");key(13);if(uiStatus().indexOf("\"air_list\":true")<0){fprintf(stderr,"Channels on air did not open: %s\n",uiStatus().c_str());exit(1);}shot("nodes-air");
  // OK shows the details and never joins, however often it is pressed; MNU has the join, or the name to try.
