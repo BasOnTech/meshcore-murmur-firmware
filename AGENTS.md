@@ -84,13 +84,13 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
   above the nodes (`nodeBar`: Up from the first node; OK on it goes to the best match); typing on a kind's list
   searches that kind (`nodeQuery` with `nodeKind`). The web Nodes page has a search box. A favourite (M9 Nodes MNU,
   web node card, USB `favourite ID on|off`, the MeshCore app's star) is listed first with a star on every screen (a favourite user is in Chats even before a message: `threads()` in `src/ui/Ui.cpp`, `conversationIds` in `web/js/core.js`),
-  never overwritten when the table is full and kept by "Erase all nodes". Stored as bit 7 of MeshCore's contact flags
+  never overwritten when the table is full and kept by "Erase all but favourites". Stored as bit 7 of MeshCore's contact flags
   (bit 0, MeshCore's own favourite bit, is our "do not overwrite" mark; the app sees bit 7 as bit 0) and as bit 3 of
   `contacts.bin`'s telemetry byte — `MeshRadio::setFavourite`, `src/mesh/Companion.inc`.
 - Nodes menu (M9 MNU on Nodes, a list or a card): this node's contact QR (`meshcore://contact/add`, also on the web
   Nodes page), the highlighted contact's favourite and telemetry rows, "Show on map" when it shared a position (the
-  lists have no P shortcut), and "Erase all nodes" (two OKs; USB `forget
-  all`; favourites stay; undo for 60 s from a PSRAM copy: the same button or USB `forget undo`,
+  lists have no P shortcut), and "Erase all but favourites" (two OKs; USB `forget
+  all`; favourites and nodes with a conversation or a game stay; undo for 60 s from a PSRAM copy: the same button or USB `forget undo`,
   `MeshRadio::undoErase`) — `src/ui/UiNodes.inc`, `channels::contactLink`, `MeshRadio::removeAllContacts`. QR codes: `channels::qr`; Arduino.h's `bit(b)` macro once broke their format bits.
 - Position privacy: adverts carry our position only with `pos_advert` ("Share position" always does), and every
   position sent (adverts, quick send, wardrive pings, a server's advert and telemetry) is snapped to a grid cell of

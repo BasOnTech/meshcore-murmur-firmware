@@ -17,7 +17,7 @@ WadaMesh (firmware with the MeshCore core and an LVGL interface for the M9).
 | Hashtag and private channels (`#name`, own key, link/QR, invitations) | Yes, up to 8 including Public ([channels.md](channels.md)) | `src/mesh/Channels.cpp` |
 | Relaying with our relay limit, duplicate suppression | Yes | `allowPacketForward` |
 | Contacts: auto-add, node type, path, saving | Yes, up to 192 in LittleFS (`/meshmesh/contacts.bin`); a full table overwrites the repeater, room or sensor heard longest ago, a user only when none can go; never a favourite or a node with chat history or a game | `src/mesh/MeshRadio.cpp` |
-| Path reset, contact deletion, erasing all nodes | Yes; "Erase all nodes" can be undone for 60 s | `MeshRadio::resetPath/removeContact/removeAllContacts` |
+| Path reset, contact deletion, erasing all nodes | Yes; "Erase all but favourites" (favourites and nodes with a conversation or a game stay) can be undone for 60 s | `MeshRadio::resetPath/removeContact/removeAllContacts` |
 | Blocking nodes | Yes, up to 16, by key (channel senders by name) ([blocking.md](blocking.md)) | `src/mesh/Blocklist.cpp` |
 | Server modes: repeater and room server, like the stock `simple_repeater` / `simple_room_server` (login, status, telemetry, neighbours, ACL, CLI, posts, regions) | Yes: separate modes, chosen at boot ([repeater.md](repeater.md)) | `src/mesh/MeshServer.cpp` |
 | Login to another node's room server/repeater from normal mode (ANON_REQ), room posts (SIGNED_PLAIN) | Yes: M9 screen, web page, USB `remote` | `src/mesh/Remote.inc`, `src/ui/UiRemote.inc` |
@@ -26,7 +26,7 @@ WadaMesh (firmware with the MeshCore core and an LVGL interface for the M9).
 | Replies to other nodes' requests | Telemetry (battery, position at the owner's precision, chip temperature) to the contacts allowed, per contact and off by default ([privacy.md](privacy.md#telemetry-for-contacts)); status and neighbour replies: no | `onContactRequest` |
 | Trace path, path discovery, discover neighbours (CONTROL) | Trace from the screen and web page; path discovery from MeshCore apps; zero-hop control packets only for the region search; neighbour discovery: no | `src/mesh/Remote.inc`, `src/mesh/RegionSearch.inc` |
 | Share contact (zero-hop), export/import, `meshcore://` | Own contact as a QR code (`meshcore://contact/add`): M9 Nodes → MNU, web Nodes. Zero-hop share and card export/import from MeshCore apps; on the board only through backups and USB `contact add {JSON}` | `channels::contactLink`, `src/mesh/Companion.inc` |
-| Favourite contacts | Yes: listed first with a star, never overwritten, kept by "Erase all nodes"; the MeshCore app's star is the same flag | `MeshRadio::setFavourite`, `src/mesh/Companion.inc` |
+| Favourite contacts | Yes: listed first with a star, never overwritten, kept by "Erase all but favourites"; the MeshCore app's star is the same flag | `MeshRadio::setFavourite`, `src/mesh/Companion.inc` |
 | Contact search | Yes: by name, on the M9 (type on the Nodes page) and the web page | `sortNodes` in `src/ui/Ui.cpp`, `web/js/nodes.js` |
 | Manual add, auto-add settings | No | — |
 | Regions (flood scope): default, per channel, search among repeaters, MeshCore apps' commands ([regions.md](regions.md)) | Yes | `src/mesh/Regions.cpp`, `src/mesh/RegionSearch.inc` |

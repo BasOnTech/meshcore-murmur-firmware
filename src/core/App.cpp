@@ -887,10 +887,10 @@ String fsFormat(const Args&) {
   hardware.fsOk = reply.startsWith("OK");
   return reply;
 }
-// The Nodes menu's "Erase all nodes" (M9 MNU on Nodes); "forget undo" within a minute puts them back.
+// The Nodes menu's "Erase all but favourites" (M9 MNU on Nodes); "forget undo" within a minute puts them back.
 String forgetAll(const Args&) {
   unsigned kept, n = meshRadio.removeAllContacts(kept);
-  return "OK contacts removed: " + String(n) + (kept ? ", kept (favourites, sending): " + String(kept) : String()) + "; adverts add them again" + (meshRadio.undoSeconds() ? "; \"forget undo\" within " + String(meshRadio.undoSeconds()) + " s puts them back" : String());
+  return "OK contacts removed: " + String(n) + (kept ? ", kept (favourites, chats, sending): " + String(kept) : String()) + "; adverts add them again" + (meshRadio.undoSeconds() ? "; \"forget undo\" within " + String(meshRadio.undoSeconds()) + " s puts them back" : String());
 }
 // A favourite contact: "favourite NODE_ID" shows it, "on" or "off" sets it (MeshRadio::setFavourite).
 String favouriteSet(const Args& a) {

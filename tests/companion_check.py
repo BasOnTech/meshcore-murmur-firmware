@@ -10,7 +10,8 @@ sanitizers, so a bad read or write on any frame below ends the program and fails
 - A paused channel: its posts heard by radio reach neither the history nor the app, other channels' do; the pause
   outlives a restart, and a channel left while paused is not paused when joined again.
 - A full contact table: an advert from a new user takes the place of the user heard longest ago when only users
-  fill it, and a repeater goes before any user.
+  fill it, and a repeater goes before any user; "Erase all but favourites" then keeps only the contact with a
+  conversation.
 - Every command code with every length from 1 to 48 bytes, random and zero, frames over the board's limit (ignored)
   and random frames: each is answered or ignored, only UTF-8 reaches the settings, and afterwards the node still
   answers as before.
@@ -165,6 +166,9 @@ def full_table(node):
     node.line(f'advert 1 {n + 2}')
     if contact(n + 2) != (True, 192) or contact(1000)[0] or not all(contact(k)[0] for k in users):
         node.fail('a new user took the place of another user while a repeater could go')
+    # Of the 192, only the contact the app session sent a text to has a conversation.
+    if node.line('erase') != 'erase 191 1' or contact(n + 2) != (False, 1):
+        node.fail('erasing all but favourites did not keep just the contact with a conversation')
 
 
 def main():
@@ -203,7 +207,7 @@ def main():
         node.p.stdin.close()
         if node.p.wait() != 0:
             sys.exit(f'FAIL companion: the program ended with {node.p.returncode}')
-    print(f'PASS companion: a paused channel, a full contact table, an app session before and after {malformed} malformed frames of every command, '
+    print(f'PASS companion: a paused channel, a full contact table and erasing it, an app session before and after {malformed} malformed frames of every command, '
           f'256 over the limit and {o.frames} random ones')
 
 

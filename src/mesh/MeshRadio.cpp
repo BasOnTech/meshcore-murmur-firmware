@@ -460,6 +460,7 @@ class MeshCoreBackend : public BaseChatMesh {
   void onContactsFull() override { protectedAt = 0; }
 
  public:
+  bool engaged(uint64_t id) { return keep(id); } // a conversation in the history or a game
   // A contact known only by its key (no advert heard yet): messages to it go by flood until a path is found.
   // A backup (docs/backup.md) also gives the type and the position.
   bool learn(const uint8_t key[32], const char* name, uint8_t type = ADV_TYPE_CHAT, int32_t lat = 0, int32_t lon = 0, uint8_t telemetry = 0, bool favourite = false) {
@@ -857,7 +858,7 @@ class MeshCoreBackend : public BaseChatMesh {
     }
     return added;
   }
-  // Undo of "Erase all nodes": the contacts as they were, in PSRAM for a minute (MeshRadio::undoErase).
+  // Undo of "Erase all but favourites": the contacts as they were, in PSRAM for a minute (MeshRadio::undoErase).
   ContactBlob* undo = nullptr;
   uint32_t undoUntil = 0;
   bool keepUndo() {
@@ -1169,15 +1170,24 @@ bool MeshRadio::removeContact(uint64_t id) {
   dirty = true;
   return true;
 }
+bool MeshRadio::erasable(const Peer& p) const {
+  if(p.favourite || !core || core->engaged(p.id)) return false;
+  for(auto& wait : pending)
+    if(wait.active && wait.message.destination == p.id) return false;
+  return true;
+}
+unsigned MeshRadio::erasableContacts() const {
+  unsigned n = 0;
+  for(unsigned i = 0; i < peerCount; i++) n += erasable(peers[i]);
+  return n;
+}
 unsigned MeshRadio::removeAllContacts(unsigned& kept) {
   kept = 0;
   if(!core) return 0;
   core->keepUndo(); // without PSRAM to spare: no undo (undoSeconds() stays 0)
   unsigned removed = 0;
   for(unsigned i = peerCount; i-- > 0;) {
-    bool sending = false;
-    for(auto& wait : pending) sending |= wait.active && wait.message.destination == peers[i].id;
-    if(sending || peers[i].favourite || !core->forget(peers[i].publicKey, false)) {
+    if(!erasable(peers[i]) || !core->forget(peers[i].publicKey, false)) {
       kept++;
       continue;
     }

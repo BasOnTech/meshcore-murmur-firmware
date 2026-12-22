@@ -201,8 +201,12 @@ class MeshRadio {
   // kept by removeAllContacts. Saved; false: no such contact.
   bool setFavourite(uint64_t id, bool on);
   uint32_t telemetryServed = 0; // telemetry requests answered since boot
-  // Every contact but the favourites and those with a message still being sent (kept), saved once; the count removed.
-  // Their adverts add them again; chat history stays.
+  // "Erase all but favourites": a contact goes unless it is a favourite, has a conversation in the history or a game,
+  // or a message to it is still being sent.
+  bool erasable(const Peer& p) const;
+  unsigned erasableContacts() const;
+  // Every erasable contact (the others: kept), saved once; the count removed. Their adverts add them again; chat
+  // history stays.
   unsigned removeAllContacts(unsigned& kept);
   // For a minute after removeAllContacts: the seconds left (0: no undo), and putting the erased contacts back (those
   // heard again meanwhile keep their new entry); the count restored, -1 when there is nothing to undo.

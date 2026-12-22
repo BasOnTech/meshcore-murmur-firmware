@@ -7,6 +7,7 @@
 // policy N JSON   the channel's policy, as USB "channel do" sets it: "policy OK ..." or "policy ERR ..."
 // reload   the channels and policies are read from the storage again, as at a start
 // advert TYPE N   an advert by node N (its key and name "nN" follow from N) of MeshCore type TYPE arrives by radio
+// erase   "Erase all but favourites": "erase REMOVED KEPT"
 // contact N   "contact 1 COUNT" when node N is in the contacts, else "contact 0 COUNT"; COUNT: contacts in all
 // and "messages N": the messages in the history,
 // and "sent N": packets the transceiver sent so far, "settings JSON;...": what the app asked of applySettings.
@@ -175,6 +176,11 @@ int main() {
       sscanf(line.c_str() + 7, "%u %u", &type, &n);
       advert(uint8_t(type), n);
       run(1100); // the protection marks are refreshed every 5 s at most: adverts come far apart on the air
+    } else if(line == "erase") {
+      unsigned kept, removed = meshRadio.removeAllContacts(kept);
+      printf("erase %u %u\n", removed, kept);
+      fflush(stdout);
+      continue;
     } else if(line.rfind("contact ", 0) == 0) {
       printf("contact %d %u\n", known(unsigned(atol(line.c_str() + 8))), meshRadio.peerCount);
       fflush(stdout);

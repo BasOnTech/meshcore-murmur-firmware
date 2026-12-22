@@ -282,7 +282,7 @@ key(0xb7);key(0xb6);shot("map-browse");maps.webTiles=214;maps.webMinZoom=6;maps.
  tile("nodes");key(13);key(0x83);if(uiStatus().indexOf("\"page\":\"nodes_menu\"")<0){fprintf(stderr,"MNU did not open the Nodes menu: %s\n",uiStatus().c_str());exit(1);}shot("nodes-tools");
  key(13);if(uiStatus().indexOf("\"menu_qr\":true")<0){fprintf(stderr,"OK did not show the contact QR: %s\n",uiStatus().c_str());exit(1);}shot("nodes-my-qr");
  key(0x86);if(uiStatus().indexOf("\"page\":\"nodes_menu\"")<0||uiStatus().indexOf("\"menu_qr\":false")<0){fprintf(stderr,"BACK on the QR left the Nodes menu: %s\n",uiStatus().c_str());exit(1);}
- {unsigned before=meshRadio.peerCount;key(0xb6);key(13);if(meshRadio.peerCount!=before||uiStatus().indexOf("\"menu_row\":\"erase\"")<0){fprintf(stderr,"the first OK erased nodes: %s\n",uiStatus().c_str());exit(1);}shot("nodes-erase");
+ {unsigned before=meshRadio.peerCount;key(0xb6);shot("nodes-erase-row");key(13);if(meshRadio.peerCount!=before||uiStatus().indexOf("\"menu_row\":\"erase\"")<0){fprintf(stderr,"the first OK erased nodes: %s\n",uiStatus().c_str());exit(1);}shot("nodes-erase");
   // The second OK erases; for a minute the button undoes it and puts every node back.
   key(13);if(meshRadio.peerCount||uiStatus().indexOf("\"undo\":0")>=0){fprintf(stderr,"the second OK did not erase with an undo: %s\n",uiStatus().c_str());exit(1);}shot("nodes-undo");
   key(13);if(meshRadio.peerCount!=before||uiStatus().indexOf("\"undo\":0")<0){fprintf(stderr,"undo did not restore the nodes: %u of %u %s\n",meshRadio.peerCount,before,uiStatus().c_str());exit(1);}

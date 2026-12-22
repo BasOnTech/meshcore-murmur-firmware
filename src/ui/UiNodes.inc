@@ -487,9 +487,9 @@ void drawNodesMenu() {
       continue;
     }
     if(i == NodesErase) {
-      unsigned n = meshRadio.peerCount;
-      buttonRow(y, 23, !n ? t("No nodes") : deleteArmed ? t("Sure? OK again")
-                                                        : t("Erase all nodes") + " (" + String(n) + ")",
+      unsigned n = meshRadio.erasableContacts();
+      buttonRow(y, 23, !n ? t("Nothing to erase") : deleteArmed ? t("Sure? OK again")
+                                                                : t("Erase all but favourites") + " (" + String(n) + ")",
                 focus, bad, badDeep, n);
       continue;
     }
@@ -501,7 +501,7 @@ void drawNodesMenu() {
                 : row == NodesTelemetry ? t("What ") + String(nodesMenuPeer()->name) + t(" may request; position at your precision")
                 : row == NodesMap       ? t("Centres the map on ") + String(nodesMenuPeer()->name)
                 : undo                  ? t("Puts the erased nodes back; for a minute")
-                                        : t("Favourites stay; adverts add the others again");
+                                        : t("Favourites and chats stay; adverts add the others again");
   text(10, 207, fit(hint, 300, small), textSubtle, small);
   if(row == NodesErase && undo) footer({{"OK", t("Undo")}, {"^v", t("Select")}, {"BACK", t("Back")}});
   else if(row == NodesErase) footer({{"OK", deleteArmed ? t("Erase") : t("Confirm...")}, {"^v", t("Select")}, {"BACK", t("Back")}});
@@ -576,19 +576,20 @@ void nodesMenuKey(int key) {
     notice(n < 0 ? String(t("Too late to undo")) : t("Nodes restored: ") + String(n), n < 0 ? warn : ok);
     return;
   }
-  if(!meshRadio.peerCount) {
-    notice(t("No nodes"), graphicMuted);
+  unsigned erasable = meshRadio.erasableContacts();
+  if(!erasable) {
+    notice(t("Nothing to erase"), graphicMuted);
     return;
   }
   if(!deleteArmed) {
     deleteArmed = true;
-    notice(t("OK again: erase all nodes"), warn);
+    notice(t("OK again: erase ") + count(erasable, "node", "nodes"), warn);
     return;
   }
   deleteArmed = false;
   unsigned kept, n = meshRadio.removeAllContacts(kept);
   nodesMenuFrom = Nodes; // a kind's list or a card of a node erased would be empty
   nodesMenuNode = 0;
-  String done = t("Nodes erased: ") + String(n) + (kept ? t(", kept (favourites, sending): ") + String(kept) : String());
+  String done = t("Nodes erased: ") + String(n) + (kept ? t(", kept (favourites, chats, sending): ") + String(kept) : String());
   notice(meshRadio.undoSeconds() ? done + t("; OK undoes") : done, kept ? warn : ok);
 }
