@@ -58,7 +58,7 @@ inline bool remember(Region r) {
 }
 inline bool inside(const esp_partition_t* slot, Region r) { return slot && r.size && r.at >= slot->address && r.at + r.size <= slot->address + slot->size; }
 }
-// Community boards: mounts LittleFS and creates it only on a blank partition (all 0xFF), as
+// Both boards at boot: mounts LittleFS (where "fsformat" may have moved it) and creates it only on a blank partition (all 0xFF), as
 // left by the factory image or a full erase. Data of another firmware is never formatted
 // here; the USB command "fsformat" does that on request.
 inline bool mountStorage() {

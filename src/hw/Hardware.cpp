@@ -5,6 +5,7 @@
 #include "core/Config.h"
 #include "core/App.h"
 #include "apps/Wardrive.h"
+#include "core/Storage.h"
 #include <Wire.h>
 #include <SD.h>
 #include <LittleFS.h>
@@ -272,8 +273,8 @@ void Hardware::begin() {
     rtcValid = date.year() >= 2025 && date.year() < 2100;
     if(rtcValid) setUtc(date.unixtime(), "RTC");
   }
-  // Never auto-format an existing filesystem. Create ours only on an erased partition.
-  fsOk = LittleFS.begin(false, "/littlefs", 10, "littlefs");
+  // Never auto-format an existing filesystem. Create ours only on an erased partition (a full erase at install).
+  fsOk = mountStorage();
   // 20 MHz (APB/4) reads map tiles about five times faster than the former 4 MHz; a card that will not start
   // at it gets the slow clock.
   sdOk = SD.begin(pins::sdCs, SPI, 20000000);
