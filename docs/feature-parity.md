@@ -16,7 +16,7 @@ WadaMesh (firmware with the MeshCore core and an LVGL interface for the M9).
 | Public channel (GRP_TXT) | Yes | `onChannelMessageRecv` |
 | Hashtag and private channels (`#name`, own key, link/QR, invitations) | Yes, up to 8 including Public ([channels.md](channels.md)) | `src/mesh/Channels.cpp` |
 | Relaying with our relay limit, duplicate suppression | Yes | `allowPacketForward` |
-| Contacts: auto-add, node type, path, saving | Yes, up to 192 in LittleFS (`/meshmesh/contacts.bin`); a full table overwrites the node heard longest ago, never a chat node or one with chat history or a chess game | `src/mesh/MeshRadio.cpp` |
+| Contacts: auto-add, node type, path, saving | Yes, up to 192 in LittleFS (`/meshmesh/contacts.bin`); a full table overwrites the repeater, room or sensor heard longest ago, a user only when none can go; never a favourite or a node with chat history or a game | `src/mesh/MeshRadio.cpp` |
 | Path reset, contact deletion, erasing all nodes | Yes; "Erase all nodes" can be undone for 60 s | `MeshRadio::resetPath/removeContact/removeAllContacts` |
 | Blocking nodes | Yes, up to 16, by key (channel senders by name) ([blocking.md](blocking.md)) | `src/mesh/Blocklist.cpp` |
 | Server modes: repeater and room server, like the stock `simple_repeater` / `simple_room_server` (login, status, telemetry, neighbours, ACL, CLI, posts, regions) | Yes: separate modes, chosen at boot ([repeater.md](repeater.md)) | `src/mesh/MeshServer.cpp` |

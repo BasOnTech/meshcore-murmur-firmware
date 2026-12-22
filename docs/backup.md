@@ -102,7 +102,7 @@ If the node key could not be read (home network, older firmware), `identity_erro
 
 - Older firmware (before 0.30.0) saves a copy without the node key and does not take contacts; the rest works.
 - The contact table holds 192 nodes: when it is full a new contact replaces the one not heard from for the longest
-  time, never a favourite, a chat node or one with a conversation or a chess game.
+  time (a repeater, room or sensor before any user), never a favourite or one with a conversation or a game.
 - At most 8 channels including Public, 6 characters and 16 renamed chats. A copy made by firmware without renaming
   has no `aliases`; restoring renamed chats to such firmware is not offered.
 

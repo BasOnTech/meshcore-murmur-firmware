@@ -9,6 +9,8 @@ sanitizers, so a bad read or write on any frame below ends the program and fails
   character does not).
 - A paused channel: its posts heard by radio reach neither the history nor the app, other channels' do; the pause
   outlives a restart, and a channel left while paused is not paused when joined again.
+- A full contact table: an advert from a new user takes the place of the user heard longest ago when only users
+  fill it, and a repeater goes before any user.
 - Every command code with every length from 1 to 48 bytes, random and zero, frames over the board's limit (ignored)
   and random frames: each is answered or ignored, only UTF-8 reaches the settings, and afterwards the node still
   answers as before.
@@ -64,6 +66,7 @@ class Node:
 
 
 def expect(node, frames, code, what):
+    frames = [f for f in frames if f[0] < 0x80]  # notices the node pushes by itself (0x8f: a contact replaced)
     if not frames or frames[0][0] != code:
         node.fail(f'{what}: expected code {code}, got {[f[:2].hex() for f in frames]}')
     return frames[0]
@@ -140,6 +143,30 @@ def paused(node, rng):
         node.fail('a channel joined again is still paused')
 
 
+def full_table(node):
+    """A table full of users takes a new one; with a repeater in it, the repeater goes instead of a user."""
+    def contact(n):
+        known, count = node.line(f'contact {n}').split()[1:]
+        return known == '1', int(count)
+
+    n = 0
+    while contact(n)[1] < 192:
+        n += 1
+        node.line(f'advert 1 {n}')
+        if not contact(n)[0]:
+            node.fail(f'user {n} was not added to a table that is not full')
+    node.line(f'advert 1 {n + 1}')
+    if contact(n + 1) != (True, 192) or contact(1)[0]:
+        node.fail('a table full of users did not take a new one in place of the user heard longest ago')
+    node.line('advert 2 1000')
+    if contact(1000) != (True, 192):
+        node.fail('a table full of users did not take a new repeater')
+    users = [k for k in range(1, n + 2) if contact(k)[0]]
+    node.line(f'advert 1 {n + 2}')
+    if contact(n + 2) != (True, 192) or contact(1000)[0] or not all(contact(k)[0] for k in users):
+        node.fail('a new user took the place of another user while a repeater could go')
+
+
 def main():
     a = argparse.ArgumentParser()
     a.add_argument('--program')
@@ -156,6 +183,7 @@ def main():
         key = bytes(rng.randrange(256) for _ in range(32))
         session(node, key, rng)
         paused(node, rng)
+        full_table(node)
         malformed = 0
         for code in range(256):
             for n in range(1, 49):
@@ -175,7 +203,7 @@ def main():
         node.p.stdin.close()
         if node.p.wait() != 0:
             sys.exit(f'FAIL companion: the program ended with {node.p.returncode}')
-    print(f'PASS companion: a paused channel, an app session before and after {malformed} malformed frames of every command, '
+    print(f'PASS companion: a paused channel, a full contact table, an app session before and after {malformed} malformed frames of every command, '
           f'256 over the limit and {o.frames} random ones')
 
 

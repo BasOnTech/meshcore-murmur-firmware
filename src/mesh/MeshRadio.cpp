@@ -389,8 +389,9 @@ class MeshCoreBackend : public BaseChatMesh {
     owner.dirty = true;
   }
   // A full table makes room for a new node: MeshCore overwrites the contact heard longest ago that
-  // is not a favourite (flags bit 0). That bit is set here for the owner's favourites, chat nodes and any node with
-  // chat history or a game.
+  // is not marked (flags bit 0). That bit is set here for the owner's favourites and any node with chat history or a
+  // game, and for the other chat nodes while a repeater, room or sensor can go instead: a table full of users still
+  // takes a new one in place of the user heard longest ago.
   uint32_t protectedAt = 0;
   // The nodes with chat history, gathered again only when the history changes (it holds thousands of messages).
   uint64_t talked[MAX_CONTACTS + 8];
@@ -416,20 +417,25 @@ class MeshCoreBackend : public BaseChatMesh {
       if(talked[k] == id) return true;
     return false;
   }
-  bool keep(uint64_t id, uint8_t type) {
-    if(type == ADV_TYPE_CHAT || hasHistory(id)) return true;
+  bool keep(uint64_t id) {
+    if(hasHistory(id)) return true;
     for(auto& g : chessNet.matches)
       if(g.state != ChessMatch::Free && g.peer == id) return true;
     if(duels.playsWith(id)) return true;
     return false;
   }
   void protectContacts() {
-    for(int i = 0; i < getNumContacts(); i++) {
-      ContactInfo c;
-      if(!getContactByIdx(i, c)) continue;
-      ContactInfo* p = lookupContactByPubKey(c.id.pub_key, 32);
-      if(p) p->flags = (p->flags & ~ContactKeep) | ((p->flags & ContactFavourite) || keep(aliasOf(p->id.pub_key), p->type) ? ContactKeep : 0);
-    }
+    bool otherCanGo = false; // a repeater, room or sensor that is not kept
+    for(int pass = 0; pass < 2; pass++)
+      for(int i = 0; i < getNumContacts(); i++) {
+        ContactInfo c;
+        if(!getContactByIdx(i, c)) continue;
+        ContactInfo* p = lookupContactByPubKey(c.id.pub_key, 32);
+        if(!p) continue;
+        bool kept = (p->flags & ContactFavourite) || keep(aliasOf(p->id.pub_key));
+        if(pass == 0) otherCanGo |= !kept && p->type != ADV_TYPE_CHAT;
+        else p->flags = (p->flags & ~ContactKeep) | (kept || (otherCanGo && p->type == ADV_TYPE_CHAT) ? ContactKeep : 0);
+      }
     protectedAt = millis();
   }
 
@@ -447,7 +453,11 @@ class MeshCoreBackend : public BaseChatMesh {
     contactsDue = millis() + 2000;
     owner.dirty = true;
     appLink::keyEvent(0x8F, key);
+    protectedAt = 0; // the marks again on the next tick: this may have been the last repeater that could go
   }
+  // No contact could go (all marked): the marks again on the next tick, so the node's next advert finds a place
+  // if the last repeater that could go went since the last check.
+  void onContactsFull() override { protectedAt = 0; }
 
  public:
   // A contact known only by its key (no advert heard yet): messages to it go by flood until a path is found.

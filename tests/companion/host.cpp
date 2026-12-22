@@ -6,6 +6,8 @@
 // hear N TEXT   a post by "Linda" in the channel at place N arrives by radio; the frames are those for the app
 // policy N JSON   the channel's policy, as USB "channel do" sets it: "policy OK ..." or "policy ERR ..."
 // reload   the channels and policies are read from the storage again, as at a start
+// advert TYPE N   an advert by node N (its key and name "nN" follow from N) of MeshCore type TYPE arrives by radio
+// contact N   "contact 1 COUNT" when node N is in the contacts, else "contact 0 COUNT"; COUNT: contacts in all
 // and "messages N": the messages in the history,
 // and "sent N": packets the transceiver sent so far, "settings JSON;...": what the app asked of applySettings.
 #include "core/App.h"
@@ -26,6 +28,7 @@
 #include <Ed25519.h>
 #include <Packet.h>
 #include <Utils.h>
+#include <helpers/AdvertDataHelpers.h>
 #include <RadioLib.h>
 #include <iostream>
 #include <string>
@@ -112,6 +115,26 @@ static void hear(const channels::Channel& c, const std::string& text) {
   int n = mesh::Utils::encryptThenMAC(secret, packet + 3, plain, 5 + std::min(post.size(), size_t(150)));
   meshRadio.radio.hear(std::string((const char*)packet, 3 + n));
 }
+// An advert as another node sends it: flood, no repeaters (signatures pass: Ed25519::verify above).
+static void advert(uint8_t type, unsigned n) {
+  static uint32_t stamp = 1800000000;
+  uint8_t packet[MAX_TRANS_UNIT] = {(PAYLOAD_TYPE_ADVERT << PH_TYPE_SHIFT) | ROUTE_TYPE_FLOOD, 0};
+  size_t at = 2;
+  for(int i = 0; i < PUB_KEY_SIZE; i++) packet[at++] = uint8_t(n * 31 + i * 7 + (n >> 8) * 13 + 1);
+  stamp++;
+  memcpy(packet + at, &stamp, 4);
+  at += 4 + SIGNATURE_SIZE;
+  packet[at++] = type | ADV_NAME_MASK;
+  at += snprintf((char*)packet + at, 16, "n%u", n);
+  meshRadio.radio.hear(std::string((const char*)packet, at));
+}
+static bool known(unsigned n) {
+  char name[16];
+  snprintf(name, sizeof name, "n%u", n);
+  for(unsigned i = 0; i < meshRadio.peerCount; i++)
+    if(!strcmp(meshRadio.peers[i].name, name)) return true;
+  return false;
+}
 int main() {
   config.role = RoleNormal;
   hardware.fsOk = true;
@@ -145,6 +168,15 @@ int main() {
       for(auto& c : meshRadio.channelList) c.policy = {};
       channelPolicy::load();
       printf("reload\n");
+      fflush(stdout);
+      continue;
+    } else if(line.rfind("advert ", 0) == 0) {
+      unsigned type = 0, n = 0;
+      sscanf(line.c_str() + 7, "%u %u", &type, &n);
+      advert(uint8_t(type), n);
+      run(1100); // the protection marks are refreshed every 5 s at most: adverts come far apart on the air
+    } else if(line.rfind("contact ", 0) == 0) {
+      printf("contact %d %u\n", known(unsigned(atol(line.c_str() + 8))), meshRadio.peerCount);
       fflush(stdout);
       continue;
     } else if(line == "messages") {

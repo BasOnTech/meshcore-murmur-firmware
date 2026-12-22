@@ -28,9 +28,9 @@ node again. Room login, server commands and telemetry came later ([companion.md]
 
 The contact table holds 192 nodes. When it is full, an advert from a new node takes
 the place of the contact that has not been heard from for the longest time (the MeshCore rule
-“overwrite when full”). Favourites, chat nodes and nodes with a conversation in the history
-or a chess game are not evicted; in practice it is long-silent
-repeaters that go. A repeater does not need an entry to relay our messages;
+“overwrite when full”). Favourites and nodes with a conversation in the history or a game are
+not evicted, and users only when no repeater, room or sensor can go: in practice it is long-silent
+repeaters that go, and on a table full of users the user heard longest ago. A repeater does not need an entry to relay our messages;
 its next advert returns it to the list. The counter is `contacts_replaced` in `status`.
 
 “Relay hop limit” (`hops`, “Our relay limit” before 0.20.2) = 3: with relaying on, our device
