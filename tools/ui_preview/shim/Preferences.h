@@ -7,6 +7,15 @@ class Preferences {
   static std::map<std::string,std::string>& store(){static std::map<std::string,std::string> s;return s;}
   std::string k(const char* key) const{return ns+"/"+key;}
  public:
+  float getFloat(const char* key,float d=0){auto i=store().find(k(key));return i==store().end()?d:strtof(i->second.c_str(),nullptr);}
+  size_t putFloat(const char* key,float v){store()[k(key)]=std::to_string(v);return 4;}
+  int8_t getChar(const char* key,int8_t d=0){return getInt(key,d);}
+  size_t putChar(const char* key,int8_t v){putInt(key,v);return 1;}
+  int16_t getShort(const char* key,int16_t d=0){return getInt(key,d);}
+  size_t putShort(const char* key,int16_t v){putInt(key,v);return 2;}
+  uint16_t getUShort(const char* key,uint16_t d=0){return getUInt(key,d);}
+  size_t putUShort(const char* key,uint16_t v){putUInt(key,v);return 2;}
+  size_t getString(const char* key,char* b,size_t n){auto i=store().find(k(key));if(i==store().end()||!n)return 0;snprintf(b,n,"%s",i->second.c_str());return i->second.size()+1;}
   bool begin(const char* name,bool readOnly=false){ns=name;ro=readOnly;return true;}
   void end(){}
   bool isKey(const char* key){return store().count(k(key));}

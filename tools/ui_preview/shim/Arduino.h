@@ -93,7 +93,7 @@ class String {
   friend String operator+(const char* a,const String& b){return String(a+b.s);}
   friend String operator+(const String& a,char b){return String(a.s+b);}
 };
-class HardwareSerialShim:public Print{public:size_t write(uint8_t c) override{return fputc(c,stderr)!=EOF;}void begin(unsigned){}int available(){return 0;}int read(){return -1;}};
+class HardwareSerialShim:public Print{public:size_t write(uint8_t c) override{return fputc(c,stderr)!=EOF;}void begin(unsigned){}int available(){return 0;}int read(){return -1;}template<class...A>int printf(const char* f,A...a){return fprintf(stderr,f,a...);}};
 extern HardwareSerialShim Serial;
 class EspShim{public:uint32_t getFreeHeap(){return 187*1024;}uint32_t getFreePsram(){return 7900*1024;}uint32_t getPsramSize(){return 8192*1024;}uint64_t getEfuseMac(){return 0x1234567890ULL;}};
 extern EspShim ESP;
