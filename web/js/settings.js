@@ -194,7 +194,9 @@ function dayOptions(){const o=[];for(let m=0;m<1440;m+=30)o.push([m,hourText(m/6
 // preset fills in the radio values; changing one so that it no longer fits turns the choice into Custom ('').
 let radioPresets=null,radioPresetsAsked=false;
 const PRESET_KEYS=['frequency','bandwidth','sf','cr','path_hash','region'];
-const presetFits=(p,c)=>!!p&&Math.abs(c.frequency-p.frequency)<.0005&&c.bandwidth===p.bandwidth&&c.sf===p.sf&&c.cr===p.cr&&(!p.path_hash||c.path_hash===p.path_hash);
+// A preset with a region (Netherlands: nl) is current only with it: otherwise the list shows Custom, so choosing the
+// preset is a change that fills the region (a select does not report choosing the option it already shows).
+const presetFits=(p,c)=>!!p&&Math.abs(c.frequency-p.frequency)<.0005&&c.bandwidth===p.bandwidth&&c.sf===p.sf&&c.cr===p.cr&&(!p.path_hash||c.path_hash===p.path_hash)&&(!p.region||c.region===undefined||c.region===p.region);
 function presetMatch(c){const l=radioPresets||[],hint=l.find(p=>p.name===c.preset);if(c.preset==='')return'';
  return(presetFits(hint,c)?hint:l.find(p=>p.path_hash===c.path_hash&&presetFits(p,c))||l.find(p=>presetFits(p,c)))?.name||''}
 async function loadRadioPresets(){if(radioPresetsAsked)return;radioPresetsAsked=true;
