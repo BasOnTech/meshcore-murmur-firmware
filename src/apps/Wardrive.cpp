@@ -535,7 +535,7 @@ String command(JsonObjectConst v) {
     tableCount = 0;
     result = {};
     noFix = pingsSent = pingsHeard = pingsFailed = 0;
-    memset(hops, 0, sizeof hops);
+    for(Seen& h : hops) h = {};
     for(unsigned i = 0; i < NetSeen; i++) macs[i] = {};
     meshRadio.dirty = true;
     return "OK wardrive log cleared";

@@ -158,7 +158,7 @@ bool airKey(int key) {
     else if(choose && airSame()) { // otherwise it changed since it was drawn: shown again first
       airMenu = false;
       if(airName.length()) {
-        uint64_t id;
+        uint64_t id = 0;
         joined(meshRadio.joinHashtag(airName, &id), id);
       } else {
         tryHash = airHash;
@@ -966,7 +966,7 @@ void drawMessageInfo(const ChatMessage& m) {
   uint8_t size = (m.pathLen >> 6) + 1, hops = m.pathLen & 63;
   if(m.pathLen != 255 && hops) {
     String path;
-    for(uint8_t k = 0; k < hops && (k + 1) * size <= sizeof(m.path); k++) {
+    for(uint8_t k = 0; k < hops && (k + 1u) * size <= sizeof(m.path); k++) {
       if(k) path += " ";
       path += hashText(m.path + k * size, size);
     }

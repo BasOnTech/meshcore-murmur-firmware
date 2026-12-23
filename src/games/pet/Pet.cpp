@@ -595,9 +595,9 @@ String Pet::json() const {
   art[Size * Size] = 0;
   d["sprite"] = art;
   char c[8];
-  snprintf(c, sizeof c, "#%06lx", (unsigned long)bodies[s.species % Species]);
+  snprintf(c, sizeof c, "#%06lx", (unsigned long)(bodies[s.species % Species] & 0xffffff));
   d["body"] = c;
-  snprintf(c, sizeof c, "#%06lx", (unsigned long)accents[s.species % Species]);
+  snprintf(c, sizeof c, "#%06lx", (unsigned long)(accents[s.species % Species] & 0xffffff));
   d["accent"] = c;
   d["needs_care"] = needsCare();
   return jsonText(d);

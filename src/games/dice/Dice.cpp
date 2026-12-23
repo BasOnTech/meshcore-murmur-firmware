@@ -973,7 +973,8 @@ bool Dicer::applyTemplate(uint8_t tmpl) {
   if(tmpl >= TemplateCount) return false;
   blank(sheet);
   auto add = [&](uint8_t kind, uint8_t width, uint8_t shape, uint8_t rule, const char* code, const String& name, int value, int max, const char* formula, uint8_t color) {
-    if(sheet.count>=Blocks)return;Block& b=sheet.block[sheet.count++];memset(&b,0,sizeof b);b.kind=kind;b.width=width;b.shape=shape;b.rule=rule;b.value=value;b.max=max;b.color=color%Colors;b.note=sheet.notesUsed;
+    if(sheet.count>=Blocks)return;
+    Block& b=sheet.block[sheet.count++];memset(&b,0,sizeof b);b.kind=kind;b.width=width;b.shape=shape;b.rule=rule;b.value=value;b.max=max;b.color=color%Colors;b.note=sheet.notesUsed;
     strlcpy(b.code,code,sizeof b.code);copyText(b.name,sizeof b.name,name.c_str());strlcpy(b.formula,formula,sizeof b.formula); };
   auto note = [&](const String& v) { setNote(sheet, sheet.count - 1, v); };
   if(tmpl == Blank) {

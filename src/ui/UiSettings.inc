@@ -73,7 +73,7 @@ String settingName(int i) {
 }
 String minuteText(unsigned m) {
   if(draft.hour12) return timetext::time(m / 60, m % 60, -1, true); // as chosen on this page, also before Save
-  char b[8];
+  char b[12];
   snprintf(b, sizeof b, "%02u:%02u", m / 60, m % 60);
   return b;
 }

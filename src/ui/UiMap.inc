@@ -69,7 +69,7 @@ int mapPathBuild(const ChatMessage& m, uint64_t chat) {
   if(m.outgoing) mapPathAdd(MapPath::Sender, nullptr, 0, true);
   else mapPathAdd(MapPath::Sender, other);
   uint8_t size = (m.pathLen >> 6) + 1, hops = m.pathLen == 255 ? 0 : m.pathLen & 63;
-  for(uint8_t k = 0; k < hops && (k + 1) * size <= sizeof(m.path); k++) {
+  for(uint8_t k = 0; k < hops && (k + 1u) * size <= sizeof(m.path); k++) {
     const Peer* p = repeaterByHash(m.path + k * size, size);
     mapPathAdd(MapPath::Hop, p, k + 1);
     mapPath.hops++;

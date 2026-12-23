@@ -184,8 +184,13 @@ String Radar::json() const {
   d["lora_targets"] = counted(RadarTarget::Lora);
   d["personal"] = personal(30000);
   auto describe = [&](JsonObject o, const RadarTarget& t) {o["kind"]=kinds[t.kind];o["rssi"]=t.rssi;
-  if(t.kind==RadarTarget::Wifi)o["channel"]=t.channel;if(t.kind==RadarTarget::Ble)o["device"]=devices[t.device];
-  if(t.kind==RadarTarget::Lora){char node[17];snprintf(node,sizeof node,"%04lX%08lX",(unsigned long)(t.id>>32),(unsigned long)(t.id&0xffffffffu));o["node"]=node;}
+    if(t.kind == RadarTarget::Wifi) o["channel"] = t.channel;
+    if(t.kind == RadarTarget::Ble) o["device"] = devices[t.device];
+    if(t.kind == RadarTarget::Lora) {
+      char node[17];
+      snprintf(node, sizeof node, "%04lX%08lX", (unsigned long)(t.id >> 32), (unsigned long)(t.id & 0xffffffffu));
+      o["node"] = node;
+    }
   o["meshmesh"]=t.kind==RadarTarget::Lora||(t.kind==RadarTarget::Ble?!strncmp(t.name,"MeshCore-",9)||!strncmp(t.name,"Murmur ",7)||!strncmp(t.name,"MeshMesh ",9):!strncmp(t.name,"MM-",3));o["age_ms"]=now-t.seen; };
   JsonArray a = d["strongest"].to<JsonArray>();
   for(unsigned i = 0; i < count && i < 10; i++) describe(a.add<JsonObject>(), targets[i]);
