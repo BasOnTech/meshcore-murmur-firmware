@@ -33,7 +33,8 @@ channel "no region" (`*`) or clear the default region.
 Choosing a radio preset on the M9 ("Settings → Radio → Preset") or in the web page's Radio settings also sets the
 default region when the network of that preset has a known one: Netherlands → `nl` (`scope` in `src/mesh/RadioPresets.h`; the MeshCore preset list gives no
 regions, so this is our table). Like the other radio values it is saved with Save; other presets leave the region as
-it is.
+it is. A board that gets its radio area on install (the site installer's country, or the guess on the first start
+over earlier settings, [radio area](radio-area.md)) gets the region of its preset too, when none was set.
 
 | Where | Default region | Channel region | Search |
 |---|---|---|---|

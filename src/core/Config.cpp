@@ -168,6 +168,15 @@ void Config::load() {
   else if(p.isKey("boot")) {
     area = radioarea::guess(frequency, bandwidth, preset);
     p.putUChar("area", area);
+    // The flood region its preset brings (Netherlands: nl), as choosing the preset does, when none is set: Elecrow's
+    // factory image keeps settings in this namespace too, so a first install over it comes this way.
+    int now = radiopresets::match(*this);
+    if(!region[0] && now >= 0 && radiopresets::list[now].scope) {
+      strlcpy(region, radiopresets::list[now].scope, sizeof region);
+      regions::keyOf(region, regionKey);
+      p.putString("region", region);
+      p.putBytes("region_key", regionKey, 16);
+    }
   }
   if(!radioarea::known(area)) area = radioarea::Unset;
   if(area == radioarea::Unset) {

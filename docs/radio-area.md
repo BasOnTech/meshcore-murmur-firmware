@@ -48,7 +48,10 @@ responsible for the rules there, as with Custom values anywhere. These were chec
 - **Updating from a version without the setting** guesses the area once, so no board stops sending: the country
   of the preset chosen last when the channel fits it (Netherlands (Limburg) → Netherlands, USA - Southern
   California → United States, EU/UK → Europe, other country), else Europe for a Custom channel in its bands, else
-  Other.
+  Other. When no flood region is set, the region of the preset the channel fits comes with it (Netherlands: `nl`).
+  Elecrow's factory image keeps its settings under the same NVS name, so an install over it without an erase
+  (`pio run -t upload`, the site without "Erase") takes this path, not the new-install one: the site installer's
+  country and preset are then ignored.
 - A new install (or an erased NVS) starts without an area. The site installer can set it (see below); otherwise
   the board asks.
 
