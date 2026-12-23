@@ -9,7 +9,7 @@ lorawan radio radios hamradio ham hams amateur-radio cb cbradio pmr gmrs sdr ant
 network net coverage range signal traceroute trace path paths hops relay gateway mqtt observer observers analyzer map maps
 wardrive wardriving wardrivers firmware dev devs developers development beta admin admins ops status bridge telemetry
 sensor sensors solar battery hardware heltec rak t-deck tdeck techo lilygo seeed wio murmur elecrow homeassistant
-home-assistant aprs pota sota dx qso qrp winlink ares races skywarn offgrid off-grid
+home-assistant aprs pota sota dx qso qrp winlink ares races skywarn offgrid off-grid ttt
 # General talk
 chat chats general public local open all main lobby hello hi welcome random offtopic off-topic talk social community
 group family friends neighbors neighbours neighborhood neighbourhood meet meetup meetups events event party club team
