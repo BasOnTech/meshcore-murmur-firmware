@@ -10,8 +10,8 @@ OUT=${1:?OUT}
 DEF="-DARDUINO=10819 -DMM_UI_PREVIEW=1 -DMAX_CONTACTS=192 -DMAX_GROUP_CHANNELS=8 -DENV_INCLUDE_GPS=1 -DFILESYSTEM=PreviewLittleFs \
  -DARDUINOJSON_ENABLE_PROGMEM=0 -DARDUINOJSON_ENABLE_ARDUINO_STREAM=0 -DARDUINOJSON_ENABLE_ARDUINO_PRINT=0 \
  -DARDUINOJSON_ENABLE_STD_STRING=0 -DARDUINOJSON_ENABLE_STD_STREAM=0 $SAN"
-INC="-I$ROOT/tests/companion/shim -I$ROOT/tools/ui_preview/shim -I$ROOT/src -I$LIB/ArduinoJson/src -I$ROOT/lib/MeshCore/src \
- -I$ROOT/lib/MeshCore/src/ed25519 -I$LIB/Crypto -I$ROOT/lib/CayenneLPP/src"
+INC="-I$ROOT/tests/companion/shim -I$ROOT/tools/ui_preview/shim -I$ROOT/src -isystem $LIB/ArduinoJson/src -I$ROOT/lib/MeshCore/src \
+ -I$ROOT/lib/MeshCore/src/ed25519 -isystem $LIB/Crypto -I$ROOT/lib/CayenneLPP/src"
 export CPATH="$LIB/Adafruit GFX Library/src:$LIB/U8g2_for_Adafruit_GFX/src" # Hardware.h draws: folders with spaces
 B=$(mktemp -d);trap 'rm -rf "$B"' EXIT
 cxx(){ c++ -std=gnu++17 -O1 -w $DEF $INC -include LittleFS.h -c "$1" -o "$B/$(echo "$1" | tr '/ ' '__').o"; }
