@@ -72,7 +72,8 @@ void describe(const mesh::Packet* p, Entry& e) {
         uint8_t h[32];
         mesh::Utils::sha256(h, 32, meshRadio.channelList[i].secret, 16);
         if(h[0] == pl[0]) {
-          who = "#" + String(meshRadio.channelList[i].name);
+          const char* name = meshRadio.channelList[i].name; // a hashtag channel's name has its '#' already
+          who = name[0] == '#' ? String(name) : "#" + String(name);
           break;
         }
       }
