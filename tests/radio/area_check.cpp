@@ -114,6 +114,12 @@ int main() {
     radiopresets::areaChanged(c, UnitedKingdom);
     expect(!strcmp(c.region, "ams"), "a typed region stays");
   }
+  {
+    Config c; // a new install: Netherlands chosen first brings region nl
+    c.area = Netherlands;
+    radiopresets::areaChanged(c, Unset);
+    expect(!strcmp(c.region, "nl"), "a new install in the Netherlands: region nl");
+  }
   // Time zones: an updated board in Europe moves from its winter or summer offset to its zone; elsewhere, or with
   // another offset, it keeps the fixed one. A new install takes the zone its country implies, when it has one.
   expect(zones::migrate(Netherlands, 60) == zones::CentralEurope && zones::migrate(Netherlands, 120) == zones::CentralEurope, "NL +60/+120: Central Europe");
