@@ -186,15 +186,21 @@ void Radar::mergeScan(const uint8_t* mac, const char* ssid, uint8_t security, in
   t->seen = now;
   wardrive::wifi(mac, t->name, channel, security, rssi);
 }
-// LoRa strength means the node itself only for packets heard directly (zero hops).
+// LoRa strength means the node itself only for packets heard directly (zero hops). Nodes stay where they are in the
+// table, which keeps their average and the order of the list.
 void Radar::refreshLora(uint32_t now) {
-  unsigned n = 0;
-  for(unsigned i = 0; i < count; i++)
-    if(targets[i].kind != RadarTarget::Lora) targets[n++] = targets[i];
-  count = n;
+  auto direct = [now](const Peer& p) { return p.heard && !p.hops && now - p.seen <= 1800000; };
+  if(!held()) {
+    unsigned n = 0;
+    for(unsigned i = 0; i < count; i++) {
+      const Peer* p = targets[i].kind == RadarTarget::Lora ? meshRadio.findContact(targets[i].id) : nullptr;
+      if(targets[i].kind != RadarTarget::Lora || (p && direct(*p))) targets[n++] = targets[i];
+    }
+    count = n;
+  }
   for(unsigned i = 0; i < meshRadio.peerCount; i++) {
     const Peer& p = meshRadio.peers[i];
-    if(!p.heard || p.hops || now - p.seen > 1800000) continue;
+    if(!direct(p)) continue;
     RadarTarget* t = upsert(RadarTarget::Lora, p.id);
     if(!t) break;
     strlcpy(t->name, p.name, sizeof(t->name));

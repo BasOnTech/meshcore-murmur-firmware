@@ -22,6 +22,9 @@ struct RadarTarget {
   uint16_t vendor = 0xffff;
   int8_t rssi = -127;
   uint32_t seen = 0;
+  // Place in the list: `level` averages rssi over a few seconds, `rank` follows it in steps (Radar::sort).
+  // 1: no reading yet.
+  float level = 1, rank = 1;
 };
 class Radar {
  public:
@@ -86,7 +89,13 @@ class Radar {
   // Target table and statistics (src/apps/RadarModel.cpp, also linked by the host preview).
   RadarTarget* upsert(RadarTarget::Kind kind, uint64_t id);
   void prune(uint32_t now);
-  void sort();
+  void sort(); // every 500 ms
+  // Picking from the list: for HoldTime after the last press no row moves or leaves, new targets go to the end.
+  static constexpr uint32_t HoldTime = 5000, LostAfter = 20000;
+  void hold();
+  void letGo() { holding = false; }
+  bool held() const;
+  static bool lost(const RadarTarget& t, uint32_t now) { return t.kind != RadarTarget::Lora && now - t.seen >= LostAfter; }
   void addSample(int rssi, uint32_t at);
   void reset();
   static RadarTarget::Device classify(uint16_t appearance, const uint8_t* maker, size_t makerSize);
@@ -130,7 +139,8 @@ class Radar {
   void csiTick(uint32_t now);
   int8_t history[HistorySize] = {}, recent[5] = {};
   int8_t trendState = 0, candidate = 0;
-  uint32_t candidateAt = 0;
+  uint32_t candidateAt = 0, heldAt = 0;
+  bool holding = false;
   bool scanning = false, sniffing = false, bleScanning = false;
   uint32_t lastSweep = 0, scanAt = 0, windowAt = 0, rateAt = 0, rateFrames = 0, loraSeen = 0, loraAt = 0;
   int32_t windowSum = 0;

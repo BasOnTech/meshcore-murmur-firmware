@@ -12,6 +12,7 @@ sh "$ROOT/tests/core/commands_check.sh"
 sh "$ROOT/tests/core/config_check.sh"
 sh "$ROOT/tests/channels/names_check.sh"
 sh "$ROOT/tests/ui/theme_check.sh"
+sh "$ROOT/tests/radar/order_check.sh"
 python3 "$ROOT/tests/time/zone_check.py"
 python3 "$ROOT/tests/shared/text_check.py" # needs node
 sh "$ROOT/tests/chess/rating_check.sh"

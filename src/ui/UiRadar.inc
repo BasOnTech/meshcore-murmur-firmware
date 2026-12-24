@@ -12,7 +12,8 @@ void scopeSelect(int i) {
   scopeKind = radar.targets[i].kind;
 }
 // Until the user moves it, the selection stays on the strongest signal; then it follows its target
-// through re-sorting, and a vanished target passes it back to the strongest.
+// through re-sorting, and a vanished target passes it back to the strongest. Up and Down hold the order of the
+// list for 5 s (Radar::hold); a row whose signal is lost meanwhile stays, dimmed.
 int scopeSelected() {
   if(!scopeManual && radar.count) {
     scopeSelect(0);
@@ -115,10 +116,13 @@ void drawScope() {
     const RadarTarget& r = radar.targets[i];
     int y = 40 + (i - first) * 22;
     bool focus = i == sel;
+    bool lost = radar.held() && Radar::lost(r, now);
+    uint16_t color = lost ? textSubtle : focus ? textPrimary
+                                               : textMuted;
     if(focus) selectRow(190, y, 124, 20, radiusRowCompact);
-    d.fillCircle(199, y + 10, 3, rgb(targetHue(r)));
-    text(206, y + 14, fit(targetName(r), 76), focus ? textPrimary : textMuted);
-    textRight(310, y + 14, String(int(r.rssi)), focus ? textPrimary : textMuted, bold);
+    d.fillCircle(199, y + 10, 3, lost ? graphicSubtle : rgb(targetHue(r)));
+    text(206, y + 14, fit(targetName(r), 76), color);
+    textRight(310, y + 14, lost ? String("--") : String(int(r.rssi)), color, bold);
   }
   String state = wifiState();
   if(!state.length()) state = bleState();
@@ -289,6 +293,7 @@ bool radarKey(int key) {
   if(page == Scope && (key == KeyUp || key == KeyDown)) {
     int i = scopeSelected();
     scopeManual = true;
+    radar.hold();
     if(radar.count) scopeSelect(listMove(i, radar.count, key));
     return true;
   }

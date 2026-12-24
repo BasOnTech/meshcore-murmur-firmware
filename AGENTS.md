@@ -437,6 +437,9 @@ receiver). Rules found on hardware:
 - Wi-Fi scanning goes through `src/net/WifiScan.cpp` (`esp_wifi_scan_start` with a zeroed configuration): since
   Arduino 3 the `WiFi` class sets `WIFI_SCAN_DONE_BIT` and keeps results only for its own `scanNetworks()`, so the end
   comes from our SCAN_DONE handler and the records from the driver. A sweep takes ~4.8 s on the M9 with ESP-IDF 6.
+- The order of the list (`Radar::sort`): by an averaged RSSI in 6 dB steps, never the raw reading; Up/Down (Heltec: Next
+  signal) hold every row for 5 s after the last press (`Radar::hold`; a lost signal stays, dimmed on the M9). Check
+  `tests/radar/order_check.sh`.
 - The CSI beacon: ESP-NOW, OFDM 6 Mbit/s, channel 1 (MCS0 frames did not go on air); when stopping the beacon restore
   the default rate, otherwise CSI on reception on the same board "freezes".
 - USB `radar` does not output other people's network names or Bluetooth addresses; `radar web` outputs the names,

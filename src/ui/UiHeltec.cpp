@@ -494,6 +494,7 @@ void showPage(int next) {
   if(page == FolderPage) folderAt = next >> 8;
   if(page == Signals) {
     signalManual = false;
+    radar.letGo();
     radar.open();
   } else if(!webRadarActive() && !wardrive::holdsRadar()) radar.close();
   if(page == QuickPage) {
@@ -1522,6 +1523,7 @@ void run(Act a) {
   case ActNextSignal: {
     int i = shownSignal();
     signalManual = true;
+    radar.hold(); // the next one is the row below, also after the menu
     if(i >= 0) {
       i = (i + 1) % radar.count;
       signalId = radar.targets[i].id;

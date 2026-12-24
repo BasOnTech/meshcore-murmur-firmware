@@ -1270,7 +1270,10 @@ void change(Page next, bool back = false) {
   if(next != Chat && next != ChatMenu) linkedTo = 0;
   if(next == Chat && page != ChatMenu) chatPicked = false; // the message menu returns to its pick
   bool radarPage = next == Scope || next == Homing || next == Motion;
-  if(radarPage && page != Scope && page != Homing && page != Motion) scopeManual = false;
+  if(radarPage && page != Scope && page != Homing && page != Motion) {
+    scopeManual = false;
+    radar.letGo();
+  }
   if(radarPage) radar.open();
   else if(!webRadarActive() && !wardrive::holdsRadar()) radar.close();
   if(radarPage || !webRadarActive()) radar.setCsi(next != Motion ? Radar::CsiOff : csiBeaconRole ? Radar::CsiBeacon
