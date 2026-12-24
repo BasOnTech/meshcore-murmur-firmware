@@ -84,7 +84,7 @@ void drawScopeDetails(const RadarTarget& r, uint32_t now) {
   const int x = 8, w = 104;
   String rows[3];
   unsigned n = wrap(targetName(r), rows, 3, w, bold);
-  int y = 142;
+  int y = 147;
   for(unsigned i = 0; i < n; i++, y += 14) text(x, y, fit(rows[i], w, bold), textPrimary, bold);
   y += 1;
   auto line = [&](const String& s, uint16_t color) {
