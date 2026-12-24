@@ -429,10 +429,17 @@ key(0xb7);key(0xb6);shot("map-browse");maps.webTiles=214;maps.webMinZoom=6;maps.
    for(int i=1;i<=5;i++){openList(i);key(13);if(uiStatus().indexOf(want)>=0){shot("chess-rated-result");break;}}
    key(0x82);tile("chess");key(13);key(13);shot("chess-pick-rated");key(0x86);key(0x82);}
   // Locked: a challenge arrives; its card stands above the messages, without names when details are off,
-  // and holding OK unlocks straight into the game.
+  // OK then MNU unlocks straight into the game; a hold and OK then MSG leave the game alone.
   key(0x88);sayId(5,"Linda",0x5C3E,"new b · Murmur chess");tick();shot("locked-chess");
   config.lockDetails=false;tick();shot("locked-chess-hidden");config.lockDetails=true;
-  key(0xa3);if(uiStatus().indexOf("\"chess_game\":\"5C3E\"")<0||uiStatus().indexOf("\"locked\":false")<0){printf("FAIL hold on the locked chess card: %s\n",uiStatus().c_str());exit(1);}key(0x86);key(0x82);
+  {auto want=[](const char* s,const char* what){if(uiStatus().indexOf(s)<0){printf("FAIL %s: %s\n",what,uiStatus().c_str());exit(1);}};
+   auto pair=[](int k){fakeMillis+=1500;uiKey(13);fakeMillis+=300;uiKey(k);tick();};
+   key(0x83);want("\"locked\":true","MNU alone unlocked");key(0x81);want("\"locked\":true","MSG alone unlocked");
+   key(0xa3);want("\"locked\":false","hold with a game waiting");want("\"page\":\"home\"","hold left the page");
+   key(0x88);pair(13);want("\"locked\":false","OK twice with a game waiting");want("\"page\":\"home\"","OK twice left the page");
+   key(0x88);pair(0x81);want("\"locked\":false","OK then MSG");want("\"page\":\"threads\"","OK then MSG opens Chats");key(0x82);
+   key(0x88);pair(0x83);want("\"locked\":false","OK then MNU");want("\"chess_game\":\"5C3E\"","OK then MNU opens the game");}
+  key(0x86);key(0x82);
   // Swiss tournament, organiser side: the wizard with six contacts, everyone joins, the start comes by
   // itself; four rounds with the reports of both players, then the checks of the pairings and standings.
   // Boards: finished games nobody opened give their place to a new game, the oldest settled first; a finished

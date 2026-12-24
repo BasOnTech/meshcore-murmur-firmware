@@ -155,8 +155,10 @@ void drawLocked() {
                                                        : t("Radio error"),
                              meshRadio.ready ? textSubtle : bad, small);
   icon(IcLock, 160, chess && n ? 210 : 200, chess && n ? 6 : 7, iconMuted);
-  if(hardware.micKey) footer({{"OK", chess ? t("Twice or hold: the game") : t("Twice or hold: unlock")}, {"MIC", t("Lock")}});
-  else footer({{"OK", chess ? t("Twice or hold: the game") : t("Twice or hold: unlock")}});
+  // OK and a second key within a second (uiKey); a server has neither chats nor games.
+  if(config.role != RoleNormal) footer({{"OK", t("Twice or hold: unlock")}});
+  else if(chess) footer({{"OK", t("Twice: unlock")}, {"OK+MSG", t("Chats")}, {"OK+MNU", t("Game")}});
+  else footer({{"OK", t("Twice or hold: unlock")}, {"OK+MSG", t("Chats")}});
 }
 // OK on module health: the crypto self-test with a beep, or, on storage left by another firmware, creating ours
 // after a second OK.

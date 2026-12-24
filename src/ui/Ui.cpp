@@ -2076,17 +2076,22 @@ void uiKey(int key) {
   wakeOnly = false;
   dirty = true;
   keyed = true;
-  if(locked) { // a hold (timed by the M9 keyboard controller, not by us) or two OK presses within a second unlock
+  if(locked) { // a hold (timed by the M9 keyboard controller, not by us) or OK and a second key within a second unlock
     static uint32_t firstOk = 0;
-    bool twice = key == Enter && firstOk && millis() - firstOk < 1000;
-    firstOk = key == Enter && !twice ? millis() : 0;
-    if(key == KeyHold || twice) {
+    bool second = firstOk && millis() - firstOk < 1000;
+    firstOk = key == Enter && !second ? millis() : 0;
+    if(key == KeyHold || (second && key == Enter)) { // back to the page that was open, also when a game waits
       locked = false;
-      int game = lockGame();
-      if(game == 1) chessEnter(const_cast<ChessMatch*>(lockChess()));
-      else if(game == 2) duelEnter(const_cast<Duel*>(lockDuel()));
+      return;
     }
-    return;
+    int game = second && key == KeyAt ? lockGame() : 0;
+    if(!game && !(second && key == KeyMsg)) return;
+    locked = editing = false;
+    if(game) {
+      if(game == 1) chessEnter(const_cast<ChessMatch*>(lockChess()));
+      else duelEnter(const_cast<Duel*>(lockDuel()));
+      return;
+    } // OK, MSG: on to the chats, as MSG does on any page
   }
   if(asleep) return;
   if(key == KeyMic || (key == KeyHold && !hardware.micKey && page != Chat)) {

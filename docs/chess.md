@@ -250,7 +250,8 @@ The page polls the device every 3 s.
 - Lock screen: a game card above the messages card — the opponent, their move and the state
   (“Challenges you: you play Black”), with “more: N” on the right when other games wait for a move.
   It shows the game with the latest unseen news, otherwise the newest game waiting for a move.
-  Holding OK unlocks and opens that game at once. The “Lock screen” setting (`lock_details`,
+  OK then MNU within a second unlocks and opens that game; OK twice (or held) only unlocks, back to
+  the page that was open, and OK then MSG opens Chats, with or without a game waiting. The “Lock screen” setting (`lock_details`,
   “Screen & device”, web page): “Hidden” leaves “Chess · N games wait” and “Unlock to read”
   without names, moves and senders.
 - Heltec V4: a “Chess” window with the same text, three LED flashes, the screen

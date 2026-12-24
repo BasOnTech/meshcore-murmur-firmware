@@ -95,9 +95,9 @@
   unsigned n=2;for(int s=0;s<sea::Ships;s++)for(int k=0;k<sea::Lengths[s];k++){sea::cellName(s2->home.fleet.cell(s,k),c);char b2[16];snprintf(b2,sizeof b2,"%u %s",++n,c);say(s2,b2);}}
  must(s2->state==Duel::Over&&s2->result==Duel::Lost,"the fleet is sunk: lost");shot("m9-sea-lost-wait");
  {char f[64];theirs.text(f,sizeof f);std::string b=std::string("fleet ")+f;say(s2,b.c_str());}must(s2->revealed&&!s2->fair,"their fleet does not match");tick();shot("m9-sea-lost");
- // News on the locked screen: hold opens the game.
+ // News on the locked screen: OK then MNU opens the game.
  {char t[64];snprintf(t,sizeof t,"\xf0\x9f\x8f\x81%04X new b",0x7C3E);key(0x88);duels.receive(peerId(5),peer(5).name,t);tick();shot("m9-lock-duel");
-  key(0xa3);must(has("\"page\":\"checkers_board\"")&&has("\"duel_game\":\"7C3E\""),"hold opens the game");key(0x08);must(duels.find(0x7C3E)->state==Duel::Over,"DEL declines");}
+  fakeMillis+=1500;uiKey(13);fakeMillis+=300;uiKey(0x83);tick();must(has("\"page\":\"checkers_board\"")&&has("\"duel_game\":\"7C3E\""),"OK then MNU opens the game");key(0x08);must(duels.find(0x7C3E)->state==Duel::Over,"DEL declines");}
  // The node card: Play, the games, then the contact choice with this contact selected; BACK returns to the card.
  nodeCard(0);must(has("\"page\":\"node\""),"node card");key(0xb7);must(has("\"action\":1"),"Play is the second action");shot("m9-node");
  key(13);must(has("\"play_menu\":true"),"Play opens the games");key(0xb6);shot("m9-node-play");key(13);

@@ -5,7 +5,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:180: notice(passed ? t(\"Encryption test passed\") : t(\"Encryption test failed\"), passed ? ok : bad);"
+   "src/ui/UiSystem.inc:182: notice(passed ? t(\"Encryption test passed\") : t(\"Encryption test failed\"), passed ? ok : bad);"
   ]
  },
  "005ef20f": {
@@ -255,7 +255,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1525: note = t(\"Sheet delivered to \") + out.name;"
+   "src/games/dice/Dice.cpp:1526: note = t(\"Sheet delivered to \") + out.name;"
   ]
  },
  "03c084c1": {
@@ -363,7 +363,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:983: String names[6] = {t(\"STR\"), t(\"DEX\"), t(\"CON\"), t(\"INT\"), t(\"WIS\"), t(\"CHA\")};"
+   "src/games/dice/Dice.cpp:984: String names[6] = {t(\"STR\"), t(\"DEX\"), t(\"CON\"), t(\"INT\"), t(\"WIS\"), t(\"CHA\")};"
   ]
  },
  "053adcaa": {
@@ -483,7 +483,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:989: add(Track, Whole, Circle, Plain, \"hp\", t(\"Hit points\"), 10, 10, \"\", 0);"
+   "src/games/dice/Dice.cpp:990: add(Track, Whole, Circle, Plain, \"hp\", t(\"Hit points\"), 10, 10, \"\", 0);"
   ]
  },
  "06f83ff2": {
@@ -652,7 +652,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1000: String skillName[18] = {t(\"Acrobatics\"), t(\"Animal Handling\"), t(\"Arcana\"), t(\"Athletics\"), t(\"Deception\"),"
+   "src/games/dice/Dice.cpp:1001: String skillName[18] = {t(\"Acrobatics\"), t(\"Animal Handling\"), t(\"Arcana\"), t(\"Athletics\"), t(\"Deception\"),"
   ]
  },
  "08c14359": {
@@ -661,7 +661,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1028: String low[12] = {t(\"Education\"), t(\"Wits\"), t(\"Attention\"), t(\"Intuition\"), t(\"Inspiration\"), t(\"Charisma\"),"
+   "src/games/dice/Dice.cpp:1029: String low[12] = {t(\"Education\"), t(\"Wits\"), t(\"Attention\"), t(\"Intuition\"), t(\"Inspiration\"), t(\"Charisma\"),"
   ]
  },
  "08c8675d": {
@@ -771,8 +771,8 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:988: add(Stat, Quarter, Hexagon, Plain, \"spd\", t(\"Speed\"), 30, 0, \"\", 10);",
-   "src/games/dice/Dice.cpp:1048: add(Stat, Quarter, Hexagon, Plain, \"spd\", t(\"Speed\"), 3, 0, \"\", 3);"
+   "src/games/dice/Dice.cpp:989: add(Stat, Quarter, Hexagon, Plain, \"spd\", t(\"Speed\"), 30, 0, \"\", 10);",
+   "src/games/dice/Dice.cpp:1049: add(Stat, Quarter, Hexagon, Plain, \"spd\", t(\"Speed\"), 3, 0, \"\", 3);"
   ]
  },
  "0a77a91f": {
@@ -973,7 +973,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:995: note(t(\"Melee: STR + proficiency. Finesse or ranged: change @str to @dex.\"));"
+   "src/games/dice/Dice.cpp:996: note(t(\"Melee: STR + proficiency. Finesse or ranged: change @str to @dex.\"));"
   ]
  },
  "0cf72110": {
@@ -1625,7 +1625,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1622: note = t(\"Character sheet from \") + offer.from + \": \" + offer.name;"
+   "src/games/dice/Dice.cpp:1623: note = t(\"Character sheet from \") + offer.from + \": \" + offer.name;"
   ]
  },
  "147eb74c": {
@@ -1652,7 +1652,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:992: add(Pips, Third, Circle, Plain, \"dsf\", t(\"Death: fails\"), 0, 3, \"\", 0);"
+   "src/games/dice/Dice.cpp:993: add(Pips, Third, Circle, Plain, \"dsf\", t(\"Death: fails\"), 0, 3, \"\", 0);"
   ]
  },
  "151aae7d": {
@@ -1766,7 +1766,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1028: String low[12] = {t(\"Education\"), t(\"Wits\"), t(\"Attention\"), t(\"Intuition\"), t(\"Inspiration\"), t(\"Charisma\"),"
+   "src/games/dice/Dice.cpp:1029: String low[12] = {t(\"Education\"), t(\"Wits\"), t(\"Attention\"), t(\"Intuition\"), t(\"Inspiration\"), t(\"Charisma\"),"
   ]
  },
  "16fc1c76": {
@@ -1887,7 +1887,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1027: String mid[6] = {t(\"Intellect\"), t(\"Perception\"), t(\"Empathy\"), t(\"Will\"), t(\"Strength\"), t(\"Agility\")};"
+   "src/games/dice/Dice.cpp:1028: String mid[6] = {t(\"Intellect\"), t(\"Perception\"), t(\"Empathy\"), t(\"Will\"), t(\"Strength\"), t(\"Agility\")};"
   ]
  },
  "189dd283": {
@@ -1914,7 +1914,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1001: t(\"History\"), t(\"Insight\"), t(\"Intimidation\"), t(\"Investigation\"), t(\"Medicine\"), t(\"Nature\"),"
+   "src/games/dice/Dice.cpp:1002: t(\"History\"), t(\"Insight\"), t(\"Intimidation\"), t(\"Investigation\"), t(\"Medicine\"), t(\"Nature\"),"
   ]
  },
  "18ac79a2": {
@@ -2211,7 +2211,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:168: notice(t(\"OK again: erase old data\"), warn);"
+   "src/ui/UiSystem.inc:170: notice(t(\"OK again: erase old data\"), warn);"
   ]
  },
  "1b68d598": {
@@ -2291,7 +2291,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:986: add(Stat, Quarter, Shield, Plain, \"ac\", t(\"Armor class\"), 10, 0, \"10+@dex\", 4);"
+   "src/games/dice/Dice.cpp:987: add(Stat, Quarter, Shield, Plain, \"ac\", t(\"Armor class\"), 10, 0, \"10+@dex\", 4);"
   ]
  },
  "1c3eeb68": {
@@ -2599,8 +2599,8 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1533: note = t(\"Sheet not delivered to \") + out.name;",
-   "src/games/dice/Dice.cpp:1598: note = t(\"Sheet not delivered to \") + out.name;"
+   "src/games/dice/Dice.cpp:1534: note = t(\"Sheet not delivered to \") + out.name;",
+   "src/games/dice/Dice.cpp:1599: note = t(\"Sheet not delivered to \") + out.name;"
   ]
  },
  "1ef1a04a": {
@@ -3019,7 +3019,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:2501: textCenter(160, top + 10 * s + 40, String(t(\"Charging\")) + (mv ? \" \" + String(pct) + \"%\" : \"\"), textPrimary, big);",
+   "src/ui/Ui.cpp:2506: textCenter(160, top + 10 * s + 40, String(t(\"Charging\")) + (mv ? \" \" + String(pct) + \"%\" : \"\"), textPrimary, big);",
    "src/ui/UiBattery.inc:38: String rate = external         ? t(\"Charging\")"
   ]
  },
@@ -3169,7 +3169,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1001: t(\"History\"), t(\"Insight\"), t(\"Intimidation\"), t(\"Investigation\"), t(\"Medicine\"), t(\"Nature\"),"
+   "src/games/dice/Dice.cpp:1002: t(\"History\"), t(\"Insight\"), t(\"Intimidation\"), t(\"Investigation\"), t(\"Medicine\"), t(\"Nature\"),"
   ]
  },
  "2697628b": {
@@ -3628,7 +3628,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:2190: } else notice(t(\"Name: 1-24 UTF-8 bytes\"), bad);",
+   "src/ui/Ui.cpp:2195: } else notice(t(\"Name: 1-24 UTF-8 bytes\"), bad);",
    "src/ui/UiChat.inc:564: notice(t(\"Name: 1-24 UTF-8 bytes\"), bad);"
   ]
  },
@@ -3638,7 +3638,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1043: add(Track, Third, Circle, Plain, \"san\", t(\"Sanity\"), 6, 0, \"@mind+@emo\", 9);"
+   "src/games/dice/Dice.cpp:1044: add(Track, Third, Circle, Plain, \"san\", t(\"Sanity\"), 6, 0, \"@mind+@emo\", 9);"
   ]
  },
  "2c0b6928": {
@@ -3812,7 +3812,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:996: add(Ability, Half, Circle, Plain, \"\", t(\"Damage\"), 0, 0, \"1d8+@str\", 0);"
+   "src/games/dice/Dice.cpp:997: add(Ability, Half, Circle, Plain, \"\", t(\"Damage\"), 0, 0, \"1d8+@str\", 0);"
   ]
  },
  "2e05e936": {
@@ -3978,7 +3978,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:2247: notice(sent ? t(\"Node announced\") : t(\"Announcement failed\"), sent ? ok : bad);",
+   "src/ui/Ui.cpp:2252: notice(sent ? t(\"Node announced\") : t(\"Announcement failed\"), sent ? ok : bad);",
    "src/ui/UiHeltec.cpp:1449: case ActAdvert: notice(meshRadio.sendHello() ? t(\"Node announced\") : t(\"Announcement failed\")); break;"
   ]
  },
@@ -4035,7 +4035,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1050: add(Header, Whole, Circle, Plain, \"\", t(\"Skills and talents\"), 0, 0, \"\", 0);"
+   "src/games/dice/Dice.cpp:1051: add(Header, Whole, Circle, Plain, \"\", t(\"Skills and talents\"), 0, 0, \"\", 0);"
   ]
  },
  "32511f49": {
@@ -4053,7 +4053,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1029: t(\"Composure\"), t(\"Leadership\"), t(\"Physique\"), t(\"Endurance\"), t(\"Fine motor\"), t(\"Body control\")};"
+   "src/games/dice/Dice.cpp:1030: t(\"Composure\"), t(\"Leadership\"), t(\"Physique\"), t(\"Endurance\"), t(\"Fine motor\"), t(\"Body control\")};"
   ]
  },
  "32887d22": {
@@ -4116,7 +4116,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1028: String low[12] = {t(\"Education\"), t(\"Wits\"), t(\"Attention\"), t(\"Intuition\"), t(\"Inspiration\"), t(\"Charisma\"),"
+   "src/games/dice/Dice.cpp:1029: String low[12] = {t(\"Education\"), t(\"Wits\"), t(\"Attention\"), t(\"Intuition\"), t(\"Inspiration\"), t(\"Charisma\"),"
   ]
  },
  "330ad5a5": {
@@ -4179,7 +4179,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:983: String names[6] = {t(\"STR\"), t(\"DEX\"), t(\"CON\"), t(\"INT\"), t(\"WIS\"), t(\"CHA\")};"
+   "src/games/dice/Dice.cpp:984: String names[6] = {t(\"STR\"), t(\"DEX\"), t(\"CON\"), t(\"INT\"), t(\"WIS\"), t(\"CHA\")};"
   ]
  },
  "3368e695": {
@@ -4492,7 +4492,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:990: add(Pips, Third, Circle, Plain, \"hd\", t(\"Hit dice\"), 1, 1, \"\", 2);"
+   "src/games/dice/Dice.cpp:991: add(Pips, Third, Circle, Plain, \"hd\", t(\"Hit dice\"), 1, 1, \"\", 2);"
   ]
  },
  "376c2317": {
@@ -5111,7 +5111,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1052: note(t(\"A skill: the die of its stat plus the skill's level (3 at the start, 7 at most).\"));"
+   "src/games/dice/Dice.cpp:1053: note(t(\"A skill: the die of its stat plus the skill's level (3 at the start, 7 at most).\"));"
   ]
  },
  "3fe8460a": {
@@ -5165,7 +5165,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:983: String names[6] = {t(\"STR\"), t(\"DEX\"), t(\"CON\"), t(\"INT\"), t(\"WIS\"), t(\"CHA\")};"
+   "src/games/dice/Dice.cpp:984: String names[6] = {t(\"STR\"), t(\"DEX\"), t(\"CON\"), t(\"INT\"), t(\"WIS\"), t(\"CHA\")};"
   ]
  },
  "407b33f2": {
@@ -5270,7 +5270,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1046: add(Stat, Quarter, Diamond, Plain, \"lvl\", t(\"Level\"), 3, 0, \"(@mind+@emo+@body)/3\", 10);"
+   "src/games/dice/Dice.cpp:1047: add(Stat, Quarter, Diamond, Plain, \"lvl\", t(\"Level\"), 3, 0, \"(@mind+@emo+@body)/3\", 10);"
   ]
  },
  "41ae3d10": {
@@ -5298,7 +5298,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1000: String skillName[18] = {t(\"Acrobatics\"), t(\"Animal Handling\"), t(\"Arcana\"), t(\"Athletics\"), t(\"Deception\"),"
+   "src/games/dice/Dice.cpp:1001: String skillName[18] = {t(\"Acrobatics\"), t(\"Animal Handling\"), t(\"Arcana\"), t(\"Athletics\"), t(\"Deception\"),"
   ]
  },
  "41f59644": {
@@ -5325,7 +5325,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1026: String top[3] = {t(\"Mind\"), t(\"Emotions\"), t(\"Body\")};"
+   "src/games/dice/Dice.cpp:1027: String top[3] = {t(\"Mind\"), t(\"Emotions\"), t(\"Body\")};"
   ]
  },
  "423b6110": {
@@ -5380,7 +5380,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1026: String top[3] = {t(\"Mind\"), t(\"Emotions\"), t(\"Body\")};"
+   "src/games/dice/Dice.cpp:1027: String top[3] = {t(\"Mind\"), t(\"Emotions\"), t(\"Body\")};"
   ]
  },
  "428b2d80": {
@@ -5702,7 +5702,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1057: add(Note, Whole, Circle, Plain, \"\", t(\"Rolls\"), 0, 0, \"\", 0);"
+   "src/games/dice/Dice.cpp:1058: add(Note, Whole, Circle, Plain, \"\", t(\"Rolls\"), 0, 0, \"\", 0);"
   ]
  },
  "46dd80ed": {
@@ -5756,7 +5756,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1002: t(\"Perception\"), t(\"Performance\"), t(\"Religion\"), t(\"Sleight of Hand\"), t(\"Stealth\"),"
+   "src/games/dice/Dice.cpp:1003: t(\"Perception\"), t(\"Performance\"), t(\"Religion\"), t(\"Sleight of Hand\"), t(\"Stealth\"),"
   ]
  },
  "48707a29": {
@@ -5881,7 +5881,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:993: add(Header, Whole, Circle, Plain, \"\", t(\"Attacks\"), 0, 0, \"\", 0);"
+   "src/games/dice/Dice.cpp:994: add(Header, Whole, Circle, Plain, \"\", t(\"Attacks\"), 0, 0, \"\", 0);"
   ]
  },
  "4999f963": {
@@ -6229,8 +6229,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:2480: if(config.lang != LangEn && (value.startsWith(\"Radio TX error\") || value.startsWith(\"TX failed\"))) return tr(\"Radio TX error\");",
-   "src/ui/Ui.cpp:2531: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
+   "src/ui/Ui.cpp:2485: if(config.lang != LangEn && (value.startsWith(\"Radio TX error\") || value.startsWith(\"TX failed\"))) return tr(\"Radio TX error\");",
+   "src/ui/Ui.cpp:2536: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
    "src/ui/UiHeltec.cpp:2670: notice(e.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(e.message.destination) ? t(\"No repeat heard\")"
   ]
  },
@@ -6267,7 +6267,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:991: add(Pips, Third, Circle, Plain, \"dss\", t(\"Death: saves\"), 0, 3, \"\", 12);"
+   "src/games/dice/Dice.cpp:992: add(Pips, Third, Circle, Plain, \"dss\", t(\"Death: saves\"), 0, 3, \"\", 12);"
   ]
  },
  "4d109126": {
@@ -6305,7 +6305,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:2477: if(value == \"Queued: waiting for delivery\") return tr(\"Queued: waiting for delivery\");"
+   "src/ui/Ui.cpp:2482: if(value == \"Queued: waiting for delivery\") return tr(\"Queued: waiting for delivery\");"
   ]
  },
  "4d7ef753": {
@@ -6681,7 +6681,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1003: t(\"Persuasion\"), t(\"Survival\")};"
+   "src/games/dice/Dice.cpp:1004: t(\"Persuasion\"), t(\"Survival\")};"
   ]
  },
  "5235c000": {
@@ -6852,7 +6852,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:2531: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
+   "src/ui/Ui.cpp:2536: notice(notification.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(notification.message.destination) ? t(\"No repeat heard\")",
    "src/ui/UiHeltec.cpp:2670: notice(e.kind == notifications::TxError ? t(\"Radio TX error\") : channels::isChannel(e.message.destination) ? t(\"No repeat heard\")"
   ]
  },
@@ -6919,8 +6919,8 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:158: if(hardware.micKey) footer({{\"OK\", chess ? t(\"Twice or hold: the game\") : t(\"Twice or hold: unlock\")}, {\"MIC\", t(\"Lock\")}});",
-   "src/ui/UiSystem.inc:159: else footer({{\"OK\", chess ? t(\"Twice or hold: the game\") : t(\"Twice or hold: unlock\")}});"
+   "src/ui/UiSystem.inc:159: if(config.role != RoleNormal) footer({{\"OK\", t(\"Twice or hold: unlock\")}});",
+   "src/ui/UiSystem.inc:161: else footer({{\"OK\", t(\"Twice or hold: unlock\")}, {\"OK+MSG\", t(\"Chats\")}});"
   ]
  },
  "54ddde90": {
@@ -7911,7 +7911,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:983: String names[6] = {t(\"STR\"), t(\"DEX\"), t(\"CON\"), t(\"INT\"), t(\"WIS\"), t(\"CHA\")};"
+   "src/games/dice/Dice.cpp:984: String names[6] = {t(\"STR\"), t(\"DEX\"), t(\"CON\"), t(\"INT\"), t(\"WIS\"), t(\"CHA\")};"
   ]
  },
  "602b32ed": {
@@ -7969,8 +7969,8 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:987: add(Stat, Quarter, Diamond, Bonus, \"init\", t(\"Initiative\"), 0, 0, \"@dex\", 9);",
-   "src/games/dice/Dice.cpp:1056: add(Ability, Half, Circle, Plain, \"\", t(\"Initiative\"), 0, 0, \"@per\", 4);"
+   "src/games/dice/Dice.cpp:988: add(Stat, Quarter, Diamond, Bonus, \"init\", t(\"Initiative\"), 0, 0, \"@dex\", 9);",
+   "src/games/dice/Dice.cpp:1057: add(Ability, Half, Circle, Plain, \"\", t(\"Initiative\"), 0, 0, \"@per\", 4);"
   ]
  },
  "61342fd0": {
@@ -8000,7 +8000,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1001: t(\"History\"), t(\"Insight\"), t(\"Intimidation\"), t(\"Investigation\"), t(\"Medicine\"), t(\"Nature\"),"
+   "src/games/dice/Dice.cpp:1002: t(\"History\"), t(\"Insight\"), t(\"Intimidation\"), t(\"Investigation\"), t(\"Medicine\"), t(\"Nature\"),"
   ]
  },
  "61eb9d59": {
@@ -8156,6 +8156,15 @@
   ],
   "where": [
    "src/games/dice/UiDice.inc:842: text(18, 64, t(\"Sheet of \") + diceDraft, textPrimary, bold);"
+  ]
+ },
+ "63aca371": {
+  "cells": 13,
+  "families": [
+   "full"
+  ],
+  "where": [
+   "src/ui/UiSystem.inc:160: else if(chess) footer({{\"OK\", t(\"Twice: unlock\")}, {\"OK+MSG\", t(\"Chats\")}, {\"OK+MNU\", t(\"Game\")}});"
   ]
  },
  "63e6658b": {
@@ -8315,7 +8324,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:2170: notice(t(\"Password: 8-63 characters\"), bad);"
+   "src/ui/Ui.cpp:2175: notice(t(\"Password: 8-63 characters\"), bad);"
   ]
  },
  "65aa377f": {
@@ -8460,7 +8469,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:2478: if(value == \"Queued: broadcast\") return tr(\"Queued: broadcast\");"
+   "src/ui/Ui.cpp:2483: if(value == \"Queued: broadcast\") return tr(\"Queued: broadcast\");"
   ]
  },
  "6795eece": {
@@ -8635,7 +8644,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:983: String names[6] = {t(\"STR\"), t(\"DEX\"), t(\"CON\"), t(\"INT\"), t(\"WIS\"), t(\"CHA\")};"
+   "src/games/dice/Dice.cpp:984: String names[6] = {t(\"STR\"), t(\"DEX\"), t(\"CON\"), t(\"INT\"), t(\"WIS\"), t(\"CHA\")};"
   ]
  },
  "69384be3": {
@@ -8829,7 +8838,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1001: t(\"History\"), t(\"Insight\"), t(\"Intimidation\"), t(\"Investigation\"), t(\"Medicine\"), t(\"Nature\"),"
+   "src/games/dice/Dice.cpp:1002: t(\"History\"), t(\"Insight\"), t(\"Intimidation\"), t(\"Investigation\"), t(\"Medicine\"), t(\"Nature\"),"
   ]
  },
  "6b4dcb4d": {
@@ -9130,7 +9139,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1047: add(Stat, Quarter, Shield, Plain, \"hit\", t(\"Strike\"), 1, 0, \"@str/2\", 0);"
+   "src/games/dice/Dice.cpp:1048: add(Stat, Quarter, Shield, Plain, \"hit\", t(\"Strike\"), 1, 0, \"@str/2\", 0);"
   ]
  },
  "6e42e085": {
@@ -9211,7 +9220,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1502: note = t(\"Sending the sheet to \") + out.name;"
+   "src/games/dice/Dice.cpp:1503: note = t(\"Sending the sheet to \") + out.name;"
   ]
  },
  "6fa74daa": {
@@ -9343,8 +9352,7 @@
   ],
   "where": [
    "src/ui/UiHome.inc:148: footer({{\"GPS\", t(\"On/off\")}, {tr(\"hold GPS\"), t(\"Announce\")}, {hardware.micKey ? \"MIC\" : tr(\"hold OK\"), t(\"Lock\")}});",
-   "src/ui/UiSystem.inc:59: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings; in typed text: new line\")}, {\"GPS\", t(\"GPS on/off; hold: ",
-   "src/ui/UiSystem.inc:158: if(hardware.micKey) footer({{\"OK\", chess ? t(\"Twice or hold: the game\") : t(\"Twice or hold: unlock\")}, {\"MIC\", t(\"Lock\")}});"
+   "src/ui/UiSystem.inc:59: Hint keys[] = {{\"MSG\", t(\"Chats\")}, {\"MAP\", t(\"Map; there L: saved maps, MNU: nodes\")}, {\"HOME\", t(\"Menu\")}, {\"BACK\", t(\"Previous screen\")}, {\"CTRL\", t(\"Settings; in typed text: new line\")}, {\"GPS\", t(\"GPS on/off; hold: "
   ]
  },
  "71be5af6": {
@@ -9628,8 +9636,8 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1016: add(Pips, Half, Circle, Plain, \"insp\", t(\"Inspiration\"), 0, 1, \"\", 7);",
-   "src/games/dice/Dice.cpp:1028: String low[12] = {t(\"Education\"), t(\"Wits\"), t(\"Attention\"), t(\"Intuition\"), t(\"Inspiration\"), t(\"Charisma\"),"
+   "src/games/dice/Dice.cpp:1017: add(Pips, Half, Circle, Plain, \"insp\", t(\"Inspiration\"), 0, 1, \"\", 7);",
+   "src/games/dice/Dice.cpp:1029: String low[12] = {t(\"Education\"), t(\"Wits\"), t(\"Attention\"), t(\"Intuition\"), t(\"Inspiration\"), t(\"Charisma\"),"
   ]
  },
  "758aa13f": {
@@ -9786,7 +9794,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1044: add(Track, Third, Circle, Plain, \"luck\", t(\"Luck\"), 6, 0, \"@lvl*2\", 7);"
+   "src/games/dice/Dice.cpp:1045: add(Track, Third, Circle, Plain, \"luck\", t(\"Luck\"), 6, 0, \"@lvl*2\", 7);"
   ]
  },
  "77569cd2": {
@@ -10067,7 +10075,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1058: note(t(\"The top value of a die is a success: roll the die of the next level and add it, up to d100. A 1 is a failure: d4 of failure, 1 is critical; bonuses are lost.\"));"
+   "src/games/dice/Dice.cpp:1059: note(t(\"The top value of a die is a success: roll the die of the next level and add it, up to d100. A 1 is a failure: d4 of failure, 1 is critical; bonuses are lost.\"));"
   ]
  },
  "7d9643ae": {
@@ -10085,7 +10093,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1001: t(\"History\"), t(\"Insight\"), t(\"Intimidation\"), t(\"Investigation\"), t(\"Medicine\"), t(\"Nature\"),"
+   "src/games/dice/Dice.cpp:1002: t(\"History\"), t(\"Insight\"), t(\"Intimidation\"), t(\"Investigation\"), t(\"Medicine\"), t(\"Nature\"),"
   ]
  },
  "7e382bb5": {
@@ -10094,7 +10102,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1049: add(Stat, Quarter, Square, Plain, \"dev\", t(\"Growth points\"), 0, 0, \"\", 12);"
+   "src/games/dice/Dice.cpp:1050: add(Stat, Quarter, Square, Plain, \"dev\", t(\"Growth points\"), 0, 0, \"\", 12);"
   ]
  },
  "7e3d4120": {
@@ -10356,7 +10364,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1028: String low[12] = {t(\"Education\"), t(\"Wits\"), t(\"Attention\"), t(\"Intuition\"), t(\"Inspiration\"), t(\"Charisma\"),"
+   "src/games/dice/Dice.cpp:1029: String low[12] = {t(\"Education\"), t(\"Wits\"), t(\"Attention\"), t(\"Intuition\"), t(\"Inspiration\"), t(\"Charisma\"),"
   ]
  },
  "819249e4": {
@@ -10583,7 +10591,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1029: t(\"Composure\"), t(\"Leadership\"), t(\"Physique\"), t(\"Endurance\"), t(\"Fine motor\"), t(\"Body control\")};"
+   "src/games/dice/Dice.cpp:1030: t(\"Composure\"), t(\"Leadership\"), t(\"Physique\"), t(\"Endurance\"), t(\"Fine motor\"), t(\"Body control\")};"
   ]
  },
  "845949bc": {
@@ -10759,7 +10767,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1029: t(\"Composure\"), t(\"Leadership\"), t(\"Physique\"), t(\"Endurance\"), t(\"Fine motor\"), t(\"Body control\")};"
+   "src/games/dice/Dice.cpp:1030: t(\"Composure\"), t(\"Leadership\"), t(\"Physique\"), t(\"Endurance\"), t(\"Fine motor\"), t(\"Body control\")};"
   ]
  },
  "867f6426": {
@@ -10805,7 +10813,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1000: String skillName[18] = {t(\"Acrobatics\"), t(\"Animal Handling\"), t(\"Arcana\"), t(\"Athletics\"), t(\"Deception\"),"
+   "src/games/dice/Dice.cpp:1001: String skillName[18] = {t(\"Acrobatics\"), t(\"Animal Handling\"), t(\"Arcana\"), t(\"Athletics\"), t(\"Deception\"),"
   ]
  },
  "879d72b7": {
@@ -11085,7 +11093,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:994: add(Ability, Half, Circle, Plain, \"\", t(\"Attack\"), 0, 0, \"d20+@str+@pb\", 0);"
+   "src/games/dice/Dice.cpp:995: add(Ability, Half, Circle, Plain, \"\", t(\"Attack\"), 0, 0, \"d20+@str+@pb\", 0);"
   ]
  },
  "8bdf7f34": {
@@ -11379,7 +11387,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1002: t(\"Perception\"), t(\"Performance\"), t(\"Religion\"), t(\"Sleight of Hand\"), t(\"Stealth\"),"
+   "src/games/dice/Dice.cpp:1003: t(\"Perception\"), t(\"Performance\"), t(\"Religion\"), t(\"Sleight of Hand\"), t(\"Stealth\"),"
   ]
  },
  "8f635566": {
@@ -11472,7 +11480,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1027: String mid[6] = {t(\"Intellect\"), t(\"Perception\"), t(\"Empathy\"), t(\"Will\"), t(\"Strength\"), t(\"Agility\")};"
+   "src/games/dice/Dice.cpp:1028: String mid[6] = {t(\"Intellect\"), t(\"Perception\"), t(\"Empathy\"), t(\"Will\"), t(\"Strength\"), t(\"Agility\")};"
   ]
  },
  "908165df": {
@@ -11916,7 +11924,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1002: t(\"Perception\"), t(\"Performance\"), t(\"Religion\"), t(\"Sleight of Hand\"), t(\"Stealth\"),"
+   "src/games/dice/Dice.cpp:1003: t(\"Perception\"), t(\"Performance\"), t(\"Religion\"), t(\"Sleight of Hand\"), t(\"Stealth\"),"
   ]
  },
  "970ae741": {
@@ -11991,7 +11999,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1001: t(\"History\"), t(\"Insight\"), t(\"Intimidation\"), t(\"Investigation\"), t(\"Medicine\"), t(\"Nature\"),"
+   "src/games/dice/Dice.cpp:1002: t(\"History\"), t(\"Insight\"), t(\"Intimidation\"), t(\"Investigation\"), t(\"Medicine\"), t(\"Nature\"),"
   ]
  },
  "986145af": {
@@ -12003,7 +12011,7 @@
   "where": [
    "src/games/pet/UiPet.inc:179: petBar(x, 148, w, t(\"Health\"), s.health);",
    "src/games/dice/Dice.cpp:822: case Track: return t(\"Health\");",
-   "src/games/dice/Dice.cpp:1042: add(Track, Third, Circle, Plain, \"hp\", t(\"Health\"), 6, 0, \"@body*2\", 0);"
+   "src/games/dice/Dice.cpp:1043: add(Track, Third, Circle, Plain, \"hp\", t(\"Health\"), 6, 0, \"@body*2\", 0);"
   ]
  },
  "987c7d5f": {
@@ -12299,7 +12307,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1054: note(t(\"A talent: the die of its own level plus the level of its stat.\"));"
+   "src/games/dice/Dice.cpp:1055: note(t(\"A talent: the die of its own level plus the level of its stat.\"));"
   ]
  },
  "9c61cbfc": {
@@ -12467,7 +12475,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:2543: notice(a == -1 ? t(\"Battery empty: turning off in 30 s\") : a == 1 ? t(\"On USB power: staying on\")"
+   "src/ui/Ui.cpp:2548: notice(a == -1 ? t(\"Battery empty: turning off in 30 s\") : a == 1 ? t(\"On USB power: staying on\")"
   ]
  },
  "9f218ade": {
@@ -12823,7 +12831,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:2226: notice(t(\"Not in this mode: Settings > Device mode\"), warn);"
+   "src/ui/Ui.cpp:2231: notice(t(\"Not in this mode: Settings > Device mode\"), warn);"
   ]
  },
  "a48dd1db": {
@@ -12915,16 +12923,6 @@
   ],
   "where": [
    "src/ui/UiHeltec.cpp:1203: case ActSea: return t(\"Sea battle: invite\");"
-  ]
- },
- "a5e33a14": {
-  "cells": 23,
-  "families": [
-   "full"
-  ],
-  "where": [
-   "src/ui/UiSystem.inc:158: if(hardware.micKey) footer({{\"OK\", chess ? t(\"Twice or hold: the game\") : t(\"Twice or hold: unlock\")}, {\"MIC\", t(\"Lock\")}});",
-   "src/ui/UiSystem.inc:159: else footer({{\"OK\", chess ? t(\"Twice or hold: the game\") : t(\"Twice or hold: unlock\")}});"
   ]
  },
  "a5f4644c": {
@@ -13278,7 +13276,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:997: add(Header, Whole, Circle, Plain, \"\", t(\"Skills\"), 0, 0, \"\", 0);"
+   "src/games/dice/Dice.cpp:998: add(Header, Whole, Circle, Plain, \"\", t(\"Skills\"), 0, 0, \"\", 0);"
   ]
  },
  "ab70bac9": {
@@ -13299,7 +13297,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:2544: : t(\"Battery low: \") + String(a) + \"%\",",
+   "src/ui/Ui.cpp:2549: : t(\"Battery low: \") + String(a) + \"%\",",
    "src/ui/UiHeltec.cpp:2690: : t(\"Battery low: \") + String(a) + \"%\");"
   ]
  },
@@ -13566,7 +13564,7 @@
   ],
   "where": [
    "src/games/dice/UiDiceCompact.inc:212: dicer.setField(k, \"name\", t(\"Counter \") + String(n));",
-   "src/games/dice/Dice.cpp:980: add(Track, Third, Circle, Plain, \"\", t(\"Counter \") + \"1\", CounterStart, 0, \"\", 0);",
+   "src/games/dice/Dice.cpp:981: add(Track, Third, Circle, Plain, \"\", t(\"Counter \") + \"1\", CounterStart, 0, \"\", 0);",
    "src/apps/People.cpp:95: return String(tr(\"Counter \")) + String(i + 1);"
   ]
  },
@@ -13734,7 +13732,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:2177: notice(t(\"Connecting to \") + pendingSsid);",
+   "src/ui/Ui.cpp:2182: notice(t(\"Connecting to \") + pendingSsid);",
    "src/ui/UiNetwork.inc:170: notice(t(\"Connecting to \") + r.ssid);"
   ]
  },
@@ -13745,7 +13743,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:175: notice(done ? t(\"Storage created, restart\") : r, done ? ok : bad);",
+   "src/ui/UiSystem.inc:177: notice(done ? t(\"Storage created, restart\") : r, done ? ok : bad);",
    "src/ui/UiHeltec.cpp:1373: notice(r.startsWith(\"OK\") ? t(\"Storage created, restart\") : r);"
   ]
  },
@@ -14287,7 +14285,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1014: add(Header, Whole, Circle, Plain, \"\", t(\"Magic\"), 0, 0, \"\", 0);"
+   "src/games/dice/Dice.cpp:1015: add(Header, Whole, Circle, Plain, \"\", t(\"Magic\"), 0, 0, \"\", 0);"
   ]
  },
  "b96d02c0": {
@@ -14332,7 +14330,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:2139: } else notice(t(\"Name: 1-15 UTF-8 bytes\"), bad);"
+   "src/ui/Ui.cpp:2144: } else notice(t(\"Name: 1-15 UTF-8 bytes\"), bad);"
   ]
  },
  "b99537d1": {
@@ -14780,7 +14778,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1003: t(\"Persuasion\"), t(\"Survival\")};"
+   "src/games/dice/Dice.cpp:1004: t(\"Persuasion\"), t(\"Survival\")};"
   ]
  },
  "c08362d6": {
@@ -14939,7 +14937,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1029: t(\"Composure\"), t(\"Leadership\"), t(\"Physique\"), t(\"Endurance\"), t(\"Fine motor\"), t(\"Body control\")};"
+   "src/games/dice/Dice.cpp:1030: t(\"Composure\"), t(\"Leadership\"), t(\"Physique\"), t(\"Endurance\"), t(\"Fine motor\"), t(\"Body control\")};"
   ]
  },
  "c2762327": {
@@ -14948,6 +14946,7 @@
    "full"
   ],
   "where": [
+   "src/ui/UiSystem.inc:160: else if(chess) footer({{\"OK\", t(\"Twice: unlock\")}, {\"OK+MSG\", t(\"Chats\")}, {\"OK+MNU\", t(\"Game\")}});",
    "src/games/chess/UiChess.inc:348: text(18, 75, t(\"Game\"), textMuted);",
    "src/games/chess/UiChess.inc:349: text(18 + measure(t(\"Game\")) + 10, 75, chessPickRated ? t(\"ELO changes for both\") : t(\"ELO stays\"), textSubtle, small);"
   ]
@@ -15321,7 +15320,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1029: t(\"Composure\"), t(\"Leadership\"), t(\"Physique\"), t(\"Endurance\"), t(\"Fine motor\"), t(\"Body control\")};"
+   "src/games/dice/Dice.cpp:1030: t(\"Composure\"), t(\"Leadership\"), t(\"Physique\"), t(\"Endurance\"), t(\"Fine motor\"), t(\"Body control\")};"
   ]
  },
  "c7e915d7": {
@@ -15425,7 +15424,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1444: if(s.characters < Characters) addCharacter(t(\"R.E.T.\"), RetTemplate);"
+   "src/games/dice/Dice.cpp:1445: if(s.characters < Characters) addCharacter(t(\"R.E.T.\"), RetTemplate);"
   ]
  },
  "c9b05771": {
@@ -15812,7 +15811,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:2285: notice(t(\"Unsaved: OK saves, BACK discards\"), warn);"
+   "src/ui/Ui.cpp:2290: notice(t(\"Unsaved: OK saves, BACK discards\"), warn);"
   ]
  },
  "cf9116f2": {
@@ -15973,7 +15972,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1053: add(Ability, Half, Circle, Plain, \"\", t(\"Talent: Shooting\"), 0, 0, \"r3+@fine!\", 0);"
+   "src/games/dice/Dice.cpp:1054: add(Ability, Half, Circle, Plain, \"\", t(\"Talent: Shooting\"), 0, 0, \"r3+@fine!\", 0);"
   ]
  },
  "d1b37a61": {
@@ -15982,7 +15981,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:2138: notice(t(\"Name saved\"), ok);",
+   "src/ui/Ui.cpp:2143: notice(t(\"Name saved\"), ok);",
    "src/games/dice/UiDice.inc:1040: notice(t(\"Name saved\"), ok);",
    "src/games/dice/UiDice.inc:1082: notice(t(\"Name saved\"), ok);"
   ]
@@ -16248,7 +16247,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1045: note(t(\"Declared before a roll and added to it; a failure burns it. A failure gives 1 luck, a critical one 3.\"));"
+   "src/games/dice/Dice.cpp:1046: note(t(\"Declared before a roll and added to it; a failure burns it. A failure gives 1 luck, a critical one 3.\"));"
   ]
  },
  "d528b806": {
@@ -16527,7 +16526,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:983: String names[6] = {t(\"STR\"), t(\"DEX\"), t(\"CON\"), t(\"INT\"), t(\"WIS\"), t(\"CHA\")};"
+   "src/games/dice/Dice.cpp:984: String names[6] = {t(\"STR\"), t(\"DEX\"), t(\"CON\"), t(\"INT\"), t(\"WIS\"), t(\"CHA\")};"
   ]
  },
  "d8d2008a": {
@@ -16601,7 +16600,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1029: t(\"Composure\"), t(\"Leadership\"), t(\"Physique\"), t(\"Endurance\"), t(\"Fine motor\"), t(\"Body control\")};"
+   "src/games/dice/Dice.cpp:1030: t(\"Composure\"), t(\"Leadership\"), t(\"Physique\"), t(\"Endurance\"), t(\"Fine motor\"), t(\"Body control\")};"
   ]
  },
  "d98f3bd8": {
@@ -16657,8 +16656,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:2479: if(value == \"No delivery ACK\") return tr(\"No delivery ACK\");",
-   "src/ui/Ui.cpp:2532: : t(\"No delivery ACK\"),"
+   "src/ui/Ui.cpp:2484: if(value == \"No delivery ACK\") return tr(\"No delivery ACK\");",
+   "src/ui/Ui.cpp:2537: : t(\"No delivery ACK\"),"
   ]
  },
  "da4d03d0": {
@@ -16667,7 +16666,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1027: String mid[6] = {t(\"Intellect\"), t(\"Perception\"), t(\"Empathy\"), t(\"Will\"), t(\"Strength\"), t(\"Agility\")};"
+   "src/games/dice/Dice.cpp:1028: String mid[6] = {t(\"Intellect\"), t(\"Perception\"), t(\"Empathy\"), t(\"Will\"), t(\"Strength\"), t(\"Agility\")};"
   ]
  },
  "da64e928": {
@@ -17187,7 +17186,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1000: String skillName[18] = {t(\"Acrobatics\"), t(\"Animal Handling\"), t(\"Arcana\"), t(\"Athletics\"), t(\"Deception\"),"
+   "src/games/dice/Dice.cpp:1001: String skillName[18] = {t(\"Acrobatics\"), t(\"Animal Handling\"), t(\"Arcana\"), t(\"Athletics\"), t(\"Deception\"),"
   ]
  },
  "e1442504": {
@@ -17345,7 +17344,7 @@
    "full"
   ],
   "where": [
-   "src/ui/UiSystem.inc:180: notice(passed ? t(\"Encryption test passed\") : t(\"Encryption test failed\"), passed ? ok : bad);"
+   "src/ui/UiSystem.inc:182: notice(passed ? t(\"Encryption test passed\") : t(\"Encryption test failed\"), passed ? ok : bad);"
   ]
  },
  "e293666b": {
@@ -17354,7 +17353,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1027: String mid[6] = {t(\"Intellect\"), t(\"Perception\"), t(\"Empathy\"), t(\"Will\"), t(\"Strength\"), t(\"Agility\")};"
+   "src/games/dice/Dice.cpp:1028: String mid[6] = {t(\"Intellect\"), t(\"Perception\"), t(\"Empathy\"), t(\"Will\"), t(\"Strength\"), t(\"Agility\")};"
   ]
  },
  "e29c938b": {
@@ -17537,7 +17536,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:2476: if(value.startsWith(\"Delivered to \")) return tr(\"Delivered to \") + value.substring(13);",
+   "src/ui/Ui.cpp:2481: if(value.startsWith(\"Delivered to \")) return tr(\"Delivered to \") + value.substring(13);",
    "src/games/dice/UiDice.inc:889: String st = o.done ? t(\"Delivered to \") + o.name : o.failed ? t(\"Not delivered to \") + o.name"
   ]
  },
@@ -17622,7 +17621,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1028: String low[12] = {t(\"Education\"), t(\"Wits\"), t(\"Attention\"), t(\"Intuition\"), t(\"Inspiration\"), t(\"Charisma\"),"
+   "src/games/dice/Dice.cpp:1029: String low[12] = {t(\"Education\"), t(\"Wits\"), t(\"Attention\"), t(\"Intuition\"), t(\"Inspiration\"), t(\"Charisma\"),"
   ]
  },
  "e5de8024": {
@@ -17690,7 +17689,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1026: String top[3] = {t(\"Mind\"), t(\"Emotions\"), t(\"Body\")};"
+   "src/games/dice/Dice.cpp:1027: String top[3] = {t(\"Mind\"), t(\"Emotions\"), t(\"Body\")};"
   ]
  },
  "e66f9a06": {
@@ -17809,7 +17808,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:2247: notice(sent ? t(\"Node announced\") : t(\"Announcement failed\"), sent ? ok : bad);",
+   "src/ui/Ui.cpp:2252: notice(sent ? t(\"Node announced\") : t(\"Announcement failed\"), sent ? ok : bad);",
    "src/ui/UiServer.inc:241: notice(sent ? t(\"Announced to the network\") : t(\"Announcement failed\"), sent ? ok : bad);",
    "src/ui/UiHeltec.cpp:1449: case ActAdvert: notice(meshRadio.sendHello() ? t(\"Node announced\") : t(\"Announcement failed\")); break;"
   ]
@@ -17932,7 +17931,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:2543: notice(a == -1 ? t(\"Battery empty: turning off in 30 s\") : a == 1 ? t(\"On USB power: staying on\")"
+   "src/ui/Ui.cpp:2548: notice(a == -1 ? t(\"Battery empty: turning off in 30 s\") : a == 1 ? t(\"On USB power: staying on\")"
   ]
  },
  "e981917d": {
@@ -18330,7 +18329,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1015: add(Pips, Half, Circle, Plain, \"sl1\", t(\"Slots, level 1\"), 2, 2, \"\", 9);"
+   "src/games/dice/Dice.cpp:1016: add(Pips, Half, Circle, Plain, \"sl1\", t(\"Slots, level 1\"), 2, 2, \"\", 9);"
   ]
  },
  "edcce219": {
@@ -18404,7 +18403,7 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:2161: notice(t(\"Region: letters, digits, '-'\"), bad);",
+   "src/ui/Ui.cpp:2166: notice(t(\"Region: letters, digits, '-'\"), bad);",
    "src/ui/UiChannels.inc:487: } else notice(t(\"Region: letters, digits, '-'\"), bad);",
    "src/ui/UiChannels.inc:527: notice(t(\"Region: letters, digits, '-'\"), bad);"
   ]
@@ -18542,7 +18541,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1051: add(Ability, Half, Circle, Plain, \"\", t(\"Skill: Persuasion\"), 0, 0, \"@cha+3\", 5);"
+   "src/games/dice/Dice.cpp:1052: add(Ability, Half, Circle, Plain, \"\", t(\"Skill: Persuasion\"), 0, 0, \"@cha+3\", 5);"
   ]
  },
  "f1e1a6d4": {
@@ -18599,7 +18598,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1000: String skillName[18] = {t(\"Acrobatics\"), t(\"Animal Handling\"), t(\"Arcana\"), t(\"Athletics\"), t(\"Deception\"),"
+   "src/games/dice/Dice.cpp:1001: String skillName[18] = {t(\"Acrobatics\"), t(\"Animal Handling\"), t(\"Arcana\"), t(\"Athletics\"), t(\"Deception\"),"
   ]
  },
  "f28e14cf": {
@@ -18687,8 +18686,8 @@
    "full"
   ],
   "where": [
-   "src/ui/Ui.cpp:2475: if(value.startsWith(\"New message from \")) return tr(\"New message from \") + value.substring(17);",
-   "src/ui/Ui.cpp:2522: if(notifications::enabled(notifications::mode(notification.message, config.notifyPopup, 2), notification.mention) && page != DiceView && page != PeopleView) notice(t(\"New message from \") + notification.message.name, acce"
+   "src/ui/Ui.cpp:2480: if(value.startsWith(\"New message from \")) return tr(\"New message from \") + value.substring(17);",
+   "src/ui/Ui.cpp:2527: if(notifications::enabled(notifications::mode(notification.message, config.notifyPopup, 2), notification.mention) && page != DiceView && page != PeopleView) notice(t(\"New message from \") + notification.message.name, acce"
   ]
  },
  "f3c339a3": {
@@ -18851,7 +18850,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1055: add(Ability, Half, Circle, Plain, \"\", t(\"Dodge\"), 0, 0, \"@agi\", 0);"
+   "src/games/dice/Dice.cpp:1056: add(Ability, Half, Circle, Plain, \"\", t(\"Dodge\"), 0, 0, \"@agi\", 0);"
   ]
  },
  "f531eb20": {
@@ -18949,7 +18948,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1027: String mid[6] = {t(\"Intellect\"), t(\"Perception\"), t(\"Empathy\"), t(\"Will\"), t(\"Strength\"), t(\"Agility\")};"
+   "src/games/dice/Dice.cpp:1028: String mid[6] = {t(\"Intellect\"), t(\"Perception\"), t(\"Empathy\"), t(\"Will\"), t(\"Strength\"), t(\"Agility\")};"
   ]
  },
  "f6bf36c8": {
@@ -19013,7 +19012,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:985: add(Stat, Quarter, Square, Plain, \"pb\", t(\"Proficiency\"), 2, 0, \"\", 7);"
+   "src/games/dice/Dice.cpp:986: add(Stat, Quarter, Square, Plain, \"pb\", t(\"Proficiency\"), 2, 0, \"\", 7);"
   ]
  },
  "f76a5d36": {
@@ -19207,8 +19206,8 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1017: add(Note, Whole, Circle, Plain, \"\", t(\"Equipment\"), 0, 0, \"\", 0);",
-   "src/games/dice/Dice.cpp:1059: add(Note, Whole, Circle, Plain, \"\", t(\"Equipment\"), 0, 0, \"\", 0);"
+   "src/games/dice/Dice.cpp:1018: add(Note, Whole, Circle, Plain, \"\", t(\"Equipment\"), 0, 0, \"\", 0);",
+   "src/games/dice/Dice.cpp:1060: add(Note, Whole, Circle, Plain, \"\", t(\"Equipment\"), 0, 0, \"\", 0);"
   ]
  },
  "fbd808ba": {
@@ -19299,7 +19298,7 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1002: t(\"Perception\"), t(\"Performance\"), t(\"Religion\"), t(\"Sleight of Hand\"), t(\"Stealth\"),"
+   "src/games/dice/Dice.cpp:1003: t(\"Perception\"), t(\"Performance\"), t(\"Religion\"), t(\"Sleight of Hand\"), t(\"Stealth\"),"
   ]
  },
  "fcfacf5c": {
@@ -19428,8 +19427,8 @@
    "shared"
   ],
   "where": [
-   "src/games/dice/Dice.cpp:1002: t(\"Perception\"), t(\"Performance\"), t(\"Religion\"), t(\"Sleight of Hand\"), t(\"Stealth\"),",
-   "src/games/dice/Dice.cpp:1027: String mid[6] = {t(\"Intellect\"), t(\"Perception\"), t(\"Empathy\"), t(\"Will\"), t(\"Strength\"), t(\"Agility\")};"
+   "src/games/dice/Dice.cpp:1003: t(\"Perception\"), t(\"Performance\"), t(\"Religion\"), t(\"Sleight of Hand\"), t(\"Stealth\"),",
+   "src/games/dice/Dice.cpp:1028: String mid[6] = {t(\"Intellect\"), t(\"Perception\"), t(\"Empathy\"), t(\"Will\"), t(\"Strength\"), t(\"Agility\")};"
   ]
  },
  "fe18fbb0": {
