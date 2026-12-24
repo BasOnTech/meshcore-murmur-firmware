@@ -120,17 +120,31 @@ unsigned Radar::personal(uint32_t within) const {
   uint32_t now = millis();
   for(unsigned i = 0; i < count; i++) {
     const RadarTarget& t = targets[i];
-    n += t.kind == RadarTarget::Ble && t.device != RadarTarget::Unknown && now - t.seen < within;
+    n += carried(t) && now - t.seen < within;
   }
   return n;
 }
 // Appearance categories (Bluetooth Assigned Numbers): 1 phone, 3 watch, 37 audio sink/earbuds.
 // Maker formats: Apple 0x004C (0x07 proximity pairing = AirPods, 0x10/0x0C nearby/handoff = iPhone
 // or Apple Watch), Garmin 0x0087 watches; Samsung, Google, Huawei and Xiaomi are phones or wearables.
-RadarTarget::Device Radar::classify(uint16_t appearance, const uint8_t* maker, size_t makerSize) {
-  switch(appearance >> 6) {
+RadarTarget::Device Radar::classify(uint16_t appearance, const uint8_t* maker, size_t makerSize, bool& guess) {
+  guess = false;
+  switch(appearance >> 6) { // the category of the Bluetooth SIG's appearance values
   case 1: return RadarTarget::Phone;
+  case 2: return RadarTarget::Computer;
   case 3: return RadarTarget::Watch;
+  case 8: // tag
+  case 9: return RadarTarget::Tracker; // key ring
+  case 12: // thermometer
+  case 13: // heart rate
+  case 14: // blood pressure
+  case 16: // glucose meter
+  case 17: // running
+  case 18: // cycling
+  case 21: // sensor
+  case 49: // pulse oximeter
+  case 50: return RadarTarget::Sensor; // scales
+  case 15: return RadarTarget::Input; // keyboard, mouse, game controller
   case 37: return RadarTarget::Audio;
   }
   if(makerSize < 2) return RadarTarget::Unknown;
@@ -138,12 +152,48 @@ RadarTarget::Device Radar::classify(uint16_t appearance, const uint8_t* maker, s
   if(company == 0x004c && makerSize > 2) {
     uint8_t type = maker[2];
     if(type == 0x07) return RadarTarget::Audio;
-    if(type == 0x10 || type == 0x0c) return RadarTarget::Personal;
+    if(type == 0x12) return RadarTarget::FindMy; // an AirTag, or another Apple device being looked for
+    guess = true;
+    if(type == 0x10 || type == 0x0c) return RadarTarget::Personal; // Macs send these too
     return RadarTarget::Unknown;
   }
+  if(company == 0x0006 && makerSize > 3 && maker[2] == 1) // Microsoft's connected devices beacon names the kind
+    switch(maker[3] & 31) {
+    case 6: // iPhone
+    case 8: // Android
+    case 11: return RadarTarget::Phone; // Windows phone
+    case 9: // desktop
+    case 12: // Linux
+    case 15: // laptop
+    case 16: return RadarTarget::Computer; // tablet
+    }
+  guess = true;
   if(company == 0x0087) return RadarTarget::Watch;
   if(company == 0x0075 || company == 0x00e0 || company == 0x027d || company == 0x038f) return RadarTarget::Personal;
   return RadarTarget::Unknown;
+}
+// Wi-Fi Direct names ("DIRECT-28-HP OfficeJet") and the makers' own ones; a brand alone is not enough (Canon cameras).
+bool Radar::printerName(const char* name) {
+  char low[sizeof(RadarTarget::name)];
+  size_t n = 0;
+  for(; name[n] && n < sizeof low - 1; n++) low[n] = tolower((unsigned char)name[n]);
+  low[n] = 0;
+  for(const char* model : {"officejet", "laserjet", "deskjet", "pixma", "ecotank", "hp-print-", "hp-setup"})
+    if(strstr(low, model)) return true;
+  if(strncmp(low, "direct-", 7)) return !strncmp(low, "epson", 5);
+  for(const char* brand : {"-hp ", "-hp-", "epson", "canon", "brother"})
+    if(strstr(low + 7, brand)) return true;
+  return false;
+}
+void Radar::identify(RadarTarget& t, RadarTarget::Device device, bool guess) {
+  bool named = t.device == RadarTarget::Printer; // by its name: anything the device sends counts for more
+  if(device != RadarTarget::Unknown && (t.device == RadarTarget::Unknown || named || t.guess || !guess)) {
+    t.device = device;
+    t.guess = guess;
+  } else if(t.device == RadarTarget::Unknown && printerName(t.name)) {
+    t.device = RadarTarget::Printer;
+    t.guess = true;
+  }
 }
 // CSI motion: activity is the mean jitter (1 - correlation of consecutive channel responses) per
 // 0.5 s. Ten seconds of an empty, still area give the baseline; motion is 2.2 times it (at least
@@ -185,7 +235,7 @@ void Radar::addActivity(float value, uint32_t at) {
 // Bluetooth addresses stay on the screen and are never exported.
 String Radar::json() const {
   JsonDocument d;
-  const char *states[] = {"off", "ready", "portal", "busy", "failed"}, *bleStates[] = {"off", "ready", "busy", "failed"}, *kinds[] = {"wifi", "ble", "lora"}, *devices[] = {"unknown", "phone", "watch", "audio", "personal"};
+  const char *states[] = {"off", "ready", "portal", "busy", "failed"}, *bleStates[] = {"off", "ready", "busy", "failed"}, *kinds[] = {"wifi", "ble", "lora"}, *devices[] = {"unknown", "phone", "watch", "audio", "personal", "computer", "input", "sensor", "tracker", "findmy", "printer"};
   uint32_t now = millis();
   d["active"] = active;
   d["wifi"] = states[wifi];
@@ -202,7 +252,7 @@ String Radar::json() const {
   d["personal"] = personal(30000);
   auto describe = [&](JsonObject o, const RadarTarget& t) {o["kind"]=kinds[t.kind];o["rssi"]=t.rssi;
     if(t.kind == RadarTarget::Wifi) o["channel"] = t.channel;
-    if(t.kind == RadarTarget::Ble) o["device"] = devices[t.device];
+    if(t.kind != RadarTarget::Lora) o["device"] = devices[t.device];
     if(t.kind == RadarTarget::Lora) {
       char node[17];
       snprintf(node, sizeof node, "%04lX%08lX", (unsigned long)(t.id >> 32), (unsigned long)(t.id & 0xffffffffu));
@@ -260,7 +310,7 @@ String Radar::json() const {
 }
 String Radar::webJson() const {
   JsonDocument d;
-  const char *states[] = {"off", "ready", "portal", "busy", "failed"}, *bleStates[] = {"off", "ready", "busy", "failed"}, *kinds[] = {"wifi", "ble", "lora"}, *devices[] = {"unknown", "phone", "watch", "audio", "personal"}, *roles[] = {"off", "beacon", "sensor"};
+  const char *states[] = {"off", "ready", "portal", "busy", "failed"}, *bleStates[] = {"off", "ready", "busy", "failed"}, *kinds[] = {"wifi", "ble", "lora"}, *devices[] = {"unknown", "phone", "watch", "audio", "personal", "computer", "input", "sensor", "tracker", "findmy", "printer"}, *roles[] = {"off", "beacon", "sensor"};
   uint32_t now = millis();
   d["active"] = active;
   d["wifi"] = states[wifi];
@@ -270,7 +320,13 @@ String Radar::webJson() const {
   d["tracking"] = tracking;
   auto describe = [&](JsonObject o, const RadarTarget& t) {o["kind"]=kinds[t.kind];o["ref"]=placement(t);o["name"]=t.name;o["rssi"]=t.rssi;o["age_ms"]=now-t.seen;
   if(t.kind==RadarTarget::Wifi){o["channel"]=t.channel;o["open"]=t.open;}
-  if(t.kind==RadarTarget::Ble){o["device"]=devices[t.device];if(t.vendor!=0xffff)o["vendor"]=t.vendor;}
+  if(t.kind != RadarTarget::Lora) {
+    o["device"] = devices[t.device];
+    o["guess"] = t.guess;
+  }
+  if(t.kind == RadarTarget::Ble) {
+    if(t.vendor != 0xffff) o["vendor"] = t.vendor;
+  }
   if(t.kind==RadarTarget::Lora){char node[17];snprintf(node,sizeof node,"%04lX%08lX",(unsigned long)(t.id>>32),(unsigned long)(t.id&0xffffffffu));o["node"]=node;} };
   JsonArray a = d["targets"].to<JsonArray>();
   for(unsigned i = 0; i < count && i < 40; i++) describe(a.add<JsonObject>(), targets[i]);

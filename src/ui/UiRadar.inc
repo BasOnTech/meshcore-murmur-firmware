@@ -26,7 +26,7 @@ int scopeSelected() {
   return 0;
 }
 float signalLevel(int rssi) { return constrain((rssi + 100) / 65.f, 0.f, 1.f); } // -100 .. -35 dBm
-uint32_t targetHue(const RadarTarget& r) { return r.kind == RadarTarget::Lora ? theme->secondary : r.kind == RadarTarget::Ble ? (r.device ? theme->tertiary : theme->graphicMuted)
+uint32_t targetHue(const RadarTarget& r) { return r.kind == RadarTarget::Lora ? theme->secondary : r.kind == RadarTarget::Ble ? (Radar::carried(r) ? theme->tertiary : theme->graphicMuted)
                                                                                                  : r.open                     ? theme->warn
                                                                                                                               : theme->info; }
 String deviceText(const RadarTarget& r) {
@@ -35,9 +35,37 @@ String deviceText(const RadarTarget& r) {
   case RadarTarget::Watch: return t("Watch");
   case RadarTarget::Audio: return t("Headphones");
   case RadarTarget::Personal: return t("Phone/watch");
+  case RadarTarget::Computer: return t("Computer");
+  case RadarTarget::Input: return t("Keyboard/mouse");
+  case RadarTarget::Sensor: return t("Sensor");
+  case RadarTarget::Tracker: return t("Tracker");
+  case RadarTarget::FindMy: return t("Find My device");
+  case RadarTarget::Printer: return t("Printer");
   default: return t("BLE device");
   }
 }
+Icon targetIcon(const RadarTarget& r) {
+  if(r.kind == RadarTarget::Lora) return r.node == 1 ? IcPerson : r.node == 3 ? IcRoom
+                                                                : r.node == 4 ? IcSensor
+                                                                              : IcTower;
+  switch(r.device) {
+  case RadarTarget::Phone:
+  case RadarTarget::Personal: return IcPhone;
+  case RadarTarget::Watch: return IcWatch;
+  case RadarTarget::Audio: return IcHeadphones;
+  case RadarTarget::Computer: return IcComputer;
+  case RadarTarget::Input: return IcKeyboard;
+  case RadarTarget::Sensor: return IcSensor;
+  case RadarTarget::Tracker:
+  case RadarTarget::FindMy: return IcTracker;
+  case RadarTarget::Printer: return IcPrinter;
+  default: return r.kind == RadarTarget::Wifi ? IcWifi : IcBle;
+  }
+}
+String nodeText(const RadarTarget& r) { return r.node == 1 ? t("user") : r.node == 2 ? t("repeater")
+                                                                       : r.node == 3 ? t("room")
+                                                                       : r.node == 4 ? t("sensor")
+                                                                                     : t("node"); }
 String vendorText(uint16_t v) {
   switch(v) {
   case 0x004c: return "Apple";
@@ -92,11 +120,16 @@ void drawScopeDetails(const RadarTarget& r, uint32_t now) {
     text(x, y, fit(s, w, small), color, small);
     y += 13;
   };
-  if(r.kind == RadarTarget::Wifi) line("Wi-Fi · " + t("channel ") + String(r.channel), textMuted);
-  else if(r.kind == RadarTarget::Lora) line("LoRa · " + meshRadio.idText(r.id), textMuted);
+  // "?": a guess from the maker or the name (RadarTarget::guess).
+  if(r.kind == RadarTarget::Wifi) {
+    if(r.device) line(deviceText(r) + "? · " + t("channel ") + String(r.channel), textMuted);
+    else line("Wi-Fi · " + t("channel ") + String(r.channel), textMuted);
+    if(r.open && n < 3) line(t("open network"), warn);
+  } else if(r.kind == RadarTarget::Lora) line("LoRa · " + nodeText(r), textMuted);
   else {
     String vendor = vendorText(r.vendor); // an unnamed device already has both in its name
-    line(!r.name[0] ? String("Bluetooth") : deviceText(r) + (vendor.length() ? " · " + vendor : String()), textMuted);
+    if(!r.name[0]) line(r.device && r.guess ? t("Bluetooth · a guess") : String("Bluetooth"), textMuted);
+    else line(deviceText(r) + (r.device && r.guess ? "?" : "") + (vendor.length() ? " · " + vendor : String()), textMuted);
   }
   uint32_t age = now - r.seen;
   line(age < 60000 ? String(age / 1000) + t(" s ago") : ago(age), Radar::lost(r, now) ? warn : textSubtle);
@@ -142,8 +175,8 @@ void drawScope() {
     uint16_t color = lost ? textSubtle : focus ? textPrimary
                                                : textMuted;
     if(focus) selectRow(listX, y, listW, 20, radiusRowCompact);
-    d.fillCircle(listX + 9, y + 10, 3, lost ? graphicSubtle : rgb(targetHue(r)));
-    text(listX + 17, y + 14, fit(targetName(r), listW - 54), color);
+    icon(targetIcon(r), listX + 12, y + 10, 6, lost ? iconSubtle : rgb(targetHue(r)));
+    text(listX + 24, y + 14, fit(targetName(r), listW - 61), color);
     textRight(listX + listW - 5, y + 14, lost ? String("--") : String(int(r.rssi)), color, bold);
   }
   String state = wifiState();
@@ -166,9 +199,7 @@ void drawHoming() {
   bool fresh = radarFresh(), lora = f.kind == RadarTarget::Lora, bt = f.kind == RadarTarget::Ble;
   panel(8, 26, 304, 34, surfaceCard, radiusCard);
   d.fillRoundRect(14, 31, 24, 24, radiusWell, surfaceWell);
-  icon(lora ? IcTower : bt ? (f.device ? IcPerson : IcBle)
-                           : IcWifi,
-       26, 43, 7, hue, surfaceWell);
+  icon(targetIcon(f), 26, 43, 7, hue, surfaceWell);
   text(46, 40, fit(targetName(f), 258, bold), textPrimary, bold);
   String vendor = vendorText(f.vendor);
   String asking = radar.askPaused ? t(" · paused: airtime limit") : t(" · asked every ") + String((radar.askEvery + 500) / 1000) + t(" s");

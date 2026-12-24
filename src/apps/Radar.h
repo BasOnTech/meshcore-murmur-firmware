@@ -7,18 +7,26 @@ struct RadarTarget {
   enum Kind : uint8_t { Wifi,
                         Ble,
                         Lora };
-  // Bluetooth device class: from the advertised appearance or the maker's advertising format.
+  // What the device is: from the appearance it advertises or its maker's advertising format, a printer by its name.
   enum Device : uint8_t { Unknown,
                           Phone,
                           Watch,
                           Audio,
-                          Personal };
+                          Personal,
+                          Computer,
+                          Input,
+                          Sensor,
+                          Tracker,
+                          FindMy,
+                          Printer };
   Kind kind = Wifi;
   uint64_t id = 0;
   char name[33] = {};
   uint8_t channel = 0;
   bool open = false;
   Device device = Unknown;
+  bool guess = false; // the device did not say so itself: its maker or its name suggests it
+  uint8_t node = 0;   // LoRa: the node's type in its advert (Peer::type)
   uint16_t vendor = 0xffff;
   int8_t rssi = -127;
   uint32_t seen = 0;
@@ -98,7 +106,11 @@ class Radar {
   static bool lost(const RadarTarget& t, uint32_t now) { return t.kind != RadarTarget::Lora && now - t.seen >= LostAfter; }
   void addSample(int rssi, uint32_t at);
   void reset();
-  static RadarTarget::Device classify(uint16_t appearance, const uint8_t* maker, size_t makerSize);
+  static RadarTarget::Device classify(uint16_t appearance, const uint8_t* maker, size_t makerSize, bool& guess);
+  static bool printerName(const char* name);
+  // The device a target is taken for: what it says itself is never replaced by a guess, a printer's name counts last.
+  static void identify(RadarTarget& t, RadarTarget::Device device, bool guess);
+  static bool carried(const RadarTarget& t) { return t.kind == RadarTarget::Ble && t.device >= RadarTarget::Phone && t.device <= RadarTarget::Personal; }
   // Wi-Fi CSI motion sensing between two boards (src/apps/RadarCsi.cpp): a beacon sends ESP-NOW frames
   // at 50 Hz, 6 Mbit/s OFDM, on channel 1; a sensor measures how the channel response of consecutive frames changes
   // (1 - correlation of subcarrier amplitudes averaged over 100 ms). It senses movement near the link, not positions,

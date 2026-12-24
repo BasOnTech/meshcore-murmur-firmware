@@ -1,6 +1,8 @@
 #include "apps/Radar.h"
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
+#include <initializer_list>
 static uint32_t now = 100000;
 uint32_t millis() { return now; }
 static Radar model;
@@ -25,7 +27,31 @@ static int row(uint64_t id) {
     if(radar.targets[i].id == id) return i;
   return -1;
 }
+// What a device is taken for: its own word, then its maker, then its name.
+static void devices() {
+  auto is = [](uint16_t appearance, std::initializer_list<uint8_t> maker, RadarTarget::Device device, bool guess, const char* what) {
+    bool g;
+    must(Radar::classify(appearance, maker.begin(), maker.size(), g) == device && (g == guess || !device), what);
+  };
+  is(0x03c1, {}, RadarTarget::Input, false, "a keyboard's appearance");
+  is(0x0341, {}, RadarTarget::Sensor, false, "a heart rate belt's appearance");
+  is(0, {0x4c, 0, 0x12, 0x19}, RadarTarget::FindMy, false, "Apple's Find My");
+  is(0, {0x4c, 0, 0x10, 5}, RadarTarget::Personal, true, "Apple nearby is a guess");
+  is(0, {6, 0, 1, 0x2f}, RadarTarget::Computer, false, "a Windows laptop");
+  is(0, {6, 0, 3, 0}, RadarTarget::Unknown, true, "Swift Pair is not a computer");
+  is(0, {6, 0, 1}, RadarTarget::Unknown, true, "a cut Microsoft beacon");
+  for(const char* n : {"DIRECT-28-HP OfficeJet Pro 9010e", "HP-Print-4F-LaserJet", "DIRECT-ab-EPSON-ET-2850", "EPSON12AB34", "DIRECT-xyBROTHER"}) must(Radar::printerName(n), n);
+  for(const char* n : {"", "Canon EOS R6", "BigBrother", "DIRECT-9F-LAPTOP", "HP home", "DIRECT-"}) must(!Radar::printerName(n), n);
+  RadarTarget t;
+  strcpy(t.name, "EPSON12AB34");
+  Radar::identify(t, RadarTarget::Unknown, false);
+  must(t.device == RadarTarget::Printer && t.guess, "a printer by its name");
+  Radar::identify(t, RadarTarget::Sensor, false);
+  Radar::identify(t, RadarTarget::Personal, true);
+  must(t.device == RadarTarget::Sensor && !t.guess, "a guess does not replace what the device says");
+}
 int main() {
+  devices();
   const int noise[] = {0, 5, -4, 3, -6, 6, -2, -5, 4, 1};
   auto air = [&](int i, bool third) {
     hear(1, -60 + noise[i % 10]);
@@ -66,5 +92,5 @@ int main() {
   now += 5000;
   step();
   must(!radar.held() && row(3) < 0 && row(4) == 0 && row(2) == 1 && row(1) == 2, "after 5 s the list is sorted and pruned again");
-  puts("PASS radar: list order steady under noise, held while picking");
+  puts("PASS radar: list order steady under noise, held while picking; devices recognised");
 }

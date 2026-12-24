@@ -49,6 +49,12 @@ void drawIcon(Adafruit_GFX& d, Icon id, int cx, int cy, int s, uint16_t c, uint1
     d.fillTriangle(cx, cy + s * 3 / 4, cx - max(2, s / 4), cy, cx + max(2, s / 4), cy, shade);
     break;
   case IcWifi: {
+    if(s <= 6) { // three arcs run into one wedge this small: two, with a gap
+      int r = s * 3 / 2, oy = cy + r / 2;
+      for(int k : {r, r - 1, r * 5 / 9, r * 5 / 9 - 1}) arc(d, cx, oy, k, -45, 45, c);
+      d.fillRect(cx - 1, oy - 1, 3, 2, c);
+      break;
+    }
     int dot = max(1, s / 6), oy = cy + (s - dot) / 2; // the outer arc s above oy, the dot below it: centred on cy
     for(int r : {s, s * 2 / 3, s / 3}) {
       arc(d, cx, oy, r, -45, 45, c);
@@ -267,6 +273,53 @@ void drawIcon(Adafruit_GFX& d, Icon id, int cx, int cy, int s, uint16_t c, uint1
     d.drawFastHLine(cx - h + s * 3 / 8, cy, s + 1, c);
     d.drawFastVLine(cx + h, cy, max(2, s / 3), c);
     d.drawFastVLine(cx + s - 1, cy, max(2, s / 3), c);
+    break;
+  // The radar's devices: clear at s = 6, where every pixel counts, so each is a filled outline with its holes.
+  case IcPhone: { // upright, a screen and a button under it
+    int hw = max(2, s / 2);
+    d.fillRoundRect(cx - hw, cy - s, 2 * hw + 1, 2 * s + 1, max(1, s / 4), c);
+    d.fillRect(cx - hw + 1 + w / 2, cy - s + 2, 2 * hw - 1 - w / 2 * 2, 2 * s - 4, hole);
+    break;
+  }
+  case IcWatch: { // a round face on a strap, its hands
+    int r = max(3, s * 3 / 4);
+    d.fillRect(cx - h + 1, cy - s, 2 * h - 1, 2 * s + 1, c);
+    d.fillCircle(cx, cy, r, c);
+    d.fillCircle(cx, cy, r - 1 - w / 2, hole);
+    d.drawFastVLine(cx, cy - r / 2, r / 2 + 1, c);
+    d.drawFastHLine(cx, cy, r / 2 + 1, c);
+    break;
+  }
+  case IcHeadphones: { // a band over two cups
+    int r = s, cup = max(2, s * 2 / 3);
+    for(int k : {0, 1}) arc(d, cx, cy + q, r - k, -90, 90, c);
+    d.fillRoundRect(cx - s, cy + q, cup, s - q + 1, 1, c);
+    d.fillRoundRect(cx + s - cup + 1, cy + q, cup, s - q + 1, 1, c);
+    break;
+  }
+  case IcComputer: // a laptop: the screen over a wider base
+    d.fillRect(cx - s + 1 + w / 2, cy - s * 3 / 4, 2 * s - 1 - w / 2 * 2, s * 5 / 4, c);
+    d.fillRect(cx - s + 2 + w / 2 * 2, cy - s * 3 / 4 + 1 + w / 2, 2 * s - 3 - w / 2 * 4, s * 5 / 4 - 2 - w / 2 * 2, hole);
+    d.fillRect(cx - s - 1, cy + s * 5 / 8, 2 * s + 3, max(2, s / 4), c);
+    break;
+  case IcKeyboard: { // two rows of keys and a space bar
+    int hh = s * 5 / 8 + 1, key = max(1, s / 6), step = max(3, s / 2);
+    d.fillRoundRect(cx - s - 1, cy - hh, 2 * s + 3, 2 * hh + 1, 1, c);
+    for(int row : {-1, 0})
+      for(int k = -1; k <= 1; k++) d.fillRect(cx + k * step - key / 2, cy + row * (key + 1) - key / 2, key, key, hole);
+    d.fillRect(cx - h, cy + hh - 1 - key, 2 * h + 1, key, hole);
+    break;
+  }
+  case IcPrinter: // paper above, the body, a printed sheet coming out below
+    d.drawRect(cx - h, cy - s, 2 * h + 1, h + 2, c);
+    d.fillRoundRect(cx - s, cy - h + 1, 2 * s + 1, s, 1, c);
+    d.fillRect(cx - h, cy + q, 2 * h + 1, s - q + 1, c);
+    d.fillRect(cx - h + 1, cy + q + 1, 2 * h - 1, s - q - 1, hole);
+    break;
+  case IcTracker: // a disc in a ring
+    d.drawCircle(cx, cy, s, c);
+    if(s > 7) d.drawCircle(cx, cy, s - 1, c);
+    d.fillCircle(cx, cy, h, c);
     break;
   default: break; // a game icon left out of this image
   }

@@ -344,6 +344,12 @@ String signalName(const RadarTarget& r) {
     case RadarTarget::Watch: return t("watch");
     case RadarTarget::Audio: return t("headphones");
     case RadarTarget::Personal: return t("phone/watch");
+    case RadarTarget::Computer: return t("computer");
+    case RadarTarget::Input: return t("keyboard/mouse");
+    case RadarTarget::Sensor: return t("sensor");
+    case RadarTarget::Tracker: return t("tracker");
+    case RadarTarget::FindMy: return t("Find My device");
+    case RadarTarget::Printer: return t("printer");
     default: return t("BLE device");
     }
   return r.kind == RadarTarget::Wifi ? t("hidden network") : meshRadio.idText(r.id);

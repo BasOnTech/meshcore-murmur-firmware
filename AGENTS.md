@@ -440,6 +440,9 @@ receiver). Rules found on hardware:
 - The order of the list (`Radar::sort`): by an averaged RSSI in 6 dB steps, never the raw reading; Up/Down (Heltec: Next
   signal) hold every row for 5 s after the last press (`Radar::hold`; a lost signal stays, dimmed on the M9). Check
   `tests/radar/order_check.sh`.
+- What a device is (`Radar::classify`, `identify`): its own appearance or its maker's format, else a guess (`guess`,
+  shown with "?") from the maker or, for printers, the name. The device names in `json()` and `webJson()` follow the
+  order of `RadarTarget::Device`: append to all. The M9 list draws `targetIcon`; the radar picture keeps dots.
 - The CSI beacon: ESP-NOW, OFDM 6 Mbit/s, channel 1 (MCS0 frames did not go on air); when stopping the beacon restore
   the default rate, otherwise CSI on reception on the same board "freezes".
 - USB `radar` does not output other people's network names or Bluetooth addresses; `radar web` outputs the names,

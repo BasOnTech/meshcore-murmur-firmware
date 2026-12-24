@@ -50,6 +50,7 @@ struct Heard {
   uint64_t address;
   int8_t rssi;
   RadarTarget::Device device;
+  bool guess;
   uint16_t vendor;
   char name[33];
 };
@@ -62,7 +63,7 @@ class Scanner : public NimBLEScanCallbacks {
     for(int i = 5; i >= 0; i--) h.address = h.address << 8 | a[i];
     h.rssi = constrain(d->getRSSI(), -127, 0);
     std::string maker = d->haveManufacturerData() ? d->getManufacturerData() : std::string();
-    h.device = Radar::classify(d->haveAppearance() ? d->getAppearance() : 0, (const uint8_t*)maker.data(), maker.size());
+    h.device = Radar::classify(d->haveAppearance() ? d->getAppearance() : 0, (const uint8_t*)maker.data(), maker.size(), h.guess);
     h.vendor = maker.size() >= 2 ? uint8_t(maker[0]) | uint8_t(maker[1]) << 8 : 0xffff;
     if(d->haveName()) {
       std::string n = d->getName();
@@ -182,6 +183,7 @@ void Radar::mergeScan(const uint8_t* mac, const char* ssid, uint8_t security, in
       if(uint8_t(t->name[k]) >= 0x80) t->name[k] = '?';
   t->channel = channel;
   t->open = security == WIFI_AUTH_OPEN;
+  identify(*t, RadarTarget::Unknown, false);
   t->rssi = constrain(rssi, -127, 0);
   t->seen = now;
   wardrive::wifi(mac, t->name, channel, security, rssi);
@@ -206,6 +208,7 @@ void Radar::refreshLora(uint32_t now) {
     strlcpy(t->name, p.name, sizeof(t->name));
     t->rssi = constrain(int(p.rssi), -127, 0);
     t->seen = p.seen;
+    t->node = p.type;
   }
 }
 void Radar::drainBle(uint32_t now) {
@@ -236,7 +239,7 @@ void Radar::drainBle(uint32_t now) {
     RadarTarget* t = upsert(RadarTarget::Ble, h.address);
     if(!t) continue;
     if(h.name[0]) strlcpy(t->name, h.name, sizeof(t->name));
-    if(h.device != RadarTarget::Unknown) t->device = h.device;
+    identify(*t, h.device, h.guess);
     if(h.vendor != 0xffff) t->vendor = h.vendor;
     if(!(homing && h.address == focus.id)) {
       t->rssi = h.rssi;
