@@ -387,7 +387,7 @@ key(0xb7);key(0xb6);shot("map-browse");maps.webTiles=214;maps.webMinZoom=6;maps.
  key(13);if(uiStatus().indexOf("\"locked\":true")<0){printf("FAIL slow OK presses unlocked\n");exit(1);}fakeMillis+=1500;
  uiKey(13);fakeMillis+=300;uiKey(13);tick();if(uiStatus().indexOf("\"locked\":false")<0){printf("FAIL two OK presses did not unlock: %s\n",uiStatus().c_str());exit(1);}
  key(0x88);key(0xa3);key(0x82);
- for(int i=0;i<5;i++)key(0xb6);shot("home-radar");for(int i=0;i<3;i++)key(0xb6);shot("home-scrolled");for(int i=0;i<3;i++)key(0xb5);key(13);shot("radar");key(0xb6);key(0xb6);shot("radar-select");key(0xb5);key(0xb5);key(13);shot("homing");key(0x86);shot("radar-back");key(0xb7);shot("motion");key('b');for(int i=0;i<4;i++)tick();shot("motion-beacon");key('b');key(0xb7);key(0x86);
+ for(int i=0;i<5;i++)key(0xb6);shot("home-radar");for(int i=0;i<3;i++)key(0xb6);shot("home-scrolled");for(int i=0;i<3;i++)key(0xb5);key(13);shot("radar");key(0xb6);key(0xb6);shot("radar-select");key(0xb5);key(0xb5);key(0xb5);shot("radar-long");key(0xb6);key(13);shot("homing");key(0x86);shot("radar-back");key(0xb7);shot("motion");key('b');for(int i=0;i<4;i++)tick();shot("motion-beacon");key('b');key(0xb7);key(0x86);
  // Solitaire: the ninth home tile; hints, a held run and the key sheet.
  tile("solitaire");shot("home-solitaire");key(13);shot("solitaire");for(int i=0;i<12;i++){key('p');key(' ');}shot("solitaire-played");
  key(0xb5);key(0xb5);key(0xb6);key(0xb5);key(13);key(0xb7);shot("solitaire-held");key(0x86);key('h');shot("solitaire-help");key(0x86);key(0x86);

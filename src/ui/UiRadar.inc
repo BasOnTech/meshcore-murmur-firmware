@@ -79,9 +79,32 @@ String wifiState() {
   default: return radar.sweeps ? "" : t("Scanning Wi-Fi...");
   }
 }
+// Under the radar: the selected signal's whole name (up to three lines), what it is and when it was last heard.
+void drawScopeDetails(const RadarTarget& r, uint32_t now) {
+  const int x = 8, w = 104;
+  String rows[3];
+  unsigned n = wrap(targetName(r), rows, 3, w, bold);
+  int y = 142;
+  for(unsigned i = 0; i < n; i++, y += 14) text(x, y, fit(rows[i], w, bold), textPrimary, bold);
+  y += 1;
+  auto line = [&](const String& s, uint16_t color) {
+    if(!s.length()) return;
+    text(x, y, fit(s, w, small), color, small);
+    y += 13;
+  };
+  if(r.kind == RadarTarget::Wifi) line("Wi-Fi · " + t("channel ") + String(r.channel), textMuted);
+  else if(r.kind == RadarTarget::Lora) line("LoRa · " + meshRadio.idText(r.id), textMuted);
+  else {
+    String vendor = vendorText(r.vendor); // an unnamed device already has both in its name
+    line(!r.name[0] ? String("Bluetooth") : deviceText(r) + (vendor.length() ? " · " + vendor : String()), textMuted);
+  }
+  uint32_t age = now - r.seen;
+  line(age < 60000 ? String(age / 1000) + t(" s ago") : ago(age), Radar::lost(r, now) ? warn : textSubtle);
+}
+// The names are what one picks from, so the list has most of the width and the radar is a small picture beside it.
 void drawScope() {
   auto& d = g();
-  const int cx = 96, cy = 116, R = 86;
+  const int cx = 59, cy = 76, R = 50, listX = 118, listW = 196, rowsShown = 8;
   const uint32_t cardRgb = theme->surfaceCard;
   uint32_t now = millis();
   d.fillCircle(cx, cy, R, surfaceCard);
@@ -102,34 +125,38 @@ void drawScope() {
     int x = cx + roundf(dist * sinf(a)), y = cy - roundf(dist * cosf(a));
     float since = fmodf(sweep - a + 4 * M_PI, 2 * M_PI) / (2 * M_PI); // blips glow as the beam passes
     float faded = r.kind == RadarTarget::Wifi ? 0 : constrain((now - r.seen) / 30000.f, 0.f, .5f); // quiet targets fade
-    d.fillCircle(x, y, i == sel ? 4 : 3, mix(targetHue(r), cardRgb, min(.85f, .15f + .6f * since + faded)));
+    d.fillCircle(x, y, i == sel ? 3 : 2, mix(targetHue(r), cardRgb, min(.85f, .15f + .6f * since + faded)));
     if(i == sel) {
-      d.drawCircle(x, y, 7, graphicPrimary);
-      d.drawCircle(x, y, 8, accent);
+      d.drawCircle(x, y, 5, graphicPrimary);
+      d.drawCircle(x, y, 6, accent);
     }
   }
-  d.fillCircle(cx, cy, 3, graphicPrimary);
-  textCenter(cx, 216, t("closer to centre = stronger"), textSubtle, small);
-  text(194, 34, fit("Wi-Fi " + String(radar.counted(RadarTarget::Wifi)) + "·BLE " + String(radar.counted(RadarTarget::Ble)) + "·LoRa " + String(radar.counted(RadarTarget::Lora)), 120, small), textMuted, small);
-  int first = max(0, sel - 6);
-  for(int i = first; i < int(radar.count) && i < first + 7; i++) {
+  d.fillCircle(cx, cy, 2, graphicPrimary);
+  if(sel >= 0) drawScopeDetails(radar.targets[sel], now);
+  int first = max(0, sel - (rowsShown - 1));
+  for(int i = first; i < int(radar.count) && i < first + rowsShown; i++) {
     const RadarTarget& r = radar.targets[i];
-    int y = 40 + (i - first) * 22;
+    int y = 26 + (i - first) * 22;
     bool focus = i == sel;
     bool lost = radar.held() && Radar::lost(r, now);
     uint16_t color = lost ? textSubtle : focus ? textPrimary
                                                : textMuted;
-    if(focus) selectRow(190, y, 124, 20, radiusRowCompact);
-    d.fillCircle(199, y + 10, 3, lost ? graphicSubtle : rgb(targetHue(r)));
-    text(206, y + 14, fit(targetName(r), 76), color);
-    textRight(310, y + 14, lost ? String("--") : String(int(r.rssi)), color, bold);
+    if(focus) selectRow(listX, y, listW, 20, radiusRowCompact);
+    d.fillCircle(listX + 9, y + 10, 3, lost ? graphicSubtle : rgb(targetHue(r)));
+    text(listX + 17, y + 14, fit(targetName(r), listW - 54), color);
+    textRight(listX + listW - 5, y + 14, lost ? String("--") : String(int(r.rssi)), color, bold);
   }
   String state = wifiState();
   if(!state.length()) state = bleState();
-  unsigned people = radar.personal(30000);
-  if(!state.length() && people) state = count(people, "phone/watch nearby", "phones/watches nearby");
-  if(!radar.count) textCenter(252, 110, state.length() ? state : t("No signals yet"), radar.wifi == Radar::WifiReady ? textMuted : warn, small);
-  else if(state.length()) text(194, 212, fit(state, 120, small), radar.wifi == Radar::WifiReady && radar.ble != Radar::BleFailed && radar.ble != Radar::BleBusy ? textMuted : warn, small);
+  // The line under the list: what keeps the radar from listening, otherwise what it hears.
+  bool trouble = radar.wifi != Radar::WifiReady || radar.ble == Radar::BleFailed || radar.ble == Radar::BleBusy;
+  if(!radar.count) textCenter(listX + listW / 2, 110, state.length() ? state : t("No signals yet"), trouble ? warn : textMuted, small);
+  else {
+    unsigned people = radar.personal(30000);
+    if(people) text(8, 216, fit(count(people, "phone/watch", "phones/watches"), 104, small), textMuted, small);
+    if(!state.length()) state = "Wi-Fi " + String(radar.counted(RadarTarget::Wifi)) + "·BLE " + String(radar.counted(RadarTarget::Ble)) + "·LoRa " + String(radar.counted(RadarTarget::Lora));
+    text(listX + 4, 216, fit(state, listW - 8, small), trouble ? warn : textMuted, small);
+  }
   footer({{"OK", t("Home in")}, {"<>", t("Motion")}, {"^v", t("Select")}, {"BACK", t("Back")}});
 }
 void drawHoming() {
