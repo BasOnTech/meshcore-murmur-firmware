@@ -9,6 +9,8 @@ sanitizers, so a bad read or write on any frame below ends the program and fails
   character does not).
 - A paused channel: its posts heard by radio reach neither the history nor the app, other channels' do; the pause
   outlives a restart, and a channel left while paused is not paused when joined again.
+- An answer to a request (a repeater's status, plain or inside a path return) marks a saved contact as heard, with the
+  hops it travelled.
 - A full contact table: an advert from a new user takes the place of the user heard longest ago when only users
   fill it, and a repeater goes before any user; "Erase all but favourites" then keeps only the contact with a
   conversation.
@@ -144,6 +146,15 @@ def paused(node, rng):
         node.fail('a channel joined again is still paused')
 
 
+def answered(node):
+    """A saved repeater that answers a request was heard, over as many hops as the answer travelled."""
+    for n, hops, in_path in ((2001, 0, 0), (2002, 2, 0), (2003, 0, 1), (2004, 3, 1)):
+        got = node.line(f'answer {n} {hops} {in_path}')
+        if got != f'answer 0 0 1 {hops}':
+            node.fail(f'a repeater that answered is not heard over {hops} hops: {got}')
+    node.line('erase')
+
+
 def full_table(node):
     """A table full of users takes a new one; with a repeater in it, the repeater goes instead of a user."""
     def contact(n):
@@ -187,6 +198,7 @@ def main():
         key = bytes(rng.randrange(256) for _ in range(32))
         session(node, key, rng)
         paused(node, rng)
+        answered(node)
         full_table(node)
         malformed = 0
         for code in range(256):
@@ -207,7 +219,7 @@ def main():
         node.p.stdin.close()
         if node.p.wait() != 0:
             sys.exit(f'FAIL companion: the program ended with {node.p.returncode}')
-    print(f'PASS companion: a paused channel, a full contact table and erasing it, an app session before and after {malformed} malformed frames of every command, '
+    print(f'PASS companion: a paused channel, a repeater heard by its answer, a full contact table and erasing it, an app session before and after {malformed} malformed frames of every command, '
           f'256 over the limit and {o.frames} random ones')
 
 

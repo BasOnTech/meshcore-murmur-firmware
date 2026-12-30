@@ -559,6 +559,14 @@ class MeshCoreBackend : public BaseChatMesh {
   // (symmetric) path to the sender stands for it.
   static uint8_t hopsOf(const ContactInfo& c, const mesh::Packet* packet) { return packet->isRouteFlood() ? packet->getPathHashCount() : c.out_path_len == OUT_PATH_UNKNOWN ? 255
                                                                                                                                                                             : c.out_path_len & 63; }
+  // An answer, command reply, room post or path return from a contact: the node was heard, as with an advert (the
+  // packet is authenticated with its key). A direct packet over an unknown route says nothing of the hops: left out,
+  // or a relayed signal would pass for the node's own.
+  void heardFrom(const ContactInfo& c, const mesh::Packet* packet) {
+    uint8_t hops = hopsOf(c, packet);
+    if(hops != 255 && !blocklist::keyBlocked(c.id.pub_key)) updateContact(c, true, hops);
+  }
+  const mesh::Packet* arriving = nullptr; // the packet behind onContactResponse and onContactPathRecv, which do not get it
   void onMessageRecv(const ContactInfo& c, mesh::Packet* packet, uint32_t timestamp, const char* text) override {
     if(blocklist::keyBlocked(c.id.pub_key)) {
       blocklist::countDrop();
@@ -572,12 +580,14 @@ class MeshCoreBackend : public BaseChatMesh {
   // Replies of repeater and room CLIs and room posts: for a companion app (the screen does not show them yet).
   void onCommandDataRecv(const ContactInfo& c, mesh::Packet* packet, uint32_t stamp, const char* text) override {
     markConnectionActive(c);
+    heardFrom(c, packet);
     remote::onCli(c, text);
     appLink::cliMessage(c, packet, stamp, text);
   }
   // A room post: the room's conversation in the history, under its author's name (a contact, else its key).
   void onSignedMessageRecv(const ContactInfo& c, mesh::Packet* packet, uint32_t stamp, const uint8_t* author, const char* text) override {
     markConnectionActive(c);
+    heardFrom(c, packet);
     if(blocklist::keyBlocked(author, 4)) { // a room post by a blocked author (posts carry 4 bytes of the key)
       blocklist::countDrop();
       return;
@@ -657,6 +667,7 @@ class MeshCoreBackend : public BaseChatMesh {
     return 4 + lpp.getSize();
   }
   void onContactResponse(const ContactInfo& c, const uint8_t* data, uint8_t len) override {
+    if(arriving) heardFrom(c, arriving);
     if(!regions::onResponse(c, data, len) && !remote::onResponse(c, data, len)) appLink::response(c, data, len);
   }
   void onControlDataRecv(mesh::Packet* p) override {
@@ -678,18 +689,28 @@ class MeshCoreBackend : public BaseChatMesh {
   }
   void onPeerDataRecv(mesh::Packet* p, uint8_t type, int i, const uint8_t* secret, uint8_t* data, size_t len) override {
     if(i < contactMatches) {
+      arriving = p;
       BaseChatMesh::onPeerDataRecv(p, type, i, secret, data, len);
+      arriving = nullptr;
       return;
     }
     const uint8_t* k = regions::peerKey(regionPeers[i - contactMatches]);
     if(k && type == PAYLOAD_TYPE_RESPONSE) regions::onAnswer(k, data, len);
   }
-  bool onPeerPathRecv(mesh::Packet* p, int i, const uint8_t* secret, uint8_t* path, uint8_t pathLen, uint8_t extraType, uint8_t* extra, uint8_t extraLen) override { return i < contactMatches && BaseChatMesh::onPeerPathRecv(p, i, secret, path, pathLen, extraType, extra, extraLen); }
+  bool onPeerPathRecv(mesh::Packet* p, int i, const uint8_t* secret, uint8_t* path, uint8_t pathLen, uint8_t extraType, uint8_t* extra, uint8_t extraLen) override {
+    if(i >= contactMatches) return false;
+    arriving = p;
+    bool reply = BaseChatMesh::onPeerPathRecv(p, i, secret, path, pathLen, extraType, extra, extraLen);
+    arriving = nullptr;
+    return reply;
+  }
   void onTraceRecv(mesh::Packet* packet, uint32_t tag, uint32_t auth, uint8_t flags, const uint8_t* snrs, const uint8_t* hashes, uint8_t pathLen) override {
     if(!remote::onTrace(packet, tag, flags, snrs, hashes, pathLen)) appLink::traced(packet, tag, auth, flags, snrs, hashes, pathLen);
   }
   // The answer to an app's path discovery reports both paths and is not stored as the route (as in stock MeshCore).
   bool onContactPathRecv(ContactInfo& c, uint8_t* inPath, uint8_t inLen, uint8_t* outPath, uint8_t outLen, uint8_t extraType, uint8_t* extra, uint8_t extraLen) override {
+    if(arriving) heardFrom(c, arriving);
+    arriving = nullptr; // counted once: the answer inside goes to onContactResponse
     if(appLink::discovered(c, inPath, inLen, outPath, outLen, extraType, extra, extraLen)) return false;
     return BaseChatMesh::onContactPathRecv(c, inPath, inLen, outPath, outLen, extraType, extra, extraLen);
   }

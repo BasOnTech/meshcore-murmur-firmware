@@ -7,6 +7,8 @@
 // policy N JSON   the channel's policy, as USB "channel do" sets it: "policy OK ..." or "policy ERR ..."
 // reload   the channels and policies are read from the storage again, as at a start
 // advert TYPE N   an advert by node N (its key and name "nN" follow from N) of MeshCore type TYPE arrives by radio
+// answer N HOPS PATH   repeater N, a saved contact not heard yet, answers a request over HOPS repeaters (PATH 1: inside
+// a path return, as to a flooded request): "answer HEARD HOPS" as the contact has them, before and after
 // erase   "Erase all but favourites": "erase REMOVED KEPT"
 // contact N   "contact 1 COUNT" when node N is in the contacts, else "contact 0 COUNT"; COUNT: contacts in all
 // and "messages N": the messages in the history,
@@ -129,6 +131,42 @@ static void advert(uint8_t type, unsigned n) {
   at += snprintf((char*)packet + at, 16, "n%u", n);
   meshRadio.radio.hear(std::string((const char*)packet, at));
 }
+static void answer(unsigned n, unsigned hops, bool inPath) {
+  uint8_t key[PUB_KEY_SIZE], own[64], secret[PUB_KEY_SIZE], plain[48] = {}, packet[MAX_TRANS_UNIT] = {};
+  for(int i = 0; i < PUB_KEY_SIZE; i++) key[i] = uint8_t(n * 31 + i * 7 + (n >> 8) * 13 + 1);
+  char name[16];
+  snprintf(name, sizeof name, "n%u", n);
+  meshRadio.learnContact(key, name, ADV_TYPE_REPEATER);
+  Peer* p = nullptr;
+  for(unsigned i = 0; i < meshRadio.peerCount; i++)
+    if(!memcmp(meshRadio.peers[i].publicKey, key, sizeof key)) p = &meshRadio.peers[i];
+  if(!p) {
+    printf("answer: no contact\n");
+    return;
+  }
+  printf("answer %d %u", p->heard, p->hops);
+  mesh::LocalIdentity self;
+  mesh::Utils::fromHex(own, sizeof own, meshRadio.privateKeyText().c_str());
+  self.readFrom(own, sizeof own);
+  self.calcSharedSecret(secret, key);
+  size_t at = 0;
+  packet[at++] = (inPath ? PAYLOAD_TYPE_PATH : PAYLOAD_TYPE_RESPONSE) << PH_TYPE_SHIFT | ROUTE_TYPE_FLOOD;
+  packet[at++] = uint8_t(hops);
+  for(unsigned i = 0; i < hops; i++) packet[at++] = uint8_t(0xA0 + i);
+  packet[at++] = self.pub_key[0];
+  packet[at++] = key[0];
+  size_t len = 0;
+  if(inPath) {
+    plain[len++] = 0; // the path to it: none
+    plain[len++] = PAYLOAD_TYPE_RESPONSE;
+  }
+  plain[len] = uint8_t(n); // a tag nothing waits for
+  len += 32;
+  at += mesh::Utils::encryptThenMAC(secret, packet + at, plain, len);
+  meshRadio.radio.hear(std::string((const char*)packet, at));
+  run(500);
+  printf(" %d %u\n", p->heard, p->hops);
+}
 static bool known(unsigned n) {
   char name[16];
   snprintf(name, sizeof name, "n%u", n);
@@ -176,6 +214,14 @@ int main() {
       sscanf(line.c_str() + 7, "%u %u", &type, &n);
       advert(uint8_t(type), n);
       run(1100); // the protection marks are refreshed every 5 s at most: adverts come far apart on the air
+    } else if(line.rfind("answer ", 0) == 0) {
+      unsigned n = 0, hops = 0, inPath = 0;
+      sscanf(line.c_str() + 7, "%u %u %u", &n, &hops, &inPath);
+      answer(n, hops, inPath);
+      uint8_t f[companion::MaxFrame];
+      while(companion::next(f, companion::LinkUsb)) {}
+      fflush(stdout);
+      continue;
     } else if(line == "erase") {
       unsigned kept, removed = meshRadio.removeAllContacts(kept);
       printf("erase %u %u\n", removed, kept);
