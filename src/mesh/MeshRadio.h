@@ -178,6 +178,8 @@ class MeshRadio {
   void flush();
   void sleep();
   bool sendMessage(const String& text, uint64_t destination = wire::Broadcast);
+  // A channel message of a MeshCore app with the time the app gave it: the app knows its repeats by that time.
+  bool sendStamped(const String& text, uint64_t channel, uint32_t stamp);
   uint32_t sendGame(const String& text, uint64_t destination); // message ID for delivery, 0 when refused
   // A wardrive ping (Wardrive.h): a channel message kept out of the history; its packet hash goes to wardrive.
   uint32_t sendProbe(const String& text, uint64_t channel);
@@ -263,7 +265,7 @@ class MeshRadio {
   bool receiving();
   uint8_t lastFrame[255] = {};
   size_t lastFrameSize = 0;
-  uint32_t queue(const String& text, uint64_t destination, bool game, bool probe = false);
+  uint32_t queue(const String& text, uint64_t destination, bool game, bool probe = false, uint32_t stamp = 0); // stamp: the time to send, 0: ours
   bool startRadio(bool quiet);
   int16_t startReceiving();
   void addMessage(const ChatMessage& m, bool persist = true);

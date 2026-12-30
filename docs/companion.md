@@ -38,6 +38,7 @@ Protocol version 10 (`examples/companion_radio` of MeshCore companion-v1.17.1), 
 - Receiving: direct and channel messages wait for the app in a queue (12 frames, in RAM). When it
   overflows, old channel messages go first. Messages appear on the screen as usual.
 - A copy of every packet heard (`PUSH_CODE_LOG_RX_DATA` 0x88), by which apps count the repeats of their messages.
+  A channel message goes out with the time the app gave it, so the app recognises the repeats.
   Copies are skipped while replies wait in the queue, and for packets too long for a frame (over 173 bytes).
 - Node advert (flooded or zero-hop), time (read and set), name, radio parameters, power, relaying,
   path hash size (since 0.11.0, `CMD_SET_PATH_HASH_MODE`: mode 0–2 = 1–3 bytes; the same setting as

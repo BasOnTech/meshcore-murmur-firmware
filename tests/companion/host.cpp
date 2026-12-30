@@ -5,6 +5,7 @@
 // stdout, a line each:  OK FRAME FRAME ...   the frames the node sends back (hex, in order; none: "OK")
 // hear N TEXT   a post by "Linda" in the channel at place N arrives by radio; the frames are those for the app
 // repeat   the last packet sent is heard again, as from a repeater; the frames are those for the app
+// stamp N   "stamp TIME": the time in the last packet sent, a post in the channel at place N
 // policy N JSON   the channel's policy, as USB "channel do" sets it: "policy OK ..." or "policy ERR ..."
 // reload   the channels and policies are read from the storage again, as at a start
 // advert TYPE N   an advert by node N (its key and name "nN" follow from N) of MeshCore type TYPE arrives by radio
@@ -203,6 +204,16 @@ int main() {
     } else if(line == "repeat" && !radiolibSent().empty()) {
       meshRadio.radio.hear(std::string(radiolibSent().back()));
       run(500);
+    } else if(line.rfind("stamp ", 0) == 0 && !radiolibSent().empty()) {
+      const std::string& p = radiolibSent().back();
+      uint8_t secret[PUB_KEY_SIZE] = {}, plain[MAX_TRANS_UNIT] = {};
+      memcpy(secret, meshRadio.channelList[atoi(line.c_str() + 6)].secret, 16);
+      int n = p.size() > 3 ? mesh::Utils::MACThenDecrypt(secret, plain, (const uint8_t*)p.data() + 3, int(p.size()) - 3) : 0;
+      uint32_t stamp = 0;
+      if(n >= 4) memcpy(&stamp, plain, 4);
+      printf("stamp %u\n", stamp);
+      fflush(stdout);
+      continue;
     } else if(line.rfind("policy ", 0) == 0) {
       JsonDocument d;
       deserializeJson(d, line.c_str() + 9);

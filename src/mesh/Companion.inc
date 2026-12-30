@@ -741,7 +741,9 @@ struct CompanionCore {
       char raw[companion::MaxFrame + 1] = {};
       memcpy(raw, frame + 7, len - 7);
       String text(raw);
-      if(r.sendMessage(text, r.channelList[frame[2]].id)) ok();
+      uint32_t stamp;
+      memcpy(&stamp, frame + 3, 4);
+      if(r.sendStamped(text, r.channelList[frame[2]].id, stamp)) ok();
       else err(r.ready ? ErrIllegalArg : ErrBadState);
       return;
     }

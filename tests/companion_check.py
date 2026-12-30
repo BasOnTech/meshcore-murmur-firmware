@@ -115,6 +115,8 @@ def repeats(node):
     node.line('wait 500')
     if node.sent() != before + 1:
         node.fail('a channel text did not go out once')
+    if node.line('stamp 0') != 'stamp 1700000000':
+        node.fail('a channel text did not go out with the time the app gave it')
     copies = [f for f in node.line('repeat').split()[1:] if f.startswith('88')]
     if len(copies) != 1 or len(copies[0]) < 2 * (3 + 20):
         node.fail('the app did not get one copy of the repeat')

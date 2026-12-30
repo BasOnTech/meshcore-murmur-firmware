@@ -1390,7 +1390,8 @@ bool MeshRadio::sendPosition() {
 bool MeshRadio::sendMessage(const String& text, uint64_t destination) { return queue(text, destination, false); }
 uint32_t MeshRadio::sendGame(const String& text, uint64_t destination) { return channels::isChannel(destination) ? 0 : queue(text, destination, true); }
 uint32_t MeshRadio::sendProbe(const String& text, uint64_t channel) { return channels::isChannel(channel) ? queue(text, channel, true, true) : 0; }
-uint32_t MeshRadio::queue(const String& text, uint64_t destination, bool game, bool probe) {
+bool MeshRadio::sendStamped(const String& text, uint64_t channel, uint32_t stamp) { return channels::isChannel(channel) && queue(text, channel, false, false, stamp); }
+uint32_t MeshRadio::queue(const String& text, uint64_t destination, bool game, bool probe, uint32_t stamp) {
   size_t n = text.length();
   if(ready && core && !config.canTransmit()) {
     event = config.area ? "Channel outside the radio area" : "Choose a radio area first";
@@ -1443,8 +1444,9 @@ uint32_t MeshRadio::queue(const String& text, uint64_t destination, bool game, b
   m.game = game;
   wait.probe = probe;
   wait.scoped = scopeKey(channels::isChannel(destination) ? channelIndex(destination) : -1, wait.scopeKey);
-  wait.wireTimestamp = coreRtc.getCurrentTimeUnique();
-  if(!core->reserveStamp(wait.wireTimestamp)) {
+  // An app's time is not reserved: it may be older than our last one, and channels have no replay protection.
+  wait.wireTimestamp = stamp ? stamp : coreRtc.getCurrentTimeUnique();
+  if(!stamp && !core->reserveStamp(wait.wireTimestamp)) {
     wait.active = false;
     event = "MeshCore timestamp storage error";
     dirty = true;
