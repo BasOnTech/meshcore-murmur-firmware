@@ -28,6 +28,7 @@
 #include "apps/Spectrum.h"
 #include "mesh/Airtime.h"
 #include <Wire.h>
+#include <esp_log.h>
 #include <esp_system.h>
 #include <memory>
 #include <new>
@@ -189,6 +190,9 @@ void appSetup() {
   BOOT("selftest");
   Serial.println(meshRadio.selfTest() ? "SELFTEST crypto/UTF-8/tamper PASS" : "SELFTEST FAIL");
   Serial.println("READY: USB commands are available; type help");
+  // From here the port carries replies and companion frames only. ESP-IDF's drivers print from their own tasks (Wi-Fi
+  // off: "wifi:timeout when WiFi un-init"), and such a line broke the reply being sent. A panic report does not use this log.
+  esp_log_level_set("*", ESP_LOG_NONE);
 }
 void appLoop() {
   hardware.tick();
