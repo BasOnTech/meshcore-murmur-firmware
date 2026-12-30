@@ -3,11 +3,13 @@
 What was checked on the boards for each Murmur release, newest first. Building or packaging an image is not a
 hardware check, and a result belongs to the image it was taken on, not to every image with the same version.
 
-> **After 1.18.0 (30 December 2026): fixes ported from upstream MeshMesh 0.34.1–0.37.1, no hardware check yet.** Built
-> for all three targets. On the computer only (`tests/companion_check.py`, the screen preview): copies of heard packets
-> and the app's own time on channel messages, relay moments, a post after a damaged header, GPS off on Module health.
-> Open on a board: an app's count of repeats, ACKs beside a relaying board, the LR1110 after real damaged headers, and
-> USB replies while Wi-Fi turns off.
+> **1.18.0, M9 (30 December 2026): fixes ported from upstream MeshMesh 0.34.1–0.37.1.** 210d85b (build 621) on the user's
+> M9 (v1.1), boot 536; the Heltec V4 and V4-R8 were only built and the full pass was not run. Over USB as a MeshCore app
+> for 55 s on the live mesh: device query and app start answered, the 4 packets the radio received (`rx` 6 → 10) all came
+> as copies (0x88, 40–138 bytes, SNR 12.25 to -7.75 dB), and no stray byte between the frames; no restart, radio error 0.
+> On the computer only (`tests/companion_check.py`, the screen preview): the app's own time on channel messages, relay
+> moments, a post after a damaged header, GPS off on Module health. Open on a board: an app's count of repeats, ACKs
+> beside a relaying board, the LR1110 after real damaged headers, and USB replies while Wi-Fi turns off.
 
 > **After 1.13.0, M9 (19 December 2026): "What's new" before an update.** cd90530 with the change uncommitted, installed
 > on the user's M9 (v1.1) with `pio run -e m9 -t upload`; the Heltec V4 and V4-R8 were only built and the full pass was not
