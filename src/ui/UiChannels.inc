@@ -547,7 +547,7 @@ enum ChatMenuRow { MenuPaste,
                    MenuRoomPassword,
                    MenuPause };
 bool menuQr = false; // the channel's QR code fills the menu; BACK or OK closes it
-// The ChatMenu page also holds the menu of a picked message (msgMenu, opened by OK or MNU on it); msgInfo fills it with
+// The ChatMenu page also holds the menu of a picked message (msgMenu, opened by OK on it); msgInfo fills it with
 // the message's details, BACK closes them; joinCard asks before joining the
 // channel of its link (the button under it in the chat), BACK returns to the chat.
 bool msgMenu = false, msgInfo = false, joinCard = false;

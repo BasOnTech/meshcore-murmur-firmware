@@ -116,7 +116,7 @@ String hopText(const ChatMessage& m) {
   }
   return s;
 }
-// A picked message (^v in a chat; OK or MNU opens its menu, UiChannels.inc). It is held by what it is, not by its
+// A picked message (^v in a chat; OK opens its menu, MNU the chat's as always, UiChannels.inc). It is held by what it is, not by its
 // place in the history, so a message arriving or the oldest one leaving does not move the pick to another message.
 // Incoming messages all have id 0: the sender's timestamp (session) tells a repeated text from the same sender (a
 // channel bot) apart, or ^ would land back on the newest copy and stop there.
@@ -374,8 +374,8 @@ void drawChat() {
   String linked;
   uint8_t linkKey[16];
   if(pick >= 0 && linkFocus && messageLink(meshRadio.history[indices[pick]], linked, linkKey)) footer({{"OK", meshRadio.channel(channels::idOf(linkKey)) ? t("Open") : t("Join")}, {"^v", t("Select")}, {"BACK", t("Back")}});
-  else if(chatPicked && left == t("Reply")) footer({{"OK", t("Options")}, {"<", left}, {"^v", t("Select")}, {"BACK", t("Back")}});
-  else if(chatPicked) footer({{"OK", t("Options")}, {"^v", t("Select")}, {"BACK", t("Back")}});
+  else if(chatPicked && left == t("Reply")) footer({{"OK", t("Options")}, {"<", left}, {"MNU", t("Settings")}, {"BACK", t("Back")}});
+  else if(chatPicked) footer({{"OK", t("Options")}, {"^v", t("Select")}, {"MNU", t("Settings")}, {"BACK", t("Back")}});
   else if(left.length()) footer({{"OK", t("Send")}, {"<", left}, {"BACK", t("Back")}});
   else footer({{"OK", t("Send")}, {"CTRL", t("New line")}, {"MNU", t("Settings")}, {"BACK", t("Back")}});
 }
@@ -575,7 +575,7 @@ void threadsRenameSave() {
   closeThreadsMenu();
 }
 // A chat takes every key that reaches it: OK sends, ^v pick a message (^ from the composer the newest, then older
-// ones; v past the newest back to the composer) and OK or MNU opens the picked one's menu, > on an empty composer
+// ones; v past the newest back to the composer) and OK opens the picked one's menu (MNU the chat's), > on an empty composer
 // opens the quick replies, < replies to a picked post by someone else in a channel or room, else pastes the copied message;
 // in typed text < and > move the cursor and CTRL breaks the line (uiKey() passes it on as '\n'); letters go in at the
 // cursor and let go of the pick.

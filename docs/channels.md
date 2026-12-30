@@ -107,7 +107,8 @@ the channel ends it: joined again, the channel receives.
 - **M9.** Chats (one line a chat: name, pin, last time, unread count): Public, the channels, the direct conversations (favourite users too, before a first message), then “Add a channel” as the last row. On a channel row
   ←/→ open the channel card; in a chat, the button under a message with a channel link joins that channel. Card: QR code, hash, key of a private channel,
   “Invite…” (OK opens a list of the chat contacts by name; ↑/↓ choose, OK sends), “Leave channel” (OK twice).
-  The chat settings (MNU in a channel chat) have the same “Invite a contact” list.
+  The chat settings (MNU in a channel chat) have the same “Invite a contact” list. In a chat MNU always opens its
+  settings, also while a message is highlighted (as when the chat opens at its first unread one); OK opens the message's menu.
   MNU on Chats, for the highlighted chat: “Mark as read”/“Mark as unread”, “Pin to top” (up to 8), for a channel “Pause channel”, and, for a chat
   with a user, “Rename”: a name of your own shown in Chats and the chat instead of the one the node advertises, and in
   Nodes after the hops (the Nodes search finds it too; on this board only, never sent; up to 16, `/meshmesh/aliases.0|1`, USB `alias`; in the backup). A renamed chat also has “Revert

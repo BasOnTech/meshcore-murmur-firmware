@@ -171,7 +171,7 @@ int listMoveClamped(int sel, int total, int key) {
 }
 uint64_t linkedFrom = 0, linkedTo = 0; // a channel opened from its link in a chat: BACK in linkedTo returns to linkedFrom
 bool linkFocus = false; // of the picked message, the button of its channel link is selected (UiChat.inc)
-bool chatPicked = false; // a message in the open chat is picked (^v): OK or MNU opens its menu (UiChat.inc)
+bool chatPicked = false; // a message in the open chat is picked (^v): OK opens its menu (UiChat.inc)
 uint64_t recipient = wire::Broadcast, focusNode = 0, focusChannel = 0;
 String composer, edit;
 String clipboard; // a message copied to paste into any chat (the message menu, UiChannels.inc); cleared when the screen goes off or locks
@@ -2102,8 +2102,7 @@ void uiKey(int key) {
     return;
   } // M9 V1.1: no MIC key, the long OK press locks (stock firmware)
   if(key == KeyAt && page == Chat) {
-    if(chatPicked) openMessageMenu();
-    else openChatMenu();
+    openChatMenu(); // also with a message picked, as in a chat opened at its first unread one: that menu is on OK
     return;
   }
   if(editing) {

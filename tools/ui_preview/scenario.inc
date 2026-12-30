@@ -64,9 +64,11 @@ static void scenario(){
  key(0x83);if(uiStatus().indexOf("\"page\":\"threads_menu\"")<0){fprintf(stderr,"MNU on Chats did not open its menu: %s\n",uiStatus().c_str());exit(1);}shot("threads-menu");
  key(0x86);if(uiStatus().indexOf("\"page\":\"threads\"")<0){fprintf(stderr,"BACK on the Chats menu left Chats: %s\n",uiStatus().c_str());exit(1);}
  key(13);shot("chat-public");
- // ^ picks a message (then older ones), MNU opens its menu, Details its info; BACK closes the info, the menu, then the pick.
+ // ^ picks a message (then older ones), MNU still opens the chat's menu and BACK returns to the pick, OK opens the message's menu, Details its info; BACK closes the info, the menu, then the pick.
  key(0xb5);key(0xb5);if(uiStatus().indexOf("\"chat_pick\"")<0){fprintf(stderr,"^ did not pick a message: %s\n",uiStatus().c_str());exit(1);}shot("chat-pick");
- key(0x83);if(uiStatus().indexOf("\"message_info\":false")<0){fprintf(stderr,"MNU on a picked message did not open its menu: %s\n",uiStatus().c_str());exit(1);}shot("message-menu");
+ key(0x83);if(uiStatus().indexOf("\"page\":\"chat_menu\"")<0||uiStatus().indexOf("\"message_info\"")>=0||uiStatus().indexOf("\"menu_row\":\"scope\"")<0){fprintf(stderr,"MNU with a picked message did not open the chat's menu: %s\n",uiStatus().c_str());exit(1);}
+ key(0x86);if(uiStatus().indexOf("\"page\":\"chat\"")<0||uiStatus().indexOf("\"chat_pick\"")<0){fprintf(stderr,"BACK from the chat's menu lost the pick: %s\n",uiStatus().c_str());exit(1);}
+ key(13);if(uiStatus().indexOf("\"message_info\":false")<0){fprintf(stderr,"OK on a picked message did not open its menu: %s\n",uiStatus().c_str());exit(1);}shot("message-menu");
  for(int i=0;i<5&&uiStatus().indexOf("\"menu_row\":\"info\"")<0;i++)key(0xb6);key(13);shot("message-info");
  // Show path on map: the message's repeaters that shared a position on the map; BACK returns to the menu, on that row.
  key(0x86);for(int i=0;i<6&&uiStatus().indexOf("\"menu_row\":\"map\"")<0;i++)key(0xb6);if(uiStatus().indexOf("\"menu_row\":\"map\"")<0){fprintf(stderr,"The message menu has no map row: %s\n",uiStatus().c_str());exit(1);}shot("message-menu-map");
@@ -77,7 +79,7 @@ static void scenario(){
  key(0x86);if(uiStatus().indexOf("\"page\":\"threads\"")<0){fprintf(stderr,"BACK with a picked message did not leave the chat: %s\n",uiStatus().c_str());exit(1);}
  key(13);if(uiStatus().indexOf("\"page\":\"chat\"")<0||uiStatus().indexOf("\"chat_pick\"")>=0){fprintf(stderr,"The chat opened again with a picked message: %s\n",uiStatus().c_str());exit(1);}
  // Reply writes the mention into the composer (after the chat's draft is restored); DEL empties it again.
- key(0xb5);key(0xb5);key(0x83);key(13);if(uiStatus().indexOf("\"page\":\"chat\"")<0||uiStatus().indexOf("\"composer\":\"@[")<0){fprintf(stderr,"Reply did not put the mention into the composer: %s\n",uiStatus().c_str());exit(1);}shot("chat-reply");
+ key(0xb5);key(0xb5);key(13);key(13);if(uiStatus().indexOf("\"page\":\"chat\"")<0||uiStatus().indexOf("\"composer\":\"@[")<0){fprintf(stderr,"Reply did not put the mention into the composer: %s\n",uiStatus().c_str());exit(1);}shot("chat-reply");
  for(int i=0;i<40&&uiStatus().indexOf("\"composer\":\"\"")<0;i++)key(8);
  // @ in a chat: its settings (scope, sound, QR, input language, erase); BACK closes the QR, then returns to the chat.
  key(0x83);if(uiStatus().indexOf("\"page\":\"chat_menu\"")<0){fprintf(stderr,"@ did not open the chat settings: %s\n",uiStatus().c_str());exit(1);}shot("chat-menu");key(0xb6);shot("chat-menu-sound");
