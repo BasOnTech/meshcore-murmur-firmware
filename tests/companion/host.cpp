@@ -8,7 +8,8 @@
 // reload   the channels and policies are read from the storage again, as at a start
 // advert TYPE N   an advert by node N (its key and name "nN" follow from N) of MeshCore type TYPE arrives by radio
 // answer N HOPS PATH   repeater N, a saved contact not heard yet, answers a request over HOPS repeaters (PATH 1: inside
-// a path return, as to a flooded request): "answer HEARD HOPS" as the contact has them, before and after
+// a path return, as to a flooded request): "answer HEARD HOPS" as the contact has them, before and after,
+// then whether it is near: now, after 23 h, after 25 h
 // erase   "Erase all but favourites": "erase REMOVED KEPT"
 // contact N   "contact 1 COUNT" when node N is in the contacts, else "contact 0 COUNT"; COUNT: contacts in all
 // and "messages N": the messages in the history,
@@ -165,7 +166,7 @@ static void answer(unsigned n, unsigned hops, bool inPath) {
   at += mesh::Utils::encryptThenMAC(secret, packet + at, plain, len);
   meshRadio.radio.hear(std::string((const char*)packet, at));
   run(500);
-  printf(" %d %u\n", p->heard, p->hops);
+  printf(" %d %u %d%d%d\n", p->heard, p->hops, p->near(now), p->near(now + 23 * 3600000), p->near(now + 25 * 3600000));
 }
 static bool known(unsigned n) {
   char name[16];

@@ -88,6 +88,9 @@ for nRF52 and other ESP32 boards. Features, with their main source and document:
   never overwritten when the table is full and kept by "Erase all but favourites". Stored as bit 7 of MeshCore's contact flags
   (bit 0, MeshCore's own favourite bit, is our "do not overwrite" mark; the app sees bit 7 as bit 0) and as bit 3 of
   `contacts.bin`'s telemetry byte — `MeshRadio::setFavourite`, `src/mesh/Companion.inc`.
+- "Near" in the node counts (M9 Home and Nodes, Heltec, web Home; `Peer::near`, `near` in USB `peers`): heard without a
+  repeater in between, within 24 h for a repeater or room, 30 min for the others. Any reply authenticated with a node's
+  key counts as hearing it (`heardFrom` in `src/mesh/MeshRadio.cpp`), a trace does not. Check `tests/companion_check.py`.
 - Nodes menu (M9 MNU on Nodes, a list or a card): this node's contact QR (`meshcore://contact/add`, also on the web
   Nodes page), the highlighted contact's favourite and telemetry rows, "Show on map" when it shared a position (the
   lists have no P shortcut), and "Erase all but favourites" (two OKs; USB `forget

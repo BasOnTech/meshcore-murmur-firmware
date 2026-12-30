@@ -1961,8 +1961,8 @@
    "shared"
   ],
   "where": [
-   "src/mesh/MeshRadio.cpp:1484: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));",
-   "src/mesh/MeshRadio.cpp:1484: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));"
+   "src/mesh/MeshRadio.cpp:1509: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));",
+   "src/mesh/MeshRadio.cpp:1509: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));"
   ]
  },
  "195cfed6": {
@@ -7509,7 +7509,7 @@
   ],
   "where": [
    "src/ui/UiChat.inc:113: s = m.hops == 255 ? (m.route == ChatMessage::RouteDirect ? String(t(\"routed\")) : String(\"flood\")) : !m.hops ? String(t(\"direct\"))",
-   "src/mesh/MeshRadio.cpp:1485: String s = m.route == ChatMessage::RouteDirect                             ? (hops.length() ? hops : String(tr(\"routed\")))"
+   "src/mesh/MeshRadio.cpp:1510: String s = m.route == ChatMessage::RouteDirect                             ? (hops.length() ? hops : String(tr(\"routed\")))"
   ]
  },
  "5a223040": {
@@ -8149,7 +8149,7 @@
   "where": [
    "src/ui/UiSettings.inc:406: if(config.role != RoleNormal) notice(t(\"Not in this mode\"), warn);",
    "src/ui/UiChannels.inc:24: case MeshRadio::ChannelUnavailable: return t(\"Not in this mode\");",
-   "src/mesh/MeshRadio.cpp:1285: if(config.role != RoleNormal) return N_(\"Not in this mode\");"
+   "src/mesh/MeshRadio.cpp:1310: if(config.role != RoleNormal) return N_(\"Not in this mode\");"
   ]
  },
  "6290054d": {
@@ -8169,7 +8169,7 @@
   ],
   "where": [
    "src/ui/UiChat.inc:115: if(m.outgoing && m.tries > 1) s += m.status == ChatMessage::Delivered ? String(t(\" · try \")) + String(m.tries) : \" \" + String(m.tries) + \"/3\";",
-   "src/mesh/MeshRadio.cpp:1489: if(m.outgoing && m.tries > 1) s += m.status == ChatMessage::Delivered ? (brief ? \" #\" + String(m.tries) : String(tr(\" · try \")) + m.tries) : \" \" + String(m.tries) + \"/3\";"
+   "src/mesh/MeshRadio.cpp:1514: if(m.outgoing && m.tries > 1) s += m.status == ChatMessage::Delivered ? (brief ? \" #\" + String(m.tries) : String(tr(\" · try \")) + m.tries) : \" \" + String(m.tries) + \"/3\";"
   ]
  },
  "63161433": {
@@ -10519,7 +10519,7 @@
   "where": [
    "src/ui/UiSettings.inc:407: else if(!regions::find()) notice(t(\"Radio offline\"), bad);",
    "src/ui/UiHeltec.cpp:716: if(!regions::find()) notice(t(\"Radio offline\"));",
-   "src/mesh/MeshRadio.cpp:1286: if(!ready) return N_(\"Radio offline\");"
+   "src/mesh/MeshRadio.cpp:1311: if(!ready) return N_(\"Radio offline\");"
   ]
  },
  "828b51df": {
@@ -12316,7 +12316,7 @@
   ],
   "where": [
    "src/ui/UiPackets.inc:174: String line = (via.length() ? (bytes ? t(\"via \") : t(\"route \")) + via : e.hops ? String()",
-   "src/mesh/MeshRadio.cpp:1484: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));"
+   "src/mesh/MeshRadio.cpp:1509: : (brief ? String(m.hops) + tr(\" rpt\") : String(tr(\"via \")) + m.hops + tr(\" rpt\"));"
   ]
  },
  "9abce996": {
@@ -18060,7 +18060,7 @@
    "shared"
   ],
   "where": [
-   "src/mesh/MeshRadio.cpp:1287: if(busy() || radioIrq) return N_(\"Sending, one moment\");"
+   "src/mesh/MeshRadio.cpp:1312: if(busy() || radioIrq) return N_(\"Sending, one moment\");"
   ]
  },
  "e99aa76f": {

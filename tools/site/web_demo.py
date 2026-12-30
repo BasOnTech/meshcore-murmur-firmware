@@ -74,7 +74,7 @@ def messages(lang):
 
 def nodes():
     return [{'public_key': key + '0' * 56, 'type': kind, 'heard': True, 'path_length': path, 'id': nid, 'name': name,
-             'rssi': rssi, 'snr': snr, 'age_seconds': ago * 60, 'hops': path,
+             'rssi': rssi, 'snr': snr, 'age_seconds': ago * 60, 'near': path == 0 and ago < (1440 if kind in (2, 3) else 30), 'hops': path,
              'position': bool(lat), **({'latitude': lat, 'longitude': lon} if lat else {}), 'favourite': nid in FAVOURITES}
             for nid, name, kind, key, lat, lon, snr, rssi, ago, path in NODES]
 

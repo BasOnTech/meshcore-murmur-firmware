@@ -385,6 +385,10 @@ class MeshCoreBackend : public BaseChatMesh {
       p->rssi = owner.lastRssi;
       p->snr = owner.lastSnr;
       if(hops != 255) p->hops = hops;
+      if(!hops) {
+        p->direct = true;
+        p->directAt = p->seen;
+      }
     }
     owner.dirty = true;
   }
@@ -526,8 +530,8 @@ class MeshCoreBackend : public BaseChatMesh {
             wait.active = false;
             updateContact(*c, false);
             if(wait.route[i] == ChatMessage::RouteDirect && !wait.hops[i]) {
-              p->heard = true;
-              p->seen = millis();
+              p->heard = p->direct = true;
+              p->seen = p->directAt = millis();
               p->hops = 0;
             }
             owner.track(wait, i, true, c->out_path_len, c->out_path);

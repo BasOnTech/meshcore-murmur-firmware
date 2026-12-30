@@ -250,6 +250,7 @@ String nodesJson() {
     j["snr"] = p.snr;
     if(p.heard) j["age_seconds"] = (millis() - p.seen) / 1000;
     else j["age_seconds"] = nullptr;
+    j["near"] = p.near(millis());
     j["hops"] = p.hops;
     j["position"] = p.position;
     if(p.position) {

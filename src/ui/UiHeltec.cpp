@@ -2098,7 +2098,7 @@ void draw() {
     } else sayRight(128, 24, t("Radio error ") + String(meshRadio.radioError));
     unsigned near = 0;
     for(unsigned i = 0; i < meshRadio.peerCount; i++)
-      if(meshRadio.peers[i].heard && millis() - meshRadio.peers[i].seen < 1800000) near++;
+      if(meshRadio.peers[i].near(millis())) near++;
     say(0, 43, "RX " + String(meshRadio.rxCount) + "  TX " + String(meshRadio.txCount) + t("  near ") + String(near), small);
     unsigned mv = hardware.batteryMv;
     say(0, 52, (mv > 4250 ? t("USB power") : String(mv / 1000.f, 2) + "V") + (config.relay ? t("  relay on") : ""), small);

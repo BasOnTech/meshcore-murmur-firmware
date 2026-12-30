@@ -18,7 +18,7 @@ String batteryDetail() {
 void appTiles(AppTile* out) {
   unsigned unreadCount = unreadTotal(), near = 0, total = meshRadio.peerCount;
   for(unsigned i = 0; i < total; i++)
-    if(meshRadio.peers[i].heard && millis() - meshRadio.peers[i].seen < 1800000) near++;
+    if(meshRadio.peers[i].near(millis())) near++;
   String links = portalActive() ? "Wi-Fi" : internet.online() ? t("Internet")
                                                               : "";
   if(bleActive()) links += links.length() ? " + BLE" : "Bluetooth";

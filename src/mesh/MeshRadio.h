@@ -86,6 +86,11 @@ struct Peer {
   uint8_t telemetry = 0; // what this contact may ask of our telemetry (MeshRadio::Telemetry*); 0: nothing, the default
   bool favourite = false; // starred by the owner: listed first, never overwritten by a new node, kept by "Erase all"
   int8_t trend = 0;       // the signal since the previous reception over as many hops: 1 better, -1 worse, 0 steady or not comparable
+  bool direct = false;    // heard without a repeater in between since the start; when last: directAt
+  uint32_t directAt = 0;
+  // Counted as "near": heard directly in the last 24 hours for a repeater or room (they stay in place and announce
+  // themselves every few hours at most), in the last 30 minutes for the others.
+  bool near(uint32_t now) const { return direct && now - directAt < (type == 2 || type == 3 ? 86400000u : 1800000u); }
 };
 class MeshRadio {
  public:

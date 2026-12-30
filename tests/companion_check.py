@@ -10,7 +10,7 @@ sanitizers, so a bad read or write on any frame below ends the program and fails
 - A paused channel: its posts heard by radio reach neither the history nor the app, other channels' do; the pause
   outlives a restart, and a channel left while paused is not paused when joined again.
 - An answer to a request (a repeater's status, plain or inside a path return) marks a saved contact as heard, with the
-  hops it travelled.
+  hops it travelled, and as near for 24 hours when no repeater was in between.
 - A full contact table: an advert from a new user takes the place of the user heard longest ago when only users
   fill it, and a repeater goes before any user; "Erase all but favourites" then keeps only the contact with a
   conversation.
@@ -150,8 +150,8 @@ def answered(node):
     """A saved repeater that answers a request was heard, over as many hops as the answer travelled."""
     for n, hops, in_path in ((2001, 0, 0), (2002, 2, 0), (2003, 0, 1), (2004, 3, 1)):
         got = node.line(f'answer {n} {hops} {in_path}')
-        if got != f'answer 0 0 1 {hops}':
-            node.fail(f'a repeater that answered is not heard over {hops} hops: {got}')
+        if got != f'answer 0 0 1 {hops} ' + ('000' if hops else '110'):
+            node.fail(f'a repeater that answered is not heard over {hops} hops, or its nearness is wrong: {got}')
     node.line('erase')
 
 

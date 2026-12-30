@@ -38,7 +38,7 @@ void drawNodes() {
     auto& p = meshRadio.peers[i];
     uint8_t k = nodeKindOf(p.type);
     total[k]++;
-    if(p.heard && now - p.seen < 1800000) near[k]++;
+    if(p.near(now)) near[k]++;
   }
   for(int i = 0; i < NodeKinds; i++)
     menuRow(nodeKindTop + (nodeKindRow(i) - 1) * tileRowH, nodeKindRow(i), kindIcons[i], kindHue(i), nodeKindName(i),
