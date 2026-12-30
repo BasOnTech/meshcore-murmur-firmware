@@ -283,3 +283,16 @@ inline unsigned batteryPercent(uint16_t v) {
     }
   return 100;
 }
+// Charge of another node's cell (a repeater's or room's status), a rough guess: the usual Li-ion curve, full at 4.20 V.
+// The curve above is this M9's own, whose reading is about 0.1 V higher. -1: no battery reported (0 V), or a voltage
+// that no single Li-ion cell has.
+inline int nodeBatteryPercent(uint16_t v) {
+  static const uint16_t mv[] = {3300, 3500, 3600, 3700, 3800, 3900, 4000, 4100, 4200};
+  static const uint8_t pc[] = {0, 5, 15, 35, 55, 70, 82, 93, 100};
+  constexpr int n = sizeof(mv) / sizeof(mv[0]);
+  if(v < 2500 || v > 4400) return -1;
+  if(v <= mv[0]) return 0;
+  for(int i = 1; i < n; i++)
+    if(v <= mv[i]) return pc[i - 1] + (pc[i] - pc[i - 1]) * (v - mv[i - 1]) / (mv[i] - mv[i - 1]);
+  return 100;
+}

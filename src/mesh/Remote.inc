@@ -261,6 +261,8 @@ String json() {
     if(s.statusAt && s.status == Done) {
       JsonObject st = o["status"].to<JsonObject>();
       st["battery_mv"] = s.battery;
+      int charge = nodeBatteryPercent(s.battery);
+      if(charge >= 0) st["battery_percent"] = charge; // a guess from the voltage
       st["uptime"] = s.uptime;
       st["received"] = s.received;
       st["sent"] = s.sent;

@@ -73,7 +73,8 @@ void drawRemote() {
   if(server) {
     if(!s || s->status == remote::Idle || (s->status != remote::Done && !s->statusAt)) text(14, y, s && s->status != remote::Idle ? t("Status: ") + remoteState(s->status, "") : t("Status: not asked yet"), textMuted, small);
     else {
-      String cells[6] = {t("Battery ") + String(s->battery / 1000.0f, 2) + t(" V"), t("Up ") + uptimeText(s->uptime), t("Rx/tx ") + String(s->received) + "/" + String(s->sent),
+      int charge = nodeBatteryPercent(s->battery);
+      String cells[6] = {t("Battery ") + String(s->battery / 1000.0f, 2) + t(" V") + (charge < 0 ? String() : " · ~" + String(charge) + "%"), t("Up ") + uptimeText(s->uptime), t("Rx/tx ") + String(s->received) + "/" + String(s->sent),
                          t("Noise ") + String(s->noise) + " dBm", String("RSSI ") + String(s->rssi) + " · SNR " + String(s->snr / 4.0f, 1), s->room ? t("Posts ") + String(s->posted) : t("Air ") + uptimeText(s->airtime)};
       for(int i = 0; i < 6; i++) text(14 + (i % 2) * 150, y + (i / 2) * 13, fit(cells[i], 146, small), textPrimary, small);
       if(s->status != remote::Done) textRight(306, y + 39, remoteState(s->status, ""), warn, small);

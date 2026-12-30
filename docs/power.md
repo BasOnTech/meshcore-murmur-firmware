@@ -134,6 +134,11 @@ showed 100 % for the first hours off the charger. The cell falls quickly below 3
 discharge of one cell at a light load: under a heavier load (screen, Wi-Fi) the voltage sits lower and the charge
 shows lower; the Heltec, with whatever cell it has, uses the same curve unchecked.
 
+Another node's battery (the status of a repeater or room: M9 Manage page, Heltec node menu, web node card,
+`battery_percent` in USB `remote`) goes through a curve of its own, `nodeBatteryPercent`: the usual Li-ion one, 100 % at
+4.20 V, 35 % at 3.70 V, 0 % at 3.30 V. It is shown with "~" because the cell is unknown: a LiFePO4 pack, for one, reads
+as nearly empty. No percentage is shown for 0 V (no battery reported) or outside 2.5–4.4 V.
+
 ## Battery log
 
 `src/apps/BatteryLog.cpp` keeps the battery voltage every 5 minutes for 48 hours (576 points) and, for each

@@ -288,7 +288,8 @@ String remoteResult(const Peer& p) {
   remote::Session* s = remote::find(p.id);
   if(!s || s->status == remote::Idle) return "";
   if(s->status != remote::Done) return s->status == remote::Waiting ? t("status: waiting") : t("status: no answer");
-  return String(s->battery / 1000.0f, 2) + t("V up ") + String(s->uptime / 3600) + t("h rx ") + String(s->received);
+  int charge = nodeBatteryPercent(s->battery);
+  return String(s->battery / 1000.0f, 2) + (charge < 0 ? t("V up ") : "V ~" + String(charge) + "% ") + String(s->uptime / 3600) + t("h rx ") + String(s->received);
 }
 bool distanceTo(const Peer& p, float& metres, float& bearing) {
   if(!p.position || !hardware.gpsFix()) return false;
