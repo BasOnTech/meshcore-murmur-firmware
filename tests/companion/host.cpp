@@ -5,6 +5,8 @@
 // stdout, a line each:  OK FRAME FRAME ...   the frames the node sends back (hex, in order; none: "OK")
 // hear N TEXT   a post by "Linda" in the channel at place N arrives by radio; the frames are those for the app
 // repeat   the last packet sent is heard again, as from a repeater; the frames are those for the app
+// relay N   N posts of another node heard with relaying on: "relay SENT MOMENTS MAX", the packets relayed, the different
+// delays before them and the longest one in thousandths of the packet's airtime
 // stamp N   "stamp TIME": the time in the last packet sent, a post in the channel at place N
 // policy N JSON   the channel's policy, as USB "channel do" sets it: "policy OK ..." or "policy ERR ..."
 // reload   the channels and policies are read from the storage again, as at a start
@@ -37,6 +39,7 @@
 #include <helpers/AdvertDataHelpers.h>
 #include <RadioLib.h>
 #include <iostream>
+#include <set>
 #include <string>
 
 // The board.
@@ -204,6 +207,28 @@ int main() {
     } else if(line == "repeat" && !radiolibSent().empty()) {
       meshRadio.radio.hear(std::string(radiolibSent().back()));
       run(500);
+    } else if(line.rfind("relay ", 0) == 0) {
+      bool relay = config.relay;
+      config.relay = true;
+      std::set<uint32_t> moments;
+      size_t relayed = 0;
+      uint32_t longest = 0;
+      for(int i = atoi(line.c_str() + 6); i > 0; i--) {
+        run(5000); // what the node sends by itself goes out first
+        size_t sent = radiolibSent().size();
+        hear(meshRadio.channelList[0], "relay this");
+        uint32_t at = now;
+        for(int t = 0; t < 500 && radiolibSent().size() == sent; t++) run(10);
+        relayed += radiolibSent().size() - sent;
+        moments.insert(now - at);
+        longest = std::max(longest, (now - at) * 1000 / (meshRadio.radio.getTimeOnAir(radiolibSent().back().size()) / 1000));
+      }
+      config.relay = relay;
+      printf("relay %zu %zu %u\n", relayed, moments.size(), longest);
+      uint8_t f[companion::MaxFrame];
+      while(companion::next(f, companion::LinkUsb)) {}
+      fflush(stdout);
+      continue;
     } else if(line.rfind("stamp ", 0) == 0 && !radiolibSent().empty()) {
       const std::string& p = radiolibSent().back();
       uint8_t secret[PUB_KEY_SIZE] = {}, plain[MAX_TRANS_UNIT] = {};

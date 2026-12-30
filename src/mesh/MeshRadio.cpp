@@ -729,6 +729,15 @@ class MeshCoreBackend : public BaseChatMesh {
     }
     return allowed;
   }
+  // As the stock companion: any moment within 2.5 airtimes, within 1 for a direct packet. The base class has five fixed
+  // moments and none for direct packets; with short messages at SF8/62.5 kHz the second one (183 ms) fell on the
+  // recipient's ACK (200 ms), and the sender beside a relay lost every third ACK (seen by upstream MeshMesh).
+  uint32_t relayDelay(const mesh::Packet* p, float share) {
+    uint32_t t = _radio->getEstAirtimeFor(p->getPathByteLen() + p->payload_len + 2) * share;
+    return getRNG()->nextInt(0, 5 * t + 1);
+  }
+  uint32_t getRetransmitDelay(const mesh::Packet* p) override { return relayDelay(p, 0.5f); }
+  uint32_t getDirectRetransmitDelay(const mesh::Packet* p) override { return relayDelay(p, 0.2f); }
   int calcRxDelay(float, uint32_t) const override { return 0; }
   void logRxRaw(float snr, float rssi, const uint8_t raw[], int len) override { appLink::heard(snr, rssi, raw, len); }
   void logRx(mesh::Packet* packet, int len, float) override { packetlog::add(packet, len, false, owner.lastSnr, owner.lastRssi); }

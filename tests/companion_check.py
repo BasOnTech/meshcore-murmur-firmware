@@ -8,6 +8,7 @@ sanitizers, so a bad read or write on any frame below ends the program and fails
   channel and read it back, rename the node (it reaches the settings; a name that is not UTF-8 or has a control
   character does not).
 - Every packet heard comes to the app as a copy (0x88), a repeat of its own channel post included.
+- With relaying on, other nodes' posts go out once each, after a random delay.
 - A paused channel: its posts heard by radio reach neither the history nor the app, other channels' do; the pause
   outlives a restart, and a channel left while paused is not paused when joined again.
 - An answer to a request (a repeater's status, plain or inside a path return) marks a saved contact as heard, with the
@@ -122,6 +123,13 @@ def repeats(node):
         node.fail('the app did not get one copy of the repeat')
 
 
+def relayed(node):
+    """Posts of others go out once each, at any moment within 2.5 airtimes: not at one of a few fixed ones."""
+    sent, moments, longest = map(int, node.line('relay 60').split()[1:])
+    if sent != 60 or moments <= 8 or longest > 3000:
+        node.fail(f'relaying 60 posts: {sent} sent at {moments} different delays, up to {longest / 1000} airtimes')
+
+
 def paused(node, rng):
     """Channel posts heard by radio while a channel is paused, resumed, and left and joined again."""
     secret = list(b'paused'.ljust(32, b'\0')) + [rng.randrange(256) for _ in range(16)]
@@ -216,6 +224,7 @@ def main():
         key = bytes(rng.randrange(256) for _ in range(32))
         session(node, key, rng)
         repeats(node)
+        relayed(node)
         paused(node, rng)
         answered(node)
         full_table(node)
