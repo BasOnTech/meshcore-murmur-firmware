@@ -1676,13 +1676,15 @@ void toggle(int x, int y, bool on) {
                                                                          : graphicMuted);
 }
 
-// Module health: the same eight modules as the diagnostics page.
+// Module health: the same eight modules as the diagnostics page. A GPS switched off in the settings is not a fault.
+constexpr int ModuleGps = 5;
+bool moduleOff(int i) { return i == ModuleGps && !config.gps; }
 unsigned moduleStates(bool* state) {
   bool s[] = {meshRadio.ready, hardware.keyboardOk, hardware.sdOk, hardware.fsOk, hardware.rtcValid, hardware.gps.passedChecksum() > 0, hardware.compassSample, hardware.imuSample};
   unsigned faults = 0;
   for(int i = 0; i < 8; i++) {
     if(state) state[i] = s[i];
-    faults += !s[i];
+    faults += !s[i] && !moduleOff(i);
   }
   return faults;
 }

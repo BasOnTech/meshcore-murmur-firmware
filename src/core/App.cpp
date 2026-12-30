@@ -148,6 +148,7 @@ String statusJson() {
   d["compass_sample"] = hardware.compassSample;
   d["imu"] = hardware.imuOk;
   d["imu_sample"] = hardware.imuSample;
+  d["gps_on"] = config.gps;
   d["gps_bytes"] = hardware.gpsBytes;
   d["gps_sentences"] = hardware.gps.passedChecksum();
   d["gps_fix"] = hardware.gpsFix();

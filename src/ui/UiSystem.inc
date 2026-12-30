@@ -35,9 +35,15 @@ void drawDiagnostics() {
   for(int i = 0; i < 8; i++) {
     int x = 8 + (i % 2) * 154, y = 25 + (i / 2) * 22;
     panel(x, y, 150, 19, surfaceCard, radiusRowCompact);
-    g().fillCircle(x + 11, y + 9, 4, state[i] ? ok : bad);
+    const bool off = moduleOff(i);
+    g().fillCircle(x + 11, y + 9, 4, off ? graphicSubtle : state[i] ? ok
+                                                                    : bad);
     text(x + 21, y + 14, label[i], textPrimary);
-    textRight(x + 144, y + 14, state[i] ? "OK" : t("n/a"), state[i] ? ok : bad, small);
+    textRight(x + 144, y + 14, off ? t("Off") : state[i] ? "OK"
+                                                         : t("n/a"),
+              off ? textSubtle : state[i] ? ok
+                                          : bad,
+              small);
   }
   panel(8, 116, 304, 74, surfaceCard, radiusCard);
   uint32_t up = millis() / 1000;

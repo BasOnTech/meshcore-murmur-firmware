@@ -166,6 +166,7 @@ function distance(p){if(!p.position||!status.gps_fix)return null;const r=Math.PI
 function batteryPercent(v){const mv=[3500,3650,3700,3750,3800,3850,3900,4000,4100,4200,4300],pc=[0,3,7,15,33,46,55,67,78,88,100];if(v<=mv[0])return 0;for(let i=1;i<mv.length;i++)if(v<=mv[i])return Math.round(pc[i-1]+(pc[i]-pc[i-1])*(v-mv[i-1])/(mv[i]-mv[i-1]));return 100}
 function moduleStates(){return [status.radio,status.keyboard,status.sd,status.storage,status.rtc_valid,status.gps_sentences>0,status.compass_sample,status.imu_sample]}
 const absent=i=>(status.absent||(heltec()?[1,2,4,6,7]:[])).includes(i);
-function faults(){return moduleStates().filter((s,i)=>!s&&!absent(i)&&!(extGps()&&i===5)).length}
+const gpsOff=i=>i===5&&status.gps_on===false; // switched off in the settings: not a fault (older firmware does not say)
+function faults(){return moduleStates().filter((s,i)=>!s&&!absent(i)&&!gpsOff(i)&&!(extGps()&&i===5)).length}
 function eventLabel(v){if(v.startsWith('New message from '))return L`Message from ${v.slice(17)}`;if(v.startsWith('Delivered to '))return L`Delivered: ${v.slice(13)}`;return {'Queued: waiting for delivery':L('Waiting for confirmation'),'Queued: broadcast':L('Message to the public chat is being sent'),'No delivery ACK':L('The recipient did not confirm delivery'),'Settings saved':L('Settings saved')}[v]||(/^Radio TX error|^TX failed/.test(v)?L('Radio transmission error'):v)}
 
