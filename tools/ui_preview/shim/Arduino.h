@@ -37,7 +37,9 @@ inline char* ltoa(long v,char* out,int base){if(base==10)snprintf(out,24,"%ld",v
 inline void pinMode(int,int){}
 inline void digitalWrite(int,int){}
 inline void yield(){}
-inline long random(long a){return rand()%a;}
+// rand() gives other numbers on macOS and on Linux: a scenario that needs a certain one sets it for the next call.
+inline long nextRandom=-1;
+inline long random(long a){long v=nextRandom>=0?nextRandom:rand();nextRandom=-1;return v%a;}
 class String {
   std::string s;
   static std::string num(long long v,int base){if(base==10)return std::to_string(v);std::string r;unsigned long long u=v;do{r.insert(r.begin(),"0123456789abcdefghijklmnopqrstuvwxyz"[u%base]);u/=base;}while(u);return r;}
