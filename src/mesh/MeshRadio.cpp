@@ -106,7 +106,11 @@ class MeshCoreRadioAdapter : public mesh::Radio {
     radioIrq = false;
     int result = 0;
     size_t n = owner.radio.getPacketLength();
-    if((owner.radio.getIrqFlags() & irqRxDone) && n >= 2 && n <= size_t(cap)) {
+    const uint32_t irq = owner.radio.getIrqFlags(); // readData() clears the flags
+#if !defined(MM_RADIO_SX1262)
+    const bool headerError = irq & RADIOLIB_LR11X0_IRQ_HEADER_ERR;
+#endif
+    if((irq & irqRxDone) && n >= 2 && n <= size_t(cap)) {
       int rc = owner.radio.readData(bytes, n);
       bool hasCrc = true;
       // A header that says "no CRC" makes the radio check nothing and report a good packet: a corrupted payload
@@ -121,6 +125,11 @@ class MeshCoreRadioAdapter : public mesh::Radio {
         result = n;
       } else owner.rejected++;
     } else owner.rejected++;
+#if !defined(MM_RADIO_SX1262)
+    // LR1110: after a damaged header the next packets may come shifted in its buffer unless it goes through standby
+    // (upstream MeshCore, CustomLR1110); startReceive() alone does not put it there.
+    if(headerError) owner.radio.standby();
+#endif
     owner.radioError = owner.startReceiving();
     owner.dirty = true;
     return result;

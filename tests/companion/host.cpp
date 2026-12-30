@@ -5,6 +5,7 @@
 // stdout, a line each:  OK FRAME FRAME ...   the frames the node sends back (hex, in order; none: "OK")
 // hear N TEXT   a post by "Linda" in the channel at place N arrives by radio; the frames are those for the app
 // repeat   the last packet sent is heard again, as from a repeater; the frames are those for the app
+// damaged   a packet with a damaged header reaches the transceiver
 // relay N   N posts of another node heard with relaying on: "relay SENT MOMENTS MAX", the packets relayed, the different
 // delays before them and the longest one in thousandths of the packet's airtime
 // stamp N   "stamp TIME": the time in the last packet sent, a post in the channel at place N
@@ -207,6 +208,9 @@ int main() {
     } else if(line == "repeat" && !radiolibSent().empty()) {
       meshRadio.radio.hear(std::string(radiolibSent().back()));
       run(500);
+    } else if(line == "damaged") {
+      meshRadio.radio.hearDamagedHeader();
+      run(100);
     } else if(line.rfind("relay ", 0) == 0) {
       bool relay = config.relay;
       config.relay = true;

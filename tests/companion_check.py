@@ -9,6 +9,7 @@ sanitizers, so a bad read or write on any frame below ends the program and fails
   character does not).
 - Every packet heard comes to the app as a copy (0x88), a repeat of its own channel post included.
 - With relaying on, other nodes' posts go out once each, after a random delay.
+- A post heard after a packet with a damaged header is read whole (the LR1110 needs standby in between).
 - A paused channel: its posts heard by radio reach neither the history nor the app, other channels' do; the pause
   outlives a restart, and a channel left while paused is not paused when joined again.
 - An answer to a request (a repeater's status, plain or inside a path return) marks a saved contact as heard, with the
@@ -154,6 +155,9 @@ def paused(node, rng):
 
     if kept(1, 'one') != 1:
         node.fail('a channel post was not kept')
+    node.line('damaged')
+    if kept(1, 'after a damaged header') != 1:
+        node.fail('the post after a packet with a damaged header was lost')
     policy(2, 'ERR')
     policy(1)
     if kept(1, 'two') or kept(0, 'three') != 1:

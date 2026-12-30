@@ -16,6 +16,7 @@
 #define RADIOLIB_LR11X0_IRQ_RX_DONE (1UL << 3)
 #define RADIOLIB_LR11X0_IRQ_PREAMBLE_DETECTED (1UL << 4)
 #define RADIOLIB_LR11X0_IRQ_SYNC_WORD_HEADER_VALID (1UL << 5)
+#define RADIOLIB_LR11X0_IRQ_HEADER_ERR (1UL << 6)
 #define RADIOLIB_IRQ_TX_DONE 0
 #define RADIOLIB_IRQ_RX_DONE 1
 #define RADIOLIB_IRQ_PREAMBLE_DETECTED 2
@@ -63,6 +64,7 @@ struct ConfigLoRa_t {
 };
 class LR1110 {
   uint32_t irq = 0;
+  bool shifted = false;
   void (*action)() = nullptr; // MeshRadio's interrupt handler: called when a send ends or a packet is heard
   std::string heard;
 
@@ -73,7 +75,20 @@ class LR1110 {
   void setRfSwitchTable(const uint32_t*, const Module::RfSwitchMode_t*) {}
   int16_t setRxBoostedGainMode(bool) { return 0; }
   void setIrqAction(void (*f)()) { action = f; }
-  int16_t startReceive(uint32_t, uint32_t, uint32_t) { return 0; }
+  int16_t startReceive(uint32_t, uint32_t, uint32_t) {
+    irq &= ~RADIOLIB_LR11X0_IRQ_HEADER_ERR;
+    return 0;
+  }
+  // As the LR1110 does: after a damaged header the packets come shifted in its buffer until it goes through standby.
+  void hearDamagedHeader() {
+    shifted = true;
+    irq |= RADIOLIB_LR11X0_IRQ_HEADER_ERR;
+    if(action) action();
+  }
+  int16_t standby() {
+    shifted = false;
+    return 0;
+  }
   int16_t startTransmit(const uint8_t* data, size_t len) {
     radiolibSent().emplace_back((const char*)data, len);
     irq |= RADIOLIB_LR11X0_IRQ_TX_DONE;
@@ -90,7 +105,7 @@ class LR1110 {
     return 0;
   }
   void hear(const std::string& packet) {
-    heard = packet;
+    heard = shifted ? std::string(4, '\0') + packet.substr(0, packet.size() - 4) : packet;
     irq |= RADIOLIB_LR11X0_IRQ_RX_DONE;
     if(action) action();
   }
