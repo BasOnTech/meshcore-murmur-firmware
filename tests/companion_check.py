@@ -7,6 +7,7 @@ sanitizers, so a bad read or write on any frame below ends the program and fails
 - What an app does: device query, app start, add a contact and list it, send it a text (a packet goes out), add a
   channel and read it back, rename the node (it reaches the settings; a name that is not UTF-8 or has a control
   character does not).
+- Every packet heard comes to the app as a copy (0x88), a repeat of its own channel post included.
 - A paused channel: its posts heard by radio reach neither the history nor the app, other channels' do; the pause
   outlives a restart, and a channel left while paused is not paused when joined again.
 - An answer to a request (a repeater's status, plain or inside a path return) marks a saved contact as heard, with the
@@ -107,6 +108,18 @@ def session(node, key, rng):
         node.fail('a refused name reached the settings')
 
 
+def repeats(node):
+    """An app's channel post heard again from a repeater comes to the app as it was on the air."""
+    before = node.sent()
+    expect(node, node.frame([0x03, 0, 0] + list((1700000000).to_bytes(4, 'little')) + list(b'count me')), OK, 'send channel text')
+    node.line('wait 500')
+    if node.sent() != before + 1:
+        node.fail('a channel text did not go out once')
+    copies = [f for f in node.line('repeat').split()[1:] if f.startswith('88')]
+    if len(copies) != 1 or len(copies[0]) < 2 * (3 + 20):
+        node.fail('the app did not get one copy of the repeat')
+
+
 def paused(node, rng):
     """Channel posts heard by radio while a channel is paused, resumed, and left and joined again."""
     secret = list(b'paused'.ljust(32, b'\0')) + [rng.randrange(256) for _ in range(16)]
@@ -116,7 +129,10 @@ def paused(node, rng):
 
     def kept(channel, text):
         before = int(node.line('messages').split()[1])
-        told = node.line(f'hear {channel} {text}') != 'OK'
+        frames = node.line(f'hear {channel} {text}').split()[1:]
+        if not frames or not frames[0].startswith('88'):
+            node.fail('the app did not get a copy of a packet heard')
+        told = len(frames) > 1
         kept = int(node.line('messages').split()[1]) - before
         if told != bool(kept):
             node.fail('the app and the history do not agree about a post')
@@ -197,6 +213,7 @@ def main():
         node = Node(program)
         key = bytes(rng.randrange(256) for _ in range(32))
         session(node, key, rng)
+        repeats(node)
         paused(node, rng)
         answered(node)
         full_table(node)

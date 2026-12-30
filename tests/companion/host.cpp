@@ -4,6 +4,7 @@
 // stdin, a line each:   frame HEX   one frame from the app (USB);  wait MS   time passes, MeshRadio runs
 // stdout, a line each:  OK FRAME FRAME ...   the frames the node sends back (hex, in order; none: "OK")
 // hear N TEXT   a post by "Linda" in the channel at place N arrives by radio; the frames are those for the app
+// repeat   the last packet sent is heard again, as from a repeater; the frames are those for the app
 // policy N JSON   the channel's policy, as USB "channel do" sets it: "policy OK ..." or "policy ERR ..."
 // reload   the channels and policies are read from the storage again, as at a start
 // advert TYPE N   an advert by node N (its key and name "nN" follow from N) of MeshCore type TYPE arrives by radio
@@ -177,6 +178,7 @@ static bool known(unsigned n) {
 }
 int main() {
   config.role = RoleNormal;
+  config.bootCounter = 1; // without a boot number the node refuses to send its own messages
   hardware.fsOk = true;
   meshRadio.begin();
   run(100);
@@ -197,6 +199,9 @@ int main() {
       run(uint32_t(atol(line.c_str() + 5)));
     } else if(line.rfind("hear ", 0) == 0) {
       hear(meshRadio.channelList[atoi(line.c_str() + 5)], line.substr(7));
+      run(500);
+    } else if(line == "repeat" && !radiolibSent().empty()) {
+      meshRadio.radio.hear(std::string(radiolibSent().back()));
       run(500);
     } else if(line.rfind("policy ", 0) == 0) {
       JsonDocument d;

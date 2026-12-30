@@ -47,6 +47,7 @@ void cliMessage(const ContactInfo& from, const mesh::Packet* packet, uint32_t st
 void roomPost(const ContactInfo& room, const mesh::Packet* packet, uint32_t stamp, const uint8_t* author, const char* text);
 void response(const ContactInfo& c, const uint8_t* data, uint8_t len); // a server's answer to a login or request
 void traced(const mesh::Packet* packet, uint32_t tag, uint32_t auth, uint8_t flags, const uint8_t* snrs, const uint8_t* hashes, uint8_t pathLen);
+void heard(float snr, float rssi, const uint8_t* raw, int len); // every received packet, as it came
 }
 // The screen's and web page's sessions with repeaters and rooms (src/mesh/Remote.inc): true when the answer was theirs.
 namespace remote {
@@ -729,6 +730,7 @@ class MeshCoreBackend : public BaseChatMesh {
     return allowed;
   }
   int calcRxDelay(float, uint32_t) const override { return 0; }
+  void logRxRaw(float snr, float rssi, const uint8_t raw[], int len) override { appLink::heard(snr, rssi, raw, len); }
   void logRx(mesh::Packet* packet, int len, float) override { packetlog::add(packet, len, false, owner.lastSnr, owner.lastRssi); }
   void logTx(mesh::Packet* packet, int len) override {
     packetlog::add(packet, len, true, 0, 0);

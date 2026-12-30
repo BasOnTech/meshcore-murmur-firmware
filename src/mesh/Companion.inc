@@ -84,7 +84,8 @@ enum : uint8_t { PushAdvert = 0x80,
                  PushLoginOk = 0x85,
                  PushLoginFail,
                  PushStatus,
-                 PushTrace = 0x89,
+                 PushHeard,
+                 PushTrace,
                  PushNewAdvert,
                  PushTelemetry,
                  PushBinary,
@@ -1126,6 +1127,17 @@ int scope(uint8_t key[16]) {
   if(!appCore || !appCore->link) return 0;
   if(appCore->scope == 2) memcpy(key, appCore->scopeKey, 16);
   return appCore->scope;
+}
+// A copy of every packet heard (PUSH_CODE_LOG_RX_DATA): MeshCore apps count the repeats of their messages by it. Only
+// while half of the queue is free: replies share it, and a lost reply is worse than a lost copy.
+void heard(float snr, float rssi, const uint8_t* raw, int len) {
+  if(!appCore || !appCore->link || len <= 0 || size_t(len) + 3 > companion::MaxFrame || appCore->outCount >= 3) return;
+  auto& a = *appCore;
+  a.start(PushHeard);
+  a.u8(uint8_t(int8_t(snr * 4)));
+  a.u8(uint8_t(int8_t(rssi)));
+  a.put(raw, len);
+  a.send();
 }
 void control(const mesh::Packet* p) {
   if(!appCore || !appCore->link || p->payload_len + 4 > companion::MaxFrame) return;
