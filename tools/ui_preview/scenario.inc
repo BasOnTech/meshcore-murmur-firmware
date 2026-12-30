@@ -563,7 +563,7 @@ key(0xb7);key(0xb6);shot("map-browse");maps.webTiles=214;maps.webMinZoom=6;maps.
   key(13);key(0xb5);key(13);must(has("\"sound\":true")&&has("\"sound_delivered\":false"),"both back to the defaults");key(0x86);key(0x86);}
  // Copy to clipboard in one chat (the last direct one, above "Add a channel"), paste in another (Public, first) with
  // <, then with the chat menu's Paste.
- for(int i=0;i<70&&uiStatus().indexOf("\"selected\":0,")<0;i++)key(0xb5);key(0xb5);key(0xb5);key(13);key(0xb5);key(0x83);
+ for(int i=0;i<70&&uiStatus().indexOf("\"selected\":0,")<0;i++)key(0xb5);key(0xb5);key(0xb5);key(13);key(0xb5);key(13);
  for(int i=0;i<6&&uiStatus().indexOf("\"menu_row\":\"clip\"")<0;i++)key(0xb6);shot("message-menu-clip");key(13);
  if(uiStatus().indexOf("\"page\":\"chat\"")<0){fprintf(stderr,"Copy to clipboard did not return to the chat: %s\n",uiStatus().c_str());exit(1);}
  key(0x86);for(int i=0;i<70&&uiStatus().indexOf("\"selected\":0,")<0;i++)key(0xb5); // BACK keeps the chat's row: to the top
