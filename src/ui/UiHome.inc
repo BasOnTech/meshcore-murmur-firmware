@@ -42,12 +42,12 @@ void appTiles(AppTile* out) {
     {IcTally, tallyHue(people::tally.current), t("Quick counter"), tallyTileDetail(), 0},
     {IcChess, iconPrimary, t("Chess"), chessTileDetail(), chessNet.waiting()},
     {IcCheckers, legible(0xf0d9b5), t("Checkers"), duelTileDetail(Duel::Checkers), duels.waiting(Duel::Checkers)},
+    {IcCards, warn, t("Solitaire"), gameTileDetail(), 0},
     {IcShip, info, t("Sea battle"), duelTileDetail(Duel::Sea), duels.waiting(Duel::Sea)},
     {IcPaw, creature.needsCare() ? warn : creature.has() ? tertiary
                                                          : iconMuted,
      t("Pet"), petTileDetail(), 0},
     {IcDice, dicer.last() ? warn : iconMuted, t("Dice"), diceTileDetail(), 0},
-    {IcCards, warn, t("Solitaire"), gameTileDetail(), 0},
     {IcWifi, info, t("Connect"), links, 0},
     {IcPulse, faults ? bad : ok, t("Module health"), faults ? count(faults, "fault", "faults") : t("All OK"), 0},
     {IcBattery, ok, t("Battery"), batteryDetail(), 0},
@@ -169,7 +169,7 @@ void drawFolder() {
 }
 // Opens an app of the menu (an index into uiApps) from Home or from a folder.
 void openApp(uint8_t app, int folder) {
-  Page pages[] = {Threads, QuickView, Nodes, Sensors, Map, Scope, SpectrumView, PacketView, WardriveView, PeopleView, ChessList, CheckersList, SeaList, PetView, DiceView, Game, Network, Diagnostics, BatteryView, Help, About, Settings}; // as uiApps
+  Page pages[] = {Threads, QuickView, Nodes, Sensors, Map, Scope, SpectrumView, PacketView, WardriveView, PeopleView, ChessList, CheckersList, Game, SeaList, PetView, DiceView, Network, Diagnostics, BatteryView, Help, About, Settings}; // as uiApps
   static_assert(sizeof pages / sizeof *pages == sizeof uiApps / sizeof *uiApps, "a page for every app ID");
   if(app >= uiAppCount) return;
   if(pages[app] == QuickView) {

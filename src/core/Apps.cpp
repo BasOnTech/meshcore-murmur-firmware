@@ -9,7 +9,7 @@
 // fixed place. The default puts About just above it and the games folder above About; a saved order that does not
 // name About (saved before it came) gets it at the end, so above Settings too.
 namespace {
-const char* const GameIds[] = {"people", "chess", "checkers", "sea", "pet", "dice", "solitaire"};
+const char* const GameIds[] = {"people", "chess", "checkers", "solitaire", "sea", "pet", "dice"};
 const char GamesFolder[] = "games";
 int appIndex(const char* id, size_t n) {
   for(uint8_t i = 0; i < uiAppCount; i++)

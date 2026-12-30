@@ -111,7 +111,7 @@ first shot at you. `GET /api/duel` (the list), `GET /api/duel?id=ID` (the board)
 ## App folders
 
 The order of the main menu's apps (the `apps` setting, Settings → Apps on the web page) can now hold
-folders. By default every game of the board — chess, checkers, sea battle, pet, dice, solitaire — is in the Games
+folders. By default every game of the board — chess, checkers, solitaire, sea battle, pet, dice — is in the Games
 folder. On the page you can create a folder, rename it, delete it (its apps return to the main menu), hide it with
 everything in it, move it, and move an app into another folder or back. Settings never go into a folder and are never
 hidden. Up to six folders, not nested.

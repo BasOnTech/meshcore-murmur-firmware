@@ -21,12 +21,12 @@ function duelState(g){
  return (r==='won'?L('Win'):r==='lost'?L('Loss'):L('Draw'))+why}
 function duelTone(g){if(g.state==='over')return g.result==='won'?'ok':g.result==='lost'?'bad':'muted';return duelNeeds(g)?'acc':'muted'}
 function duelTileText(k){const w=duelWaiting(k),n=duel?duel.games.filter(g=>g.kind===k&&g.state!=='over').length:0;return w?plural(w,'{n} awaiting move','{n} awaiting move'):n?plural(n,'{n} game','{n} games'):L('With contacts')}
-// The games page: the quick counter, chess, checkers and sea battle with contacts, the pet, dice and solitaire (those
+// The games page: the quick counter, chess and checkers with contacts, solitaire, sea battle, the pet and dice (those
 // this board has), as in the device's games folder (src/core/Apps.cpp).
 function gameTiles(){
  const t=status.people_counter?[['people','tally','ok',L('Quick counter'),tallyTile()]]:[];if(hasModule('chess'))t.push(['chess','chess','',L('Chess'),chessTileText(),chess.waiting]);
- for(const k of ['checkers','sea'])if(duelHas(k))t.push([k,DUEL_KINDS[k][1],DUEL_KINDS[k][2],DUEL_KINDS[k][0],duelTileText(k),duelWaiting(k)]);
- return [...t,...petTile(),...diceTile(),['game','cards','warn',L('Solitaire'),gameDetail()]]}
+ const duelTile=k=>duelHas(k)?[[k,DUEL_KINDS[k][1],DUEL_KINDS[k][2],DUEL_KINDS[k][0],duelTileText(k),duelWaiting(k)]]:[];
+ return [...t,...duelTile('checkers'),['game','cards','warn',L('Solitaire'),gameDetail()],...duelTile('sea'),...petTile(),...diceTile()]}
 function gamesTile(){const w=gamesWaiting(),n=gameTiles().filter(t=>t[0]!=='people').length;return ['games','games','violet',L('Games'),w?plural(w,'{n} awaiting move','{n} awaiting move'):plural(n,'{n} game','{n} games'),w]}
 function renderGames(){$('gameTiles').innerHTML=tilesHtml(gameTiles());
  $('gamesNote').textContent=duelHas('checkers')||duelHas('sea')?L('Chess, checkers and sea battle are games with chat contacts over MeshCore direct messages. Checkers and sea battle have no rating or points, just play; the opponent needs Murmur.'):''}
