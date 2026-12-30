@@ -11,6 +11,9 @@ sol::Move gameHint{};
 
 const uint16_t felt = rgb(0x0d3527), feltDeep = rgb(0x0a2b20), feltLine = rgb(0x2c6a53), shadow = rgb(0x04150e), cardFace = rgb(0xfbf8f0), cardEdge = rgb(0xb9b2a2);
 const uint16_t suitRed = rgb(0xd62f28), suitBlack = rgb(0x1f242b), tintRed = rgb(0xf7ddd6), tintBlack = rgb(0xdfe4ec), gold = rgb(0xe4a82a), goldDeep = rgb(0x9c6b12), backFill = rgb(0x1d3a7a), backLine = rgb(0x3457a6);
+// The selected cards' paper: a frame alone is hard to see beside white cards. In a one-colour theme light blue is as
+// bright as the paper, so it is a light grey there, with the red suits darker to show on it.
+const uint16_t cardSelect = rgb(0x6ee1ff), cardSelectNight = rgb(0xc6cacf), suitRedNight = rgb(0x5a1411);
 constexpr int CardW = 42, CardH = 48, TopY = 25, TabY = 78, TabBottom = 218, FanStep = 20;
 const Face cardIndex{u8g2_font_9x15_t_cyrillic, u8g2_font_9x15_tf, mmAaCard};
 // 9x9 corner suits (spades, hearts, diamonds, clubs); bit 8 is the left column.
@@ -214,6 +217,25 @@ void mark(uint8_t p, int count, uint16_t color) {
   int x, y, w, h;
   pileRect(p, game.pile[p].n - max(1, count), x, y, w, h);
   ring(x - 2, y - 2, w + 4, h + 4, 6, color);
+}
+// The cursor: the top cards of pile p on coloured paper; an empty place or the face-down stock gets a thick frame.
+void markCursor(uint8_t p, int count) {
+  bool night = theme->light != Light::Full;
+  uint16_t color = night ? cardSelectNight : cardSelect;
+  int x, y, w, h;
+  pileRect(p, game.pile[p].n - max(1, count), x, y, w, h);
+  ring(x - 2, y - 2, w + 4, h + 4, 6, color);
+  if(!game.pile[p].n || p == sol::Stock) {
+    ring(x, y, w, h, 4, color);
+    return;
+  }
+  uint16_t* px = g().getBuffer();
+  for(int yy = max(0, y); yy < min(240, y + h); yy++)
+    for(int xx = max(0, x); xx < min(320, x + w); xx++) {
+      uint16_t& c = px[yy * 320 + xx];
+      if(c == cardFace) c = color;
+      else if(night && c == suitRed) c = suitRedNight;
+    }
 }
 
 // Winning cascade: the foundation cards leave one by one and bounce, leaving a trail.
@@ -636,8 +658,9 @@ void drawGame() {
     mark(gameHint.from, gameHint.count, artInfo);
     if(gameHint.from != sol::Stock) mark(gameHint.to, 1, artOk);
   }
-  if(gameHeld >= 0) mark(gameHeld, gameHeldCount, artWarn);
-  if(!gameFinishing) mark(gameCursor, gameHeld >= 0 ? 1 : max<int>(1, gamePick()), artCursor);
+  if(!gameFinishing) markCursor(gameCursor, gameHeld < 0 ? gamePick() : gameCursor == gameHeld ? gameHeldCount
+                                                                                               : 1);
+  if(gameHeld >= 0) mark(gameHeld, gameHeldCount, artWarn); // over the cursor's frame while it is still on them
   if(gameHeld >= 0) {
     int x, y, w, h;
     pileRect(gameCursor, game.pile[gameCursor].n - 1, x, y, w, h);

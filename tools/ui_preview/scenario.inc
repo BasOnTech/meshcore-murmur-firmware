@@ -392,7 +392,8 @@ key(0xb7);key(0xb6);shot("map-browse");maps.webTiles=214;maps.webMinZoom=6;maps.
  for(int i=0;i<5;i++)key(0xb6);shot("home-radar");for(int i=0;i<3;i++)key(0xb6);shot("home-scrolled");for(int i=0;i<3;i++)key(0xb5);key(13);shot("radar");key(0xb6);key(0xb6);shot("radar-select");key(0xb5);key(0xb5);key(0xb5);shot("radar-long");key(0xb6);key(13);shot("homing");key(0x86);shot("radar-back");key(0xb7);shot("motion");key('b');for(int i=0;i<4;i++)tick();shot("motion-beacon");key('b');key(0xb7);key(0x86);
  // Solitaire: the ninth home tile; hints, a held run and the key sheet.
  tile("solitaire");shot("home-solitaire");key(13);shot("solitaire");for(int i=0;i<12;i++){key('p');key(' ');}shot("solitaire-played");
- key(0xb5);key(0xb5);key(0xb6);key(0xb5);key(13);key(0xb7);shot("solitaire-held");key(0x86);key('h');shot("solitaire-help");key(0x86);key(0x86);
+ key(0xb5);key(0xb5);key(0xb6);key(0xb5);key(0xb6);key(0xb7);key(0xb5);key(0xb5);shot("solitaire-select"); // three cards of the second column
+ key(13);if(uiStatus().indexOf("\"game_held_count\":3")<0){fprintf(stderr,"OK did not take the three selected cards: %s\n",uiStatus().c_str());exit(1);}shot("solitaire-taken");key(0xb7);shot("solitaire-held");key(0x86);key('h');shot("solitaire-help");key(0x86);key(0x86);
  // Chess: the tenth home tile, the list, a challenge, a game with a held piece, promotion and a won game.
  {auto sayId=[](int peer,const char* name,unsigned id,const char* body){char t[64];snprintf(t,sizeof t,"\xe2\x99\x9f%04X %s",id,body);chessNet.receive(peerId(peer),name,t);};
   auto play=[&](int peer,const char* name,ChessMatch* m,std::initializer_list<const char*> moves){for(const char* u:moves){if(m->myTurn()){chess::Move mv;if(m->game.pos.parseUci(u,mv))chessNet.move(*m,mv);}else{char b[16];snprintf(b,sizeof b,"%u %s",m->game.plies+1,u);sayId(peer,name,m->id,b);}}};
